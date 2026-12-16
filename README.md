@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="dogfood-vocals — Sing true. Measure first." width="380" />
+  <img src="https://raw.githubusercontent.com/dogfood-lab/dogfood-vocals/main/assets/logo.png" alt="dogfood-vocals — Sing true. Measure first." width="380" />
 </p>
 
 <p align="center">

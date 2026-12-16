@@ -9,7 +9,27 @@ description = "Open-source vocal craft lab: standardized vocal mechanics & lyric
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
+authors = [
+  { name = "mcp-tool-shop / dogfood-lab" }
+]
+keywords = ["music", "singing", "vocals", "svs", "musicxml", "pitch-analysis", "benchmark", "dsp"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+  "Topic :: Multimedia :: Sound/Audio :: Sound Synthesis",
+]
 dependencies = ["numpy>=1.26", "scipy>=1.12"]
+
+[project.urls]
+Homepage = "https://github.com/dogfood-lab/dogfood-vocals"
+Repository = "https://github.com/dogfood-lab/dogfood-vocals"
+Issues = "https://github.com/dogfood-lab/dogfood-vocals/issues"
 
 [project.optional-dependencies]
 audio = ["soundfile>=0.12", "matplotlib>=3.8"]
