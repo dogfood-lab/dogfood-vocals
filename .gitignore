@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.cache/
+dist/
+build/
+*.egg-info/
+out/
+*.wav
+*.flac
+*.mp3
+*.png
+*.svg
