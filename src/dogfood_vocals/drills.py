@@ -183,9 +183,12 @@ def build_m03_interval_leap_ladder(singer: str = "solomon") -> VocalScoreIR:
     """M03: Controlled Interval Leap Ladder (2nd -> 3rd -> 4th -> 5th -> 6th -> 7th -> Octave)."""
     a = _anchor(singer)
     t = int(a["low_tonic"])  # D3 (50) for Solomon -> D4 (62); F3 (53) for Celeste -> F4 (65)
-    bm, voic = _major_triad(t, int(a["low_bass"]))
+    bm = int(a["low_bass"])
+    t_lo = t - 12 if t - 12 >= 45 else t
+    # Open tonic-fifth drone (no 3rd) so 4th/7th leap targets never clash with a static triad 3rd
+    voic = [t_lo, t_lo + 7]
     key_name = str(a["low_key"])
-    sym = key_name.split()[0]
+    sym = f"{key_name.split()[0]}5"
 
     # 7 isolated leaps, 2 bars each (Bar N: root -> target -> root; Bar N+1: clean breath)
     steps = [
@@ -356,9 +359,12 @@ def build_m06_register_sweet_spot_sweep(singer: str = "solomon") -> VocalScoreIR
     """M06: Register Sweet-Spot Sweep (low -> passaggio -> high diatonic ladder)."""
     a = _anchor(singer)
     t = int(a["low_tonic"])  # Solomon D3(50)..F4(65); Celeste F3(53)..Ab4(68)
-    bm, voic = _major_triad(t, int(a["low_bass"]))
+    bm = int(a["low_bass"])
+    t_lo = t - 12 if t - 12 >= 45 else t
+    # Open tonic-fifth drone so Fa (4th) and Ti (7th) sweep cleanly without static triad rubs
+    voic = [t_lo, t_lo + 7]
     key_name = str(a["low_key"])
-    sym = key_name.split()[0]
+    sym = f"{key_name.split()[0]}5"
 
     # Diatonic ladder spanning 14 semitones (0, 2, 4, 5, 7, 9, 11, 12, 14) across 3 breathing phrases
     groups = [
