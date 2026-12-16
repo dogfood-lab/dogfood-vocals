@@ -1,5 +1,6 @@
 """vocal-critic: 5-Pillar Eyes + Ears Music Craft Critic for open-source vocal synthesis."""
 
+from .calibration import calibrate_vocal_sinc_varispeed, sinc_varispeed_segment
 from .critic import CriticReport, audit_vocal_performance, score_five_pillars
 from .ear_critic import run_clap_artifact_guard, run_ollama_vision_eye, run_qwen25_omni_ear
 from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
@@ -45,6 +46,7 @@ __all__ = [
     "audit_score_preflight",
     "audit_vocal_performance",
     "build_diff_musicxml",
+    "calibrate_vocal_sinc_varispeed",
     "compute_backing_consonance_and_mode",
     "compute_flow_and_timbre_tells",
     "compute_uncorrected_pitch_truth",
@@ -62,6 +64,7 @@ __all__ = [
     "run_qwen25_omni_ear",
     "run_sheet_diff_audit",
     "score_five_pillars",
+    "sinc_varispeed_segment",
     "summarize_lever_ledger",
     "transcribe_vocal_stem",
 ]

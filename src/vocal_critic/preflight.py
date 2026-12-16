@@ -313,7 +313,8 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             txt = tn["text"].lower()
             all_durs.append(d)
             total_sung += 1
-            if d >= 0.90:
+            hold_thresh_sec = max(0.90, 1.08 * beat_sec) if beat_sec > 0.0 else 0.90
+            if d >= hold_thresh_sec:
                 long_holds += 1
             pitches_by_singer.setdefault(singer, []).append(p)
             if nt == 3 and prev_text == txt and d < 0.250:
@@ -498,10 +499,10 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
 
     # Cadence & Climax checks (Cameron Pt. II Ch. 4-5, Ch. 12-13; McCormick pp. 5-6)
     climax_flat_arches = (
-        lead_phrase_count >= 6
+        lead_phrase_count >= 4
         and (arch_phrase_count / max(1, lead_phrase_count)) >= 0.85
         and phrase_peaks
-        and phrase_peaks.count(max(phrase_peaks)) >= 3
+        and phrase_peaks.count(max(phrase_peaks)) >= max(3, int(0.50 * lead_phrase_count))
     )
     weak_final_approach = False
     if tonic_pc is not None and len(last_lead_pitches) >= 2:

@@ -549,3 +549,48 @@ def test_vocal_score_ir_sheet_diff_cli_and_lever_ledger(tmp_path: Path) -> None:
     assert aud_fail.verdict == "FAIL"
     assert "SHEET_DIFF_BROKEN" in aud_fail.flags
     assert "SECTION_EAR_FAIL" in aud_fail.flags
+
+
+def test_sinc_varispeed_calibration_eliminates_flat_attractor_without_sfm_noise() -> None:
+    """Proves Kaiser-sinc per-phrase varispeed corrects a -42c flat sung take to ~0c with zero SFM noise jump."""
+    from vocal_critic.calibration import calibrate_vocal_sinc_varispeed
+    from vocal_critic.physics import compute_flow_and_timbre_tells, compute_uncorrected_pitch_truth, extract_f0_10ms
+
+    notes = [(0.60, 1.10, 60), (1.75, 1.00, 62), (2.80, 1.25, 64)]
+    score = {
+        "title": "Calibration Unit",
+        "key": "C Major",
+        "total_sec": 5.0,
+        "phrases": [{
+            "pid": "P1",
+            "singer": "celeste",
+            "start_sec": 0.60,
+            "end_sec": 4.05,
+            "syllables": [
+                {"start_sec": 0.60, "duration_sec": 1.10, "pitch": 60, "word": "ah", "syl_text": "ah"},
+                {"start_sec": 1.75, "duration_sec": 1.00, "pitch": 62, "word": "la", "syl_text": "la"},
+                {"start_sec": 2.80, "duration_sec": 1.25, "pitch": 64, "word": "so", "syl_text": "so"},
+            ],
+            "sembridge_notes": [
+                {"text": "ah", "pitch": 60, "duration": 1.10, "note_type": 2},
+                {"text": "la", "pitch": 62, "duration": 1.00, "note_type": 2},
+                {"text": "so", "pitch": 64, "duration": 1.25, "note_type": 2},
+            ],
+        }],
+    }
+    sr = 44_100
+    raw_wav = _synth_sung_wav(notes, 5.0, detune_cents=-42.0, vib_cents=18.0)
+    f0_raw = extract_f0_10ms(raw_wav, sr, use_fcpe=False)
+    truth_raw = compute_uncorrected_pitch_truth(f0_raw, score["phrases"])
+    tells_raw = compute_flow_and_timbre_tells(f0_raw, raw_wav, sr)
+    assert truth_raw["abs_median_c"] < -35.0
+
+    cal_wav, cal_score, receipts = calibrate_vocal_sinc_varispeed(raw_wav, sr, score, use_fcpe=False)
+    f0_cal = extract_f0_10ms(cal_wav, sr, use_fcpe=False)
+    truth_cal = compute_uncorrected_pitch_truth(f0_cal, cal_score["phrases"])
+    tells_cal = compute_flow_and_timbre_tells(f0_cal, cal_wav, sr)
+
+    assert len(receipts) == 1
+    assert abs(truth_cal["abs_median_c"]) < 5.0
+    assert truth_cal["abs_arpa_25c"] > 80.0
+    assert tells_cal["sfm_2_7k"] <= tells_raw["sfm_2_7k"] + 0.005

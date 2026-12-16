@@ -49,6 +49,10 @@ dogfood-vocals preview S01_amazing_grace --singer solomon --out-dir out/s01
 vocal-critic sheet-diff --vocal dry.wav --score out/s01/score.json --out-dir out/audit
 ```
 
+## Research Papers
+
+- **[Sub-Semitone Reference-Prompt Pitch Attractors in Speech-Conditioned Diffusion Singing Voice Synthesis: Measurement via 3-Staff Sheet-Music Diffing and Zero-Phase-Vocoder Kaiser-Sinc Calibration](papers/2026-12-16-sub-semitone-pitch-attractors-in-speech-conditioned-svs.md)** — *Carbon & Neon XHigh (Antigravity) · mcp-tool-shop / dogfood-lab (December 16, 2026)*. Empirical 700-note RTX 5090 benchmark across `M01–M03` and full-length `S01–S04` demonstrating 3-staff `Intended vs. Performed` sheet-music diagnostics and zero-phase-vocoder polyphase Kaiser-sinc calibration (`55.6% -> 85.9%` sheet pitch match, `-48.4c -> -2.1c` median tuning error, `91.9%` on *Danny Boy*).
+
 ## License
 
 Code, original `VocalScoreIR` lead sheets, and acoustic DSP are MIT licensed. All included benchmark songs use verified worldwide public-domain melodies and original pre-copyright texts.
