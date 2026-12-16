@@ -1,3 +1,13 @@
+<p align="center">
+  <img src="assets/logo.png" alt="dogfood-vocals — Sing true. Measure first." width="380" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/dogfood-lab/dogfood-vocals/actions/workflows/ci.yml"><img src="https://github.com/dogfood-lab/dogfood-vocals/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/songs-Worldwide%20Public%20Domain-blue.svg" alt="Worldwide Public Domain" />
+</p>
+
 # dogfood-vocals
 
 Genre-agnostic, 100% open-source **Vocal Craft, Mechanics Drill & Standard Song Benchmark Lab**.

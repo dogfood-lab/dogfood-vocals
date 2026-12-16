@@ -12,4 +12,5 @@ out/
 *.flac
 *.mp3
 *.png
+!assets/logo.png
 *.svg
