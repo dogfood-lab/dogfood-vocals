@@ -296,6 +296,8 @@ def audit_vocal_performance(
     use_fcpe: bool = True,
     assembled_per_pct: float | None = None,
     title: str | None = None,
+    sheet_diff: dict[str, Any] | None = None,
+    section_ears: dict[str, dict[str, Any]] | None = None,
 ) -> CriticReport:
     """Run the complete Eyes + Ears Music Craft Audit on a rendered vocal performance."""
     voc_path = Path(vocal_wav)
@@ -374,6 +376,8 @@ def audit_vocal_performance(
         eye=eye_rep,
         severe_chord_clashes=severe_clashes,
         preflight_report=preflight_dict,
+        section_ears=section_ears,
+        sheet_diff=sheet_diff,
     )
 
     return CriticReport(
@@ -388,6 +392,7 @@ def audit_vocal_performance(
         metrics={**physics, "preflight": preflight_dict},
         ear_report={**ear_rep, "clap": clap_rep},
         eye_report=eye_rep,
+        sheet_diff_report=sheet_diff,
         visual_svg=svg_path_str,
         visual_png=png_path_str,
     )

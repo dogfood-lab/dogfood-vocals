@@ -533,3 +533,19 @@ def test_vocal_score_ir_sheet_diff_cli_and_lever_ledger(tmp_path: Path) -> None:
     cli_d = json.loads(res_sd.stdout)
     assert cli_d["verdict"] == "PASS"
     assert (tmp_path / "cli_ledger.json").exists()
+
+    # Verify audit_vocal_performance wires sheet_diff + section_ears end-to-end
+    aud_ok = audit_vocal_performance(
+        vocal_wav=p_voc, score=compiled, use_fcpe=False, sheet_diff=rep.to_dict(),
+    )
+    assert aud_ok.sheet_diff_report is not None
+    assert "SHEET_DIFF_BROKEN" not in aud_ok.flags
+
+    aud_fail = audit_vocal_performance(
+        vocal_wav=p_voc, score=compiled, use_fcpe=False,
+        sheet_diff={"verdict": "FAIL", "flags": ["EXCESS_WRONG_PITCH"]},
+        section_ears={"verse1": {"available": True, "pair_logodds": -0.25}},
+    )
+    assert aud_fail.verdict == "FAIL"
+    assert "SHEET_DIFF_BROKEN" in aud_fail.flags
+    assert "SECTION_EAR_FAIL" in aud_fail.flags
