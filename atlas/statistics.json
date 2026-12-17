@@ -173,18 +173,38 @@
     "files": [
       {
         "commits": 1,
-        "lines": 19,
+        "lines": 30,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 105,
         "path": ".github/workflows/ci.yml"
       },
       {
         "commits": 1,
-        "lines": 85,
+        "lines": 153,
+        "path": ".github/workflows/pages.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 314,
         "path": ".github/workflows/release.yml"
       },
       {
-        "commits": 3,
-        "lines": 19,
+        "commits": 4,
+        "lines": 33,
         "path": ".gitignore"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": "AGENTS.md"
+      },
+      {
+        "commits": 1,
+        "lines": 25,
+        "path": "CHANGELOG.md"
       },
       {
         "commits": 1,
@@ -192,14 +212,109 @@
         "path": "LICENSE"
       },
       {
-        "commits": 5,
-        "lines": 78,
+        "commits": 1,
+        "lines": 148,
+        "path": "README.es.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.fr.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.hi.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.it.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.ja.md"
+      },
+      {
+        "commits": 6,
+        "lines": 240,
         "path": "README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.pt-BR.md"
+      },
+      {
+        "commits": 1,
+        "lines": 148,
+        "path": "README.zh.md"
+      },
+      {
+        "commits": 1,
+        "lines": 33,
+        "path": "SCORECARD.md"
+      },
+      {
+        "commits": 1,
+        "lines": 46,
+        "path": "SECURITY.md"
+      },
+      {
+        "commits": 1,
+        "lines": 63,
+        "path": "SHIP_GATE.md"
       },
       {
         "commits": 1,
         "lines": 0,
         "path": "assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 94,
+        "path": "atlas/README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 42,
+        "path": "atlas/boundaries.yaml"
+      },
+      {
+        "commits": 1,
+        "lines": 363,
+        "path": "atlas/page.json"
+      },
+      {
+        "commits": 1,
+        "lines": 523,
+        "path": "atlas/statistics.json"
+      },
+      {
+        "commits": 1,
+        "lines": 4047,
+        "path": "atlas/structure.json"
+      },
+      {
+        "commits": 1,
+        "lines": 276,
+        "path": "bin/dogfood-vocals.mjs"
+      },
+      {
+        "commits": 1,
+        "lines": 193,
+        "path": "catalog/catalog.json"
+      },
+      {
+        "commits": 1,
+        "lines": 19,
+        "path": "package-lock.json"
+      },
+      {
+        "commits": 1,
+        "lines": 58,
+        "path": "package.json"
       },
       {
         "commits": 1,
@@ -212,8 +327,8 @@
         "path": "papers/2026-12-17-whitebox-flow-matching-svs-forensics-vocal-shape-atlas-and-scorescope.md"
       },
       {
-        "commits": 2,
-        "lines": 48,
+        "commits": 3,
+        "lines": 62,
         "path": "pyproject.toml"
       },
       {
@@ -227,13 +342,13 @@
         "path": "scorescope/metadata.json"
       },
       {
-        "commits": 1,
-        "lines": 4299,
+        "commits": 2,
+        "lines": 6479,
         "path": "scorescope/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 35,
+        "commits": 2,
+        "lines": 57,
         "path": "scorescope/package.json"
       },
       {
@@ -338,6 +453,101 @@
       },
       {
         "commits": 1,
+        "lines": 37,
+        "path": "site/astro.config.mjs"
+      },
+      {
+        "commits": 1,
+        "lines": 6592,
+        "path": "site/package-lock.json"
+      },
+      {
+        "commits": 1,
+        "lines": 18,
+        "path": "site/package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/public/favicon.svg"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "site/src/assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 7,
+        "path": "site/src/content.config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 71,
+        "path": "site/src/content/docs/handbook/drills-and-standards.md"
+      },
+      {
+        "commits": 1,
+        "lines": 86,
+        "path": "site/src/content/docs/handbook/getting-started.md"
+      },
+      {
+        "commits": 1,
+        "lines": 38,
+        "path": "site/src/content/docs/handbook/index.md"
+      },
+      {
+        "commits": 1,
+        "lines": 38,
+        "path": "site/src/content/docs/handbook/monographs.md"
+      },
+      {
+        "commits": 1,
+        "lines": 111,
+        "path": "site/src/content/docs/handbook/reference.md"
+      },
+      {
+        "commits": 1,
+        "lines": 54,
+        "path": "site/src/content/docs/handbook/scorescope.md"
+      },
+      {
+        "commits": 1,
+        "lines": 46,
+        "path": "site/src/content/docs/handbook/security.md"
+      },
+      {
+        "commits": 1,
+        "lines": 59,
+        "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
+      },
+      {
+        "commits": 1,
+        "lines": 35,
+        "path": "site/src/pages/index.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 199,
+        "path": "site/src/site-config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 3,
+        "path": "site/src/styles/global.css"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/src/styles/starlight-custom.css"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/tsconfig.json"
+      },
+      {
+        "commits": 1,
         "lines": 14,
         "path": "src/dogfood_vocals/__init__.py"
       },
@@ -370,6 +580,16 @@
         "commits": 3,
         "lines": 1729,
         "path": "src/dogfood_vocals/standards.py"
+      },
+      {
+        "commits": 1,
+        "lines": 103,
+        "path": "src/index.d.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 173,
+        "path": "src/index.mjs"
       },
       {
         "commits": 1,
@@ -452,24 +672,34 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 2,
-        "lines": 128,
+        "commits": 1,
+        "lines": 108,
+        "path": "tests/node-cli.test.mjs"
+      },
+      {
+        "commits": 3,
+        "lines": 156,
         "path": "tests/test_dogfood_vocals.py"
       },
       {
         "commits": 4,
         "lines": 923,
         "path": "tests/test_vocal_critic.py"
+      },
+      {
+        "commits": 1,
+        "lines": 3081,
+        "path": "uv.lock"
       }
     ]
   },
   "confidence": {
     "level": "low",
-    "reason": "fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions"
+    "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-17T07:51:14.774Z",
+  "generatedAt": "2026-12-17T07:58:30.771Z",
   "generatedFrom": {
-    "commit": "abcadb08e02ad04eb236d43bb93019c901486a23"
+    "commit": "c772ddb4c1d0cb40f510cc51a15176e17396aab3"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -490,16 +720,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-17T02:13:28-05:00",
+    "headDate": "2026-12-17T02:53:05-05:00",
     "inScopeFiles": 104,
     "pinnedStart": null,
-    "priorFloor": null,
+    "priorFloor": "fallen",
     "qualifyingCommits": 7,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-20T07:13:28.000Z",
+    "since": "2026-06-20T07:53:05.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-17 from commit abcadb0 by Atlas 1.29.0.
+Mapped at 2026-12-17 from commit c772ddb by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since the last map
+## What changed since 2026-12-17 (abcadb0)
 
-This is the first map.
+Nothing structural changed since 2026-12-17; 1 file changed content.
 
 ## What comes in
 
@@ -89,6 +89,6 @@ Read those in order to follow one pull request end to end.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
 - 15 writes and 16 reads go to a path their caller passes, not to this repository.
 - 1 command is built at run time and not followed.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
