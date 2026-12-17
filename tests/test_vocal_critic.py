@@ -594,3 +594,330 @@ def test_sinc_varispeed_calibration_eliminates_flat_attractor_without_sfm_noise(
     assert abs(truth_cal["abs_median_c"]) < 5.0
     assert truth_cal["abs_arpa_25c"] > 80.0
     assert tells_cal["sfm_2_7k"] <= tells_raw["sfm_2_7k"] + 0.005
+
+
+def test_preflight_catches_function_word_melisma_apostrophe_poison_and_overlong_span() -> None:
+    """Regression test for Wave 1 Amazing Grace prosody/inflection defects caught by AI Studio & sheet-diff."""
+    bad_score = {
+        "title": "Legacy Broken Prosody",
+        "key": "Bb Major",
+        "bpm": 66.0,
+        "time_signature": "3/4",
+        "t0_sec": 0.50,
+        "total_sec": 18.0,
+        "phrases": [{
+            "pid": "v1_p1",
+            "singer": "celeste",
+            "role": "solo",
+            "anacrusis_beats": 1.0,
+            "start_sec": 2.3182,
+            "end_sec": 12.50,
+            "syllables": [
+                {"word": "amazing", "syl_text": "A-", "pitch": 53, "start_sec": 2.32, "duration_sec": 0.91, "note_type": 2},
+                {"word": "amazing", "syl_text": "-ma-", "pitch": 58, "start_sec": 3.23, "duration_sec": 1.82, "note_type": 3},
+                {"word": "amazing", "syl_text": "-zing", "pitch": 62, "start_sec": 5.05, "duration_sec": 0.45, "note_type": 3},
+                {"word": "amazing", "syl_text": "", "pitch": 58, "start_sec": 5.50, "duration_sec": 0.45, "note_type": 3},
+                {"word": "was", "syl_text": "was", "pitch": 65, "start_sec": 5.95, "duration_sec": 0.45, "note_type": 2},
+                {"word": "was", "syl_text": "", "pitch": 62, "start_sec": 6.40, "duration_sec": 0.45, "note_type": 3},
+                {"word": "wed", "syl_text": "we'd", "pitch": 62, "start_sec": 6.85, "duration_sec": 0.91, "note_type": 2},
+                {"word": "begun", "syl_text": "begun", "pitch": 58, "start_sec": 7.76, "duration_sec": 1.82, "note_type": 2},
+            ],
+            "sembridge_notes": [
+                {"text": "amazing", "pitch": 53, "duration": 0.91, "note_type": 2},
+                {"text": "amazing", "pitch": 58, "duration": 1.82, "note_type": 3},
+                {"text": "amazing", "pitch": 62, "duration": 0.45, "note_type": 3},
+                {"text": "amazing", "pitch": 58, "duration": 0.45, "note_type": 3},
+                {"text": "was", "pitch": 65, "duration": 0.45, "note_type": 2},
+                {"text": "was", "pitch": 62, "duration": 0.45, "note_type": 3},
+                {"text": "wed", "pitch": 62, "duration": 0.91, "note_type": 2},
+                {"text": "begun", "pitch": 58, "duration": 1.82, "note_type": 2},
+            ],
+        }],
+    }
+    pf = audit_score_preflight(bad_score)
+    codes = {i.code for i in pf.issues if i.severity == "FAIL"}
+    assert pf.verdict == "FAIL"
+    assert "FUNCTION_WORD_MELISMA" in codes
+    assert "APOSTROPHE_CONTRACTION_POISON" in codes
+    assert "OVERLONG_WORD_TOKEN_SPAN" in codes
+
+    base_phys = {
+        "plateau_frac": 0.72, "vibrato_ribbon_std_c": 24.0, "ekg_spike_rate": 1.1,
+        "mean_syl_per_phrase": 7.0, "abs_median_c": 0.0, "abs_mae_c": 16.0,
+        "abs_sour_gt55c": 2.0, "interval_corr": 0.98, "air_db": -19.0, "sfm_2_7k": 0.02,
+        "broken_phrase_count": 0,
+    }
+    sc, verd, _, fl, _ = score_five_pillars(physics=base_phys, key_mode="major", preflight_report=pf.to_dict())
+    assert verd == "FAIL"
+    assert "COMPOSITION_CRAFT_FAIL" in fl
+    assert sc <= 59.9
+
+
+def test_vowel_onset_alignment_and_mid_note_step_break_detector() -> None:
+    """Verifies pre-beat unvoiced consonant alignment (`place_phrase_on_vowel_onset`) and step-break counter."""
+    from vocal_critic.calibration import count_mid_note_step_breaks, detect_first_vowel_onset_sec, place_phrase_on_vowel_onset
+
+    sr = 44_100
+    rng = np.random.default_rng(7)
+    # 110 ms unvoiced high-frequency sibilant ("s-") followed by voiced A3 (220 Hz) vowel at t=0.110s
+    raw_noise = rng.standard_normal(int(0.110 * sr) + 2)
+    sibilant = (raw_noise[2:] - 2.0 * raw_noise[1:-1] + raw_noise[:-2]) * 0.05
+    vowel = _synth_sung_wav([(0.0, 0.90, 57)], 1.0, sr=sr, vib_cents=12.0)[: int(0.90 * sr)]
+    clip = np.concatenate([sibilant, vowel]).astype(np.float32)
+
+    v_on = detect_first_vowel_onset_sec(clip, sr)
+    assert 0.085 <= v_on <= 0.145, f"expected ~0.11s vowel onset, got {v_on}"
+
+    st_samp, placed, meta = place_phrase_on_vowel_onset(
+        clip, sr, target_first_vowel_sec=1.500, min_start_sec=0.500, max_end_sec=3.000,
+    )
+    assert abs(meta["vowel_err_ms"]) <= 2.0
+    assert st_samp < int(1.500 * sr)  # unvoiced consonant sits BEFORE 1.500s beat!
+    assert abs(float(placed[-1])) < 1e-4  # smooth raised-cosine release fade
+
+    # Mid-note step-break test: clean steady note (0 breaks) vs stepped Bb3->D4 break (1 break)
+    clean_wav = _synth_sung_wav([(0.20, 1.10, 58)], 1.6, sr=sr, vib_cents=15.0)
+    broken_wav = _synth_sung_wav([(0.20, 0.55, 58), (0.75, 0.55, 62)], 1.6, sr=sr, vib_cents=10.0)
+    phrases = [{"pid": "p1", "syllables": [{"word": "saved", "syl_text": "saved", "pitch": 58, "start_sec": 0.20, "duration_sec": 1.10}]}]
+
+    res_clean = count_mid_note_step_breaks(extract_f0_yin_10ms(clean_wav, sr), phrases)
+    res_brok = count_mid_note_step_breaks(extract_f0_yin_10ms(broken_wav, sr), phrases)
+    assert res_clean["mid_note_step_breaks"] == 0
+    assert res_brok["mid_note_step_breaks"] == 1
+    assert res_brok["broken_notes"][0]["step_jump_cents"] > 300.0
+
+
+def test_sheet_diff_catches_sustain_inversion_and_major_red_notes() -> None:
+    """Verifies sheet_diff fails when weak Beat-3 pickups bleed across barlines and swallow downbeat sustains."""
+    from vocal_critic.sheet_diff import TranscribedNote, align_and_score_diff
+
+    score = {
+        "title": "Barline Bleed & Red Note Regression",
+        "key": "Db Major",
+        "bpm": 80.0,
+        "time_signature": "3/4",
+        "t0_sec": 0.50,
+        "phrases": [{
+            "pid": "v1_p2",
+            "singer": "celeste",
+            "start_sec": 2.00,
+            "syllables": [
+                {"word": "that",   "syl_text": "That",   "bar": 1, "beat": 3.0, "duration_beats": 1.0, "start_sec": 2.00, "duration_sec": 0.75, "pitch": 56, "stress": "unstressed"},
+                {"word": "saved",  "syl_text": "saved",  "bar": 2, "beat": 1.0, "duration_beats": 2.0, "start_sec": 2.75, "duration_sec": 1.50, "pitch": 61, "stress": "primary"},
+                {"word": "a",      "syl_text": "a",      "bar": 2, "beat": 3.0, "duration_beats": 1.0, "start_sec": 4.25, "duration_sec": 0.75, "pitch": 65, "stress": "unstressed"},
+                {"word": "wretch", "syl_text": "wretch", "bar": 3, "beat": 1.0, "duration_beats": 2.0, "start_sec": 5.00, "duration_sec": 1.50, "pitch": 65, "stress": "primary"},
+                {"word": "like",   "syl_text": "like",   "bar": 3, "beat": 3.0, "duration_beats": 1.0, "start_sec": 6.50, "duration_sec": 0.75, "pitch": 63, "stress": "unstressed"},
+                {"word": "me",     "syl_text": "me",     "bar": 4, "beat": 1.0, "duration_beats": 3.0, "start_sec": 7.25, "duration_sec": 2.25, "pitch": 68, "stress": "primary"},
+            ],
+        }],
+    }
+    # Simulate weak "a" bleeding across Bar 3 downbeat while "wretch" fractures into 3 off-key fragments and "me" is chopped
+    est = [
+        TranscribedNote(2.00, 2.70, 56),
+        TranscribedNote(2.75, 3.45, 61),  # "saved" chopped to 0.70s
+        TranscribedNote(4.25, 5.65, 65),  # "a" bleeds across barline into "wretch"!
+        TranscribedNote(5.70, 6.00, 61),  # off-key fragment 1 on "wretch"
+        TranscribedNote(6.02, 6.35, 63),  # off-key fragment 2 on "wretch"
+        TranscribedNote(6.50, 7.98, 63),  # "like" bleeds across barline into "me"!
+        TranscribedNote(8.00, 8.60, 68),  # "me" chopped short
+    ]
+    f0 = np.zeros(1000, dtype=np.float64)
+    for tn in est:
+        i0, i1 = int(tn.start_sec * 100), int(tn.end_sec * 100)
+        f0[i0:i1] = 440.0 * (2.0 ** ((tn.midi - 69.0) / 12.0))
+
+    rep = align_and_score_diff(score=score, transcribed=est, f0_10ms=f0)
+    assert rep.verdict == "FAIL"
+    assert "SHEET_SUSTAIN_INVERSION" in rep.flags
+    assert "SHEET_RED_NOTE_EXCESS" in rep.flags
+    assert rep.metrics["barline_bleed_count"] >= 2
+
+
+def test_shape_profiler_and_shape_atlas_cli_distinguishes_coupled_human_vs_robotic_lfo(tmp_path: Path) -> None:
+    """Proves 10-variable shape_profiler & `vocal-critic shape-atlas` pass coupled dynamics+bloom and fail flat/top-hat LFO."""
+    from vocal_critic.shape_profiler import NEW_BRITAIN_CANONICAL_STANZA, profile_vocal_recording
+
+    sr = 44_100
+    beat_s = 0.55
+    dur_s = 48.0 * beat_s + 1.2
+    n_tot = int(round(dur_s * sr))
+    rng = np.random.default_rng(42)
+
+    human_wav = np.zeros(n_tot, dtype=np.float64)
+    robot_wav = np.zeros(n_tot, dtype=np.float64)
+
+    for k, (_, b_k, db_k, deg_st, is_hold, has_coda) in enumerate(NEW_BRITAIN_CANONICAL_STANZA):
+        t_v = 0.40 + b_k * beat_s
+        # Phrase 3 macro swell (+4.5 dB) & cadence stretch
+        is_p3 = (14 <= k < 22)
+        amp = 0.24 * (1.55 if is_p3 else (1.12 if is_hold else 0.78))
+        ndur = max(0.18, db_k * beat_s - (0.28 if k in (7, 13, 21) else 0.03))
+        i0 = int(round(t_v * sr))
+        i1 = min(n_tot, int(round((t_v + ndur) * sr)))
+        m_len = max(1, i1 - i0)
+        t_loc = np.arange(m_len, dtype=np.float64) / sr
+        u = t_loc / max(0.05, ndur)
+        f_base = 440.0 * (2.0 ** ((61.0 + deg_st - 69.0) / 12.0))
+
+        # Human-coupled signal: gentle onset scoop, delayed vibrato bloom (starts after 35% of note),
+        # louder notes have richer upper harmonics (positive RMS <-> alpha tilt covariance!), plus coda burst & breaths!
+        scoop_c = -28.0 * np.exp(-t_loc / 0.055)
+        bloom_env = np.clip((u - 0.34) / 0.45, 0.0, 1.0) if (is_hold and ndur >= 0.70) else 0.08
+        drift_c = 5.5 * np.sin(2.0 * np.pi * 1.1 * t_loc + k)
+        vib_c = (26.0 * bloom_env) * np.sin(2.0 * np.pi * 5.6 * t_loc)
+        f_inst_h = f_base * (2.0 ** ((scoop_c + drift_c + vib_c) / 1200.0))
+        ph_h = 2.0 * np.pi * np.cumsum(f_inst_h) / sr
+        bright = (amp / 0.24) ** 1.35  # louder -> stronger harmonics 2..6 (positive RMS-alpha correlation)
+        env_h = np.sin(np.pi * np.clip(u, 0.02, 0.98)) ** 0.35
+        sig_h = amp * env_h * (
+            np.sin(ph_h)
+            + 0.48 * bright * np.sin(2.0 * ph_h)
+            + 0.26 * (bright ** 1.3) * np.sin(3.0 * ph_h)
+            + 0.14 * (bright ** 1.6) * np.sin(4.0 * ph_h)
+            + 0.07 * (bright ** 1.9) * np.sin(5.0 * ph_h)
+        )
+        human_wav[i0:i1] += sig_h
+        if has_coda and i1 + int(0.05 * sr) < n_tot:
+            c_len = int(0.055 * sr)
+            noise = rng.standard_normal(c_len + 2)
+            fric = (noise[2:] - 1.8 * noise[1:-1] + noise[:-2]) * (0.045 * amp / 0.24)
+            human_wav[max(0, i1 - c_len // 2) : max(0, i1 - c_len // 2) + c_len] += fric
+        if k in (7, 13, 21):
+            # Insert natural -26 dB inspiratory breath with 75 ms pre-attack closure gap before next phrase
+            next_tv = 0.40 + NEW_BRITAIN_CANONICAL_STANZA[k + 1][1] * beat_s
+            b_end = int(round((next_tv - 0.085) * sr))
+            b_st = max(i1 + int(0.03 * sr), b_end - int(0.18 * sr))
+            if b_end > b_st + 200:
+                bn = rng.standard_normal(b_end - b_st + 2)
+                b_air = (bn[2:] - bn[:-2]) * 0.014 * np.hanning(b_end - b_st)
+                human_wav[b_st:b_end] += b_air
+
+        # Robotic signal: dead-flat 0.0c intra-note pitch, static brightness regardless of RMS, zero coda consonants
+        ph_r = 2.0 * np.pi * f_base * t_loc
+        robot_wav[i0:i1] += 0.22 * (np.sin(ph_r) + 0.35 * np.sin(2.0 * ph_r))
+
+    p_hum = tmp_path / "human_coupled.wav"
+    p_rob = tmp_path / "robot_flat.wav"
+    _write_pcm16_wav(p_hum, human_wav.astype(np.float32))
+    _write_pcm16_wav(p_rob, robot_wav.astype(np.float32))
+
+    prof_h = profile_vocal_recording(p_hum, recording_id="hum", title="Coupled Human Proxy", tier="tier1_full_physics", use_fcpe=False)
+    prof_r = profile_vocal_recording(p_rob, recording_id="rob", title="Dead-Flat Robot", tier="synthetic_render", use_fcpe=False)
+
+    assert prof_h.gate_a_verdict == "PASS", f"Expected Gate A PASS, got {prof_h.gate_a_verdict} flags={prof_h.flags} metrics={prof_h.summary_metrics}"
+    assert prof_h.summary_metrics["rms_alpha_corr"] >= 0.30
+    assert prof_h.summary_metrics["breath_count"] >= 1
+    assert prof_r.gate_a_verdict == "FAIL"
+    assert "ROBOTIC_DEAD_FLAT_PITCH" in prof_r.flags
+    assert prof_h.overall_human_score_0_100 > prof_r.overall_human_score_0_100 + 25.0
+
+    # Real subprocess CLI test for `python -m vocal_critic shape-atlas`
+    manifest_p = tmp_path / "atlas_manifest.json"
+    manifest_p.write_text(json.dumps([
+        {"id": "hum", "wav": str(p_hum), "title": "Coupled Human Proxy", "tier": "tier1_full_physics", "license": "CC0"},
+        {"id": "rob", "wav": str(p_rob), "title": "Dead-Flat Robot", "tier": "synthetic_render", "license": "MIT"},
+    ]), encoding="utf-8")
+    out_atlas = tmp_path / "atlas_out"
+    env_path = str(Path(__file__).resolve().parents[1] / "src")
+    res_at = subprocess.run(
+        [sys.executable, "-m", "vocal_critic", "shape-atlas", "--manifest", str(manifest_p), "--out-dir", str(out_atlas), "--no-fcpe", "--no-png"],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+        timeout=90,
+    )
+    # Exit code 1 expected because 'rob' fails Gate A!
+    assert res_at.returncode == 1, res_at.stderr
+    at_d = json.loads(res_at.stdout)
+    assert at_d["schema_version"] == "vocal-shape-atlas/v1"
+    assert (out_atlas / "vocal_shape_atlas.svg").exists()
+    assert (out_atlas / "vocal_shape_atlas.html").exists()
+    assert (out_atlas / "shape_profiles.json").exists()
+
+
+def test_glitch_forensics_and_cli_catches_hiccups_clicks_and_pre_chirps(tmp_path: Path) -> None:
+    """Verifies all 4 acoustic glitch gates (V-notch hiccup, LPC-12 click, pre-onset chirp, F0 spike) + real CLI."""
+    from vocal_critic.glitch_forensics import audit_vocal_glitches
+
+    sr = 44_100
+    notes = [(0.80, 1.30, 61), (2.50, 1.30, 65)]
+    score = {
+        "title": "Glitch Unit",
+        "key": "Db Major",
+        "total_sec": 4.2,
+        "phrases": [
+            {
+                "pid": "p1",
+                "start_sec": 0.80,
+                "end_sec": 2.10,
+                "syllables": [{"word": "grace", "syl_text": "grace", "pitch": 61, "start_sec": 0.80, "duration_sec": 1.30}],
+            },
+            {
+                "pid": "p2",
+                "start_sec": 2.50,
+                "end_sec": 3.80,
+                "syllables": [{"word": "that", "syl_text": "That", "pitch": 65, "start_sec": 2.50, "duration_sec": 1.30}],
+            },
+        ],
+    }
+
+    clean_wav = _synth_sung_wav(notes, 4.2, detune_cents=0.0, vib_cents=20.0)
+    p_clean = tmp_path / "clean_vocal.wav"
+    p_score = tmp_path / "score.json"
+    _write_pcm16_wav(p_clean, clean_wav)
+    p_score.write_text(json.dumps(score), encoding="utf-8")
+
+    rep_clean = audit_vocal_glitches(p_clean, score=score, use_fcpe=False)
+    assert rep_clean.verdict == "PASS", f"Expected clean vocal PASS, got {rep_clean.to_dict()}"
+    assert rep_clean.counts["fail_events"] == 0
+
+    # Inject: (1) 35 ms mid-note -18 dB V-notch hiccup at 1.35s, (2) LPC impulse click at 1.75s, (3) 60ms pitched "uh-" pre-chirp at 2.34s before "That"
+    glitchy = clean_wav.copy()
+    i_hic_a, i_hic_b = int(1.335 * sr), int(1.370 * sr)
+    win_notch = 1.0 - 0.88 * np.sin(np.pi * np.linspace(0.0, 1.0, i_hic_b - i_hic_a))
+    glitchy[i_hic_a:i_hic_b] *= win_notch.astype(np.float32)
+
+    glitchy[int(1.750 * sr)] += 0.36  # sharp LPC-12 click
+
+    i_ch_a, i_ch_b = int(2.33 * sr), int(2.40 * sr)
+    t_ch = np.arange(i_ch_b - i_ch_a) / float(sr)
+    chirp = 0.08 * np.sin(2.0 * np.pi * 220.0 * t_ch) * np.hanning(len(t_ch))
+    glitchy[i_ch_a:i_ch_b] += chirp.astype(np.float32)
+
+    p_glitch = tmp_path / "glitchy_vocal.wav"
+    _write_pcm16_wav(p_glitch, np.clip(glitchy, -0.98, 0.98))
+
+    rep_bad = audit_vocal_glitches(p_glitch, score=score, use_fcpe=False)
+    assert rep_bad.verdict == "FAIL"
+    assert rep_bad.counts["v_notch_hiccup"] >= 1
+    assert rep_bad.counts["lpc_click"] >= 1
+    assert rep_bad.counts["orphan_chirp"] >= 1
+
+    # Real subprocess CLI boundary verification (`vocal-critic glitch-scan`)
+    env_path = str(Path(__file__).resolve().parents[1] / "src")
+    res_ok = subprocess.run(
+        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_clean), "--score", str(p_score), "--no-fcpe"],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+        timeout=60,
+    )
+    assert res_ok.returncode == 0, res_ok.stderr
+    assert json.loads(res_ok.stdout)["verdict"] == "PASS"
+
+    res_bad = subprocess.run(
+        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_glitch), "--score", str(p_score), "--no-fcpe"],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+        timeout=60,
+    )
+    assert res_bad.returncode == 1
+    assert json.loads(res_bad.stdout)["verdict"] == "FAIL"
+
+    # Regression check: healthy human plosive burst (12ms @ -34 dB after stop silence) + 20ms VOT before vowel onset
+    # (e.g. '/b/' in 'hath brought' or '/g/' in 'grace') MUST NOT trigger a false mid-note V-notch hiccup!
+    plosive_vot_wav = clean_wav.copy()
+    rng_pv = np.random.default_rng(77)
+    b_a, b_b = int(0.755 * sr), int(0.768 * sr)
+    plosive_vot_wav[b_a:b_b] += (0.022 * rng_pv.standard_normal(b_b - b_a) * np.hanning(b_b - b_a)).astype(np.float32)
+    rep_vot = audit_vocal_glitches(plosive_vot_wav, sr, score=score, use_fcpe=False)
+    assert rep_vot.verdict == "PASS", f"Plosive burst + 20ms VOT triggered false hiccup: {rep_vot.to_dict()}"
+    assert rep_vot.counts["v_notch_hiccup"] == 0

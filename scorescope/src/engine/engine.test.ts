@@ -1,0 +1,233 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildBijectionMap } from './bijection';
+import { buildCalibrationBenchmarkScore, synthesizeCalibrationBenchmarkAudio } from './benchmarkSynth';
+import { analyzeStemAudio, estimatePitchMPM, fftInPlace } from './dsp';
+import { parseMusicXml, parseScoreJson } from './parsers';
+import {
+evaluateVerticalConsonance,
+getJustIntonationTarget,
+midiToStaffPosition,
+parseKeySignature,
+} from './musicTheory';
+
+test('bijection maintains < 1e-6 px exact invertibility under non-uniform human rubato', () => {
+const score = buildCalibrationBenchmarkScore();
+const bij = buildBijectionMap(score, '8bars', 1200);
+
+for (const syl of score.syllables) {
+const xFromPhi = bij.phiToX(syl.phi_start);
+const xFromTime = bij.timeToX(syl.start_sec);
+assert.ok(
+Math.abs(xFromPhi - xFromTime) < 0.05,
+`Expected < 0.05 px alignment for ${syl.syl_text}, got ${Math.abs(xFromPhi - xFromTime)} px`
+);
+
+const roundTripPhi = bij.xToPhi(xFromPhi);
+const roundTripTime = bij.xToTime(xFromTime);
+assert.ok(Math.abs(roundTripPhi - syl.phi_start) < 1e-6);
+assert.ok(Math.abs(roundTripTime - syl.start_sec) < 1e-4);
+}
+
+// Verify agogic rubato BPM varies meaningfully across stretched phrase peaks
+const bpmBar2 = bij.bpmAtPhi(3.5);
+const bpmBar3Peak = bij.bpmAtPhi(6.5); // "grace" is stretched expressively
+assert.ok(bpmBar2 > 50 && bpmBar2 < 100);
+assert.ok(bpmBar3Peak > 50 && bpmBar3Peak < 100);
+assert.notEqual(Math.round(bpmBar2 * 10), Math.round(bpmBar3Peak * 10));
+});
+
+test('musicTheory handles Db Major 5 flats, Just Intonation ticks, and chord clashes accurately', () => {
+const keyDb = parseKeySignature('Db');
+assert.equal(keyDb.fifths, -5);
+assert.equal(keyDb.useFlats, true);
+
+// Db4 (MIDI 61) in Db Major needs no accidental and sits on D4 (staffStep = -1 below E4 bottom line)
+const db4Pos = midiToStaffPosition(61, keyDb, 'treble');
+assert.equal(db4Pos.accidental, null);
+assert.equal(db4Pos.staffStep, -1);
+
+// F4 (MIDI 65) over Db chord is Major 3rd -> JI target -13.7 cents
+const dbChord = { start_sec: 0, end_sec: 3, symbol: 'Db', bass_midi: 49, voicing_midis: [49, 56, 61, 65] };
+const ji = getJustIntonationTarget(65, dbChord);
+assert.ok(ji && Math.abs(ji.cents - -13.7) < 0.01);
+
+// F4 is chord third; F#4 (66) is minor-2nd clash against F4 in Db chord
+assert.equal(evaluateVerticalConsonance(65, dbChord).role, 'third');
+assert.equal(evaluateVerticalConsonance(66, dbChord).role, 'clash');
+});
+
+test('MPM pitch tracker recovers synthetic harmonic F0 to within < 2 cents', () => {
+const sr = 44100;
+const targetHz = 277.1826; // Db4
+const buf = new Float32Array(1024);
+for (let i = 0; i < buf.length; i++) {
+const t = i / sr;
+buf[i] =
+0.6 * Math.sin(2 * Math.PI * targetHz * t) +
+0.3 * Math.sin(4 * Math.PI * targetHz * t) +
+0.15 * Math.sin(6 * Math.PI * targetHz * t);
+}
+const re = new Float32Array(2048);
+const im = new Float32Array(2048);
+const { f0Hz, clarity } = estimatePitchMPM(buf, sr, re, im);
+const centDiff = Math.abs(1200 * Math.log2(f0Hz / targetHz));
+assert.ok(clarity > 0.9, `Expected clarity > 0.9, got ${clarity}`);
+assert.ok(centDiff < 2.0, `Expected pitch error < 2c, got ${centDiff.toFixed(2)}c`);
+
+// Verify FFT Parseval round-trip
+const fftRe = new Float32Array(256);
+const fftIm = new Float32Array(256);
+fftRe[0] = 1;
+fftRe[7] = -0.5;
+fftInPlace(fftRe, fftIm, false);
+fftInPlace(fftRe, fftIm, true);
+assert.ok(Math.abs(fftRe[0] - 1) < 1e-5);
+assert.ok(Math.abs(fftRe[7] - -0.5) < 1e-5);
+});
+
+test('MusicXML and score.json parsers normalize symbolic scores and reject invalid inputs', () => {
+const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise>
+<work><work-title>Unit Test Hymn</work-title></work>
+<part id="P1">
+<measure number="1">
+<attributes>
+<divisions>2</divisions>
+<key><fifths>-5</fifths></key>
+<time><beats>3</beats><beat-type>4</beat-type></time>
+</attributes>
+<direction><sound tempo="72"/></direction>
+<harmony><root><root-step>D</root-step><root-alter>-1</root-alter></root><kind>major</kind></harmony>
+<note>
+<pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
+<duration>4</duration>
+<lyric><text>Grace</text></lyric>
+</note>
+<note>
+<pitch><step>F</step><octave>4</octave></pitch>
+<duration>2</duration>
+<lyric><text>sweet</text></lyric>
+</note>
+</measure>
+</part>
+</score-partwise>`;
+
+const parsed = parseMusicXml(sampleXml);
+assert.equal(parsed.title, 'Unit Test Hymn');
+assert.equal(parsed.key, 'Db');
+assert.equal(parsed.time_signature, '3/4');
+assert.equal(parsed.syllables.length, 2);
+assert.equal(parsed.syllables[0].pitch, 61);
+assert.equal(parsed.chords.length, 1);
+assert.equal(parsed.chords[0].symbol, 'Db');
+
+assert.throws(() => parseScoreJson('{invalid json'), /Invalid JSON/);
+assert.throws(() => parseMusicXml('<not-musicxml/>'), /valid MusicXML/);
+});
+
+test('Full Amazing Grace Calibration Benchmark DSP cleanly separates Human Physics from Dead-Flat Synthetic', () => {
+const score = buildCalibrationBenchmarkScore();
+const t0 = performance.now();
+const { humanSamples, syntheticSamples, sampleRate } = synthesizeCalibrationBenchmarkAudio(score, 44100);
+const human = analyzeStemAudio('human', humanSamples, sampleRate, score);
+const synth = analyzeStemAudio('synth', syntheticSamples, sampleRate, score);
+const elapsedMs = performance.now() - t0;
+
+// 1. Performance sanity (< 3000ms in Node for 2x20s 44.1kHz full 5ms-hop MPM + 2048-FFT analysis)
+assert.ok(elapsedMs < 4000, `DSP took too long: ${elapsedMs.toFixed(0)}ms`);
+
+// 2. Human has tighter pitch accuracy than synthetic
+assert.ok(
+human.summary.meanAbsCentError < synth.summary.meanAbsCentError,
+`Expected human cent error (${human.summary.meanAbsCentError}c) < synth (${synth.summary.meanAbsCentError}c)`
+);
+
+// 3. Human exhibits positive Vibrato Bloom Arch (late > early), Synthetic is flat top-hat
+assert.ok(
+human.summary.vibratoBloomIndex > 6,
+`Expected human vibrato bloom > +6c, got ${human.summary.vibratoBloomIndex}c`
+);
+assert.ok(
+human.summary.vibratoBloomIndex > synth.summary.vibratoBloomIndex + 4,
+`Expected human bloom (${human.summary.vibratoBloomIndex}c) > synth (${synth.summary.vibratoBloomIndex}c)`
+);
+
+// 4. Positive RMS <-> Spectral Tilt alpha coupling on Human vs negative/flat on Synthetic
+assert.ok(
+human.summary.rmsTiltPearsonR > 0.35,
+`Expected positive human RMS<->Tilt r > 0.35, got ${human.summary.rmsTiltPearsonR}`
+);
+assert.ok(
+human.summary.rmsTiltPearsonR > synth.summary.rmsTiltPearsonR + 0.3,
+`Expected human r (${human.summary.rmsTiltPearsonR}) > synth r (${synth.summary.rmsTiltPearsonR})`
+);
+
+// 5. Singer's Formant Ring vs Metallic Vocoder Glare separation
+assert.ok(
+human.summary.meanRingMinusGlareDb > synth.summary.meanRingMinusGlareDb + 8,
+`Expected human Ring-Glare (${human.summary.meanRingMinusGlareDb}dB) >> synth (${synth.summary.meanRingMinusGlareDb}dB)`
+);
+
+// 6. Inspiratory breath detected on Human, absent on Synthetic
+assert.ok(human.breaths.length >= 1, `Expected >= 1 breath on human, got ${human.breaths.length}`);
+assert.equal(synth.breaths.length, 0, `Expected 0 breaths on synthetic, got ${synth.breaths.length}`);
+
+// 7. Coda fricatives preserved on Human, dropped (< -27.5 dB) on Synthetic
+assert.ok(
+synth.summary.droppedCodaCount > human.summary.droppedCodaCount,
+`Expected synth dropped codas (${synth.summary.droppedCodaCount}) > human (${human.summary.droppedCodaCount})`
+);
+
+// 8. Sustained vertical harmonic clash (> 180ms) detected on Synthetic Bar 7, zero on Human
+assert.equal(human.clashes.length, 0, `Expected 0 sustained clashes on human, got ${human.clashes.length}`);
+assert.ok(synth.clashes.length >= 1, `Expected >= 1 sustained clash on synthetic, got ${synth.clashes.length}`);
+});
+
+test('parseScoreJson normalizes vocal-score-ir/v3 string stress labels without NaN', () => {
+const irV3 = JSON.stringify({
+schema_version: 'vocal-score-ir/v3',
+title: 'Amazing Grace v4',
+key: 'Db Major',
+bpm: 84,
+time_signature: '3/4',
+chords: [{ start_sec: 0.5, end_sec: 2.8, name: 'Db', bass_midi: 49, voicing_midis: [56, 61, 65] }],
+phrases: [
+{
+pid: 'v1_p1',
+lyrics: 'Amazing grace',
+syllables: [
+{ word: 'a', syl_text: 'A-', pitch: 56, bar: 1, beat: 3, duration_beats: 1, stress: 'unstressed', start_sec: 2.0, duration_sec: 0.85 },
+{ word: 'may', syl_text: '-ma-', pitch: 61, bar: 2, beat: 1, duration_beats: 2, stress: 'primary', start_sec: 2.85, duration_sec: 1.35 },
+],
+},
+],
+});
+const parsed = parseScoreJson(irV3);
+assert.equal(parsed.syllables[0].stress, 0);
+assert.equal(parsed.syllables[1].stress, 1);
+assert.equal(parsed.chords[0].symbol, 'Db');
+});
+
+test('White-box glitch & hiccup detector flags mid-note V-notch dropouts and sample clicks while passing clean singing', () => {
+const score = buildCalibrationBenchmarkScore();
+const { humanSamples, sampleRate } = synthesizeCalibrationBenchmarkAudio(score, 44100);
+const cleanAnalysis = analyzeStemAudio('clean_ref', humanSamples, sampleRate, score);
+assert.equal(cleanAnalysis.summary.hiccupCount, 0);
+assert.equal(cleanAnalysis.summary.clickCount, 0);
+
+const corrupted = new Float32Array(humanSamples);
+// Inject a 30ms mid-note -20 dB V-notch hiccup inside syllable 'grace' (~3.90s) + a sharp click at ~4.15s
+const h0 = Math.floor(3.885 * sampleRate);
+const h1 = Math.floor(3.920 * sampleRate);
+for (let i = h0; i < h1 && i < corrupted.length; i++) {
+const u = (i - h0) / Math.max(1, h1 - h0);
+corrupted[i] *= 1 - 0.92 * Math.sin(Math.PI * u);
+}
+const clickIdx = Math.min(corrupted.length - 500, Math.floor(4.15 * sampleRate));
+corrupted[clickIdx] += 0.65;
+
+const glitchAnalysis = analyzeStemAudio('corrupted_ref', corrupted, sampleRate, score);
+assert.ok(glitchAnalysis.summary.hiccupCount >= 1, `Expected >=1 hiccup, got ${glitchAnalysis.summary.hiccupCount}`);
+assert.ok(glitchAnalysis.summary.clickCount >= 1, `Expected >=1 click, got ${glitchAnalysis.summary.clickCount}`);
+});

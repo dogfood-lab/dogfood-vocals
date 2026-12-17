@@ -1,0 +1,8 @@
+{
+"name": "ScoreScope",
+"description": "Metrologically exact multi-lens sheet-music and vocal physics scientific instrument for inspecting human and singing voice synthesis recordings against symbolic scores.",
+"requestFramePermissions": [],
+"majorCapabilities": [
+"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+]
+}

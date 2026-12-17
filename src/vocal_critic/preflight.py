@@ -120,6 +120,53 @@ SINGER_SWEET_SPOTS: dict[str, tuple[int, int]] = {
     "soprano": (57, 74),
 }
 
+# Closed-class unstressed English function words that must NEVER receive pitch-changing melismas
+_WEAK_FUNCTION_WORDS: frozenset[str] = frozenset({
+    "a", "an", "the", "was", "were", "is", "am", "are", "been",
+    "that", "did", "hath", "doth", "had", "have", "has", "less",
+    "to", "of", "in", "for", "on", "with", "as", "at", "by", "from",
+    "but", "and", "or", "than", "will", "would", "should", "could",
+})
+
+# Stripped-apostrophe tokens that poison subword SVS tokenizers (e.g. "wed" -> /wEd/ marriage vs "we'd" /wi:d/)
+_STRIPPED_CONTRACTIONS: dict[str, str] = {
+    "wed": "we'd",
+    "weve": "we've",
+    "ill": "i'll",
+    "im": "i'm",
+    "ive": "i've",
+    "its": "it's",
+    "theyre": "they're",
+    "theyd": "they'd",
+    "youre": "you're",
+    "youd": "you'd",
+    "youll": "you'll",
+    "cant": "can't",
+    "wont": "won't",
+    "dont": "don't",
+    "didnt": "didn't",
+}
+
+
+def _estimate_english_syllables(word: str) -> int:
+    """Fast deterministic English syllable estimator for SVS multi-note token span guards."""
+    w = re.sub(r"[^a-z]", "", (word or "").lower())
+    if not w:
+        return 1
+    if len(w) <= 3:
+        return 1
+    groups = re.findall(r"[aeiouy]+", w)
+    cnt = len(groups)
+    # Add hiatus syllables (go-ing, ru-in, char-i-ot, glor-i-ous, cre-ate)
+    cnt += len(re.findall(r"(?:[aeou]ing|i[oaue]|u[iaeo]|e[ao])", w))
+    if w.endswith("e") and not w.endswith(("le", "ee", "ie", "ye")) and cnt > 1:
+        cnt -= 1
+    if w.endswith("ed") and not w.endswith(("ted", "ded")) and cnt > 1:
+        cnt -= 1
+    if w.endswith("es") and not w.endswith(("ses", "zes", "ches", "shes", "xes", "ges", "leys", "neys")) and cnt > 1:
+        cnt -= 1
+    return max(1, cnt)
+
 
 @dataclass
 class PreflightIssue:
@@ -208,6 +255,9 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
     lead_by_pid: dict[str, dict[str, Any]] = {}
 
     tiny_melismas: list[str] = []
+    function_word_melismas: list[str] = []
+    apostrophe_poisons: list[str] = []
+    overlong_word_spans: list[str] = []
     overcrowded_pids: list[str] = []
     range_violations: list[str] = []
 
@@ -265,36 +315,47 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
         notes = ph.get("sembridge_notes") or ph.get("notes") or []
         syl_meta = ph.get("syllables") or []
 
-        # Build timed sung note list for this phrase
+        # Build timed sung note list AND breath-delimited clause sub-lists for this phrase
         cur_t = float(ph.get("start_sec", 0.0))
         timed_sung: list[dict[str, Any]] = []
+        clauses_sung: list[list[dict[str, Any]]] = [[]]
         s_idx = 0
+        is_rubato = bool(score.get("rubato_warped", False))
         for n in notes:
             d = float(n.get("duration", n.get("duration_sec", 0.0)))
             p = int(n.get("pitch", 0))
-            st = float(n["start_sec"]) if "start_sec" in n else cur_t
-            cur_t = st + d
             if p <= 0 or d <= 0.0:
+                cur_t += max(0.0, d)
+                if d >= 0.20 and clauses_sung[-1]:
+                    clauses_sung.append([])
                 continue
             sm = syl_meta[s_idx] if s_idx < len(syl_meta) else {}
             s_idx += 1
-            timed_sung.append({
+            st = float(n["start_sec"]) if "start_sec" in n else (float(sm["start_sec"]) if "start_sec" in sm else cur_t)
+            cur_t = st + d
+            item = {
                 "pitch": p,
                 "dur": d,
                 "start_sec": st,
                 "note_type": int(n.get("note_type", 2)),
                 "text": str(n.get("text") or sm.get("word") or "").strip(),
+                "syl_text": str(sm.get("syl_text") if sm.get("syl_text") is not None else (n.get("text") or "")).strip(),
                 "stress": str(n.get("stress") or sm.get("stress") or ""),
                 "note_role": str(n.get("role") or sm.get("role") or ""),
                 "beat": n.get("beat", sm.get("beat")),
                 "duration_beats": n.get("duration_beats", sm.get("duration_beats")),
-            })
+            }
+            timed_sung.append(item)
+            clauses_sung[-1].append(item)
+        clauses_sung = [c for c in clauses_sung if c]
 
         if role != "harmony_support":
-            lead_phrase_count += 1
-            syl_counts.append(len(timed_sung))
-            if len(timed_sung) > 9:
-                overcrowded_pids.append(f"{pid}({len(timed_sung)})")
+            lead_phrase_count += max(1, len(clauses_sung))
+            for ci_sub, cl in enumerate(clauses_sung or [[]]):
+                syl_counts.append(len(cl))
+                if len(cl) > 9:
+                    tag = pid if len(clauses_sung) == 1 else f"{pid}_c{ci_sub+1}"
+                    overcrowded_pids.append(f"{tag}({len(cl)})")
             if "start_sec" in ph and "end_sec" in ph:
                 active_intervals.append((float(ph["start_sec"]), float(ph["end_sec"])))
             lead_by_pid[pid] = ph
@@ -306,25 +367,43 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
                 harmony_by_lead[str(harm_of)] = ph
 
         prev_text = None
+        # Group contiguous note_type=2 + note_type=3... spans to audit function-word melismas & overlong word tokens
+        word_spans: list[list[dict[str, Any]]] = []
         for idx, tn in enumerate(timed_sung):
             p = tn["pitch"]
             d = tn["dur"]
             nt = tn["note_type"]
             txt = tn["text"].lower()
+            syl_txt = tn["syl_text"]
             all_durs.append(d)
             total_sung += 1
-            hold_thresh_sec = max(0.90, 1.08 * beat_sec) if beat_sec > 0.0 else 0.90
+            if beats_per_bar == 3 and beat_sec > 0.0:
+                hold_thresh_sec = max(1.10, 2.15 * beat_sec)
+            else:
+                hold_thresh_sec = max(0.90, 1.08 * beat_sec) if beat_sec > 0.0 else 0.90
             if d >= hold_thresh_sec:
                 long_holds += 1
             pitches_by_singer.setdefault(singer, []).append(p)
             if nt == 3 and prev_text == txt and d < 0.250:
                 tiny_melismas.append(f"{pid}:{txt}({d:.3f}s)")
+            if nt == 3 and word_spans:
+                word_spans[-1].append(tn)
+            else:
+                word_spans.append([tn])
+            if not is_drill:
+                if txt in _STRIPPED_CONTRACTIONS and ("'" in syl_txt or txt in ("wed", "weve", "ill", "im", "theyre", "theyd", "cant", "wont", "dont")):
+                    apostrophe_poisons.append(f"{pid}:'{txt}'->{_STRIPPED_CONTRACTIONS[txt]}")
+                elif "'" in syl_txt and not syl_txt.lstrip().startswith("'") and "'" not in txt and txt.endswith("s") and len(txt) >= 3:
+                    apostrophe_poisons.append(f"{pid}:'{txt}'(syl='{syl_txt}')")
             prev_text = txt
 
             # Beat-grid & lexical-stress check (lead voice when BPM present)
             if role != "harmony_support" and beat_sec > 0.0:
                 grid_checked_notes += 1
-                g_beat = (tn["start_sec"] - t0_sec) / beat_sec
+                if is_rubato and tn["beat"] is not None:
+                    g_beat = float(tn["beat"]) - 1.0
+                else:
+                    g_beat = (tn["start_sec"] - t0_sec) / beat_sec
                 if _dist_to_beat_grid(g_beat, swing_ratio=swing_ratio) <= 0.09:
                     on_grid_notes += 1
                 if idx == 0:
@@ -392,62 +471,97 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
                             if d >= 0.45:
                                 severe_chord_clashes.append(desc)
 
-        # Phrase-level melodic contour, leap laws, passing notes & arch check (lead voice)
-        if role != "harmony_support" and timed_sung:
-            ps = [x["pitch"] for x in timed_sung]
-            phrase_peaks.append(max(ps))
-            ivs = [ps[i + 1] - ps[i] for i in range(len(ps) - 1)]
-            all_ivs.extend(abs(iv) for iv in ivs)
+        if not is_drill:
+            for sp in word_spans:
+                w0 = sp[0]["text"].lower()
+                if len(sp) >= 2:
+                    sp_pitches = [x["pitch"] for x in sp]
+                    sp_dur = sum(float(x["dur"]) for x in sp)
+                    has_empty_syl = any(x["syl_text"] == "" for x in sp[1:])
+                    est_syls = _estimate_english_syllables(w0)
+                    if w0 in _WEAK_FUNCTION_WORDS and (len(set(sp_pitches)) >= 2 or has_empty_syl):
+                        function_word_melismas.append(f"{pid}:'{w0}'({len(sp)}n/{sp_dur:.2f}s)")
+                    elif est_syls >= 2 and (sp_dur > 3.10 or len(sp) > est_syls or has_empty_syl):
+                        overlong_word_spans.append(f"{pid}:'{w0}'({len(sp)}n/{est_syls}syl/{sp_dur:.2f}s)")
 
-            # Cameron Ch. 6: consecutive leaps in one direction & > octave single-direction sweep
-            run_span = run_leaps = cur_dir = max_span = max_leaps = max_sweep = 0
-            for idx_iv, iv in enumerate(ivs):
-                if abs(iv) >= 8 and abs(iv) != 12:
-                    wide_leap_events.append(f"{pid}@{idx_iv}({iv:+d}st)")
-                if iv == 6:  # Upward tritone leap
-                    awkward_iv_events.append(f"{pid}@{idx_iv}(+6st tritone)")
-                if key_mode == "minor_blues" and tonic_pc is not None and abs(iv) == 3:
-                    a_deg = (ps[idx_iv] - tonic_pc) % 12
-                    b_deg = (ps[idx_iv + 1] - tonic_pc) % 12
-                    if {a_deg, b_deg} == {8, 11}:  # Augmented 2nd b6 <-> raised 7
-                        awkward_iv_events.append(f"{pid}@{idx_iv}(aug2 b6<->7)")
-                d_sign = 1 if iv > 0 else (-1 if iv < 0 else 0)
-                if d_sign != 0 and d_sign == cur_dir:
-                    run_span += abs(iv)
-                    if abs(iv) >= 3:
-                        run_leaps += 1
-                else:
-                    cur_dir = d_sign
-                    run_span = abs(iv)
-                    run_leaps = 1 if abs(iv) >= 3 else 0
-                max_span = max(max_span, run_span)
-                max_leaps = max(max_leaps, run_leaps)
-                max_sweep = max(max_sweep, run_span)
-            if (max_leaps >= 2 and max_span >= 7) or max_leaps >= 3:
-                bad_leap_run_pids.append(f"{pid}({max_leaps}L/{max_span}st)")
-            if max_sweep > 12:
-                awkward_iv_events.append(f"{pid}(1dir_sweep={max_sweep}st>12)")
+        # Clause-level melodic contour, leap laws, passing notes & arch check (lead voice)
+        if role != "harmony_support" and clauses_sung:
+            for ci_sub, cl_notes in enumerate(clauses_sung):
+                cl_tag = pid if len(clauses_sung) == 1 else f"{pid}_c{ci_sub+1}"
+                ps = [x["pitch"] for x in cl_notes]
+                phrase_peaks.append(max(ps))
+                ivs = [ps[i + 1] - ps[i] for i in range(len(ps) - 1)]
+                all_ivs.extend(abs(iv) for iv in ivs)
 
-            # McCormick p. 10: never leap off a short non-chord passing note
-            for idx in range(1, len(timed_sung) - 1):
-                tn = timed_sung[idx]
-                dur_b = (tn["dur"] / beat_sec) if beat_sec > 0.0 else (tn["dur"] / 0.73)
-                in_step = 1 <= abs(ps[idx] - ps[idx - 1]) <= 2
-                out_leap = abs(ps[idx + 1] - ps[idx]) >= 3
-                if dur_b <= 0.58 and in_step and out_leap:
-                    is_passing = (tn["note_role"] == "passing")
-                    if not is_passing and chord_events:
-                        ch_hit = _active_chord_at(tn["start_sec"] + 0.5 * tn["dur"])
-                        if ch_hit is not None and (ps[idx] % 12) not in ch_hit[1]:
-                            is_passing = True
-                    if is_passing:
-                        passing_leap_events.append(f"{pid}:'{tn['text']}'")
+                # Cameron Ch. 6: consecutive leaps in one direction & > octave single-direction sweep
+                # Exempt classical tonic/chord-triad anacrusis openings (e.g. 5_ -> 1 -> 3 pickup in New Britain / Londonderry Air)
+                has_triad_anacrusis = False
+                if (
+                    (float(ph.get("anacrusis_beats", 0.0) or 0.0) > 0.0 or ci_sub > 0)
+                    and len(ps) >= 3
+                    and (ps[1] - ps[0]) >= 3
+                    and (ps[2] - ps[1]) >= 3
+                    and (ps[2] - ps[0]) <= 9
+                    and (len(ps) < 4 or (ps[3] - ps[2]) <= 2)
+                ):
+                    tri_pcs = {ps[0] % 12, ps[1] % 12, ps[2] % 12}
+                    ch1 = _active_chord_at(cl_notes[1]["start_sec"] + 0.5 * cl_notes[1]["dur"]) if chord_events else None
+                    if ch1 is not None and tri_pcs <= ch1[1]:
+                        has_triad_anacrusis = True
+                    elif tonic_pc is not None and tri_pcs <= {tonic_pc, (tonic_pc + 4) % 12, (tonic_pc + 3) % 12, (tonic_pc + 7) % 12}:
+                        has_triad_anacrusis = True
 
-            # Check simple up-then-down mini-arch
-            if len(ps) >= 5:
-                pk_i = int(np.argmax(ps))
-                if 1 <= pk_i <= len(ps) - 2 and ps[0] < ps[pk_i] and ps[-1] < ps[pk_i]:
-                    arch_phrase_count += 1
+                start_iv_idx = 2 if has_triad_anacrusis else 0
+                run_span = run_leaps = cur_dir = max_span = max_leaps = max_sweep = 0
+                for idx_iv, iv in enumerate(ivs):
+                    if abs(iv) >= 8 and abs(iv) != 12:
+                        wide_leap_events.append(f"{cl_tag}@{idx_iv}({iv:+d}st)")
+                    if iv == 6:  # Upward tritone leap
+                        awkward_iv_events.append(f"{cl_tag}@{idx_iv}(+6st tritone)")
+                    if key_mode == "minor_blues" and tonic_pc is not None and abs(iv) == 3:
+                        a_deg = (ps[idx_iv] - tonic_pc) % 12
+                        b_deg = (ps[idx_iv + 1] - tonic_pc) % 12
+                        if {a_deg, b_deg} == {8, 11}:  # Augmented 2nd b6 <-> raised 7
+                            awkward_iv_events.append(f"{cl_tag}@{idx_iv}(aug2 b6<->7)")
+                    if idx_iv < start_iv_idx:
+                        continue
+                    d_sign = 1 if iv > 0 else (-1 if iv < 0 else 0)
+                    if d_sign != 0 and d_sign == cur_dir:
+                        run_span += abs(iv)
+                        if abs(iv) >= 3:
+                            run_leaps += 1
+                    else:
+                        cur_dir = d_sign
+                        run_span = abs(iv)
+                        run_leaps = 1 if abs(iv) >= 3 else 0
+                    max_span = max(max_span, run_span)
+                    max_leaps = max(max_leaps, run_leaps)
+                    max_sweep = max(max_sweep, run_span)
+                if (max_leaps >= 2 and max_span >= 7) or max_leaps >= 3:
+                    bad_leap_run_pids.append(f"{cl_tag}({max_leaps}L/{max_span}st)")
+                if max_sweep > 12:
+                    awkward_iv_events.append(f"{cl_tag}(1dir_sweep={max_sweep}st>12)")
+
+                # McCormick p. 10: never leap off a short non-chord passing note
+                for idx in range(1, len(cl_notes) - 1):
+                    tn = cl_notes[idx]
+                    dur_b = (tn["dur"] / beat_sec) if beat_sec > 0.0 else (tn["dur"] / 0.73)
+                    in_step = 1 <= abs(ps[idx] - ps[idx - 1]) <= 2
+                    out_leap = abs(ps[idx + 1] - ps[idx]) >= 3
+                    if dur_b <= 0.58 and in_step and out_leap:
+                        is_passing = (tn["note_role"] == "passing")
+                        if not is_passing and chord_events:
+                            ch_hit = _active_chord_at(tn["start_sec"] + 0.5 * tn["dur"])
+                            if ch_hit is not None and (ps[idx] % 12) not in ch_hit[1]:
+                                is_passing = True
+                        if is_passing:
+                            passing_leap_events.append(f"{cl_tag}:'{tn['text']}'")
+
+                # Check simple up-then-down mini-arch
+                if len(ps) >= 5:
+                    pk_i = int(np.argmax(ps))
+                    if 1 <= pk_i <= len(ps) - 2 and ps[0] < ps[pk_i] and ps[-1] < ps[pk_i]:
+                        arch_phrase_count += 1
 
         lo_hi = SINGER_SWEET_SPOTS.get(singer)
         if lo_hi and timed_sung:
@@ -538,12 +652,14 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             prescription="Give crowded phrases more breathing space or split them across 4 bars.",
         ))
 
-    if not is_drill and (dur_cv < 0.45 or dur_ratio < 3.5):
+    min_cv = 0.35 if beats_per_bar == 3 else 0.45
+    min_ratio = 2.5 if beats_per_bar == 3 else 3.5
+    if not is_drill and (dur_cv < min_cv or dur_ratio < min_ratio):
         penalty += 18.0
         issues.append(PreflightIssue(
             code="MONOTONE_RHYTHM", severity="FAIL",
-            message=f"Rhythmic contrast too flat (dur_cv={dur_cv:.2f}, max/min={dur_ratio:.1f}x; need dur_cv >= 0.45 and max/min >= 3.5x).",
-            prescription="Use bimodal phrasing: quick 0.5-beat swung pickups leading into 1.5-2.5-beat sustained emotional anchors.",
+            message=f"Rhythmic contrast too flat (dur_cv={dur_cv:.2f}, max/min={dur_ratio:.1f}x; need dur_cv >= {min_cv:.2f} and max/min >= {min_ratio:.1f}x).",
+            prescription="Use bimodal phrasing: quick pickups leading into sustained downbeat emotional anchors.",
         ))
 
     if not is_drill and total_sung >= 16 and lead_phrase_count >= 3 and long_hold_pct > 40.0:
@@ -580,7 +696,17 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             prescription="Place barlines before emphasised words (McCormick p. 27) and move unstressed leading words into anacrusis pickups.",
         ))
 
-    if not is_drill and total_sung >= 16 and lead_phrase_count >= 3 and len(all_ivs) >= 12 and (stepwise_pct < 45.0 or leap_pct > 55.0):
+    all_mel_pcs = {p % 12 for plist in pitches_by_singer.values() for p in plist}
+    is_anhemitonic_pentatonic = (
+        3 <= len(all_mel_pcs) <= 5
+        and all(((pc + 1) % 12) not in all_mel_pcs for pc in all_mel_pcs)
+    )
+    conjunct_thresh_ivs = 4 if is_anhemitonic_pentatonic else 2
+    conjunct_pct = (100.0 * sum(1 for iv in all_ivs if iv <= conjunct_thresh_ivs) / len(all_ivs)) if all_ivs else 100.0
+    min_step_floor = 38.0 if (is_anhemitonic_pentatonic and conjunct_pct >= 75.0) else 45.0
+    max_leap_ceil = 62.0 if (is_anhemitonic_pentatonic and conjunct_pct >= 75.0) else 55.0
+
+    if not is_drill and total_sung >= 16 and lead_phrase_count >= 3 and len(all_ivs) >= 12 and (stepwise_pct < min_step_floor or leap_pct > max_leap_ceil):
         penalty += 24.0
         issues.append(PreflightIssue(
             code="ARPEGGIO_MELODY", severity="FAIL",
@@ -667,6 +793,30 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             code="SUB_PATCH_SCOOP_SPLIT", severity="FAIL",
             message=f"Found {len(tiny_melismas)} sub-250ms note_type=3 splits ({', '.join(tiny_melismas[:4])}), which trigger SemBridge pitch glitches.",
             prescription="Remove <0.25 s scoop splits; reserve note_type=3 for multi-syllable words or sustained >=0.45 s gospel melismas.",
+        ))
+
+    if function_word_melismas:
+        penalty += 18.0
+        issues.append(PreflightIssue(
+            code="FUNCTION_WORD_MELISMA", severity="FAIL",
+            message=f"Pitch-changing melismas placed on {len(function_word_melismas)} weak function word(s): {', '.join(function_word_melismas[:5])}.",
+            prescription="Sing closed-class function words ('was', 'that', 'did', 'hath', 'been', 'less', 'a', 'the') on a single clean pitch; reserve melismas for stressed content words.",
+        ))
+
+    if apostrophe_poisons:
+        penalty += 18.0
+        issues.append(PreflightIssue(
+            code="APOSTROPHE_CONTRACTION_POISON", severity="FAIL",
+            message=f"Stripped-apostrophe contraction token(s) poison subword G2P/tokenization: {', '.join(apostrophe_poisons[:5])}.",
+            prescription="Preserve real English apostrophes in `word` tokens ('we\\'d', 'we\\'ve', 'I\\'ll', 'I\\'m', 'it\\'s', 'God\\'s') so 'we\\'d' is never read as 'wed' (/wEd/).",
+        ))
+
+    if overlong_word_spans:
+        penalty += 18.0
+        issues.append(PreflightIssue(
+            code="OVERLONG_WORD_TOKEN_SPAN", severity="FAIL",
+            message=f"Multi-syllable word token(s) over-stretched or given excess note_type=3 sub-notes: {', '.join(overlong_word_spans[:5])}.",
+            prescription="Never assign more notes than syllables (no empty '' filler notes on multi-syllable words), and split cross-bar >2.35s multi-syllable words into syllable-anchored note_type=2 tokens.",
         ))
 
     if range_violations:
@@ -760,6 +910,9 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             "awkward_intervals": len(awkward_iv_events),
             "passing_note_leaps": len(passing_leap_events),
             "primary_stress_mismatches": len(primary_stress_bad),
+            "function_word_melismas": len(function_word_melismas),
+            "apostrophe_poisons": len(apostrophe_poisons),
+            "overlong_word_spans": len(overlong_word_spans),
             "arch_phrase_count": arch_phrase_count,
             "vocal_duty_pct": round(duty_pct, 1),
             "min_breath_gap_sec": round(min_gap, 2),

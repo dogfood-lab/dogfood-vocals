@@ -75,9 +75,12 @@ class NoteDiffRecord:
     timing_err_ms: float | None
     scoop_ms: float | None
     overlap_count: int
-    status: str  # "OK" | "WARN_PITCH" | "WRONG_PITCH" | "SPLIT" | "MISSED" | "SOUR"
+    status: str  # "OK" | "WARN_PITCH" | "WRONG_PITCH" | "SPLIT" | "MISSED" | "SOUR" | "BLEED" | "CHOPPED"
     label: str   # Compact engraving tag under Staff 2 notehead (e.g. "+4c", "-38c", "WRG+2", "SPLx3")
     color: str   # "#16a34a" green | "#d97706" amber | "#dc2626" red
+    in_tune_sustain_ratio: float = 1.0
+    realized_dur_sec: float = 0.0
+    barline_bleed: bool = False
 
 
 @dataclass
@@ -500,6 +503,7 @@ def _extract_intended_notes(score: dict[str, Any], singer_filter: str | None = N
                 "pitch": p,
                 "interval_in_st": iv,
                 "note_type": int(n.get("note_type", 2)),
+                "stress": str(n.get("stress", "primary" if abs(beat_in_bar - 1.0) < 0.1 else "unstressed")),
             })
     out.sort(key=lambda x: x["start_sec"])
     return out
@@ -540,18 +544,67 @@ def align_and_score_diff(
     n_missed = 0
     n_split = 0
     n_sour_gt50 = 0
+    n_barline_bleed = 0
+    n_chopped_long = 0
+    n_long_targets = 0
+    long_realized_durs: list[float] = []
+    short_pickup_realized_durs: list[float] = []
 
-    for item in intended:
+    for idx_i, item in enumerate(intended):
         st, en, tgt = item["start_sec"], item["end_sec"], item["pitch"]
-        # Find transcribed notes overlapping [st - 0.08, en + 0.08]
+        dur_t = max(0.05, en - st)
+        # Measure fraction of [st, en] actually voiced within ±48 cents of target_midi
+        i0_f = max(0, int(round(st * 100.0)))
+        i1_f = min(len(f0_10ms), int(round(en * 100.0)))
+        seg_f = f0_10ms[i0_f:i1_f] if i1_f > i0_f else np.zeros(0, dtype=np.float64)
+        if len(seg_f) > 0:
+            v_f = seg_f[seg_f > 65.0]
+            if len(v_f) > 0:
+                m_f = 69.0 + 12.0 * np.log2(v_f / 440.0)
+                in_tune_frames = int(np.sum(np.abs(m_f - float(tgt)) <= 0.48))
+            else:
+                in_tune_frames = 0
+            sustain_ratio = round(float(in_tune_frames) / float(len(seg_f)), 3)
+            realized_in_slot = round(in_tune_frames * 0.010, 4)
+        else:
+            sustain_ratio = 0.0
+            realized_in_slot = 0.0
+
+        # Find transcribed notes overlapping [st, en]
         overlaps = [
             tn for tn in active_est
-            if (min(en, tn.end_sec) - max(st, tn.start_sec)) >= min(0.05, 0.25 * (en - st))
+            if (min(en, tn.end_sec) - max(st, tn.start_sec)) >= min(0.05, 0.25 * dur_t)
         ]
         # Primary overlapping note = maximum overlap duration
         best: TranscribedNote | None = None
         if overlaps:
             best = max(overlaps, key=lambda tn: min(en, tn.end_sec) - max(st, tn.start_sec))
+
+        # Detect weak pickup bleeding unbroken across a barline into a strong downbeat
+        next_item = intended[idx_i + 1] if (idx_i + 1) < len(intended) else None
+        bleeds_barline = False
+        if (
+            best is not None
+            and next_item is not None
+            and item["phrase_id"] == next_item["phrase_id"]
+            and item["duration_beats"] <= 1.05
+            and next_item["duration_beats"] >= 1.75
+            and next_item["bar"] > item["bar"]
+            and best.start_sec <= st + 0.25 * dur_t
+            and best.end_sec >= next_item["start_sec"] + 0.30 * max(0.1, next_item["duration_sec"])
+        ):
+            bleeds_barline = True
+            n_barline_bleed += 1
+
+        if item["duration_beats"] >= 1.85 and dur_t >= 1.15:
+            n_long_targets += 1
+            long_realized_durs.append(realized_in_slot)
+            if sustain_ratio < 0.46:
+                n_chopped_long += 1
+        elif item["duration_beats"] <= 1.05 and item.get("stress") == "unstressed":
+            short_pickup_realized_durs.append(
+                (best.end_sec - best.start_sec) if (best is not None and bleeds_barline) else realized_in_slot
+            )
 
         med_f0, err_c, scoop_ms = _extract_f0_stats(f0_10ms, st, en, target_midi=tgt)
         if err_c is not None:
@@ -571,6 +624,7 @@ def align_and_score_diff(
                 err_cents=round(err_c, 1) if err_c is not None else None,
                 timing_err_ms=None, scoop_ms=round(scoop_ms, 1) if scoop_ms is not None else None,
                 overlap_count=0, status="MISSED", label="MISS", color="#dc2626",
+                in_tune_sustain_ratio=sustain_ratio, realized_dur_sec=realized_in_slot, barline_bleed=False,
             ))
             continue
 
@@ -587,15 +641,18 @@ def align_and_score_diff(
             color = "#dc2626"
         elif distinct_overlaps >= 3:
             n_split += 1
-            n_pitch_match += 1
             status = "SPLIT"
             label = f"SPLx{distinct_overlaps}"
             color = "#dc2626"
         elif err_c is not None and abs(err_c) > 50.0:
-            n_pitch_match += 1 if st_diff == 0 else 0
             status = "SOUR"
             label = f"{err_c:+.0f}c"
             color = "#dc2626"
+        elif bleeds_barline:
+            status = "BLEED"
+            label = "BLD"
+            color = "#d97706"
+            n_pitch_match += 1
         elif err_c is not None and abs(err_c) > 25.0:
             n_pitch_match += 1
             status = "WARN_PITCH"
@@ -616,6 +673,9 @@ def align_and_score_diff(
             timing_err_ms=round(timing_ms, 1),
             scoop_ms=round(scoop_ms, 1) if scoop_ms is not None else None,
             overlap_count=distinct_overlaps, status=status, label=label, color=color,
+            in_tune_sustain_ratio=sustain_ratio,
+            realized_dur_sec=round(best.end_sec - best.start_sec, 4),
+            barline_bleed=bleeds_barline,
         ))
 
     n_int = max(1, len(intended))
@@ -641,22 +701,47 @@ def align_and_score_diff(
     mean_abs_t = round(float(np.mean(abs_timing_list)), 1) if abs_timing_list else 0.0
     med_scoop = round(float(np.median(scoop_list)), 1) if scoop_list else 0.0
     sour_pct = round(100.0 * n_sour_gt50 / n_int, 1)
+    red_note_count = sum(1 for d in diffs if d.status in ("WRONG_PITCH", "SPLIT", "SOUR", "MISSED"))
+    red_note_pct = round(100.0 * red_note_count / n_int, 1)
+    chopped_long_pct = round(100.0 * n_chopped_long / max(1, n_long_targets), 1) if n_long_targets > 0 else 0.0
+    sustain_contrast_ratio = (
+        round(float(np.mean(long_realized_durs)) / max(0.10, float(np.mean(short_pickup_realized_durs))), 2)
+        if (long_realized_durs and short_pickup_realized_durs)
+        else 2.0
+    )
     is_major = (key_mode == "major")
 
     flags: list[str] = []
     prescriptions: list[str] = []
-    if (is_major and wrong_pitch_pct > 18.0) or (not is_major and interval_match_pct < 76.0) or mirex_wide["f1"] < 0.25:
+    if (is_major and wrong_pitch_pct > 14.0) or (not is_major and interval_match_pct < 76.0) or mirex_wide["f1"] < 0.25:
         flags.append("SHEET_WRONG_NOTES")
         prescriptions.append(
             f"Transcribed dry vocal missed {wrong_pitch_pct:.1f}% of target pitches "
             f"(interval match={interval_match_pct:.1f}%, global bias={global_bias_c:+.1f}c); "
             "simplify large interval leaps and lock singer inside verified pitch sweet spot."
         )
-    if warble_split_ratio > 1.55 or n_split >= max(4, int(0.20 * n_int)):
+    if is_major and red_note_pct > 13.5:
+        flags.append("SHEET_RED_NOTE_EXCESS")
+        prescriptions.append(
+            f"{red_note_pct:.1f}% of Major-key syllables suffered red pitch/split/sour/missed errors (>13.5% ceiling); "
+            "enforce per-phrase seed gating on split-free in-tune sustain."
+        )
+    if (
+        n_barline_bleed >= max(2, int(round(0.06 * n_int)))
+        or (n_long_targets >= 3 and chopped_long_pct > 28.0)
+        or (n_long_targets >= 3 and short_pickup_realized_durs and sustain_contrast_ratio < 1.35)
+    ):
+        flags.append("SHEET_SUSTAIN_INVERSION")
+        prescriptions.append(
+            f"Wrong notes emphasized/sustained: {n_barline_bleed} weak pickup(s) bled across barlines into downbeats, "
+            f"{chopped_long_pct:.1f}% of long sustains chopped early, sustain contrast={sustain_contrast_ratio:.2f}x (<1.35x). "
+            "Shorten weak Beat-3 pickups with a crisp <SP> re-onset before repeated-pitch barlines and hold cadence notes."
+        )
+    if warble_split_ratio > 1.50 or n_split >= max(3, int(0.12 * n_int)):
         flags.append("SHEET_WARBLE_SPLITS")
         prescriptions.append(
             f"Dry vocal fractured into {len(active_est)} transcribed notes for {n_int} intended syllables "
-            f"(split ratio={warble_split_ratio:.2f}x); reduce leaps and slow-motion drawls."
+            f"(split ratio={warble_split_ratio:.2f}x, {n_split} split syllables); reduce leaps and slow-motion drawls."
         )
     if mean_abs_t > 240.0:
         flags.append("SHEET_RHYTHMIC_DRIFT")
@@ -671,6 +756,8 @@ def align_and_score_diff(
 
     verdict = "FAIL" if (
         ("SHEET_WRONG_NOTES" in flags and (is_major or interval_match_pct < 74.0))
+        or ("SHEET_RED_NOTE_EXCESS" in flags)
+        or ("SHEET_SUSTAIN_INVERSION" in flags)
         or ("SHEET_WARBLE_SPLITS" in flags and warble_split_ratio > 1.70)
         or len(flags) >= 2
     ) else ("WARN" if flags else "PASS")
@@ -694,6 +781,10 @@ def align_and_score_diff(
             "global_bias_cents": global_bias_c,
             "wrong_pitch_pct": wrong_pitch_pct,
             "missed_pct": missed_pct,
+            "red_note_pct": red_note_pct,
+            "barline_bleed_count": n_barline_bleed,
+            "chopped_long_sustain_pct": chopped_long_pct,
+            "sustain_contrast_ratio": sustain_contrast_ratio,
             "warble_split_ratio": warble_split_ratio,
             "split_syllable_count": n_split,
             "median_abs_cents": med_abs_c,
@@ -1212,8 +1303,9 @@ def run_sheet_diff_audit(
         m = report.metrics
         sub = (
             f"Verdict: {report.verdict} | ivMatch={m['interval_match_pct']}% | "
-            f"pitchMatch={m['pitch_match_pct']}% | med|c|={m['median_abs_cents']}c | "
-            f"bias={m['global_bias_cents']:+.1f}c | split={m['warble_split_ratio']:.2f}x | scoop={m['median_scoop_ms']:.0f}ms"
+            f"pitchMatch={m['pitch_match_pct']}% | red={m['red_note_pct']}% | "
+            f"bleed={m['barline_bleed_count']} | sustain={m['sustain_contrast_ratio']:.2f}x | "
+            f"med|c|={m['median_abs_cents']}c | split={m['warble_split_ratio']:.2f}x"
         )
         eng = engrave_musicxml(
             mxml, out_dir, stem=stem, title=report.title, subtitle=sub, render_png=render_png,

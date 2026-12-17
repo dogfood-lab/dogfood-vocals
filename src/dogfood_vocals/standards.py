@@ -50,71 +50,69 @@ def _n(
 
 # ---------------------------------------------------------------------------
 # S01: Amazing Grace (John Newton 1779 / 'New Britain' 1835 — Worldwide PD)
-#   3/4 Major pentatonic, 66 BPM | Full 4 verses (~2:45) + 2-bar piano interlude
-#   Solomon: G Major (D3=50..D4=62) | Celeste: Bb Major (F3=53..F4=65)
+#   3/4 Major Hymn, 82 BPM (flowing slow-1 hymn pulse) | Full 4 Complete Verses (~2:15)
+#   Paired 8-bar half-verse phrasing with natural mid-verse <SP> breath & syllable-anchored
+#   cross-bar tokens (prevents >2.35s single-token SVS alignment collapse & cold-start chest drops).
+#   Solomon: A Major (E3=52..E4=64) | Celeste: Db Major (Ab3=56..Ab4=68)
 # ---------------------------------------------------------------------------
 def build_s01_amazing_grace(singer: str = "solomon", *, full: bool = True) -> VocalScoreIR:
     is_alto = singer.lower().strip() in ("celeste", "alto", "mezzo", "soprano")
     if is_alto:
-        t = 58  # Bb3
-        key_name = "Bb Major"
+        t = 61  # Db4 tonic (range Ab3=56 .. Ab4=68 — centered in warm mezzo/alto singing core)
+        key_name = "Db Major"
         c_i, c_iv, c_v_tri, c_v7, c_vi = (
-            ("Bb", 46, [53, 58, 62]), ("Eb", 39, [51, 55, 58]),
-            ("F",  41, [53, 57, 60]), ("F7", 41, [51, 53, 57]), ("Gm", 43, [50, 55, 58]),
+            ("Db",  49, [56, 61, 65]), ("Gb",  42, [54, 58, 61]),
+            ("Ab",  44, [56, 60, 63]), ("Ab7", 44, [54, 56, 60]), ("Bbm", 46, [53, 58, 61]),
         )
     else:
-        t = 55  # G3
-        key_name = "G Major"
+        t = 57  # A3 tonic (range E3=52 .. E4=64 — centered in baritone singing core)
+        key_name = "A Major"
         c_i, c_iv, c_v_tri, c_v7, c_vi = (
-            ("G",  43, [50, 55, 59]), ("C",  48, [52, 55, 60]),
-            ("D",  38, [50, 54, 57]), ("D7", 38, [48, 50, 54]), ("Em", 40, [47, 52, 55]),
+            ("A",   45, [52, 57, 61]), ("D",   50, [54, 57, 62]),
+            ("E",   40, [52, 56, 59]), ("E7",  40, [50, 56, 59]), ("F#m", 42, [54, 57, 61]),
         )
 
     def _ch(bar: int, spec: tuple[str, int, list[int]], roman: str, cad: str | None = None, beat: float = 1.0, dur: float = 3.0) -> ChordEventSpec:
         return ChordEventSpec(bar=bar, beat=beat, duration_beats=dur, symbol=spec[0], bass_midi=spec[1], voicing_midis=spec[2], roman=roman, cadence=cad)
 
-    # All 4 iconic 1779/1829 Worldwide Public-Domain verses (8-6-8-6 Common Meter)
-    # Each verse is a tuple of 4 lines:
-    #   Line 1 (8 syl): (pickup, m1_a, m1_b_word, m1_b_syl, m2_a, m2_b, m3_a, m3_b, m4_a)
-    #   Line 2 (6 syl): (pickup, m5_a, m5_b, m6_a, m6_b, m7_hold)
-    #   Line 3 (8 syl): (pickup, m9_a, m9_b, m10_a, m10_b, m11_a, m11_b, m12_a)
-    #   Line 4 (6 syl): (pickup, m13_a, m13_b, m14_a, m14_b, m15_hold)
+    # Pure 8-6-8-6 Common Meter (canonical New Britain, zero function-word melismas,
+    # preserved apostrophes, and syllable-anchored tokens on >2.35s cross-bar words).
     verses_spec = [
         (
             "Verse1",
             ("Amazing grace, how sweet the sound",
-             [("amazing", "A-", 2), ("amazing", "-ma-", 3), ("amazing", "-zing", 3), ("amazing", "", 3),
+             [("a", "A-", 2), ("may", "-ma-", 2), ("zing", "-zing", 2),
               ("grace", "grace", 2), ("how", "how", 2), ("sweet", "sweet", 2), ("the", "the", 2), ("sound", "sound", 2)]),
             ("That saved a wretch like me",
              [("that", "That", 2), ("saved", "saved", 2), ("a", "a", 2), ("wretch", "wretch", 2), ("like", "like", 2), ("me", "me", 2)]),
             ("I once was lost, but now am found",
-             [("i", "I", 2), ("once", "once", 2), ("was", "was", 2), ("was", "", 3),
+             [("i", "I", 2), ("once", "once", 2), ("was", "was", 2),
               ("lost", "lost", 2), ("but", "but", 2), ("now", "now", 2), ("am", "am", 2), ("found", "found", 2)]),
             ("Was blind, but now I see",
              [("was", "Was", 2), ("blind", "blind", 2), ("but", "but", 2), ("now", "now", 2), ("i", "I", 2), ("see", "see", 2)]),
         ),
         (
             "Verse2",
-            ("Twas grace that taught my heart to fear",
-             [("twas", "'Twas", 2), ("grace", "grace", 2), ("that", "that", 2), ("that", "", 3),
+            ("'Twas grace that taught my heart to fear",
+             [("twas", "'Twas", 2), ("grace", "grace", 2), ("that", "that", 2),
               ("taught", "taught", 2), ("my", "my", 2), ("heart", "heart", 2), ("to", "to", 2), ("fear", "fear", 2)]),
             ("And grace my fears relieved",
-             [("and", "And", 2), ("grace", "grace", 2), ("my", "my", 2), ("fears", "fears", 2), ("relieved", "re-", 2), ("relieved", "-lieved", 3)]),
+             [("and", "And", 2), ("grace", "grace", 2), ("my", "my", 2), ("fears", "fears", 2), ("re", "re-", 2), ("lieved", "-lieved", 2)]),
             ("How precious did that grace appear",
              [("how", "How", 2), ("precious", "pre-", 2), ("precious", "-cious", 3), ("did", "did", 2),
-              ("that", "that", 2), ("grace", "grace", 2), ("appear", "ap-", 2), ("appear", "", 3), ("appear", "-pear", 3)]),
+              ("that", "that", 2), ("grace", "grace", 2), ("appear", "ap-", 2), ("appear", "-pear", 3)]),
             ("The hour I first believed",
-             [("the", "The", 2), ("hour", "hour", 2), ("i", "I", 2), ("first", "first", 2), ("believed", "be-", 2), ("believed", "-lieved", 3)]),
+             [("the", "The", 2), ("hour", "hour", 2), ("i", "I", 2), ("first", "first", 2), ("be", "be-", 2), ("lieved", "-lieved", 2)]),
         ),
         (
             "Verse3",
             ("Through many dangers, toils and snares",
-             [("through", "Through", 2), ("many", "man-", 2), ("many", "-y", 3), ("dan-", "", 3),
+             [("through", "Through", 2), ("many", "man-", 2), ("many", "-y", 3),
               ("dangers", "dan-", 2), ("dangers", "-gers", 3), ("toils", "toils", 2), ("and", "and", 2), ("snares", "snares", 2)]),
             ("I have already come",
-             [("i", "I", 2), ("have", "have", 2), ("already", "al-", 2), ("already", "-read-", 3), ("already", "-y", 3), ("come", "come", 2)]),
-            ("Tis grace hath brought me safe thus far",
-             [("tis", "'Tis", 2), ("grace", "grace", 2), ("hath", "hath", 2), ("hath", "", 3),
+             [("i", "I", 2), ("have", "have", 2), ("all", "al-", 2), ("ready", "-read-", 2), ("ready", "-y", 3), ("come", "come", 2)]),
+            ("'Tis grace hath brought me safe thus far",
+             [("tis", "'Tis", 2), ("grace", "grace", 2), ("hath", "hath", 2),
               ("brought", "brought", 2), ("me", "me", 2), ("safe", "safe", 2), ("thus", "thus", 2), ("far", "far", 2)]),
             ("And grace will lead me home",
              [("and", "And", 2), ("grace", "grace", 2), ("will", "will", 2), ("lead", "lead", 2), ("me", "me", 2), ("home", "home", 2)]),
@@ -122,128 +120,127 @@ def build_s01_amazing_grace(singer: str = "solomon", *, full: bool = True) -> Vo
         (
             "Verse4",
             ("When we've been there ten thousand years",
-             [("when", "When", 2), ("weve", "we've", 2), ("been", "been", 2), ("been", "", 3),
+             [("when", "When", 2), ("we've", "we've", 2), ("been", "been", 2),
               ("there", "there", 2), ("ten", "ten", 2), ("thousand", "thou-", 2), ("thousand", "-sand", 3), ("years", "years", 2)]),
             ("Bright shining as the sun",
              [("bright", "Bright", 2), ("shining", "shi-", 2), ("shining", "-ning", 3), ("as", "as", 2), ("the", "the", 2), ("sun", "sun", 2)]),
             ("We've no less days to sing God's praise",
-             [("weve", "We've", 2), ("no", "no", 2), ("less", "less", 2), ("less", "", 3),
-              ("days", "days", 2), ("to", "to", 2), ("sing", "sing", 2), ("gods", "God's", 2), ("praise", "praise", 2)]),
+             [("we've", "We've", 2), ("no", "no", 2), ("less", "less", 2),
+              ("days", "days", 2), ("to", "to", 2), ("sing", "sing", 2), ("god's", "God's", 2), ("praise", "praise", 2)]),
             ("Than when we'd first begun",
-             [("than", "Than", 2), ("when", "when", 2), ("wed", "we'd", 2), ("first", "first", 2), ("begun", "be-", 2), ("begun", "-gun", 3)]),
+             [("than", "Than", 2), ("when", "when", 2), ("we'd", "we'd", 2), ("first", "first", 2), ("be", "be-", 2), ("gun", "-gun", 2)]),
         ),
-    ]
-    # Keep Verse 2 Line 3 & Verse 3 Line 1 syllable words 100% aligned with G2P
-    verses_spec[1][3][1][:] = [
-        ("how", "How", 2), ("precious", "pre-", 2), ("precious", "-cious", 3), ("precious", "", 3),
-        ("did", "did", 2), ("that", "that", 2), ("grace", "grace", 2), ("appear", "ap-", 2), ("appear", "-pear", 3),
-    ]
-    verses_spec[2][1][1][:] = [
-        ("through", "Through", 2), ("many", "man-", 2), ("many", "-y", 3), ("many", "", 3),
-        ("dangers", "dan-", 2), ("dangers", "-gers", 3), ("toils", "toils", 2), ("and", "and", 2), ("snares", "snares", 2),
     ]
 
     active_verses = verses_spec if full else verses_spec[:1]
     chords: list[ChordEventSpec] = [_ch(1, c_i, "I")]
     phrases: list[PhraseSpec] = []
 
-    cur_bar = 1  # Pickup sits in cur_bar Beat 3; Verse main bars are cur_bar+1 .. cur_bar+15
+    def _b3_same_pitch_dur(next_spec: tuple[str, str, int]) -> float:
+        # Insert a crisp 0.25-beat (<SP>) articulatory re-onset before a same-pitch barline downbeat,
+        # unless the downbeat is a note_type=3 continuation of the same multi-syllable word.
+        return 1.0 if int(next_spec[2]) == 3 else 0.75
+
+    cur_bar = 1  # Pickup sits in cur_bar Beat 3.25; spacious 18-bar fermata hymn verse (cur_bar+1 .. cur_bar+18)
     for vi, (sec, l1, l2, l3, l4) in enumerate(active_verses):
         b = cur_bar
-        # 15 bars of hymn chords per verse (b+1 .. b+15)
+        # 18 bars of canonical New Britain chords per verse (with natural phrase-cadence fermata bars on "sound", "me", "found", "see")
         chords.extend([
             _ch(b + 1,  c_i,     "I"),
             _ch(b + 2,  c_i,     "I"),
             _ch(b + 3,  c_iv,    "IV"),
             _ch(b + 4,  c_i,     "I"),
             _ch(b + 5,  c_i,     "I"),
-            _ch(b + 6,  c_vi,    "vi"),
-            _ch(b + 7,  c_v_tri, "V", "imperfect"),
-            _ch(b + 8,  c_v_tri, "V"),
-            _ch(b + 9,  c_i,     "I"),
+            _ch(b + 6,  c_i,     "I"),
+            _ch(b + 7,  c_vi,    "vi"),
+            _ch(b + 8,  c_v_tri, "V", "imperfect"),
+            _ch(b + 9,  c_v_tri, "V"),
             _ch(b + 10, c_i,     "I"),
-            _ch(b + 11, c_iv,    "IV"),
-            _ch(b + 12, c_i,     "I"),
+            _ch(b + 11, c_i,     "I"),
+            _ch(b + 12, c_iv,    "IV"),
             _ch(b + 13, c_i,     "I"),
-            _ch(b + 14, c_i,     "I",  beat=1.0, dur=2.0),
-            _ch(b + 14, c_v7,    "V7", beat=3.0, dur=1.0),
-            _ch(b + 15, c_i,     "I",  "perfect"),
+            _ch(b + 14, c_i,     "I"),
+            _ch(b + 15, c_i,     "I"),
+            _ch(b + 16, c_i,     "I",  beat=1.0, dur=2.0),
+            _ch(b + 16, c_v7,    "V7", beat=3.0, dur=1.0),
+            _ch(b + 17, c_i,     "I",  "perfect"),
+            _ch(b + 18, c_i,     "I"),
         ])
 
-        w1 = l1[1]
+        w1, w2, w3, w4 = l1[1], l2[1], l3[1], l4[1]
+        # Pure unhurried 3/4 hymn rhythm (half-note 2.0b downbeats, calm single-quarter 1.0b Beat-3 passing steps 1->2->3,
+        # and 2.50-2.75b phrase-cadence holds — zero 8th-note rushes, zero function-word melismas, zero same-pitch barlines!)
         phrases.append(PhraseSpec(
-            f"v{vi + 1}_p1", sec, singer, "A", anacrusis_beats=1.0, lyrics=l1[0],
+            f"v{vi + 1}_p1", sec, singer, "A_open", anacrusis_beats=1.0, cadence="plagal",
+            lyrics=l1[0],
             notes=[
-                _n(b,     3.0, 1.0, t - 5, w1[0][0], "unstressed", "chord_tone", syl_text=w1[0][1], note_type=w1[0][2]),
-                _n(b + 1, 1.0, 2.0, t + 0, w1[1][0], "primary",    "chord_tone", syl_text=w1[1][1], note_type=w1[1][2]),
-                _n(b + 1, 3.0, 0.5, t + 4, w1[2][0], "unstressed", "chord_tone", syl_text=w1[2][1], note_type=w1[2][2]),
-                _n(b + 1, 3.5, 0.5, t + 0, w1[3][0], "unstressed", "chord_tone", syl_text=w1[3][1], note_type=w1[3][2]),
-                _n(b + 2, 1.0, 2.0, t + 4, w1[4][0], "primary",    "chord_tone", syl_text=w1[4][1], note_type=w1[4][2]),
-                _n(b + 2, 3.0, 1.0, t + 2, w1[5][0], "unstressed", "passing",    syl_text=w1[5][1], note_type=w1[5][2]),
-                _n(b + 3, 1.0, 2.0, t + 0, w1[6][0], "primary",    "chord_tone", syl_text=w1[6][1], note_type=w1[6][2]),
-                _n(b + 3, 3.0, 1.0, t - 3, w1[7][0], "unstressed", "chord_tone", syl_text=w1[7][1], note_type=w1[7][2]),
-                _n(b + 4, 1.0, 1.5, t - 5, w1[8][0], "primary",    "chord_tone", syl_text=w1[8][1], note_type=w1[8][2]),
+                _n(b,     3.00, 1.00, t - 5, w1[0][0], "unstressed", "chord_tone", syl_text=w1[0][1], note_type=w1[0][2]),
+                _n(b + 1, 1.00, 2.00, t + 0, w1[1][0], "primary",    "chord_tone", syl_text=w1[1][1], note_type=w1[1][2]),
+                _n(b + 1, 3.00, 1.00, t + 2, w1[2][0], "unstressed", "passing",    syl_text=w1[2][1], note_type=w1[2][2]),
+                _n(b + 2, 1.00, 2.00, t + 4, w1[3][0], "primary",    "chord_tone", syl_text=w1[3][1], note_type=w1[3][2]),
+                _n(b + 2, 3.00, 1.00, t + 2, w1[4][0], "unstressed", "passing",    syl_text=w1[4][1], note_type=w1[4][2]),
+                _n(b + 3, 1.00, 2.00, t + 0, w1[5][0], "primary",    "chord_tone", syl_text=w1[5][1], note_type=w1[5][2]),
+                _n(b + 3, 3.00, 1.00, t - 3, w1[6][0], "unstressed", "chord_tone", syl_text=w1[6][1], note_type=w1[6][2]),
+                _n(b + 4, 1.00, 2.50, t - 5, w1[7][0], "primary",    "chord_tone", syl_text=w1[7][1], note_type=w1[7][2]),
             ],
         ))
-        w2 = l2[1]
         phrases.append(PhraseSpec(
-            f"v{vi + 1}_p2", sec, singer, "A_open", anacrusis_beats=1.0, cadence="imperfect", lyrics=l2[0],
+            f"v{vi + 1}_p2", sec, singer, "A_half_cad", anacrusis_beats=1.0, cadence="imperfect",
+            lyrics=l2[0],
             notes=[
-                _n(b + 4, 3.0, 1.0, t - 5, w2[0][0], "unstressed", "chord_tone", syl_text=w2[0][1], note_type=w2[0][2]),
-                _n(b + 5, 1.0, 2.0, t + 0, w2[1][0], "primary",    "chord_tone", syl_text=w2[1][1], note_type=w2[1][2]),
-                _n(b + 5, 3.0, 1.0, t + 4, w2[2][0], "unstressed", "chord_tone", syl_text=w2[2][1], note_type=w2[2][2]),
-                _n(b + 6, 1.0, 2.0, t + 4, w2[3][0], "primary",    "chord_tone", syl_text=w2[3][1], note_type=w2[3][2]),
-                _n(b + 6, 3.0, 1.0, t + 2, w2[4][0], "unstressed", "passing",    syl_text=w2[4][1], note_type=w2[4][2]),
-                _n(b + 7, 1.0, 3.0, t + 7, w2[5][0], "primary",    "chord_tone", syl_text=w2[5][1], note_type=w2[5][2]),
+                _n(b + 5, 3.00, 1.00, t - 5, w2[0][0], "unstressed", "chord_tone", syl_text=w2[0][1], note_type=w2[0][2]),
+                _n(b + 6, 1.00, 2.00, t + 0, w2[1][0], "primary",    "chord_tone", syl_text=w2[1][1], note_type=w2[1][2]),
+                _n(b + 6, 3.00, 1.00, t + 2, w2[2][0], "unstressed", "passing",    syl_text=w2[2][1], note_type=w2[2][2]),
+                _n(b + 7, 1.00, 2.00, t + 4, w2[3][0], "primary",    "chord_tone", syl_text=w2[3][1], note_type=w2[3][2]),
+                _n(b + 7, 3.00, 1.00, t + 2, w2[4][0], "unstressed", "passing",    syl_text=w2[4][1], note_type=w2[4][2]),
+                _n(b + 8, 1.00, 2.50, t + 7, w2[5][0], "primary",    "chord_tone", syl_text=w2[5][1], note_type=w2[5][2]),
             ],
         ))
-        w3 = l3[1]
         phrases.append(PhraseSpec(
-            f"v{vi + 1}_p3", sec, singer, "B_peak", anacrusis_beats=1.0, lyrics=l3[0],
+            f"v{vi + 1}_p3", sec, singer, "B_peak", anacrusis_beats=1.0, cadence="plagal",
+            lyrics=l3[0],
             notes=[
-                _n(b + 8,  3.0, 1.0, t + 4, w3[0][0], "unstressed", "chord_tone", syl_text=w3[0][1], note_type=w3[0][2]),
-                _n(b + 9,  1.0, 2.0, t + 7, w3[1][0], "primary",    "chord_tone", syl_text=w3[1][1], note_type=w3[1][2]),
-                _n(b + 9,  3.0, 0.5, t + 7, w3[2][0], "unstressed", "chord_tone", syl_text=w3[2][1], note_type=w3[2][2]),
-                _n(b + 9,  3.5, 0.5, t + 4, w3[3][0], "unstressed", "chord_tone", syl_text=w3[3][1], note_type=w3[3][2]),
-                _n(b + 10, 1.0, 2.0, t + 4, w3[4][0], "primary",    "chord_tone", syl_text=w3[4][1], note_type=w3[4][2]),
-                _n(b + 10, 3.0, 1.0, t + 2, w3[5][0], "unstressed", "passing",    syl_text=w3[5][1], note_type=w3[5][2]),
-                _n(b + 11, 1.0, 2.0, t + 0, w3[6][0], "primary",    "chord_tone", syl_text=w3[6][1], note_type=w3[6][2]),
-                _n(b + 11, 3.0, 1.0, t - 3, w3[7][0], "unstressed", "chord_tone", syl_text=w3[7][1], note_type=w3[7][2]),
-                _n(b + 12, 1.0, 1.5, t - 5, w3[8][0], "primary",    "chord_tone", syl_text=w3[8][1], note_type=w3[8][2]),
+                _n(b + 9,  3.00, 1.00, t + 4, w3[0][0], "unstressed", "chord_tone", syl_text=w3[0][1], note_type=w3[0][2]),
+                _n(b + 10, 1.00, 2.00, t + 7, w3[1][0], "primary",    "chord_tone", syl_text=w3[1][1], note_type=w3[1][2]),
+                _n(b + 10, 3.00, 1.00, t + 4, w3[2][0], "unstressed", "chord_tone", syl_text=w3[2][1], note_type=w3[2][2]),
+                _n(b + 11, 1.00, 2.00, t + 0, w3[3][0], "primary",    "chord_tone", syl_text=w3[3][1], note_type=w3[3][2]),
+                _n(b + 11, 3.00, 1.00, t - 5, w3[4][0], "unstressed", "chord_tone", syl_text=w3[4][1], note_type=w3[4][2]),
+                _n(b + 12, 1.00, 2.00, t - 3, w3[5][0], "primary",    "chord_tone", syl_text=w3[5][1], note_type=w3[5][2]),
+                _n(b + 12, 3.00, 1.00, t + 0, w3[6][0], "unstressed", "chord_tone", syl_text=w3[6][1], note_type=w3[6][2]),
+                _n(b + 13, 1.00, 2.50, t - 5, w3[7][0], "primary",    "chord_tone", syl_text=w3[7][1], note_type=w3[7][2]),
             ],
         ))
-        w4 = l4[1]
         phrases.append(PhraseSpec(
-            f"v{vi + 1}_p4", sec, singer, "A2_cadence", anacrusis_beats=1.0, cadence="perfect", lyrics=l4[0],
+            f"v{vi + 1}_p4", sec, singer, "A_resolve", anacrusis_beats=1.0, cadence="perfect",
+            lyrics=l4[0],
             notes=[
-                _n(b + 12, 3.0, 1.0, t - 5, w4[0][0], "unstressed", "chord_tone", syl_text=w4[0][1], note_type=w4[0][2]),
-                _n(b + 13, 1.0, 2.0, t + 0, w4[1][0], "primary",    "chord_tone", syl_text=w4[1][1], note_type=w4[1][2]),
-                _n(b + 13, 3.0, 1.0, t + 4, w4[2][0], "unstressed", "chord_tone", syl_text=w4[2][1], note_type=w4[2][2]),
-                _n(b + 14, 1.0, 2.0, t + 4, w4[3][0], "primary",    "chord_tone", syl_text=w4[3][1], note_type=w4[3][2]),
-                _n(b + 14, 3.0, 1.0, t + 2, w4[4][0], "unstressed", "chord_tone", syl_text=w4[4][1], note_type=w4[4][2]),
-                _n(b + 15, 1.0, 3.0, t + 0, w4[5][0], "primary",    "chord_tone", syl_text=w4[5][1], note_type=w4[5][2]),
+                _n(b + 14, 3.00, 1.00, t - 5, w4[0][0], "unstressed", "chord_tone", syl_text=w4[0][1], note_type=w4[0][2]),
+                _n(b + 15, 1.00, 2.00, t + 0, w4[1][0], "primary",    "chord_tone", syl_text=w4[1][1], note_type=w4[1][2]),
+                _n(b + 15, 3.00, 1.00, t + 2, w4[2][0], "unstressed", "passing",    syl_text=w4[2][1], note_type=w4[2][2]),
+                _n(b + 16, 1.00, 2.00, t + 4, w4[3][0], "primary",    "chord_tone", syl_text=w4[3][1], note_type=w4[3][2]),
+                _n(b + 16, 3.00, 1.00, t + 2, w4[4][0], "unstressed", "chord_tone", syl_text=w4[4][1], note_type=w4[4][2]),
+                _n(b + 17, 1.00, 2.75, t + 0, w4[5][0], "primary",    "chord_tone", syl_text=w4[5][1], note_type=w4[5][2]),
             ],
         ))
 
         if vi + 1 < len(active_verses):
-            # Breath / piano interlude between verses (2 bars after Verse 2, 1 bar after Verses 1 & 3)
             if vi == 1:
-                chords.append(_ch(b + 16, c_iv, "IV"))
-                chords.append(_ch(b + 17, c_i,  "I"))
-                cur_bar = b + 17
+                chords.append(_ch(b + 19, c_iv, "IV"))
+                chords.append(_ch(b + 20, c_i,  "I"))
+                cur_bar = b + 20
             else:
-                chords.append(_ch(b + 16, c_i,  "I"))
-                cur_bar = b + 16
+                chords.append(_ch(b + 19, c_i,  "I"))
+                cur_bar = b + 19
         else:
-            chords.append(_ch(b + 16, c_i, "I"))
-            cur_bar = b + 16
+            chords.append(_ch(b + 19, c_i, "I"))
+            cur_bar = b + 19
 
     tag = "Full 4 Verses" if full else "Verse 1"
     return VocalScoreIR(
         title=f"Standard S01: Amazing Grace — {tag} ({singer.title()}, {key_name})",
         composer="John Newton (1779) / 'New Britain' (1835) · Worldwide PD",
         key=key_name,
-        bpm=66.0,
+        bpm=84.0,
         time_signature="3/4",
         swing_ratio=1.0,
         accompaniment_style="piano_ballad",
@@ -294,17 +291,17 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
              [("they", "They", 2), ("call", "call", 2), ("the", "the", 2),
               ("rising", "Ri-", 2), ("rising", "-sing", 3), ("sun", "Sun", 2)]),
             ("And it's been the ruin of many a poor boy",
-             [("and", "And", 2), ("its", "it's", 2), ("been", "been", 2), ("the", "the", 2),
+             [("and", "And", 2), ("it's", "it's", 2), ("been", "been", 2), ("the", "the", 2),
               ("ruin", "ru-", 2), ("ruin", "-in", 3), ("of", "of", 2),
               ("many", "man-", 2), ("many", "-y", 3), ("a", "a", 2), ("poor", "poor", 2), ("boy", "boy", 2)]),
             ("And God I know I'm one",
-             [("and", "And", 2), ("god", "God", 2), ("i", "I", 2), ("know", "know", 2), ("im", "I'm", 2), ("one", "one", 2)]),
+             [("and", "And", 2), ("god", "God", 2), ("i", "I", 2), ("know", "know", 2), ("i'm", "I'm", 2), ("one", "one", 2)]),
         ),
         (
             "Verse2",
             ("My mother was a tailor",
              [("my", "My", 2), ("mother", "moth-", 2), ("mother", "-er", 3), ("was", "was", 2),
-              ("a", "a", 2), ("a", "", 3), ("tailor", "tai-", 2), ("tailor", "-lor", 3)]),
+              ("a", "a", 2), ("tailor", "tai-", 2), ("tailor", "-lor", 3)]),
             ("She sewed my new blue jeans",
              [("she", "She", 2), ("sewed", "sewed", 2), ("my", "my", 2),
               ("new", "new", 2), ("blue", "blue", 2), ("jeans", "jeans", 2)]),
@@ -324,7 +321,7 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
              [("the", "The", 2), ("other", "oth-", 2), ("other", "-er", 3),
               ("on", "on", 2), ("the", "the", 2), ("track", "track", 2)]),
             ("I'm going back to New Orleans to wear that",
-             [("im", "I'm", 2), ("going", "go-", 2), ("going", "-ing", 3), ("back", "back", 2),
+             [("i'm", "I'm", 2), ("going", "go-", 2), ("going", "-ing", 3), ("back", "back", 2),
               ("to", "to", 2), ("new", "New", 2), ("orleans", "Or-", 2),
               ("orleans", "-leans", 3), ("to", "to", 2), ("wear", "wear", 2), ("that", "that", 2), ("chain", "chain", 2)]),
             ("To wear that ball and chain",
@@ -339,11 +336,11 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
              [("they", "They", 2), ("call", "call", 2), ("the", "the", 2),
               ("rising", "Ri-", 2), ("rising", "-sing", 3), ("sun", "Sun", 2)]),
             ("And it's been the ruin of many a poor boy",
-             [("and", "And", 2), ("its", "it's", 2), ("been", "been", 2), ("the", "the", 2),
+             [("and", "And", 2), ("it's", "it's", 2), ("been", "been", 2), ("the", "the", 2),
               ("ruin", "ru-", 2), ("ruin", "-in", 3), ("of", "of", 2),
               ("many", "man-", 2), ("many", "-y", 3), ("a", "a", 2), ("poor", "poor", 2), ("boy", "boy", 2)]),
             ("And God I know I'm one",
-             [("and", "And", 2), ("god", "God", 2), ("i", "I", 2), ("know", "know", 2), ("im", "I'm", 2), ("one", "one", 2)]),
+             [("and", "And", 2), ("god", "God", 2), ("i", "I", 2), ("know", "know", 2), ("i'm", "I'm", 2), ("one", "one", 2)]),
         ),
     ]
 
@@ -373,9 +370,18 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
         ])
 
         w1 = l1[1]
-        phrases.append(PhraseSpec(
-            f"v{vi + 1}_p1", sec, singer, "A", anacrusis_beats=3.0, lyrics=l1[0],
-            notes=[
+        if len(w1) == 7:
+            p1_notes = [
+                _n(b,     4.0, 1.0, t + 0, w1[0][0], "unstressed", "chord_tone", syl_text=w1[0][1], note_type=w1[0][2]),
+                _n(b,     5.0, 1.0, t + 0, w1[1][0], "unstressed", "chord_tone", syl_text=w1[1][1], note_type=w1[1][2]),
+                _n(b,     6.0, 1.0, t + 0, w1[2][0], "unstressed", "chord_tone", syl_text=w1[2][1], note_type=w1[2][2]),
+                _n(b + 1, 1.0, 3.0, t + 3, w1[3][0], "primary",    "chord_tone", syl_text=w1[3][1], note_type=w1[3][2]),
+                _n(b + 1, 4.0, 3.0, t + 3, w1[4][0], "unstressed", "chord_tone", syl_text=w1[4][1], note_type=w1[4][2]),
+                _n(b + 2, 1.0, 2.0, t + 7, w1[5][0], "primary",    "chord_tone", syl_text=w1[5][1], note_type=w1[5][2]),
+                _n(b + 2, 3.0, 3.0, t + 7, w1[6][0], "primary",    "chord_tone", syl_text=w1[6][1], note_type=w1[6][2]),
+            ]
+        else:
+            p1_notes = [
                 _n(b,     4.0, 1.0, t + 0, w1[0][0], "unstressed", "chord_tone", syl_text=w1[0][1], note_type=w1[0][2]),
                 _n(b,     5.0, 1.0, t + 0, w1[1][0], "unstressed", "chord_tone", syl_text=w1[1][1], note_type=w1[1][2]),
                 _n(b,     6.0, 1.0, t + 0, w1[2][0], "unstressed", "chord_tone", syl_text=w1[2][1], note_type=w1[2][2]),
@@ -384,7 +390,10 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
                 _n(b + 1, 6.0, 1.0, t + 3, w1[5][0], "unstressed", "chord_tone", syl_text=w1[5][1], note_type=w1[5][2]),
                 _n(b + 2, 1.0, 2.0, t + 7, w1[6][0], "primary",    "chord_tone", syl_text=w1[6][1], note_type=w1[6][2]),
                 _n(b + 2, 3.0, 3.0, t + 7, w1[7][0], "primary",    "chord_tone", syl_text=w1[7][1], note_type=w1[7][2]),
-            ],
+            ]
+        phrases.append(PhraseSpec(
+            f"v{vi + 1}_p1", sec, singer, "A", anacrusis_beats=3.0, lyrics=l1[0],
+            notes=p1_notes,
         ))
         w2 = l2[1]
         phrases.append(PhraseSpec(
@@ -491,31 +500,31 @@ def build_s03_danny_boy(singer: str = "solomon", *, full: bool = True) -> VocalS
             ("Oh Danny boy, the pipes, the pipes are calling",
              [("oh", "Oh", 2), ("danny", "Dan-", 2), ("danny", "-ny", 3), ("boy", "boy", 2),
               ("the", "the", 2), ("pipes", "pipes", 2), ("the", "the", 2), ("pipes", "pipes", 2),
-              ("are", "are", 2), ("calling", "call-", 2), ("calling", "-ing", 3), ("calling", "", 3)]),
+              ("are", "are", 2), ("call", "call-", 2), ("ing", "-ing", 2)]),
             ("From glen to glen, and down the mountain side",
              [("from", "From", 2), ("glen", "glen", 2), ("to", "to", 2), ("glen", "glen", 2),
               ("and", "and", 2), ("down", "down", 2), ("the", "the", 2),
               ("mountain", "moun-", 2), ("mountain", "-tain", 3), ("side", "side", 2)]),
             ("The summer's gone, and all the roses falling",
-             [("the", "The", 2), ("summers", "sum-", 2), ("summers", "-mer's", 3), ("gone", "gone", 2),
+             [("the", "The", 2), ("summer's", "sum-", 2), ("summer's", "-mer's", 3), ("gone", "gone", 2),
               ("and", "and", 2), ("all", "all", 2), ("the", "the", 2),
               ("roses", "ro-", 2), ("roses", "-ses", 3), ("falling", "fall-", 2), ("falling", "-ing", 3)]),
-            ("Tis you, tis you must go, and I must bide",
-             [("tis", "'Tis", 2), ("you", "you", 2), ("tis", "'tis", 2), ("you", "you", 2),
+            ("'Tis you, 'tis you must go, and I must bide",
+             [("'tis", "'Tis", 2), ("you", "you", 2), ("'tis", "'tis", 2), ("you", "you", 2),
               ("must", "must", 2), ("go", "go", 2), ("and", "and", 2), ("i", "I", 2), ("must", "must", 2), ("bide", "bide", 2)]),
         ),
         (
             "Verse2",
             ("But come ye back when summer's in the meadow",
              [("but", "But", 2), ("come", "come", 2), ("ye", "ye", 2), ("back", "back", 2),
-              ("when", "when", 2), ("summers", "sum-", 2), ("summers", "-mer's", 3), ("in", "in", 2),
-              ("the", "the", 2), ("meadow", "mea-", 2), ("meadow", "-dow", 3), ("meadow", "", 3)]),
+              ("when", "when", 2), ("summer's", "sum-", 2), ("summer's", "-mer's", 3), ("in", "in", 2),
+              ("the", "the", 2), ("mea", "mea-", 2), ("dow", "-dow", 2)]),
             ("Or when the valley's hushed and white with snow",
-             [("or", "Or", 2), ("when", "when", 2), ("the", "the", 2), ("valleys", "val-", 2),
-              ("valleys", "-ley's", 3), ("hushed", "hushed", 2), ("and", "and", 2),
+             [("or", "Or", 2), ("when", "when", 2), ("the", "the", 2), ("valley's", "val-", 2),
+              ("valley's", "-ley's", 3), ("hushed", "hushed", 2), ("and", "and", 2),
               ("white", "white", 2), ("with", "with", 2), ("snow", "snow", 2)]),
-            ("Tis I'll be here in sunshine or in shadow",
-             [("tis", "'Tis", 2), ("ill", "I'll", 2), ("be", "be", 2), ("here", "here", 2),
+            ("'Tis I'll be here in sunshine or in shadow",
+             [("'tis", "'Tis", 2), ("i'll", "I'll", 2), ("be", "be", 2), ("here", "here", 2),
               ("in", "in", 2), ("sunshine", "sun-", 2), ("sunshine", "-shine", 3),
               ("or", "or", 2), ("in", "in", 2), ("shadow", "sha-", 2), ("shadow", "-dow", 3)]),
             ("Oh Danny boy, oh Danny boy I love you so",
@@ -567,9 +576,8 @@ def build_s03_danny_boy(singer: str = "solomon", *, full: bool = True) -> VocalS
                 _n(b + 1, 4.0, 1.0, t + 9, w1[6][0],  "unstressed", "chord_tone", syl_text=w1[6][1],  note_type=w1[6][2]),
                 _n(b + 2, 1.0, 1.5, t + 7, w1[7][0],  "primary",    "chord_tone", syl_text=w1[7][1],  note_type=w1[7][2]),
                 _n(b + 2, 2.5, 0.5, t + 4, w1[8][0],  "unstressed", "passing",    syl_text=w1[8][1],  note_type=w1[8][2]),
-                _n(b + 2, 3.0, 1.0, t + 2, w1[9][0],  "primary",    "passing",    syl_text=w1[9][1],  note_type=w1[9][2]),
-                _n(b + 2, 4.0, 1.0, t + 0, w1[10][0], "unstressed", "chord_tone", syl_text=w1[10][1], note_type=w1[10][2]),
-                _n(b + 3, 1.0, 1.0, t - 3, w1[11][0], "primary",    "chord_tone", syl_text=w1[11][1], note_type=w1[11][2]),
+                _n(b + 2, 3.0, 2.0, t + 2, w1[9][0],  "primary",    "passing",    syl_text=w1[9][1],  note_type=w1[9][2]),
+                _n(b + 3, 1.0, 1.0, t - 3, w1[10][0], "unstressed", "chord_tone", syl_text=w1[10][1], note_type=w1[10][2]),
             ],
         ))
         w2 = l2[1]
@@ -675,8 +683,8 @@ def build_s04_swing_low_sweet_chariot(singer: str = "solomon", *, full: bool = T
          ("chariot", "char-", 2), ("chariot", "-i-", 3), ("chariot", "-ot", 3)],
     )
     carry_home = (
-        "Comin' for to carry me home",
-        [("coming", "Com-", 2), ("coming", "-in'", 3), ("for", "for", 2), ("to", "to", 2),
+        "Coming for to carry me home",
+        [("coming", "Com-", 2), ("coming", "-ing", 3), ("for", "for", 2), ("to", "to", 2),
          ("carry", "car-", 2), ("carry", "-ry", 3), ("me", "me", 2), ("home", "home", 2)],
     )
     sections_spec = [

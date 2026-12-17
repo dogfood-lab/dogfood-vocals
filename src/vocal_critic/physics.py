@@ -243,6 +243,7 @@ def compute_uncorrected_pitch_truth(
         ref_list, note_spans = [], []
         cur_f = 0
         n_sung = 0
+        clause_counts: list[int] = [0]
         for n in notes:
             dur = float(n.get("duration", n.get("duration_sec", 0.0)))
             nf = max(1, int(round(dur / 0.010)))
@@ -250,11 +251,16 @@ def compute_uncorrected_pitch_truth(
             ref_list.extend([float(p * 100.0) if p > 0 else 0.0] * nf)
             if p > 0:
                 n_sung += 1
+                clause_counts[-1] += 1
                 note_spans.append((cur_f, cur_f + nf, float(p * 100.0), dur, str(n.get("text", "")), st_s + cur_f * 0.010))
+            elif dur >= 0.20 and clause_counts[-1] > 0:
+                clause_counts.append(0)
             cur_f += nf
         if n_sung == 0:
             continue
-        syl_counts.append(n_sung)
+        for cc in clause_counts:
+            if cc > 0:
+                syl_counts.append(cc)
         mapping, _ = _dtw_sakoe_chiba(real_c, np.array(ref_list, dtype=np.float64), band_frames=16)
 
         obs = []

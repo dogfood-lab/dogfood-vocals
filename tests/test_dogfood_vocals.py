@@ -68,6 +68,9 @@ def test_all_four_worldwide_pd_standards_clean_sweet_spot_and_meter(std_id: str,
     assert "VOICING_SEMITONE_CLASH" not in fail_codes
     assert "SUB_PATCH_SCOOP_SPLIT" not in fail_codes
     assert "CHORD_MELODY_CLASH" not in fail_codes
+    assert "FUNCTION_WORD_MELISMA" not in fail_codes
+    assert "APOSTROPHE_CONTRACTION_POISON" not in fail_codes
+    assert "OVERLONG_WORD_TOKEN_SPAN" not in fail_codes
     assert pf.metrics["on_grid_pct"] == 100.0
 
     mxml = build_diff_musicxml(score, diff_report=None)
