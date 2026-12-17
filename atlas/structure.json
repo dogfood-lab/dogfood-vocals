@@ -289,7 +289,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "017f2ab4f987c6bc15b9e463316cc65c2be3eebea7ed01de15bce1ed62d9e6b4",
+          "hash": "9e424412ed07a1b2f6093c2b79759c1a0ec9f535b8e878ee4ab5256806d8f0f5",
           "path": ".gitignore"
         },
         {
@@ -359,10 +359,6 @@
         {
           "hash": "21ab8cc38651d629ade6a260c8a0bde6339df57934d47ca2480ffec8e1b72518",
           "path": "pyproject.toml"
-        },
-        {
-          "hash": "d681fe3a08583c33060eaf655a81e0bcdcc0a3aa2a29cae0463029d3fe8dcca8",
-          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -1161,11 +1157,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "7f2d2cc42fc66891d40f308397f734ece3fc1760535a413fd86896221563d49d",
+          "hash": "1c93ce8445660831b8e4c9e81d50e43008ad497545b4cdbbd3864ba1f15cbec7",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "3660b2658766308ddc6f6d8e59674b615be380aae80922044ef9d111382a12f9",
+          "hash": "0a6acd6a8e0c6bd652f48783595a55d6f6d7fc4acfd650ca806621df30e2debe",
           "path": "site/package.json"
         },
         {
@@ -1380,7 +1376,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "2a311a0a90b692f20eb2577cd9d486b807b87c41b6ee478dd3341f94f43028da",
+          "hash": "a5aa1a11878c543a9ace4cb22025ada0e7d7341131446764e5e7790c7ebb3154",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -3603,8 +3599,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "abcadb08e02ad04eb236d43bb93019c901486a23",
-    "tracked": 99
+    "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771",
+    "tracked": 98
   },
   "landings": [
     {

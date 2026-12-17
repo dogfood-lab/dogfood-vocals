@@ -17,6 +17,7 @@ site/dist/
 site/node_modules/
 site/public/scorescope/
 .polyglot-cache.json
+uv.lock
 *.egg-info/
 *.tgz
 out/
