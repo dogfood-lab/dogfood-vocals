@@ -4,16 +4,86 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  node:
+    name: Node (${{ matrix.node-version }}) & ScoreScope
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.11"
-      - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
-      - run: python -m dogfood_vocals list --json
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify Node CLI, SDK & catalog
+        run: npm run verify
+
+      - name: Verify ScoreScope 5-lens TypeScript engine & Vite build
+        if: matrix.node-version == 22
+        working-directory: scorescope
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run verify
+
+      - name: Verify publishable npm tarball, shipcheck gates, front-door & atlas
+        if: matrix.node-version == 22
+        run: |
+          npm run pack:check
+          npx --yes @mcptoolshop/shipcheck@1.0.10 pack
+          npx --yes @mcptoolshop/shipcheck@1.0.10 secrets
+          npx --yes @mcptoolshop/shipcheck@1.0.10 security-docs
+          npx --yes @mcptoolshop/shipcheck@1.0.10 manifest
+          npx --yes @mcptoolshop/shipcheck@1.0.10 audit
+          npx --yes @mcptoolshop/site-theme@2.3.0 front-door verify
+          npx --yes @dogfood-lab/atlas@1.29.0 check
+
+  python:
+    name: Python (${{ matrix.python-version }}) Drills, Sheet-Diff & Glitch Forensics
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package & test dependencies
+        run: |
+          uv venv --python ${{ matrix.python-version }} .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Run pytest with coverage & CLI parity checks
+        run: |
+          .venv/bin/python -m pytest -v --cov=dogfood_vocals --cov=vocal_composer --cov=vocal_critic --cov-report=term-missing
+          .venv/bin/python -m dogfood_vocals list --json >/dev/null

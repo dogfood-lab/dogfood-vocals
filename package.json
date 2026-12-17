@@ -1,0 +1,58 @@
+{
+  "name": "@dogfood-lab/dogfood-vocals",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope.",
+  "license": "MIT",
+  "author": "mcp-tool-shop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dogfood-lab/dogfood-vocals.git"
+  },
+  "homepage": "https://dogfood-lab.github.io/dogfood-vocals/",
+  "bugs": {
+    "url": "https://github.com/dogfood-lab/dogfood-vocals/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "dogfood-vocals": "bin/dogfood-vocals.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "bin/dogfood-vocals.mjs",
+    "src/index.mjs",
+    "src/index.d.ts",
+    "catalog/catalog.json",
+    "papers",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "test": "node --test tests/node-cli.test.mjs",
+    "pack:check": "npm pack --dry-run",
+    "verify": "node --test tests/node-cli.test.mjs"
+  },
+  "keywords": [
+    "singing-voice-synthesis",
+    "vocology",
+    "musicxml",
+    "audio-analysis",
+    "dsp",
+    "benchmark",
+    "scorescope",
+    "ai-jam-sessions"
+  ]
+}

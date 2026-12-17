@@ -1,0 +1,59 @@
+---
+title: Vocal-Critic & 5-ms Glitch Forensics
+description: How preflight, 3-staff sheet-music diffing, the Empirical Human Vocal Shape Atlas, and 4-gate 5-ms white-box glitch-scan work together.
+sidebar:
+  order: 3
+---
+
+`vocal-critic` v4 (`python -m vocal_critic` / `vocal-critic`) provides five deterministic diagnostic stages spanning symbolic score validation through sub-50 ms waveform forensics.
+
+## 1. Pre-GPU Score Preflight (`vocal-critic preflight`)
+
+Running `vocal-critic preflight --score score.json` audits symbolic `VocalScoreIR` JSON **before** launching GPU inference:
+
+- **`REGISTER_OUT_OF_SWEET_SPOT`** — Flags notes outside the singer's verified MIDI core (`50–65` `solomon`, `53–68` `celeste`).
+- **`CHORD_MELODY_CLASH` & `VOICING_SEMITONE_CLASH`** — Rejects sustained minor-2nd/major-7th collisions between the vocal melody and backing piano voicings.
+- **`FUNCTION_WORD_MELISMA`** — Catches multi-note ornamental slurs accidentally placed on unstressed grammatical function words (`"was"`, `"the"`, `"did"`, `"hath"`).
+- **`APOSTROPHE_CONTRACTION_POISON`** — Flags stripped apostrophes (`"wed"` instead of `"we'd"`, which tricks English G2P engines into pronouncing `/wɛd/` instead of `/wiːd/`).
+- **`OVERLONG_WORD_TOKEN_SPAN`** — Warns when a single unsplit lyric token exceeds `2.35 s`, preventing SVS duration-predictor stutter (`re-lee-ee-eev`).
+
+## 2. 3-Staff Sheet-Music Diffing (`vocal-critic sheet-diff`)
+
+Audio spectrograms hide half-semitone pitch drift and rhythmic anticipation/drag from human eyes. `vocal-critic sheet-diff` converts an isolated vocal WAV back into engraved notation aligned directly below the intended score:
+
+1. **Dual Pitch & Note Extraction:** Tracks continuous $F_0(t)$ at `5–10 ms` resolution (`torchfcpe` or pure-NumPy YIN with `--no-fcpe`) and segments performed note events (`Spotify Basic Pitch` ONNX or pure-NumPy $F_0$ segmentation with `--no-basic-pitch`).
+2. **3-Staff MusicXML 4.0 + Verovio Engraving:** Emits a synchronized 3-part score (`P1`: Intended Vocal Lead, `P2`: Performed Acoustic Transcription annotated with per-note cent deviations, `P3`: Harmonic Backing) rendered to `.musicxml`, `.svg`, and `.png`.
+3. **Zero-Bias-Subtraction Truth:** Reports **uncorrected `A4 = 440 Hz` cent MAE**, pitch-match percentage, bleed/split note counts, and appends empirical note telemetry to `lever_matrix.json` when `--ledger` is supplied.
+
+## 3. Empirical Vocal Shape Atlas (`vocal-critic shape-atlas`)
+
+Even when an SVS model hits `98%` of the right MIDI pitches, it sounds robotic if its continuous intra-note trajectories are flat. `vocal-critic shape-atlas` aligns any vocal stem onto a P-center musical grid and evaluates **10 coupled vocal-physics variables** against a 12-recording Clean-Room Public-Domain & CC Human A Cappella Atlas:
+
+- **Gate A (Macro Phrasing & Biomechanics):** Agogic rubato elasticity, Phrase-3 climax dynamic arch (`+3.5` to `+6.5 dB` over Phrase 1), positive zero-phase `RMS ↔ Spectral Tilt` coupling ($r > +0.35$ — brighter harmonic tilt as subglottal intensity rises), delayed vibrato bloom (`4.8–6.8 Hz` emerging into sustained nuclei), and natural phrase-end release tapers.
+- **Gate B (Timbral Cleanliness):** Cepstral Peak Prominence Smoothed (`CPPS`), Harmonics-to-Noise Ratio (`HNR`), and `2.5–5.5 kHz` upper-mid glare ratio.
+
+## 4. 4-Gate `5 ms` White-Box Glitch Forensics (`vocal-critic glitch-scan`)
+
+During blind testing of our multi-engine shootout, macro `Audiobox MixPQ` (`8.064` vs. `7.594`) and ~32 ms/token multimodal audio LLM judges failed to penalize sub-50 ms SVC boundary hiccups that human listeners immediately heard.
+
+`vocal-critic glitch-scan` operates on a **`5 ms` hop** across four white-box acoustic gates:
+
+| Gate | Defect Class | Physical Detection Mechanism |
+| :--- | :--- | :--- |
+| **Gate 1 (`v_notch_hiccup`)** | Mid-syllable energy dropout / token-boundary hiccup | Scans voiced syllable nuclei for sharp local RMS V-notches (`>= 5.5 dB` dip lasting `12–95 ms` between two voiced shoulders) while requiring **sustained outer wings (`median > -38 dBFS` at `25–45 ms` outside shoulders)** so natural word-initial plosive bursts + `20 ms` Voice Onset Time (`"grace"`, `"brought"`) are never false-flagged. |
+| **Gate 2 (`sample_click`)** | Waveform discontinuity / vocoder frame pop | Computes second-difference $|\Delta^2 y[n]|$ and **LPC-12 linear-prediction residual spikes** normalized via a homoscedastic punctured local quantile window so natural consonant transients do not mask single-sample phase clicks. |
+| **Gate 3 (`pre_onset_chirp`)** | Pre-note orphan pitch chirp / breath bleed | Detects isolated voiced $F_0$ islands (`15–70 ms`) or `> 6 semitone` pitch spikes immediately preceding a scheduled syllable onset or inside a score rest. |
+| **Gate 4 (`voicing_flicker`)** | Rapid UV/V chatter & $F_0$ acceleration glitch | Flags sub-`30 ms` voiced/unvoiced state toggles inside a held vowel nucleus and unphysical instantaneous $|d^2 F_0 / dt^2|$ pitch jumps (`> 180 st/s²`). |
+
+### Running `glitch-scan` in CI or Offline CPU Environments
+
+```bash
+vocal-critic glitch-scan \
+  --vocal dry_vocal.wav \
+  --score score.json \
+  --no-fcpe \
+  --out-json out/glitch_report.json
+```
+
+- `verdict: "PASS"` (`0` FAIL-severity events) exits with code `0`.
+- `verdict: "FAIL"` (`>= 1` FAIL-severity glitch) exits with code `1` and lists exact timestamps (`start_sec`, `peak_sec`, `end_sec`), gate codes, dB/sigma magnitudes, and nearest score lyric syllables.

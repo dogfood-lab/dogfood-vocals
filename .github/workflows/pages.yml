@@ -1,0 +1,153 @@
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scorescope/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            site/package-lock.json
+            scorescope/package-lock.json
+
+      - name: Build & mount 5-Lens ScoreScope into site/public/scorescope
+        working-directory: scorescope
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run verify
+          mkdir -p ../site/public/scorescope
+          cp -R dist/* ../site/public/scorescope/
+
+      - name: Install & audit site dependencies
+        working-directory: site
+        run: |
+          npm ci
+          npm audit --audit-level=high
+
+      - name: Build landing page & Starlight handbook
+        working-directory: site
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.verify.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Verify deployed site, handbook, ScoreScope & Pagefind index return 200
+        id: verify
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          url="$PAGE_URL"
+          if [ -z "$url" ]; then
+            echo "::error::deploy-pages did not emit a page_url output"
+            exit 1
+          fi
+          for target in "$url" "${url}handbook/" "${url}handbook/scorescope/" "${url}scorescope/" "${url}pagefind/pagefind.js"; do
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              status=$(curl -sSL -o /dev/null -w "%{http_code}" --max-time 15 "$target" || echo "000")
+              echo "probe $target (attempt $attempt): HTTP $status"
+              case "$status" in
+                2*) ok=1; break ;;
+              esac
+              sleep $((attempt * 5))
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::error::Pages verification failed for $target"
+              exit 1
+            fi
+          done
+          echo "page_url=$url" >> "$GITHUB_OUTPUT"
+
+  a11y:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: pa11y accessibility audit (WCAG2AA across landing & handbook)
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          base="$PAGE_URL"
+          targets=(
+            "${base}"
+            "${base}handbook/"
+            "${base}handbook/drills-and-standards/"
+            "${base}handbook/vocal-critic-and-glitch-scan/"
+            "${base}handbook/scorescope/"
+            "${base}handbook/reference/"
+          )
+          cat > /tmp/pa11y-ci.json <<'EOF'
+          {
+            "chromeLaunchConfig": {
+              "args": ["--no-sandbox", "--disable-setuid-sandbox"]
+            }
+          }
+          EOF
+          failures=()
+          for target in "${targets[@]}"; do
+            ok=0
+            for attempt in 1 2 3; do
+              if npx -y pa11y@9.1.1 --standard WCAG2AA --reporter cli --threshold 0 --config /tmp/pa11y-ci.json "$target"; then
+                ok=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+            if [ "$ok" -eq 0 ]; then
+              failures+=("$target")
+            fi
+          done
+          if [ "${#failures[@]}" -gt 0 ]; then
+            echo "::error::pa11y failed on ${#failures[@]} page(s)"
+            exit 1
+          fi

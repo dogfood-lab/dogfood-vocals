@@ -1,0 +1,193 @@
+{
+  "schema_version": "dogfood-vocals-catalog/v1",
+  "drills": [
+    {
+      "id": "M01_vowel_sustain",
+      "code": "M01",
+      "kind": "drill",
+      "title": "Pure Vowel Sustain & Vibrato Bloom (Ah/Eh/Ee/Oh/Oo)",
+      "lever": "Timbre purity, metallic SFM check, onset scoop, vibrato ribbon bloom",
+      "pedagogy": "Bel Canto pure Italian vowels / TVET M01"
+    },
+    {
+      "id": "M02_five_note_scales",
+      "code": "M02",
+      "kind": "drill",
+      "title": "5-Note Major & Minor Stepwise Scales (Do-Re-Mi-Fa-Sol)",
+      "lever": "1-2 st stepwise pitch accuracy & Major 3rd vs Minor 3rd tuning lock",
+      "pedagogy": "Vaccai Lesson 1 / Solfege"
+    },
+    {
+      "id": "M03_interval_leap_ladder",
+      "code": "M03",
+      "kind": "drill",
+      "title": "Interval Leap Ladder (2nd through Octave)",
+      "lever": "Isolates exact semitone leap cliff (2..12 st) for lever_matrix.json",
+      "pedagogy": "Vaccai Lessons 2-6 / Empirical Lever Discovery"
+    },
+    {
+      "id": "M04_duration_agility",
+      "code": "M04",
+      "kind": "drill",
+      "title": "Duration & Rhythmic Agility Staircase (Whole to Eighth)",
+      "lever": "Short-note swallowing floor (<0.38s) vs long-hold warble ceiling",
+      "pedagogy": "Concone Op. 9 / SemBridge duration envelope"
+    },
+    {
+      "id": "M05_diction_clarity",
+      "code": "M05",
+      "kind": "drill",
+      "title": "Consonant-Vowel Diction & Lyric Clarity",
+      "lever": "G2P pronunciation, plosive/fricative clarity, Whisper PER without hard leaps",
+      "pedagogy": "Bel Canto articulation & English diction"
+    },
+    {
+      "id": "M06_register_sweep",
+      "code": "M06",
+      "kind": "drill",
+      "title": "Register Sweet-Spot Sweep (Chest -> Passaggio -> Head)",
+      "lever": "Empirical MIDI pitch-lock sweet spot per voice/model",
+      "pedagogy": "Vocal range mapping"
+    },
+    {
+      "id": "M07_vaccai_cantabile",
+      "code": "M07",
+      "kind": "drill",
+      "title": "Vaccai-Style Cantabile Vocalise (8-Bar Phrasing & Climax)",
+      "lever": "Anacrusis, passing notes, single climax, and Perfect Cadence integration",
+      "pedagogy": "Vaccai (1832) / Cameron / McCormick"
+    }
+  ],
+  "standards": [
+    {
+      "id": "S01_amazing_grace",
+      "code": "S01",
+      "kind": "standard",
+      "title": "Amazing Grace (Full 4 Verses)",
+      "origin": "John Newton (1779) / 'New Britain' (1835) — Worldwide PD",
+      "meter": "3/4 Major",
+      "stress_test": "Universal ear check, 4-verse endurance, Major pentatonic pitch truth"
+    },
+    {
+      "id": "S02_house_of_the_rising_sun",
+      "code": "S02",
+      "kind": "standard",
+      "title": "The House of the Rising Sun (Full 4 Verses)",
+      "origin": "Traditional American folk ballad (pre-1925 text) — Worldwide PD",
+      "meter": "6/8 Minor",
+      "stress_test": "6/8 compound meter, 4-verse Minor storytelling, New Orleans soul"
+    },
+    {
+      "id": "S03_danny_boy",
+      "code": "S03",
+      "kind": "standard",
+      "title": "Danny Boy / Londonderry Air (Full 2 Verses)",
+      "origin": "Traditional Irish (1855) / Frederic Weatherly (1913, d. 1929) — Worldwide PD",
+      "meter": "4/4 Major",
+      "stress_test": "Long legato phrases, 2-verse wide 15-st emotional arch & delayed climax"
+    },
+    {
+      "id": "S04_swing_low_sweet_chariot",
+      "code": "S04",
+      "kind": "standard",
+      "title": "Swing Low, Sweet Chariot (Full Chorus & Verses)",
+      "origin": "Wallace Willis (c. 1865) / Fisk Jubilee Singers (1871) — Worldwide PD",
+      "meter": "4/4 Major Spiritual",
+      "stress_test": "5-section gospel/soul call-and-response rhythm & endurance"
+    }
+  ],
+  "singers": [
+    {
+      "id": "solomon",
+      "voice_type": "baritone",
+      "range_label": "D3-F4",
+      "sweep_low": 50,
+      "sweep_hi": 65,
+      "center_pitch": 55,
+      "center_key": "G Major",
+      "major_tonic": 55,
+      "major_key": "G Major",
+      "major_bass": 43,
+      "minor_tonic": 50,
+      "minor_key": "D Minor",
+      "minor_bass": 38,
+      "low_tonic": 50,
+      "low_key": "D Major",
+      "low_bass": 38
+    },
+    {
+      "id": "celeste",
+      "voice_type": "warm_alto",
+      "range_label": "F3-Ab4",
+      "sweep_low": 53,
+      "sweep_hi": 68,
+      "center_pitch": 58,
+      "center_key": "Bb Major",
+      "major_tonic": 58,
+      "major_key": "Bb Major",
+      "major_bass": 46,
+      "minor_tonic": 53,
+      "minor_key": "F Minor",
+      "minor_bass": 41,
+      "low_tonic": 53,
+      "low_key": "F Major",
+      "low_bass": 41
+    }
+  ],
+  "laws": [
+    {
+      "id": "LAW-I",
+      "title": "Sub-Semitone Attractor Calibration",
+      "summary": "Measure and zero-phase Kaiser-sinc compensate speech-prompt pitch attractors via 3-staff sheet-music diffing before grading expressivity."
+    },
+    {
+      "id": "LAW-II",
+      "title": "Float32 RK2 + Tikhonov CFG-Zero* Manifold Integration",
+      "summary": "Integrate flow-matching SVS ODE trajectories in float32 midpoint RK2 with Tikhonov-damped CFG-Zero* projection to eliminate bfloat16 step quantization."
+    },
+    {
+      "id": "LAW-III",
+      "title": "Norm-Preserving Spherical Pitch-Manifold Injection",
+      "summary": "Preserve latent hypersphere norm during F0 conditioning injection so high-climax notes never trigger mid-vowel energy notches or metallic SFM spikes."
+    },
+    {
+      "id": "LAW-IV",
+      "title": "Post-Cadence 1.20x Patch Cap & Decay-Valley Truncation",
+      "summary": "Cap autoregressive patch generation at 1.20x expected score duration and truncate at the first post-cadence decay valley to eradicate phantom choral re-swells."
+    },
+    {
+      "id": "LAW-V",
+      "title": "Zero-Phase sosfiltfilt Envelope-Coupled Spectral Tilt",
+      "summary": "Couple RMS dynamics to high-shelf spectral tilt exclusively via zero-phase forward-backward sosfiltfilt so parallel low/high bands never phase-comb at crossover."
+    },
+    {
+      "id": "LAW-VI",
+      "title": "Phrase-3-Only -43.5 dB Unvoiced Breath Gating",
+      "summary": "Restrict synthetic breath intakes to pre-climax structural rests at <= -43.5 dBFS with 0.0% voicing and soft tanh ceiling, never hard-clipped loops on every line."
+    },
+    {
+      "id": "LAW-VII",
+      "title": "Empirical P-Center Agogic & Stanza-Indexed Subglottal Arc",
+      "summary": "Shape phrase dynamics, delayed vibrato bloom, and rubato from clean-room human P-center vocal shape profiles rather than rigid metronomic MIDI step functions."
+    },
+    {
+      "id": "LAW-VIII",
+      "title": "5-ms White-Box Glitch Gate Before Macro Perceptual Scoring",
+      "summary": "Gate every render through 5-ms vocal-critic glitch-scan (outer-wing VOT V-notch, LPC-12 click, pre-chirp, voicing flicker) because macro MixPQ and ~32 ms/token audio LLMs miss sub-50 ms SVS defects."
+    }
+  ],
+  "monographs": [
+    {
+      "id": "monograph-i",
+      "date": "2026-12-16",
+      "title": "Sub-Semitone Reference-Prompt Pitch Attractors in Speech-Conditioned Diffusion Singing Voice Synthesis",
+      "path": "papers/2026-12-16-sub-semitone-pitch-attractors-in-speech-conditioned-svs.md"
+    },
+    {
+      "id": "monograph-ii",
+      "date": "2026-12-17",
+      "title": "From Stochastic Glitches to Human Biomechanics: White-Box Forensics, Spherical-Manifold ODE Hygiene, and Diagnostic Instrumentation for Open-Source Singing Voice Synthesis",
+      "path": "papers/2026-12-17-whitebox-flow-matching-svs-forensics-vocal-shape-atlas-and-scorescope.md"
+    }
+  ]
+}

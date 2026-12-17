@@ -1,0 +1,199 @@
+import type { SiteConfig } from '@mcptoolshop/site-theme';
+
+export const config: SiteConfig = {
+  title: 'dogfood-vocals — Vocal Craft Drills, Sheet-Music Diffing, Glitch Forensics & ScoreScope',
+  description:
+    'Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope.',
+  logoBadge: 'DV',
+  brandName: 'dogfood-vocals',
+  repoUrl: 'https://github.com/dogfood-lab/dogfood-vocals',
+  nav: [
+    { href: '#benchmarks', label: 'Drills & Standards' },
+    { href: '#forensics', label: 'Critic & Glitch-Scan' },
+    { href: 'scorescope/', label: 'ScoreScope App' },
+    { href: '#usage', label: 'CLI & SDK' },
+  ],
+  footerText:
+    'MIT Licensed — researched &amp; built by <a href="https://mcp-tool-shop.github.io/" style="color:var(--color-muted);text-decoration:underline">MCP Tool Shop</a>',
+
+  hero: {
+    badge: '&lt; Sing true. Measure first. /&gt; · 100% Open Source · Zero Cloud Egress',
+    headline: 'Measure singing models',
+    headlineAccent: 'with eyes, ears, and physics.',
+    description:
+      'Isolate every vocal synthesis lever across 7 Bel Canto mechanics drills (<code>M01–M07</code>) and 4 worldwide public-domain song standards (<code>S01–S04</code>), engrave 3-staff <em>Intended vs. Performed</em> MusicXML sheets, catch sub-50 ms flow-matching glitches that macro perceptual metrics miss, and inspect performances inside the 5-lens <code>ScoreScope</code> browser instrument.',
+    primaryCta: { href: 'scorescope/', label: 'Launch ScoreScope' },
+    secondaryCta: { href: 'handbook/', label: 'Read the Handbook' },
+    previews: [
+      { label: 'Inspect Benchmark Catalog', code: 'npx @dogfood-lab/dogfood-vocals list' },
+      {
+        label: 'Render $0 Guide & Sheet',
+        code: 'dogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01',
+      },
+      {
+        label: '5-ms White-Box Glitch Gate',
+        code: 'vocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json',
+      },
+    ],
+  },
+
+  sections: [
+    {
+      kind: 'data-table',
+      id: 'benchmarks',
+      title: 'Standardized Drills (M01–M07) & Public-Domain Standards (S01–S04)',
+      subtitle:
+        'Every score is authored fresh in MIT-licensed VocalScoreIR and transposed directly into verified singer sweet spots (Solomon baritone D3–F4 MIDI 50–65; Celeste warm alto F3–Ab4 MIDI 53–68).',
+      columns: ['ID', 'Surface', 'Title', 'Meter / Key Anchor', 'Measured Lever / Stress Test'],
+      rows: [
+        [
+          'M01_vowel_sustain',
+          'Bel Canto Drill',
+          'Pure Vowel Sustain & Vibrato Bloom',
+          '4/4 · 72 BPM (G3 / Bb3)',
+          'Italian 5-vowel purity (Ah/Eh/Ee/Oh/Oo), spectral flatness, onset scoop, delayed vibrato bloom',
+        ],
+        [
+          'M02_five_note_scales',
+          'Bel Canto Drill',
+          '5-Note Major & Minor Stepwise Scales',
+          '4/4 · Solfege (Do–Sol–Do)',
+          '1–2 semitone stepwise intonation and Major 3rd vs. Minor 3rd tuning lock',
+        ],
+        [
+          'M03_interval_leap_ladder',
+          'Bel Canto Drill',
+          'Interval Leap Ladder (2nd → Octave)',
+          '4/4 · Vaccai Lessons 2–6',
+          'Maps exact semitone leap cliffs (2..12 st) into lever_matrix.json',
+        ],
+        [
+          'M04_duration_agility',
+          'Bel Canto Drill',
+          'Duration & Rhythmic Agility Staircase',
+          '4/4 · Whole → Eighth',
+          'Short-note swallowing floor (<0.38 s) vs. multi-second hold warble ceiling',
+        ],
+        [
+          'M05_diction_clarity',
+          'Bel Canto Drill',
+          'Consonant-Vowel Diction & Lyric Clarity',
+          '4/4 · Stepwise Lyric Etude',
+          'G2P pronunciation, plosive VOT timing, and Whisper PER without hard interval leaps',
+        ],
+        [
+          'M06_register_sweep',
+          'Bel Canto Drill',
+          'Register Sweet-Spot Sweep',
+          '4/4 · Low → Passaggio → High',
+          'Locates empirical MIDI pitch-lock sweet spot before chest-drop or belt lock',
+        ],
+        [
+          'M07_vaccai_cantabile',
+          'Bel Canto Drill',
+          'Vaccai-Style Cantabile Vocalise',
+          '4/4 · 8-Bar Etude',
+          'Anacrusis pickup, passing tones, single melodic climax, and Perfect Cadence taper',
+        ],
+        [
+          'S01_amazing_grace',
+          'PD Standard',
+          'Amazing Grace (Full 4 Verses)',
+          '3/4 Major · 82 BPM (A / Db)',
+          'Universal ear check, 4-verse hymn endurance, paired 8-bar breath pacing, Major pentatonic truth',
+        ],
+        [
+          'S02_house_of_the_rising_sun',
+          'PD Standard',
+          'The House of the Rising Sun (Full 4 Verses)',
+          '6/8 Minor · Folk Ballad',
+          '6/8 compound-meter pocket and 4-verse minor narrative dynamics',
+        ],
+        [
+          'S03_danny_boy',
+          'PD Standard',
+          'Danny Boy / Londonderry Air (Full 2 Verses)',
+          '4/4 Major · Legato Ballad',
+          'Long legato phrases across a wide 15-semitone arch and delayed climax',
+        ],
+        [
+          'S04_swing_low_sweet_chariot',
+          'PD Standard',
+          'Swing Low, Sweet Chariot (Full Chorus & Verses)',
+          '4/4 Spiritual · 76 BPM',
+          '5-section gospel/soul call-and-response syncopation and refrain endurance',
+        ],
+      ],
+    },
+    {
+      kind: 'features',
+      id: 'forensics',
+      title: 'Closed-Loop Vocal Forensics & ScoreScope Instrumentation',
+      subtitle:
+        'Built from empirical white-box diagnostics across 5 open-source vocal architectures and 12 clean-room human a cappella recordings.',
+      features: [
+        {
+          title: 'Pre-GPU Score Preflight',
+          desc: 'Blocks register mismatches, off-grid rhythms, chord-melody semitone clashes, function-word melismas, apostrophe G2P traps, and >2.35 s single-token alignment collapses before spending GPU cycles.',
+        },
+        {
+          title: '3-Staff Sheet-Music Diffing',
+          desc: 'Transcribes isolated vocal renders and engraves Intended Lead, Performed Transcription, and Harmonic Backing onto synchronized MusicXML 4.0 and Verovio SVG/PNG sheets.',
+        },
+        {
+          title: '4-Gate 5-ms Glitch-Scan',
+          desc: 'Detects mid-vowel V-notch hiccups (with > -38 dBFS outer-wing plosive-VOT discrimination), homoscedastic LPC-12 clicks, pre-onset pitch chirps, and sub-30 ms voicing flicker.',
+        },
+        {
+          title: 'Empirical Vocal Shape Atlas',
+          desc: 'Grades synthetic phrasing (Gate A & Gate B) against P-center agogic rubato, Phrase-3 dynamic swell, zero-phase RMS ↔ Spectral Tilt coupling, and delayed vibrato bloom.',
+        },
+        {
+          title: '5-Lens ScoreScope Web App',
+          desc: 'Client-side React 19 + WebAudio scientific instrument with < 1e-6 px rubato time-to-staff bijection across Cent Ribbon, Syllable/Glitch Anatomy, Consonance Radar, Stem Overlay, and Phase Portraits.',
+        },
+        {
+          title: 'Eight Falsifiable SVS Laws',
+          desc: 'Codifies float32 midpoint RK2 + Tikhonov CFG-Zero*, norm-preserving spherical pitch injection, 1.20x decay-valley truncation, and zero-phase sosfiltfilt spectral tilt.',
+        },
+      ],
+    },
+    {
+      kind: 'code-cards',
+      id: 'usage',
+      title: 'Quick Start — Node CLI/SDK & Python DSP Suite',
+      cards: [
+        {
+          title: 'Explore Catalog & SVS Laws (Node >= 22)',
+          code: `# List all 7 drills and 4 public-domain standards\nnpx @dogfood-lab/dogfood-vocals list\n\n# Print the 8 White-Box Flow-Matching SVS Laws\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Inspect singer sweet-spot anchors (Solomon & Celeste)\nnpx @dogfood-lab/dogfood-vocals singers --json`,
+        },
+        {
+          title: 'Render Previews, Sheet-Diffs & Glitch Audits (Python >= 3.11)',
+          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 3-staff Intended-vs-Performed sheet diff + 5-ms glitch gate\nvocal-critic sheet-diff --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --out-dir out/diff\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json`,
+        },
+      ],
+    },
+    {
+      kind: 'api',
+      id: 'api',
+      title: 'Programmatic ESM Exports (@dogfood-lab/dogfood-vocals)',
+      apis: [
+        {
+          signature: 'listDrills(): DrillItem[] & listStandards(): StandardItem[]',
+          description:
+            'Returns parity-verified catalog metadata for Bel Canto mechanics drills M01–M07 and worldwide public-domain song standards S01–S04.',
+        },
+        {
+          signature: 'getSinger(idOrAlias: string): SingerAnchor',
+          description:
+            'Resolves verified MIDI sweet-spot bounds, tonic anchors, and bass voicings for baritone (solomon, D3–F4) and warm alto (celeste, F3–Ab4).',
+        },
+        {
+          signature: 'listLaws(): WhiteBoxSvsLaw[] & listMonographs(): MonographSummary[]',
+          description:
+            'Exposes Laws I–VIII and full research monograph metadata for automated SVS pipeline assertions and documentation tooling.',
+        },
+      ],
+    },
+  ],
+};

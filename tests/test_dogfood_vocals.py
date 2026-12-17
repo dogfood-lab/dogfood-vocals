@@ -126,3 +126,31 @@ def test_dogfood_vocals_cli_real_entrypoint(tmp_path: Path) -> None:
     assert Path(payload[0]["score_path"]).exists()
     assert Path(payload[0]["musicxml_path"]).exists()
     assert Path(payload[0]["wav_path"]).exists()
+
+
+def test_catalog_json_matches_python_drills_standards_and_singers() -> None:
+    """Ensures Node @dogfood-lab/dogfood-vocals catalog/catalog.json never drifts from Python catalogs."""
+    from dogfood_vocals.drills import SINGER_DRILL_ANCHORS
+
+    cat_path = Path(__file__).resolve().parents[1] / "catalog" / "catalog.json"
+    cat = json.loads(cat_path.read_text(encoding="utf-8"))
+    assert cat["schema_version"] == "dogfood-vocals-catalog/v1"
+
+    json_drills = {d["id"]: d for d in cat["drills"]}
+    assert set(json_drills) == set(DRILL_CATALOG)
+    for did, meta in DRILL_CATALOG.items():
+        assert json_drills[did]["title"] == meta.title
+        assert json_drills[did]["lever"] == meta.lever
+
+    json_stds = {s["id"]: s for s in cat["standards"]}
+    assert set(json_stds) == set(STANDARDS_CATALOG)
+    for sid, meta in STANDARDS_CATALOG.items():
+        assert json_stds[sid]["title"] == meta.title
+        assert json_stds[sid]["meter"] == meta.meter
+
+    json_singers = {s["id"]: s for s in cat["singers"]}
+    assert set(json_singers) == set(SINGER_DRILL_ANCHORS)
+    for singer_id, anchor in SINGER_DRILL_ANCHORS.items():
+        for k, v in anchor.items():
+            assert json_singers[singer_id][k] == v
+

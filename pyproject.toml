@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dogfood-vocals"
-version = "0.1.0"
-description = "Open-source vocal craft lab: standardized vocal mechanics & lyric drills, worldwide public-domain song benchmarks, 5-pillar vocal-critic v3, and 3-staff Intended-vs-Performed sheet-music diffing"
+version = "0.2.0"
+description = "Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [
   { name = "mcp-tool-shop / dogfood-lab" }
 ]
-keywords = ["music", "singing", "vocals", "svs", "musicxml", "pitch-analysis", "benchmark", "dsp"]
+keywords = ["music", "singing", "vocals", "svs", "musicxml", "pitch-analysis", "benchmark", "dsp", "scorescope"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: MIT License",
@@ -27,14 +27,16 @@ classifiers = [
 dependencies = ["numpy>=1.26", "scipy>=1.12"]
 
 [project.urls]
-Homepage = "https://github.com/dogfood-lab/dogfood-vocals"
+Homepage = "https://dogfood-lab.github.io/dogfood-vocals/"
+Documentation = "https://dogfood-lab.github.io/dogfood-vocals/handbook/"
 Repository = "https://github.com/dogfood-lab/dogfood-vocals"
 Issues = "https://github.com/dogfood-lab/dogfood-vocals/issues"
+Changelog = "https://github.com/dogfood-lab/dogfood-vocals/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 audio = ["soundfile>=0.12", "matplotlib>=3.8"]
 sheet = ["basic-pitch>=0.4", "onnxruntime>=1.18", "music21>=9.0", "verovio>=4.0", "resvg-py>=0.5", "mir-eval>=0.8"]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0"]
 
 [project.scripts]
 dogfood-vocals = "dogfood_vocals.cli:main"
