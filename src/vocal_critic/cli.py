@@ -8,8 +8,11 @@ from pathlib import Path
 import sys
 
 from .critic import audit_vocal_performance
+from .glitch_forensics import audit_vocal_glitches
 from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
 from .preflight import audit_score_preflight
+from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
+from .shape_profiler import profile_vocal_recording
 from .sheet_diff import run_sheet_diff_audit
 
 
@@ -23,6 +26,12 @@ def main(argv: list[str] | None = None) -> int:
     p_pre = sub.add_parser("preflight", help="Run Pre-GPU melodic singability, composition craft & harmony check on a score JSON.")
     p_pre.add_argument("--score", type=Path, required=True, help="Path to score JSON file.")
 
+    p_gl = sub.add_parser("glitch-scan", help="Run 4-gate white-box hiccup, LPC-12 click, pre-chirp, and voicing-flicker forensics on a dry vocal WAV.")
+    p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
+    p_gl.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
+    p_gl.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (CPU-only mode).")
+    p_gl.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON forensics report.")
+
     p_sh = sub.add_parser("sheet-diff", help="Transcribe dry vocal stem and engrave 3-staff Intended-vs-Performed sheet music.")
     p_sh.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
     p_sh.add_argument("--score", type=Path, required=True, help="Intended score JSON path.")
@@ -34,6 +43,18 @@ def main(argv: list[str] | None = None) -> int:
     p_sh.add_argument("--no-png", action="store_true", help="Skip PNG rasterization (MusicXML + SVG only).")
     p_sh.add_argument("--ledger", type=Path, default=None, help="Optional lever_matrix.json path to append empirical note telemetry.")
     p_sh.add_argument("--track-id", type=str, default=None, help="Track ID for lever ledger entry.")
+
+    p_at = sub.add_parser("shape-atlas", help="Extract 10-variable P-center Vocal Shape Profiles & render Two-View Atlas SVG/PNG/HTML.")
+    p_at.add_argument("--manifest", type=Path, default=None, help="JSON list of {id, wav, title, tier, style_archetype, license, score?, melody_template?, audio_rel?}.")
+    p_at.add_argument("--vocal", type=Path, default=None, help="Single isolated vocal WAV path (alternative to --manifest).")
+    p_at.add_argument("--score", type=Path, default=None, help="Optional intended score JSON for single --vocal.")
+    p_at.add_argument("--tier", type=str, default="tier1_full_physics", choices=["tier1_full_physics", "tier2_pitch_rubato", "synthetic_render"])
+    p_at.add_argument("--style", type=str, default="gospel_soul", choices=["folk_hymn", "gospel_soul", "lyric_classical"])
+    p_at.add_argument("--melody-template", type=str, default="new_britain", choices=["new_britain", "calibration_notes"])
+    p_at.add_argument("--title", type=str, default=None, help="Title for single --vocal or atlas header.")
+    p_at.add_argument("--out-dir", type=Path, required=True, help="Output directory for shape_profiles.json, vocal_shape_atlas.svg/png/html.")
+    p_at.add_argument("--no-fcpe", action="store_true", help="Force pure-NumPy YIN pitch tracker (CPU-only mode).")
+    p_at.add_argument("--no-png", action="store_true", help="Skip PNG rasterization.")
 
     p_aud = sub.add_parser("audit", help="Run 5-pillar acoustic, visual-flow, and optional local Ear/Eye audit.")
     p_aud.add_argument("--vocal", type=Path, required=True, help="Isolated vocal WAV path.")
@@ -58,6 +79,104 @@ def main(argv: list[str] | None = None) -> int:
         rep = audit_score_preflight(sc)
         print(json.dumps(rep.to_dict(), indent=2))
         return 0 if rep.verdict != "FAIL" else 1
+
+    if args.cmd == "glitch-scan":
+        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        rep = audit_vocal_glitches(
+            args.vocal,
+            score=sc,
+            use_fcpe=not args.no_fcpe,
+        )
+        payload = json.dumps(rep.to_dict(), indent=2)
+        if args.out_json:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(payload + "\n", encoding="utf-8")
+        print(payload)
+        return 0 if rep.verdict != "FAIL" else 1
+
+    if args.cmd == "shape-atlas":
+        if not args.manifest and not args.vocal:
+            parser.error("shape-atlas requires either --manifest or --vocal.")
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        items = []
+        if args.manifest:
+            items = json.loads(args.manifest.read_text(encoding="utf-8"))
+        else:
+            items = [{
+                "id": args.vocal.stem,
+                "wav": str(args.vocal),
+                "title": args.title or args.vocal.stem,
+                "tier": args.tier,
+                "style_archetype": args.style,
+                "license": "Local",
+                "score": str(args.score) if args.score else None,
+                "melody_template": args.melody_template,
+            }]
+        profiles = []
+        audio_map: dict[str, str] = {}
+        for it in items:
+            sc_obj = json.loads(Path(it["score"]).read_text(encoding="utf-8")) if it.get("score") else None
+            prof = profile_vocal_recording(
+                it["wav"],
+                recording_id=str(it.get("id", Path(it["wav"]).stem)),
+                title=str(it.get("title", Path(it["wav"]).stem)),
+                tier=str(it.get("tier", "tier1_full_physics")),
+                style_archetype=str(it.get("style_archetype", "gospel_soul")),
+                license_tag=str(it.get("license", "Public Domain")),
+                score=sc_obj,
+                melody_template=str(it.get("melody_template", "new_britain")),
+                use_fcpe=not args.no_fcpe,
+            )
+            profiles.append(prof)
+            if it.get("audio_rel"):
+                audio_map[prof.recording_id] = str(it["audio_rel"])
+
+        svg_str = render_shape_atlas_svg(
+            profiles,
+            title=args.title or "Empirical Vocal Shape Atlas — Real Human A Cappella vs. Open-Source SVS (Amazing Grace / New Britain)",
+        )
+        svg_p = args.out_dir / "vocal_shape_atlas.svg"
+        html_p = args.out_dir / "vocal_shape_atlas.html"
+        json_p = args.out_dir / "shape_profiles.json"
+        svg_p.write_text(svg_str, encoding="utf-8")
+        html_p.write_text(render_interactive_atlas_html(profiles, svg_str, audio_map), encoding="utf-8")
+        payload_d = {
+            "schema_version": "vocal-shape-atlas/v1",
+            "svg_path": str(svg_p),
+            "html_path": str(html_p),
+            "png_path": None,
+            "profiles": [p.to_dict() for p in profiles],
+        }
+        if not args.no_png:
+            try:
+                import resvg_py
+
+                png_p = args.out_dir / "vocal_shape_atlas.png"
+                png_p.write_bytes(bytes(resvg_py.svg_to_bytes(svg_str)))
+                payload_d["png_path"] = str(png_p)
+            except Exception:
+                pass
+        json_p.write_text(json.dumps(payload_d, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({
+            "schema_version": payload_d["schema_version"],
+            "svg_path": payload_d["svg_path"],
+            "png_path": payload_d["png_path"],
+            "html_path": payload_d["html_path"],
+            "summary": [
+                {
+                    "id": p.recording_id,
+                    "title": p.title,
+                    "tier": p.tier,
+                    "gate_a": p.gate_a_verdict,
+                    "gate_b": p.gate_b_verdict,
+                    "human_score": p.overall_human_score_0_100,
+                    "flags": p.flags,
+                    "metrics": p.summary_metrics,
+                }
+                for p in profiles
+            ],
+        }, indent=2))
+        return 0 if all(p.gate_a_verdict != "FAIL" for p in profiles) else 1
 
     if args.cmd == "sheet-diff":
         sc = json.loads(args.score.read_text(encoding="utf-8"))

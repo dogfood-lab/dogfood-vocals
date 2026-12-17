@@ -245,6 +245,7 @@ def score_five_pillars(
         craft_breakers = pf_codes & {
             "ARPEGGIO_MELODY", "CONSECUTIVE_LEAPS_SPAN", "OFF_GRID_RHYTHM",
             "VOICING_SEMITONE_CLASH", "OVER_STRETCHED_DRAWL", "REPETITIVE_NO_CLIMAX_ARC",
+            "FUNCTION_WORD_MELISMA", "APOSTROPHE_CONTRACTION_POISON", "OVERLONG_WORD_TOKEN_SPAN",
         }
         if craft_breakers:
             flags.append("COMPOSITION_CRAFT_FAIL")
