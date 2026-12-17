@@ -1,0 +1,523 @@
+{
+  "authorship": {
+    "parts": [],
+    "places": []
+  },
+  "boundaries": [
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": ".github",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "assets",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "bin",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "catalog",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "papers",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "root",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "scorescope",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "site",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": [
+          "bin",
+          "tests"
+        ]
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "src",
+      "qualifyingSourceCommits": 5,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "tests",
+      "qualifyingSourceCommits": 3,
+      "rebaseline": null
+    }
+  ],
+  "churn": {
+    "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
+    "files": [
+      {
+        "commits": 1,
+        "lines": 19,
+        "path": ".github/workflows/ci.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 85,
+        "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 3,
+        "lines": 19,
+        "path": ".gitignore"
+      },
+      {
+        "commits": 1,
+        "lines": 21,
+        "path": "LICENSE"
+      },
+      {
+        "commits": 5,
+        "lines": 78,
+        "path": "README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 171,
+        "path": "papers/2026-12-16-sub-semitone-pitch-attractors-in-speech-conditioned-svs.md"
+      },
+      {
+        "commits": 1,
+        "lines": 261,
+        "path": "papers/2026-12-17-whitebox-flow-matching-svs-forensics-vocal-shape-atlas-and-scorescope.md"
+      },
+      {
+        "commits": 2,
+        "lines": 48,
+        "path": "pyproject.toml"
+      },
+      {
+        "commits": 1,
+        "lines": 29,
+        "path": "scorescope/index.html"
+      },
+      {
+        "commits": 1,
+        "lines": 8,
+        "path": "scorescope/metadata.json"
+      },
+      {
+        "commits": 1,
+        "lines": 4299,
+        "path": "scorescope/package-lock.json"
+      },
+      {
+        "commits": 1,
+        "lines": 35,
+        "path": "scorescope/package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 521,
+        "path": "scorescope/src/App.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 402,
+        "path": "scorescope/src/components/ControlSidebar.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 193,
+        "path": "scorescope/src/components/ImportModal.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 574,
+        "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 1640,
+        "path": "scorescope/src/components/ScoreStage.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 89,
+        "path": "scorescope/src/components/TopBar.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 177,
+        "path": "scorescope/src/components/TransportBar.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 185,
+        "path": "scorescope/src/engine/audioPlayer.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 506,
+        "path": "scorescope/src/engine/benchmarkSynth.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 210,
+        "path": "scorescope/src/engine/bijection.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 1046,
+        "path": "scorescope/src/engine/dsp.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 233,
+        "path": "scorescope/src/engine/engine.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 81,
+        "path": "scorescope/src/engine/exportUtils.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 312,
+        "path": "scorescope/src/engine/musicTheory.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 409,
+        "path": "scorescope/src/engine/parsers.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 260,
+        "path": "scorescope/src/engine/types.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 33,
+        "path": "scorescope/src/index.css"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "scorescope/src/main.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 28,
+        "path": "scorescope/tsconfig.json"
+      },
+      {
+        "commits": 1,
+        "lines": 51,
+        "path": "scorescope/vite.config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 14,
+        "path": "src/dogfood_vocals/__init__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 4,
+        "path": "src/dogfood_vocals/__main__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 276,
+        "path": "src/dogfood_vocals/accompaniment.py"
+      },
+      {
+        "commits": 1,
+        "lines": 102,
+        "path": "src/dogfood_vocals/cli.py"
+      },
+      {
+        "commits": 2,
+        "lines": 594,
+        "path": "src/dogfood_vocals/drills.py"
+      },
+      {
+        "commits": 1,
+        "lines": 345,
+        "path": "src/dogfood_vocals/salamander_piano.py"
+      },
+      {
+        "commits": 3,
+        "lines": 1729,
+        "path": "src/dogfood_vocals/standards.py"
+      },
+      {
+        "commits": 1,
+        "lines": 19,
+        "path": "src/vocal_composer/__init__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 267,
+        "path": "src/vocal_composer/score_ir.py"
+      },
+      {
+        "commits": 3,
+        "lines": 102,
+        "path": "src/vocal_critic/__init__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 6,
+        "path": "src/vocal_critic/__main__.py"
+      },
+      {
+        "commits": 2,
+        "lines": 284,
+        "path": "src/vocal_critic/calibration.py"
+      },
+      {
+        "commits": 2,
+        "lines": 242,
+        "path": "src/vocal_critic/cli.py"
+      },
+      {
+        "commits": 3,
+        "lines": 399,
+        "path": "src/vocal_critic/critic.py"
+      },
+      {
+        "commits": 1,
+        "lines": 216,
+        "path": "src/vocal_critic/ear_critic.py"
+      },
+      {
+        "commits": 1,
+        "lines": 471,
+        "path": "src/vocal_critic/glitch_forensics.py"
+      },
+      {
+        "commits": 1,
+        "lines": 128,
+        "path": "src/vocal_critic/lever_ledger.py"
+      },
+      {
+        "commits": 2,
+        "lines": 527,
+        "path": "src/vocal_critic/physics.py"
+      },
+      {
+        "commits": 3,
+        "lines": 1077,
+        "path": "src/vocal_critic/preflight.py"
+      },
+      {
+        "commits": 1,
+        "lines": 242,
+        "path": "src/vocal_critic/shape_atlas_viz.py"
+      },
+      {
+        "commits": 1,
+        "lines": 1039,
+        "path": "src/vocal_critic/shape_profiler.py"
+      },
+      {
+        "commits": 2,
+        "lines": 1342,
+        "path": "src/vocal_critic/sheet_diff.py"
+      },
+      {
+        "commits": 1,
+        "lines": 188,
+        "path": "src/vocal_critic/visual_sheet.py"
+      },
+      {
+        "commits": 2,
+        "lines": 128,
+        "path": "tests/test_dogfood_vocals.py"
+      },
+      {
+        "commits": 4,
+        "lines": 923,
+        "path": "tests/test_vocal_critic.py"
+      }
+    ]
+  },
+  "confidence": {
+    "level": "low",
+    "reason": "fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions"
+  },
+  "generatedAt": "2026-12-17T07:51:14.774Z",
+  "generatedFrom": {
+    "commit": "abcadb08e02ad04eb236d43bb93019c901486a23"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
+  },
+  "pairs": [],
+  "parameters": {
+    "appliedChangesetLimit": 26,
+    "changeset": 50,
+    "changesetFraction": 0.25,
+    "cohesionDrop": 0.2,
+    "couplingPopulation": "source",
+    "fallenShared": 3,
+    "floor": "fallen",
+    "floorHeld": false,
+    "floorTrigger": "both",
+    "headDate": "2026-12-17T02:13:28-05:00",
+    "inScopeFiles": 104,
+    "pinnedStart": null,
+    "priorFloor": null,
+    "qualifyingCommits": 7,
+    "qualifyingMinimum": 30,
+    "revisions": 5,
+    "shared": 10,
+    "sharedFloorUsed": 3,
+    "since": "2026-06-20T07:13:28.000Z",
+    "sourceExtensions": [
+      ".js",
+      ".mjs",
+      ".cjs",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts",
+      ".py",
+      ".rs",
+      ".gd"
+    ],
+    "sourceFileReach": 20,
+    "sourceFileRise": 25,
+    "sourceFilesReachingStrongFloor": 0,
+    "strength": 0.5,
+    "windowDays": 180
+  },
+  "strengthDefinition": "strength is the shared qualifying commits divided by either. either is the number of qualifying commits that touch either file."
+}

@@ -1,0 +1,94 @@
+# dogfood-vocals: how it works
+
+Mapped at 2026-12-17 from commit abcadb0 by Atlas 1.29.0.
+
+## What this is
+
+10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+
+## What changed since the last map
+
+This is the first map.
+
+## What comes in
+
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 4 more; checks scorescope/.
+2. **Release.** When a tag matching `v*.*.*` is pushed; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more; checks scorescope/.
+3. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more; checks scorescope/.
+4. **dogfood-vocals** (a command people run, from package.json). Runs bin/dogfood-vocals.mjs.
+5. **@dogfood-lab/dogfood-vocals** (the package people import). Loads src/index.d.ts and src/index.mjs.
+6. **dogfood-vocals** (a command people run, from pyproject.toml). Runs src/dogfood_vocals/cli.py.
+7. **vocal-critic** (a command people run). Runs src/vocal_critic/cli.py.
+
+## What happens through CI
+
+1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
+2. That reaches src (20 files).
+
+## Who reads the results
+
+CI writes nothing this map can see.
+
+## The other doors
+
+**Release** runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more, checks scorescope/, reaches src, writes to scorescope/release-assets, which is not tracked, publishes to npm and PyPI, creates a GitHub release, and uploads release-assets/* to the release.
+
+**Deploy site to GitHub Pages** runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more, checks scorescope/, writes to site/public/scorescope, which is not tracked, and deploys the site.
+
+**dogfood-vocals** (a command people run, from package.json) runs bin/dogfood-vocals.mjs and reaches src.
+
+**@dogfood-lab/dogfood-vocals** (the package people import) loads src/index.d.ts and src/index.mjs.
+
+**dogfood-vocals** (a command people run, from pyproject.toml) runs src/dogfood_vocals/cli.py.
+
+**vocal-critic** (a command people run) runs src/vocal_critic/cli.py.
+
+## What breaks what
+
+- **src** is imported by 1 part (bin), and by 1 more only from tests; it sits on the path of 6 doors.
+- **scorescope** is imported by no other part and sits on the path of 3 doors.
+- **tests** is imported by no other part and sits on the path of 2 doors.
+
+## What tends to change together
+
+No two source files changed together often enough to name.
+
+Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+
+## What no test touches
+
+Every code part is touched by at least one test.
+
+bin is touched by tests only through a spawn: a test runs its files as a child process.
+
+## Written but never read
+
+No place this map can see is written, so none goes unread.
+
+## Helpers that look duplicated
+
+No two parts export a helper that looks alike.
+
+## Generated, never hand-edited
+
+Nothing in this repository writes to a tracked place this map can see.
+
+## Hand-authored
+
+People write .github/, papers/, the repository root and site/. Nothing in this repository writes to them. The data in assets/ and catalog/ is written by no code this map names.
+
+## Where to start
+
+.github/workflows/ci.yml → scorescope/src/engine/benchmarkSynth.ts → scorescope/src/engine/parsers.ts → scorescope/src/engine/types.ts
+
+Read those in order to follow one pull request end to end.
+
+## What this map cannot see
+
+- 2 reads use paths built at run time and are not named here.
+- 3 writes go to places this repository does not track, so they are not listed as generated.
+- 15 writes and 16 reads go to a path their caller passes, not to this repository.
+- 1 command is built at run time and not followed.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+
+Regenerate with `npx --yes @dogfood-lab/atlas map`.

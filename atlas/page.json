@@ -1,0 +1,363 @@
+{
+  "authored": [
+    ".github/",
+    "assets/",
+    "catalog/",
+    "papers/",
+    "root",
+    "site/"
+  ],
+  "breaks": [
+    {
+      "doors": 6,
+      "importedBy": [
+        "bin"
+      ],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "src",
+      "partLabel": "src"
+    },
+    {
+      "doors": 3,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "scorescope",
+      "partLabel": "scorescope"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "tests",
+      "partLabel": "tests"
+    }
+  ],
+  "changes": {
+    "first": true
+  },
+  "changesTogether": [],
+  "changesTogetherNote": [
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+  ],
+  "changesTogetherWithTests": 0,
+  "commit": "abcadb08e02ad04eb236d43bb93019c901486a23",
+  "defaultBranch": "feat/full-treatment-v0.2.0",
+  "derived": "10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "doors": [
+    {
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
+      "checksMore": 0,
+      "file": ".github/workflows/ci.yml",
+      "id": ".github/workflows/ci.yml",
+      "landings": [],
+      "name": "CI",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 3
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "files": 20
+        }
+      ],
+      "runs": [
+        "scorescope/src/engine/engine.test.ts",
+        "tests/node-cli.test.mjs",
+        "scorescope/src/",
+        "scorescope/vite.config.ts",
+        "tests/"
+      ],
+      "runsCount": 5,
+      "runsMore": 4,
+      "sends": [],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
+      "checksMore": 0,
+      "file": ".github/workflows/release.yml",
+      "id": ".github/workflows/release.yml",
+      "landings": [],
+      "name": "Release",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "files": 1
+        }
+      ],
+      "runs": [
+        "scorescope/src/engine/engine.test.ts",
+        "tests/node-cli.test.mjs",
+        "scorescope/src/",
+        "scorescope/vite.config.ts"
+      ],
+      "runsCount": 4,
+      "runsMore": 1,
+      "sends": [
+        "publishes to npm and PyPI",
+        "creates a GitHub release",
+        "uploads release-assets/* to the release"
+      ],
+      "stages": [],
+      "triggers": [
+        "when a tag matching `v*.*.*` is pushed",
+        "or by hand"
+      ],
+      "untracked": "scorescope/release-assets, which is not tracked"
+    },
+    {
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
+      "checksMore": 0,
+      "file": ".github/workflows/pages.yml",
+      "id": ".github/workflows/pages.yml",
+      "landings": [],
+      "name": "Deploy site to GitHub Pages",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        }
+      ],
+      "runs": [
+        "scorescope/src/engine/engine.test.ts",
+        "scorescope/src/",
+        "scorescope/vite.config.ts",
+        "site/astro.config.mjs",
+        "site/src/"
+      ],
+      "runsCount": 5,
+      "runsMore": 3,
+      "sends": [
+        "deploys the site"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a push to main touching 3 paths",
+        "or by hand"
+      ],
+      "untracked": "site/public/scorescope, which is not tracked"
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#dogfood-vocals",
+      "kind": "command",
+      "landings": [],
+      "name": "dogfood-vocals",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "bin",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "files": 1
+        }
+      ],
+      "runs": [
+        "bin/dogfood-vocals.mjs"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#@dogfood-lab/dogfood-vocals",
+      "kind": "package",
+      "landings": [],
+      "name": "@dogfood-lab/dogfood-vocals",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 2
+        }
+      ],
+      "runs": [
+        "src/index.d.ts",
+        "src/index.mjs"
+      ],
+      "runsCount": 2,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "pyproject.toml",
+      "id": "pyproject.toml#dogfood-vocals",
+      "kind": "command",
+      "landings": [],
+      "name": "dogfood-vocals",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 11
+        }
+      ],
+      "runs": [
+        "src/dogfood_vocals/cli.py"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "pyproject.toml",
+      "id": "pyproject.toml#vocal-critic",
+      "kind": "command",
+      "landings": [],
+      "name": "vocal-critic",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 11
+        }
+      ],
+      "runs": [
+        "src/vocal_critic/cli.py"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    }
+  ],
+  "duplicates": [],
+  "duplicatesLead": null,
+  "duplicatesNote": [],
+  "edges": [
+    {
+      "from": "tests",
+      "fromTests": true,
+      "to": "src"
+    }
+  ],
+  "engine": "1.29.0",
+  "generated": [],
+  "generatedAt": "2026-12-17T07:51:14.774Z",
+  "limits": [
+    "2 reads use paths built at run time and are not named here.",
+    "3 writes go to places this repository does not track, so they are not listed as generated.",
+    "15 writes and 16 reads go to a path their caller passes, not to this repository.",
+    "1 command is built at run time and not followed.",
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions."
+  ],
+  "mainDoor": ".github/workflows/ci.yml",
+  "partLabels": {
+    ".github": ".github",
+    "assets": "assets",
+    "bin": "bin",
+    "catalog": "catalog",
+    "papers": "papers",
+    "root": "the repository root",
+    "scorescope": "scorescope",
+    "site": "the site",
+    "src": "src",
+    "tests": "tests"
+  },
+  "parts": 10,
+  "readers": [],
+  "repo": "dogfood-lab/dogfood-vocals",
+  "sequences": [],
+  "spawnTested": [
+    "bin"
+  ],
+  "startDoor": ".github/workflows/ci.yml",
+  "startHere": [
+    ".github/workflows/ci.yml",
+    "scorescope/src/engine/benchmarkSynth.ts",
+    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/types.ts"
+  ],
+  "summary": null,
+  "summaryFrom": null,
+  "testFiles": 4,
+  "testedBy": {
+    "bin": 1,
+    "scorescope": 1,
+    "src": 3
+  },
+  "testedCodeParts": 3,
+  "unnamedWrites": 0,
+  "unread": [],
+  "unreadFiles": 0,
+  "unreadNote": [],
+  "untested": [],
+  "untestedNote": [
+    "bin is touched by tests only through a spawn: a test runs its files as a child process."
+  ],
+  "written": 0
+}

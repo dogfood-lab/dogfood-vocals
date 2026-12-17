@@ -1,0 +1,42 @@
+summary: ""
+boundaries:
+  - name: .github
+    globs:
+      - .github/**
+    role: config
+  - name: assets
+    globs:
+      - assets/**
+    role: data
+  - name: bin
+    globs:
+      - bin/**
+    role: code
+  - name: catalog
+    globs:
+      - catalog/**
+    role: data
+  - name: papers
+    globs:
+      - papers/**
+    role: docs
+  - name: root
+    globs:
+      - "*"
+    role: config
+  - name: scorescope
+    globs:
+      - scorescope/**
+    role: code
+  - name: site
+    globs:
+      - site/**
+    role: site
+  - name: src
+    globs:
+      - src/**
+    role: code
+  - name: tests
+    globs:
+      - tests/**
+    role: test
