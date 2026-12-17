@@ -148,7 +148,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 5,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -164,7 +164,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 2,
       "rebaseline": null
     }
   ],
@@ -272,8 +272,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 1,
-        "lines": 94,
+        "commits": 2,
+        "lines": 102,
         "path": "atlas/README.md"
       },
       {
@@ -282,18 +282,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 1,
-        "lines": 363,
+        "commits": 2,
+        "lines": 393,
         "path": "atlas/page.json"
       },
       {
-        "commits": 1,
-        "lines": 523,
+        "commits": 2,
+        "lines": 793,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 1,
-        "lines": 4047,
+        "commits": 2,
+        "lines": 4051,
         "path": "atlas/structure.json"
       },
       {
@@ -537,8 +537,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 31,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -697,9 +697,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-17T07:58:30.771Z",
+  "generatedAt": "2026-12-17T08:00:05.682Z",
   "generatedFrom": {
-    "commit": "c772ddb4c1d0cb40f510cc51a15176e17396aab3"
+    "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -711,7 +711,7 @@
   },
   "pairs": [],
   "parameters": {
-    "appliedChangesetLimit": 26,
+    "appliedChangesetLimit": 25.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -720,8 +720,8 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-17T02:53:05-05:00",
-    "inScopeFiles": 104,
+    "headDate": "2026-12-17T02:58:32-05:00",
+    "inScopeFiles": 103,
     "pinnedStart": null,
     "priorFloor": "fallen",
     "qualifyingCommits": 7,
@@ -729,7 +729,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-20T07:53:05.000Z",
+    "since": "2026-06-20T07:58:32.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
