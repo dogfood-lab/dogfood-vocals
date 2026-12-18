@@ -193,12 +193,13 @@ def render_upright_bass(
         ib = min(n_tot, ia + len(rendered))
         mono[ia:ib] += rendered[: ib - ia]
 
-    # Spruce/Helmholtz body EQ: 68 Hz air mode, 90 Hz hollow wooden body, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box
+    # Spruce/Helmholtz body EQ: 68 Hz air mode, 90 Hz hollow wooden body, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box, +2.2 dB @ 420 Hz fingerboard articulation
     eq_sections = [
         peaking_eq_sos(68.0, 3.0, 1.4, sr),
         peaking_eq_sos(90.0, 4.2, 2.2, sr),
         peaking_eq_sos(195.0, 2.2, 1.6, sr),
         peaking_eq_sos(340.0, -2.8, 1.8, sr),
+        peaking_eq_sos(420.0, 2.2, 1.6, sr),
     ]
     for sos in eq_sections:
         mono = sosfilt(sos, mono)

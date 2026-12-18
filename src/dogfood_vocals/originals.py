@@ -28,7 +28,7 @@ MIDI_MIN = 36
 MIDI_MAX = 88
 BASS_MIDI_MIN = 24
 BASS_MIDI_MAX = 88
-MICRO_REST_GAP_SEC = 0.055
+MICRO_REST_GAP_SEC = 0.130
 
 _NOTE_TO_PC: dict[str, int] = {
     "C": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3,
@@ -316,7 +316,8 @@ def compile_original_song_score(
             if pitch > 0 and scale_pcs is not None and (pitch % 12) not in scale_pcs:
                 total_out_of_scale += 1
             if tok != "<SP>" and pitch > 0:
-                lyric_tokens.append(tok)
+                if not (ntype == 3 and lyric_tokens and lyric_tokens[-1] == tok):
+                    lyric_tokens.append(tok)
             sembridge_out.append(
                 {
                     "text": tok,
@@ -392,6 +393,8 @@ def compile_original_song_score(
         "mode": spec.mode,
         "bpm": float(spec.bpm),
         "meter": spec.meter,
+        "time_signature": spec.meter,
+        "t0_sec": 0.0,
         "accompaniment_style": spec.accompaniment_style,
         "total_sec": round(max_end_sec, 4),
         "phrases": compiled_phrases,
@@ -403,6 +406,23 @@ def compile_original_song_score(
         prompt_low_midi=prompt_low_midi,
         prompt_high_midi=prompt_high_midi,
     )
+
+    from vocal_critic.preflight import audit_score_preflight
+
+    pf = audit_score_preflight(score)
+    pf_metrics = pf.metrics
+    harmony_preflight = {
+        "verdict": pf.verdict,
+        "score_0_100": round(float(pf.score_0_100), 2),
+        "chord_clashes": int(pf_metrics.get("chord_clashes", 0)),
+        "severe_chord_clashes": int(pf_metrics.get("severe_chord_clashes", 0)),
+        "voicing_clashes": int(pf_metrics.get("voicing_clashes", 0)),
+        "wide_leaps_ge8st": int(pf_metrics.get("wide_leaps_ge8st", 0)),
+        "on_grid_pct": round(float(pf_metrics.get("on_grid_pct", 100.0)), 2),
+        "off_grid_phrase_starts": int(pf_metrics.get("off_grid_phrase_starts", 0)),
+        "issue_codes": [issue.code for issue in pf.issues],
+    }
+
     score["craft_preflight"] = {
         "tessitura": {
             "verdict": tessitura.verdict,
@@ -426,5 +446,6 @@ def compile_original_song_score(
         "micro_rests_inserted": total_micro_rests_inserted,
         "diction_hazards_sanitized": total_hazards_sanitized,
         "out_of_scale_count": total_out_of_scale,
+        "harmony_preflight": harmony_preflight,
     }
     return score

@@ -403,7 +403,7 @@ test("Sprint 19: patterns appears in help/hints and runs cross-runtime list/sear
   const listRes = runCli(["patterns", "list", "--json"]);
   assert.equal(listRes.status, 0, `stderr: ${listRes.stderr}`);
   const listed = JSON.parse(listRes.stdout);
-  assert.equal(listed.length, 19);
+  assert.equal(listed.length, 20);
   assert.equal(listed[0].pattern_id, "PAT-001");
 
   const searchRes = runCli(["patterns", "search", "vibrato", "--json"]);

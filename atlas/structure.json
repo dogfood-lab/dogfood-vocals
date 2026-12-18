@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "8f6a604a3be6e9702492a87b442c93c12d1491980f22f68624f0f75e4191c933",
+          "hash": "b56b1e872e0ae04e98244364014da2cfaa07900639995e649c13fadd5430c6a1",
           "path": "catalog/patterns.json"
         },
         {
@@ -1468,7 +1468,7 @@
             "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
           ],
-          "hash": "1d98ebada92cbbafb0bc6c181bdd536e2bf6a32f231fb34350da345b7f1140ee",
+          "hash": "39a1e528626ba752599a5bdb3d0773505d94f3e36553891470c0d11966e6f51d",
           "importsFiles": [
             "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
@@ -1521,17 +1521,24 @@
                       }
                     },
                     {
-                      "line": 376,
+                      "line": 377,
                       "name": "plan_progressive_vibrato_arc",
                       "target": {
                         "file": "src/vocal_composer/song_craft.py"
                       }
                     },
                     {
-                      "line": 401,
+                      "line": 404,
                       "name": "match_reference_tessitura",
                       "target": {
                         "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 412,
+                      "name": "audit_score_preflight",
+                      "target": {
+                        "file": "src/vocal_critic/preflight.py"
                       }
                     }
                   ],
@@ -1843,9 +1850,10 @@
               "line": 248
             }
           ],
-          "hash": "0f1f1ae297990f141cce22a88af75e72296cd773c527663655049934bf243c5b",
+          "hash": "c51afe1e81a41666f4e64cf9d000bdf82fd1a6cfa1650461cafe318527aa49a1",
           "importsFiles": [
-            "src/vocal_composer/song_craft.py"
+            "src/vocal_composer/song_craft.py",
+            "src/vocal_critic/preflight.py"
           ],
           "path": "src/dogfood_vocals/originals.py",
           "sequences": [
@@ -1866,17 +1874,24 @@
                   }
                 },
                 {
-                  "line": 376,
+                  "line": 377,
                   "name": "plan_progressive_vibrato_arc",
                   "target": {
                     "file": "src/vocal_composer/song_craft.py"
                   }
                 },
                 {
-                  "line": 401,
+                  "line": 404,
                   "name": "match_reference_tessitura",
                   "target": {
                     "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 412,
+                  "name": "audit_score_preflight",
+                  "target": {
+                    "file": "src/vocal_critic/preflight.py"
                   }
                 }
               ],
@@ -2143,7 +2158,7 @@
             "peaking_eq_sos",
             "render_upright_bass"
           ],
-          "hash": "757c3b7fbfd7a1590e3ff5c73eb3b293ce938d1a170d7b5e8acdb670d8a7ea52",
+          "hash": "251433769e65ce6b8c2753edcd135ec482c7a12f6dd84d557812933c3696edbf",
           "path": "src/dogfood_vocals/upright_bass.py"
         },
         {
@@ -2275,7 +2290,7 @@
               "line": 383
             }
           ],
-          "hash": "cc99074448919c46c225437d61f605f39b7c1bb7baf616278db67ac5c4569332",
+          "hash": "36de8330dcd03ac73495b3eb3572e9e5e11a4d805a6e12740c14102c260e82e5",
           "path": "src/vocal_composer/song_craft.py"
         },
         {
@@ -3111,7 +3126,7 @@
             "detect_key_mode_from_text",
             "parse_chord_pitch_classes"
           ],
-          "hash": "5672e44a08d90c573bf87cf427a41fc1c6338f37bd96bf625f190065303d9d39",
+          "hash": "ffb3f98d3cb8ab32a0a7ae76f965797fc1c0162ff1c53be5bc5f5048d0c0b2a8",
           "path": "src/vocal_critic/preflight.py"
         },
         {
@@ -3491,7 +3506,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "c140298013856b50e1ed5a07de646c0314e469a15504a1f481bd5af1a5ef27ea",
+          "hash": "3e1ad076e2ca1e1b85272da641c0afe5f582d72efc119e3320764cc1dca31a27",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3511,7 +3526,7 @@
             "test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout",
             "test_render_upright_bass_low_end_finite_stereo_and_fast"
           ],
-          "hash": "71cb134d97042b2ddd74431aa50ee9e3522a8728f6b3c30ba82a8148ae91d39c",
+          "hash": "a6fe49f8282d76905c6838952bf8b9c24480ac68a494604029925e0546a2099c",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
@@ -3595,18 +3610,21 @@
             "test_compile_original_song_score_pipeline_and_metadata",
             "test_compile_original_song_validation_errors",
             "test_load_original_song_spec_and_cli_zero_numpy",
+            "test_preflight_dadd9_excludes_flat_seventh_and_slur_dedup",
             "test_reference_studies_catalog_schema"
           ],
-          "hash": "2188bd68619444915831d7cb573276df9f071ae5765294800a4985b915d2606e",
+          "hash": "0ee9d398891dc86a329388248750f731e8c3873d7ff36ac6ef50f5eec8164f2c",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/originals.py",
-            "src/dogfood_vocals/cli.py"
+            "src/dogfood_vocals/cli.py",
+            "src/vocal_critic/preflight.py"
           ],
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/cli.py",
-            "src/dogfood_vocals/originals.py"
+            "src/dogfood_vocals/originals.py",
+            "src/vocal_critic/preflight.py"
           ],
           "path": "tests/test_originals.py",
           "pytestStyle": true,
@@ -3623,7 +3641,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "3ca2daacfaec12742b994ec8faa297586472bd0208c54f3fe241a2c89655de02",
+          "hash": "45d5af68590a748cd05c52b54c831baa24c1c6d92192507c982bfc3a59a220fa",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3672,7 +3690,7 @@
             "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
             "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
           ],
-          "hash": "37a77a5562069461a21b8a24b387023725964d3accf6cb1c386edbea926eed5b",
+          "hash": "58f500c8d4bf9139cc8dfbd410f539053908edfaa3bafe81edc739ae8b79fc1a",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/vocal_composer/__init__.py"
@@ -4830,7 +4848,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "3b948338cd8a087b25669891f97e16b3e40e87ad",
+    "commit": "828710214409f1db311911693b135d22ce627471",
     "tracked": 121
   },
   "landings": [
