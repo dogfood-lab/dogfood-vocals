@@ -1,18 +1,18 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit 119406f by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 89895d3 by Atlas 1.29.0.
 
 ## What this is
 
-10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+10 parts, in Python (27 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (f6956da)
+## What changed since 2026-12-18 (119406f)
 
-Nothing structural changed since 2026-12-18; 2 files changed content.
+Nothing structural changed since 2026-12-18; 2 files added and 11 changed content.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 4 more; checks scorescope/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 5 more; checks scorescope/.
 2. **Release.** When a tag matching `v*.*.*` is pushed; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more; checks scorescope/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more; checks scorescope/.
 4. **dogfood-vocals** (a command people run, from package.json). Runs bin/dogfood-vocals.mjs.
@@ -23,7 +23,7 @@ Nothing structural changed since 2026-12-18; 2 files changed content.
 ## What happens through CI
 
 1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
-2. That reaches src (21 files).
+2. That reaches src (22 files).
 
 ## Who reads the results
 

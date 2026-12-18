@@ -1,0 +1,511 @@
+"""White-box vocal expressiveness shaping, melodic ornament insertion, and auditing.
+
+Implements pure NumPy/SciPy DSP and symbolic score utilities inspired by classical
+Bel Canto phrasing (*messa di voce*) and canonical whole-word slur placement:
+
+- ``add_expressive_melodic_ornaments``: Adds at most one duration-preserving
+  canonical GTSinger whole-word slur continuation (``note_type=3``) per phrase on
+  an interior strong content syllable, never mutating the input list and strictly
+  forbidding unstressed function words.
+- ``shape_messa_di_voce_phrase``: Applies sustained-vowel *messa di voce* dynamic
+  bell arches, a gentle 220–3800 Hz spike guard, a 4-phrase emotional macro arch,
+  chest/anti-glare peaking EQ, zero-DC bandpass-filtered 2nd-order even-harmonic
+  warmth, and smooth onset/release tapers.
+- ``audit_vocal_expressiveness`` / ``ExpressivenessReport``: Evaluates dynamic
+  phrase range, Phrase-3 climax lift, sustained-vowel bloom, upper-mid glare-to-warmth
+  ratio, and frame-synchronous CPPS periodicity.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import math
+from typing import Any
+
+import numpy as np
+from scipy.ndimage import uniform_filter1d
+from scipy.signal import butter, sosfiltfilt
+
+from .glitch_forensics import _compute_cpps_10ms
+
+WEAK_FUNCTION_WORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "the",
+        "that",
+        "was",
+        "but",
+        "and",
+        "did",
+        "hath",
+        "how",
+        "i",
+        "am",
+        "my",
+        "like",
+        "of",
+        "in",
+        "to",
+        "is",
+        "it",
+        "for",
+        "on",
+        "at",
+    }
+)
+
+
+def _clean_word(note: dict[str, Any]) -> str:
+    raw = note.get("text")
+    if raw is None:
+        raw = note.get("lyric")
+    if raw is None:
+        raw = note.get("word")
+    if raw is None:
+        return ""
+    return str(raw).strip().lower().strip(".,!?;:'\"-()[]")
+
+
+def _get_note_duration(note: dict[str, Any]) -> float:
+    for key in ("duration_sec", "duration", "dur_sec", "dur"):
+        if key in note and note[key] is not None:
+            return float(note[key])
+    if "start_sec" in note and "end_sec" in note:
+        return max(0.0, float(note["end_sec"]) - float(note["start_sec"]))
+    if "start" in note and "end" in note:
+        return max(0.0, float(note["end"]) - float(note["start"]))
+    return 0.0
+
+
+def _get_note_span(note: dict[str, Any]) -> tuple[float, float] | None:
+    if "start_sec" in note and "end_sec" in note:
+        return float(note["start_sec"]), float(note["end_sec"])
+    if "start" in note and "end" in note:
+        return float(note["start"]), float(note["end"])
+    if "start_sec" in note:
+        start = float(note["start_sec"])
+        return start, start + _get_note_duration(note)
+    if "start" in note:
+        start = float(note["start"])
+        return start, start + _get_note_duration(note)
+    return None
+
+
+def add_expressive_melodic_ornaments(
+    notes: list[dict[str, Any]],
+    phrase_index: int = 0,
+) -> list[dict[str, Any]]:
+    """Return a new note list with at most one whole-word slur continuation.
+
+    Only interior strong content syllables (``1 <= idx < len(notes) - 1``,
+    ``duration >= 1.05``, ``note_type == 2``) are eligible. Weak function words
+    listed in :data:`WEAK_FUNCTION_WORDS` are strictly excluded. Total duration
+    is preserved to floating-point precision and the input list is never mutated.
+    """
+    copied: list[dict[str, Any]] = [dict(n) for n in notes]
+    if len(copied) < 3:
+        return copied
+
+    candidates: list[tuple[float, int]] = []
+    for idx in range(1, len(copied) - 1):
+        note = copied[idx]
+        if int(note.get("note_type", 2)) != 2:
+            continue
+        dur = _get_note_duration(note)
+        if dur < 1.05:
+            continue
+        word = _clean_word(note)
+        if not word or word in WEAK_FUNCTION_WORDS:
+            continue
+        candidates.append((dur, idx))
+
+    if not candidates:
+        return copied
+
+    # Prefer the longest eligible strong syllable; tie-break deterministically by phrase_index.
+    max_dur = max(d for d, _ in candidates)
+    tied = [idx for d, idx in candidates if abs(d - max_dur) <= 1e-6]
+    chosen_idx = tied[phrase_index % len(tied)]
+
+    orig = copied[chosen_idx]
+    orig_dur = _get_note_duration(orig)
+    dur_key = "duration_sec" if "duration_sec" in orig else "duration"
+    main_dur = orig_dur * 0.72
+    slur_dur = orig_dur - main_dur
+
+    main_note = dict(orig)
+    main_note[dur_key] = main_dur
+    if "end_sec" in main_note and "start_sec" in main_note:
+        main_note["end_sec"] = float(main_note["start_sec"]) + main_dur
+    if "end" in main_note and "start" in main_note:
+        main_note["end"] = float(main_note["start"]) + main_dur
+
+    slur_note = dict(orig)
+    slur_note["note_type"] = 3
+    slur_note[dur_key] = slur_dur
+    if "start_sec" in main_note:
+        slur_start = float(main_note["start_sec"]) + main_dur
+        slur_note["start_sec"] = slur_start
+        if "end_sec" in slur_note:
+            slur_note["end_sec"] = slur_start + slur_dur
+    if "start" in main_note:
+        slur_start = float(main_note["start"]) + main_dur
+        slur_note["start"] = slur_start
+        if "end" in slur_note:
+            slur_note["end"] = slur_start + slur_dur
+
+    # Step pitch tastefully toward the following note when possible, else a gentle neighbor tone.
+    for pitch_key in ("midi", "pitch", "note_midi"):
+        if pitch_key in orig and isinstance(orig[pitch_key], (int, float)):
+            cur_pitch = float(orig[pitch_key])
+            nxt = copied[chosen_idx + 1].get(pitch_key)
+            if isinstance(nxt, (int, float)) and float(nxt) != cur_pitch:
+                step = 1.0 if float(nxt) > cur_pitch else -1.0
+            else:
+                step = 2.0 if phrase_index % 2 == 0 else -1.0
+            slur_note[pitch_key] = (
+                int(round(cur_pitch + step)) if isinstance(orig[pitch_key], int) else cur_pitch + step
+            )
+            break
+
+    result = copied[:chosen_idx] + [main_note, slur_note] + copied[chosen_idx + 1 :]
+    return result
+
+
+def _peaking_eq_sos(fc_hz: float, gain_db: float, q: float, sr: int) -> np.ndarray | None:
+    """Design a single second-order peaking EQ section (Audio EQ Cookbook)."""
+    if sr <= 0 or fc_hz <= 0.0 or fc_hz >= 0.45 * sr or abs(gain_db) < 1e-6:
+        return None
+    a = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * math.pi * fc_hz / float(sr)
+    alpha = math.sin(w0) / (2.0 * max(1e-3, q))
+    cos_w0 = math.cos(w0)
+
+    b0 = 1.0 + alpha * a
+    b1 = -2.0 * cos_w0
+    b2 = 1.0 - alpha * a
+    a0 = 1.0 + alpha / a
+    a1 = -2.0 * cos_w0
+    a2 = 1.0 - alpha / a
+    return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
+
+
+def _extract_syllable_spans(phrase_spec: dict[str, Any], total_dur_sec: float) -> list[tuple[float, float]]:
+    """Extract (start_sec, end_sec) spans from a phrase specification dict."""
+    items = (
+        phrase_spec.get("syllables")
+        or phrase_spec.get("notes")
+        or phrase_spec.get("items")
+        or []
+    )
+    spans: list[tuple[float, float]] = []
+    cursor = 0.0
+    for item in items:
+        span = _get_note_span(item)
+        if span is not None:
+            s, e = span
+            cursor = max(cursor, e)
+        else:
+            d = _get_note_duration(item)
+            s, e = cursor, cursor + d
+            cursor = e
+        if e > s:
+            spans.append((max(0.0, s), min(total_dur_sec, e)))
+    return spans
+
+
+def shape_messa_di_voce_phrase(
+    audio: np.ndarray,
+    phrase_spec: dict[str, Any],
+    *,
+    phrase_index: int = 0,
+    verse_index: int = 0,
+    sr: int = 44100,
+    macro_arch_db: tuple[float, float, float, float] = (-1.0, 0.3, 2.2, -0.4),
+    verse_lift_db: float = 0.75,
+    second_harmonic_mix: float = 0.045,
+) -> np.ndarray:
+    """Shape a dry vocal phrase with *messa di voce* dynamics, warmth EQ, and tapers.
+
+    Returns a finite ``float32`` array matching ``len(audio)`` clipped to ``[-0.95, 0.95]``.
+    """
+    y = np.asarray(audio, dtype=np.float64).reshape(-1)
+    n_samples = len(y)
+    if n_samples == 0 or sr <= 0:
+        return np.zeros(n_samples, dtype=np.float32)
+
+    y = np.nan_to_num(y, nan=0.0, posinf=0.0, neginf=0.0).copy()
+    total_dur_sec = n_samples / float(sr)
+
+    # 1. Sustained-vowel messa di voce dynamic bell arch (duration_sec >= 0.75)
+    env_db = np.zeros(n_samples, dtype=np.float64)
+    spans = _extract_syllable_spans(phrase_spec or {}, total_dur_sec)
+    if not spans and total_dur_sec >= 0.75:
+        spans = [(0.0, total_dur_sec)]
+
+    for s_sec, e_sec in spans:
+        dur = e_sec - s_sec
+        if dur < 0.75:
+            continue
+        i0 = max(0, min(n_samples, int(round(s_sec * sr))))
+        i1 = max(i0, min(n_samples, int(round(e_sec * sr))))
+        seg_len = i1 - i0
+        if seg_len < 4:
+            continue
+        u = np.linspace(0.0, 1.0, seg_len, endpoint=True)
+        seg_db = np.empty(seg_len, dtype=np.float64)
+        rise = u <= 0.55
+        p_rise = u[rise] / 0.55
+        seg_db[rise] = -1.1 + 2.2 * 0.5 * (1.0 - np.cos(math.pi * p_rise))
+        fall = ~rise
+        p_fall = (u[fall] - 0.55) / 0.45
+        seg_db[fall] = 1.1 - 2.6 * 0.5 * (1.0 - np.cos(math.pi * p_fall))
+        env_db[i0:i1] = seg_db
+
+    # Lightly smooth syllable arch transitions (~15 ms) to avoid step discontinuities.
+    smooth_win = max(1, int(round(0.015 * sr)))
+    if smooth_win > 1 and n_samples >= smooth_win:
+        env_db = uniform_filter1d(env_db, size=smooth_win, mode="nearest")
+    y *= 10.0 ** (env_db / 20.0)
+
+    # 2. Gentle spike safety guard (1.5:1 soft reduction above p70 + 2.8 dB on 220–3800 Hz RMS)
+    hi_guard = min(3800.0, 0.45 * sr)
+    lo_guard = min(220.0, 0.5 * hi_guard)
+    if n_samples >= 32 and hi_guard > lo_guard + 10.0:
+        sos_guard = butter(2, [lo_guard, hi_guard], btype="bandpass", fs=sr, output="sos")
+        y_band = sosfiltfilt(sos_guard, y)
+        rms_win = max(8, int(round(0.030 * sr)))
+        rms = np.sqrt(uniform_filter1d(y_band * y_band, size=rms_win, mode="nearest") + 1e-12)
+        rms_db = 20.0 * np.log10(rms + 1e-12)
+        active = rms_db > -55.0
+        if np.any(active):
+            p70 = float(np.percentile(rms_db[active], 70))
+            thr_db = p70 + 2.8
+            over_db = np.maximum(0.0, rms_db - thr_db)
+            gr_db = -over_db * (1.0 - 1.0 / 1.5)
+            gr_win = max(1, int(round(0.025 * sr)))
+            if gr_win > 1 and n_samples >= gr_win:
+                gr_db = uniform_filter1d(gr_db, size=gr_win, mode="nearest")
+            y *= 10.0 ** (gr_db / 20.0)
+
+    # 3. 4-phrase emotional macro arch + verse lift
+    macro_db = float(macro_arch_db[phrase_index % 4]) + (
+        float(verse_lift_db) if verse_index >= 1 else 0.0
+    )
+    y *= 10.0 ** (macro_db / 20.0)
+
+    # 4. Warm chest resonance EQ (310 Hz) + silk upper-mid anti-glare (3250 Hz, Q=1.3)
+    if n_samples >= 32:
+        chest_gain = 1.6 if (phrase_index % 4 == 2) else 0.9
+        sos_chest = _peaking_eq_sos(310.0, chest_gain, 1.0, sr)
+        if sos_chest is not None:
+            y = sosfiltfilt(sos_chest, y)
+        sos_glare = _peaking_eq_sos(3250.0, -1.2, 1.3, sr)
+        if sos_glare is not None:
+            y = sosfiltfilt(sos_glare, y)
+
+    # 5. Bandpass-filtered (160–1800 Hz) subtle 2nd-order even-harmonic warmth (zero DC)
+    hi_harm = min(1800.0, 0.45 * sr)
+    lo_harm = min(160.0, 0.5 * hi_harm)
+    if second_harmonic_mix > 0.0 and n_samples >= 32 and hi_harm > lo_harm + 10.0:
+        sq = y * y
+        sq = sq - float(np.mean(sq))
+        sos_harm = butter(2, [lo_harm, hi_harm], btype="bandpass", fs=sr, output="sos")
+        harm = sosfiltfilt(sos_harm, sq)
+        harm = harm - float(np.mean(harm))
+        y = y + float(second_harmonic_mix) * harm
+
+    # 6. Smooth 16 ms half-cosine onset & 280 ms organic release taper
+    n_on = min(n_samples, max(1, int(round(0.016 * sr))))
+    if n_on > 1:
+        y[:n_on] *= 0.5 * (1.0 - np.cos(math.pi * np.arange(n_on, dtype=np.float64) / float(n_on)))
+    n_rel = min(n_samples, max(1, int(round(0.280 * sr))))
+    if n_rel > 1:
+        y[-n_rel:] *= 0.5 * (1.0 + np.cos(math.pi * np.arange(n_rel, dtype=np.float64) / float(n_rel)))
+
+    y = np.nan_to_num(y, nan=0.0, posinf=0.95, neginf=-0.95)
+    return np.clip(y, -0.95, 0.95).astype(np.float32)
+
+
+@dataclass
+class ExpressivenessReport:
+    """Acoustic summary of vocal phrasing expressiveness and timbral balance."""
+
+    phrase_rms_db: list[float]
+    phrase_rms_range_db: float
+    climax_lift_db: float | None
+    mean_swell_db: float | None
+    glare_to_warmth_db: float
+    cpps_median_db: float | None
+    verdict: str  # "EXPRESSIVE" | "MODERATE" | "FLAT_OR_METALLIC"
+    notes: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "phrase_rms_db": [round(float(v), 3) for v in self.phrase_rms_db],
+            "phrase_rms_range_db": round(float(self.phrase_rms_range_db), 3),
+            "climax_lift_db": None if self.climax_lift_db is None else round(float(self.climax_lift_db), 3),
+            "mean_swell_db": None if self.mean_swell_db is None else round(float(self.mean_swell_db), 3),
+            "glare_to_warmth_db": round(float(self.glare_to_warmth_db), 3),
+            "cpps_median_db": None if self.cpps_median_db is None else round(float(self.cpps_median_db), 3),
+            "verdict": self.verdict,
+            "notes": list(self.notes),
+        }
+
+
+def _rms_db(seg: np.ndarray) -> float:
+    if len(seg) == 0:
+        return -120.0
+    rms = float(np.sqrt(np.mean(seg * seg) + 1e-18))
+    return 20.0 * math.log10(max(rms, 1e-9))
+
+
+def audit_vocal_expressiveness(
+    audio: np.ndarray,
+    sr: int = 44100,
+    score: dict[str, Any] | None = None,
+) -> ExpressivenessReport:
+    """Audit vocal dynamic shaping, sustained-vowel bloom, glare ratio, and CPPS."""
+    y = np.asarray(audio, dtype=np.float64).reshape(-1)
+    y = np.nan_to_num(y, nan=0.0, posinf=0.0, neginf=0.0)
+    n_samples = len(y)
+    if n_samples == 0 or sr <= 0:
+        return ExpressivenessReport(
+            phrase_rms_db=[],
+            phrase_rms_range_db=0.0,
+            climax_lift_db=None,
+            mean_swell_db=None,
+            glare_to_warmth_db=0.0,
+            cpps_median_db=None,
+            verdict="FLAT_OR_METALLIC",
+            notes=["Empty audio buffer."],
+        )
+
+    total_dur_sec = n_samples / float(sr)
+
+    # 1. Phrase RMS profile
+    phrase_spans: list[tuple[float, float]] = []
+    if score and isinstance(score.get("phrases"), list):
+        cursor = 0.0
+        for p in score["phrases"]:
+            if not isinstance(p, dict):
+                continue
+            span = _get_note_span(p)
+            if span is not None:
+                s, e = span
+                cursor = max(cursor, e)
+            else:
+                syls = _extract_syllable_spans(p, total_dur_sec)
+                if syls:
+                    s, e = syls[0][0], syls[-1][1]
+                    cursor = max(cursor, e)
+                else:
+                    continue
+            if e > s:
+                phrase_spans.append((max(0.0, s), min(total_dur_sec, e)))
+
+    phrase_rms_db: list[float] = []
+    if phrase_spans:
+        for s_sec, e_sec in phrase_spans:
+            i0 = max(0, min(n_samples, int(round(s_sec * sr))))
+            i1 = max(i0, min(n_samples, int(round(e_sec * sr))))
+            phrase_rms_db.append(_rms_db(y[i0:i1]))
+    elif n_samples >= 4:
+        chunk_len = n_samples // 4
+        for k in range(4):
+            seg = y[k * chunk_len : (k + 1) * chunk_len if k < 3 else n_samples]
+            phrase_rms_db.append(_rms_db(seg))
+    else:
+        phrase_rms_db.append(_rms_db(y))
+
+    phrase_rms_range_db = (
+        float(max(phrase_rms_db) - min(phrase_rms_db)) if len(phrase_rms_db) >= 2 else 0.0
+    )
+    climax_lift_db = (
+        float(phrase_rms_db[2] - phrase_rms_db[0]) if len(phrase_rms_db) >= 3 else None
+    )
+
+    # 2. Mean sustained-vowel swell (mid-vowel bloom vs onset/tail across long holds >= 0.75 s)
+    hold_spans: list[tuple[float, float]] = []
+    if score:
+        if isinstance(score.get("phrases"), list):
+            for p in score["phrases"]:
+                if isinstance(p, dict):
+                    hold_spans.extend(
+                        [sp for sp in _extract_syllable_spans(p, total_dur_sec) if (sp[1] - sp[0]) >= 0.75]
+                    )
+        hold_spans.extend(
+            [sp for sp in _extract_syllable_spans(score, total_dur_sec) if (sp[1] - sp[0]) >= 0.75]
+        )
+    if not hold_spans and total_dur_sec >= 0.75:
+        hold_spans = [(0.0, total_dur_sec)]
+
+    swells: list[float] = []
+    for s_sec, e_sec in hold_spans:
+        i0 = max(0, min(n_samples, int(round(s_sec * sr))))
+        i1 = max(i0, min(n_samples, int(round(e_sec * sr))))
+        seg = y[i0:i1]
+        m = len(seg)
+        if m < 20:
+            continue
+        onset_db = _rms_db(seg[int(0.05 * m) : int(0.25 * m)])
+        mid_db = _rms_db(seg[int(0.40 * m) : int(0.70 * m)])
+        tail_db = _rms_db(seg[int(0.75 * m) : int(0.95 * m)])
+        swells.append(mid_db - 0.5 * (onset_db + tail_db))
+    mean_swell_db = float(np.mean(swells)) if swells else None
+
+    # 3. Upper-mid glare (2.5–5.5 kHz) vs warmth (200–800 Hz) power ratio in dB
+    spec_pow = np.abs(np.fft.rfft(y * np.hanning(n_samples))) ** 2
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / float(sr))
+    warmth_mask = (freqs >= 200.0) & (freqs <= 800.0)
+    glare_mask = (freqs >= 2500.0) & (freqs <= 5500.0)
+    p_warmth = float(np.sum(spec_pow[warmth_mask])) if np.any(warmth_mask) else 0.0
+    p_glare = float(np.sum(spec_pow[glare_mask])) if np.any(glare_mask) else 0.0
+    glare_to_warmth_db = 10.0 * math.log10((p_glare + 1e-18) / (p_warmth + 1e-18))
+
+    # 4. Frame-synchronous CPPS median (reuses glitch_forensics pure NumPy/SciPy helper)
+    cpps = _compute_cpps_10ms(y, sr)
+    finite_cpps = cpps[np.isfinite(cpps)]
+    cpps_median_db = float(np.median(finite_cpps)) if len(finite_cpps) > 0 else None
+
+    # 5. Verdict classification
+    notes: list[str] = []
+    if glare_to_warmth_db > -2.0:
+        notes.append(f"High upper-mid glare ({glare_to_warmth_db:.1f} dB vs warmth).")
+    if phrase_rms_range_db < 0.8:
+        notes.append(f"Narrow phrase dynamic range ({phrase_rms_range_db:.2f} dB).")
+    if climax_lift_db is not None and climax_lift_db >= 1.5:
+        notes.append(f"Clear Phrase-3 climax lift (+{climax_lift_db:.2f} dB over Phrase 1).")
+    if mean_swell_db is not None:
+        if mean_swell_db >= 0.8:
+            notes.append(f"Sustained-vowel bloom present (+{mean_swell_db:.2f} dB).")
+        elif mean_swell_db < 0.4:
+            notes.append(f"Flat sustained vowels ({mean_swell_db:.2f} dB swell).")
+
+    is_metallic = glare_to_warmth_db > -2.0
+    is_flat = phrase_rms_range_db < 0.8 and (mean_swell_db is None or abs(mean_swell_db) < 0.4)
+    if is_metallic or is_flat:
+        verdict = "FLAT_OR_METALLIC"
+    elif (
+        phrase_rms_range_db >= 2.0
+        and (climax_lift_db is None or climax_lift_db >= 1.5)
+        and (mean_swell_db is None or mean_swell_db >= 0.8)
+        and glare_to_warmth_db <= -6.0
+    ):
+        verdict = "EXPRESSIVE"
+    else:
+        verdict = "MODERATE"
+
+    if not notes:
+        notes.append(f"Balanced vocal expressiveness ({verdict}).")
+
+    return ExpressivenessReport(
+        phrase_rms_db=phrase_rms_db,
+        phrase_rms_range_db=phrase_rms_range_db,
+        climax_lift_db=climax_lift_db,
+        mean_swell_db=mean_swell_db,
+        glare_to_warmth_db=glare_to_warmth_db,
+        cpps_median_db=cpps_median_db,
+        verdict=verdict,
+        notes=notes,
+    )

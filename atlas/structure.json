@@ -632,7 +632,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "5130009da147d246d67beb43bba2ce25e0ef6ea9b408100ff83a48130670d163",
+          "hash": "63efbbdcbc927c391d113a5a1e34603aca7862a096f72246eb4d8ccc01cf53ba",
           "importNames": [
             {
               "form": "import",
@@ -863,7 +863,7 @@
             "estimatePitchMPM",
             "fftInPlace"
           ],
-          "hash": "4a2d7345e19e3d85f02ebc67154f6a6673b34d5411d7c6b31852a4c35df84d7d",
+          "hash": "32d1f8823cbadf822cafb4b22943a199ded11c978a2136c2403c40bbb0f53449",
           "importOrder": [
             "scorescope/src/engine/types.ts",
             "scorescope/src/engine/musicTheory.ts"
@@ -875,7 +875,7 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "hash": "f061d0fe2433bac6bc6edfb40c82321ab4321777647cbfa6e933e0ecaba24ab4",
+          "hash": "f2415385e6a3fcc15aeddac0705e7bc8c7321310b6b6ad8479ce4e8b5c9e2c2e",
           "importOrder": [
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
@@ -976,7 +976,7 @@
           "path": "scorescope/src/engine/parsers.ts"
         },
         {
-          "hash": "013c1e32ebca90b04487f5c707f1824a0573d976d1284668643bbe03e24cb3be",
+          "hash": "b090504190640bd8326afc657abf53deb957d35df59eeeec249de754f8fab4cd",
           "path": "scorescope/src/engine/types.ts"
         },
         {
@@ -1214,11 +1214,11 @@
           "path": "site/src/content/docs/handbook/drills-and-standards.md"
         },
         {
-          "hash": "7606a1dfc43510423eeaee7ae201427ed7295477f9b3d9430ebf41ca92b3f1ea",
+          "hash": "82c65994c82782892b10002ee15eb3317b9372b752511bccb6abe751b92de21b",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "d3f1bba15926e48daee22c57df5de5d98f6d3679b7d929b39065ca98755057f7",
+          "hash": "78a5a22bbc20282955b433f9ea89580d25fc86d50f1e837fb1c7741d4e7c893a",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
@@ -1230,7 +1230,7 @@
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "4e92108290a464aaf06477f95ed1e4d4a01121642b1507dab77be4930aa1b830",
+          "hash": "f7065e994c7f46e4fe3f1b10fb0d8388d2ef8efb734fba1b984ca8c58bf92e0f",
           "path": "site/src/content/docs/handbook/scorescope.md"
         },
         {
@@ -1238,7 +1238,7 @@
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
-          "hash": "591a8b44a6eda4caf8e4caa4132a2c201f05c2279c128808ccaa69b421a44962",
+          "hash": "d49fdc42f4f1a50396c949f38fb643e96c202718485db9cdffd775bac03ce5ed",
           "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
         },
         {
@@ -1638,7 +1638,7 @@
             "build_s03_danny_boy",
             "build_s04_swing_low_sweet_chariot"
           ],
-          "hash": "f4068134104a8027457c4f7c1f0353f69a846ebdc0509228d2abcf0546c8141b",
+          "hash": "de47dfd13a2a4282cd8f45126f6e117f55893913894f5b7bf49b88abfe62ffda",
           "importsFiles": [
             "src/vocal_composer/__init__.py"
           ],
@@ -1711,11 +1711,12 @@
           "path": "src/vocal_composer/score_ir.py"
         },
         {
-          "hash": "db6bbbd7801479c0ae4aa32fe490d57b0c39348717d9c99e1e89c1e5781ce612",
+          "hash": "0c39b272279fc400175d8a1953955ea0cc71294dbed757da8b41b723a3f2ec7b",
           "importsFiles": [
             "src/vocal_critic/calibration.py",
             "src/vocal_critic/critic.py",
             "src/vocal_critic/ear_critic.py",
+            "src/vocal_critic/expression.py",
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/lever_ledger.py",
             "src/vocal_critic/physics.py",
@@ -2162,6 +2163,18 @@
           "path": "src/vocal_critic/ear_critic.py"
         },
         {
+          "exports": [
+            "add_expressive_melodic_ornaments",
+            "audit_vocal_expressiveness",
+            "shape_messa_di_voce_phrase"
+          ],
+          "hash": "a486c1eb349785ae2d409a2dbbb8df8428bdffdcbad5d91f9f58bc797b230eb2",
+          "importsFiles": [
+            "src/vocal_critic/glitch_forensics.py"
+          ],
+          "path": "src/vocal_critic/expression.py"
+        },
+        {
           "entry": "audit_vocal_glitches",
           "entryRule": 4,
           "exports": [
@@ -2446,7 +2459,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 3,
+      "testedBy": 4,
       "unresolvedSites": 0
     },
     {
@@ -2479,9 +2492,10 @@
             "test_dogfood_vocals_cli_inprocess_coverage",
             "test_dogfood_vocals_cli_real_entrypoint",
             "test_dogfood_vocals_cli_short_code_case_insensitive_and_singer_validation",
+            "test_pd_standards_lyrics_match_sung_syllables",
             "test_standalone_acoustic_preview_renderer_all_styles"
           ],
-          "hash": "43f6e7baedcba0c111d6730cc820fb8e2fb8715f1ff92aafb200bcbae8b0c519",
+          "hash": "27849aebf5f4169747f93dd4c560f4aa549ba2891e6fc5134f8fdc11cfb0df0f",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/vocal_critic/preflight.py",
@@ -2501,6 +2515,16 @@
           "spawns": [
             "src/dogfood_vocals/__main__.py"
           ],
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "4d6aa2d2ee559affd57df80c6eb457a0f1f6843af0ceaae201451b3314c8e69b",
+          "importsFiles": [
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/expression.py"
+          ],
+          "path": "tests/test_expression.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2691,7 +2715,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 3
+          "files": 4
         },
         {
           "boundary": "src",
@@ -2700,7 +2724,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 21
+          "files": 22
         }
       ],
       "readers": [],
@@ -2773,7 +2797,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 3,
+          "files": 4,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -3612,8 +3636,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "119406fc98e3bb379e3bf5d1ade76b446f2773b2",
-    "tracked": 98
+    "commit": "89895d36d0c7033fdb146e1b0e66cfb59fc1e4b7",
+    "tracked": 100
   },
   "landings": [
     {
@@ -4051,6 +4075,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 4,
+  "testFiles": 5,
   "unassigned": []
 }
