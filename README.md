@@ -68,6 +68,12 @@ Live browser instrument (<https://dogfood-lab.github.io/dogfood-vocals/scorescop
 4. **Multi-Stem Overlay**
 5. **Vibrato Bloom & `RMS ↔ Spectral Tilt` Phase Portraits**
 
+### 5. Pattern Knowledge Database, Reference Studies & Original Song Compiler
+
+- **`catalog/patterns.json` & `vocal_critic.pattern_db`** — Zero-dependency SQLite FTS5 store shipping **20 empirical vocal patterns** (`PAT-001`–`PAT-020`: `15 PROVEN`, `5 FALSIFIED`) plus a critique ledger for exporting genre-scoped songwriting briefs.
+- **`dogfood-vocals studies list|show|analyze`** — Pure-Node catalog access to 6 commercial-safe public-domain reference studies (`REF-001`–`REF-006`) plus end-to-end multi-WAV contour extraction into candidate patterns.
+- **`dogfood-vocals originals compile`** — Declarative zero-NumPy original song score compiler (`dogfood_vocals.originals`) with tessitura matching, G2P sanitization, `130 ms` codec-frame micro-rests, and embedded pure-stdlib `harmony_preflight` gating (`PAT-020`).
+
 ---
 
 ## Installation & Quick Start
@@ -79,13 +85,28 @@ Live browser instrument (<https://dogfood-lab.github.io/dogfood-vocals/scorescop
 npx @dogfood-lab/dogfood-vocals list
 npx @dogfood-lab/dogfood-vocals laws
 npx @dogfood-lab/dogfood-vocals show S01 --json
+
+# Query empirical patterns, reference studies, and compile original song specs
+npx @dogfood-lab/dogfood-vocals patterns list --json
+npx @dogfood-lab/dogfood-vocals patterns brief --genre ballad
+npx @dogfood-lab/dogfood-vocals studies list
+npx @dogfood-lab/dogfood-vocals studies analyze --study-id REF-003 --manifest manifest.json --out-dir out/ref003
+npx @dogfood-lab/dogfood-vocals originals compile spec.json --out-score out/score.json
 ```
 
 ```js
-import { listDrills, listStandards, getSinger, listLaws } from "@dogfood-lab/dogfood-vocals";
+import {
+  listDrills,
+  listStandards,
+  getSinger,
+  listLaws,
+  listPatterns,
+  listReferenceStudies,
+} from "@dogfood-lab/dogfood-vocals";
 
 console.log(getSinger("celeste")); // { id: 'celeste', voice_type: 'warm_alto', range_label: 'F3-Ab4', ... }
 console.log(listDrills().length, listStandards().length, listLaws().length); // 7, 4, 8
+console.log(listPatterns({ status: "PROVEN" }).length, listReferenceStudies().length); // 15, 6
 ```
 
 ### Python DSP, Sheet-Diff & Glitch-Scan Suite (`Python >= 3.11`)
