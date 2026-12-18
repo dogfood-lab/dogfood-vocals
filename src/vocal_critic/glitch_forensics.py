@@ -243,6 +243,58 @@ def _compute_cpps_10ms(y: np.ndarray, sr: int) -> np.ndarray:
     return out
 
 
+def _despike_yin_octave_flips(
+    f0_10ms: np.ndarray,
+    db_10ms: np.ndarray,
+    cpps_10ms: np.ndarray | None = None,
+    *,
+    neighbor_tol_cents: float = 150.0,
+    max_rms_step_db: float = 3.0,
+    max_cpps_step_db: float = 2.5,
+) -> np.ndarray:
+    """Replace isolated single-frame ~0.5x/~2.0x YIN octave flips with geometric neighbor mean.
+
+    Strictly preserves real >= 20 ms (2+ consecutive frame) octave-jump defects,
+    clicks, and any frame coinciding with an RMS or CPPS transient discontinuity.
+    """
+    out = np.asarray(f0_10ms, dtype=np.float64).copy()
+    m_len = min(len(out), len(db_10ms))
+    if m_len < 3:
+        return out
+    orig = out.copy()
+    has_cpps = cpps_10ms is not None and len(cpps_10ms) >= m_len
+
+    for i in range(1, m_len - 1):
+        f_prev = orig[i - 1]
+        f_cur = orig[i]
+        f_next = orig[i + 1]
+        if f_prev <= 75.0 or f_next <= 75.0 or f_cur <= 30.0:
+            continue
+        # Neighbors must agree within ±150 cents (strictly preserves >= 2-frame flips)
+        if abs(1200.0 * math.log2(f_next / f_prev)) > neighbor_tol_cents:
+            continue
+        f_ref = math.sqrt(f_prev * f_next)
+        dc = 1200.0 * math.log2(f_cur / f_ref)
+        # Only despike isolated ~0.5x / ~2.0x octave flips
+        if not (1050.0 <= abs(dc) <= 1350.0):
+            continue
+        # Require continuous RMS envelope (no click / transient discontinuity)
+        rms_ref = 0.5 * (float(db_10ms[i - 1]) + float(db_10ms[i + 1]))
+        if abs(float(db_10ms[i]) - rms_ref) > max_rms_step_db:
+            continue
+        # Require continuous CPPS periodicity (no true transient / phonation break)
+        if has_cpps:
+            c_prev = float(cpps_10ms[i - 1])
+            c_cur = float(cpps_10ms[i])
+            c_next = float(cpps_10ms[i + 1])
+            if np.isfinite(c_prev) and np.isfinite(c_cur) and np.isfinite(c_next):
+                if abs(c_cur - 0.5 * (c_prev + c_next)) > max_cpps_step_db:
+                    continue
+        out[i] = f_ref
+
+    return out
+
+
 def audit_vocal_glitches(
     vocal_wav: str | Path | np.ndarray,
     sr: int = 44_100,
@@ -267,6 +319,15 @@ def audit_vocal_glitches(
     if f0_10ms is None:
         f0_10ms = extract_f0_10ms(y.astype(np.float32), sr, use_fcpe=use_fcpe)
     f0_10ms = np.asarray(f0_10ms, dtype=np.float64)
+
+    hop_10ms = max(1, int(round(0.010 * sr)))
+    n_10ms = len(y) // hop_10ms
+    rms_10ms = np.sqrt(np.mean(y[: n_10ms * hop_10ms].reshape(n_10ms, hop_10ms) ** 2, axis=1) + 1e-16)
+    db_10ms = 20.0 * np.log10(rms_10ms)
+    cpps_10ms = _compute_cpps_10ms(y, sr)
+
+    if not use_fcpe:
+        f0_10ms = _despike_yin_octave_flips(f0_10ms, db_10ms, cpps_10ms)
 
     # Index score syllables & phrase spans if provided
     syllables: list[dict[str, Any]] = []
@@ -381,11 +442,6 @@ def audit_vocal_glitches(
     # ------------------------------------------------------------------
     # GATE 3: Pre-Onset / Post-Offset Orphan Micro-Island & Voiced Pre-Chirp
     # ------------------------------------------------------------------
-    hop_10ms = max(1, int(round(0.010 * sr)))
-    n_10ms = len(y) // hop_10ms
-    rms_10ms = np.sqrt(np.mean(y[: n_10ms * hop_10ms].reshape(n_10ms, hop_10ms) ** 2, axis=1) + 1e-16)
-    db_10ms = 20.0 * np.log10(rms_10ms)
-
     if phrases:
         breath_wins = exclude_known_breath_windows or []
         for pi, ph in enumerate(phrases):
@@ -485,7 +541,6 @@ def audit_vocal_glitches(
     # ------------------------------------------------------------------
     # GATE 5 (Wave 19): CPPS Periodicity & Octave-Jump Glitch Detection
     # ------------------------------------------------------------------
-    cpps_10ms = _compute_cpps_10ms(y, sr)
     cpps_median_db: float | None = None
     cpps_p95_db: float | None = None
 

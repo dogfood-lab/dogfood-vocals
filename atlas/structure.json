@@ -1921,14 +1921,14 @@
                   "branch": "args.cmd == \"glitch-scan\"",
                   "inner": [
                     {
-                      "line": 257,
+                      "line": 309,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 268,
+                      "line": 320,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -2290,7 +2290,7 @@
             "shape_messa_di_voce_phrase",
             "synthesize_natural_breath_intake"
           ],
-          "hash": "7a2fc74a58a56e695658a7d96757228fd84fe1ea3b2f7cf4258d7904c254ab7c",
+          "hash": "59fe468a8d084807d3de3e79dc6ecf3856c97815387c5e06ffc594d6852d188b",
           "importsFiles": [
             "src/vocal_critic/glitch_forensics.py"
           ],
@@ -2319,7 +2319,7 @@
           "exports": [
             "audit_vocal_glitches"
           ],
-          "hash": "f6c166e7a44ce02390931a4b56c8eeefb914f8264e59eec66c099bd7e83db625",
+          "hash": "c714d2fb92b72bb5fa52825f99344585d4455dfc1c5f37154a3ea120b7f97211",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -2328,14 +2328,14 @@
             {
               "calls": [
                 {
-                  "line": 257,
+                  "line": 309,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 268,
+                  "line": 320,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2731,7 +2731,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 6,
+      "testedBy": 7,
       "unresolvedSites": 0
     },
     {
@@ -2792,7 +2792,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "5336c20a77441eb7b0f4eb9ea7e5052342da598a58b80d9c928a83f449f9bb0f",
+          "hash": "4b9b6481d80e810485925a487d9db15e5b5d07f8bf212dcabb1a57d787394ca6",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py",
@@ -2801,6 +2801,19 @@
           "path": "tests/test_expression.py",
           "pytestStyle": true,
           "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_clean_baritone_isolated_yin_octave_flip_zero_false_fails",
+            "test_despiker_respects_rms_and_cpps_transients_and_fcpe_flag",
+            "test_real_30ms_octave_jump_glitch_is_preserved"
+          ],
+          "hash": "899ca67bd47af404de181d2bba20ccd87ae649e2c262372ea025ff277013147d",
+          "importsFiles": [
+            "src/vocal_critic/glitch_forensics.py"
+          ],
+          "path": "tests/test_glitch_forensics.py",
+          "pytestStyle": true
         },
         {
           "hash": "5b2d8bc96b125c75b5f49fb3e15eb0b927ab3a987137b8fb223e8ab572d866e4",
@@ -3011,7 +3024,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         },
         {
           "boundary": "src",
@@ -3093,7 +3106,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 6,
+          "files": 7,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -3932,8 +3945,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "ccd0798344f0990e92eb9a70b0eefe71eedab98a",
-    "tracked": 104
+    "commit": "ce9a43b5893f707387317242dae89fe041ed4a32",
+    "tracked": 105
   },
   "landings": [
     {
@@ -4371,6 +4384,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 7,
+  "testFiles": 8,
   "unassigned": []
 }
