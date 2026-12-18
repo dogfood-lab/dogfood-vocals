@@ -143,3 +143,46 @@ def test_render_clean_vocal_guide_studio_piano_bass_wav(tmp_path: Path) -> None:
             e_mid = _band_energy(stereo, 44_100, 200.0, 2000.0)
             assert e_sub > 0.0
             assert e_mid > 0.0
+
+
+def test_render_clean_vocal_guide_bass_gain_db_scales_low_end(tmp_path: Path) -> None:
+    """Sprint 20: configurable bass_gain_db (default +2.5 dB) scales upright bass RMS proportionally."""
+    score = dict(ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score())
+    score["accompaniment_style"] = "studio_piano_bass"
+    score["total_sec"] = 24.0
+    score["chords"] = [c for c in score["chords"] if float(c["start_sec"]) < 23.0]
+    score["phrases"] = [p for p in score["phrases"] if float(p["start_sec"]) < 22.0]
+
+    def _render_and_measure(label: str, bass_gain_db: float | None) -> tuple[dict, float, np.ndarray]:
+        wav_p = tmp_path / f"bass_gain_{label}.wav"
+        kwargs = dict(include_guide_melody=False, use_salamander=False)
+        if bass_gain_db is not None:
+            kwargs["bass_gain_db"] = bass_gain_db
+        res = render_clean_vocal_guide(score, wav_p, **kwargs)
+        with wave.open(str(wav_p), "rb") as wf:
+            raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+            stereo = raw.reshape(-1, 2)
+        assert np.all(np.isfinite(stereo))
+        assert float(np.max(np.abs(stereo))) < 0.99
+        e_bass = _band_energy(stereo, 44_100, 55.0, 140.0)
+        e_mid = _band_energy(stereo, 44_100, 200.0, 2000.0)
+        ratio = float(np.sqrt(e_bass / max(1e-12, e_mid)))
+        return res, ratio, stereo
+
+    res_def, ratio_def, stereo_def = _render_and_measure("default", None)
+    res_0, ratio_0, _ = _render_and_measure("0db", 0.0)
+    res_25, ratio_25, stereo_25 = _render_and_measure("2p5db", 2.5)
+    res_6, ratio_6, _ = _render_and_measure("6db", 6.0)
+
+    assert res_def["bass_gain_db"] == 2.5
+    assert res_0["bass_gain_db"] == 0.0
+    assert res_25["bass_gain_db"] == 2.5
+    assert res_6["bass_gain_db"] == 6.0
+
+    # Default matches explicit bass_gain_db=2.5 exactly
+    assert np.array_equal(stereo_def, stereo_25)
+
+    # Low-end bass-to-mid RMS ratio scales strictly monotonically with bass_gain_db
+    assert ratio_0 < ratio_def < ratio_6
+    assert ratio_def / max(1e-12, ratio_0) > 1.15
+    assert ratio_6 / max(1e-12, ratio_def) > 1.25

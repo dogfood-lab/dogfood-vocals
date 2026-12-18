@@ -31,7 +31,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, sosfiltfilt
 
-from .physics import extract_f0_10ms, read_wav_mono
+from .physics import extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
 
 VOICELESS_ONSET_PREFIXES = ("through", "thous", "s", "sh", "ch", "h", "p", "k", "c", "f", "'t")
 
@@ -361,6 +361,28 @@ def _despike_yin_octave_flips(
     return out
 
 
+def _resolve_expected_f0_bounds(
+    expected_f0_hz: tuple[float, float] | None,
+) -> tuple[float, float] | None:
+    """Validate and clamp optional score-guided ``(fmin, fmax)`` YIN bounds in Hz."""
+    if expected_f0_hz is None:
+        return None
+    try:
+        lo = float(expected_f0_hz[0])
+        hi = float(expected_f0_hz[1])
+    except (TypeError, ValueError, IndexError):
+        return None
+    if not (math.isfinite(lo) and math.isfinite(hi)):
+        return None
+    if lo <= 0.0 or hi <= 0.0 or hi <= lo:
+        return None
+    fmin = max(40.0, min(1200.0, lo))
+    fmax = max(fmin + 1.0, min(1400.0, hi))
+    if fmax <= fmin or lo >= 1400.0:
+        return None
+    return (fmin, fmax)
+
+
 def audit_vocal_glitches(
     vocal_wav: str | Path | np.ndarray,
     sr: int = 44_100,
@@ -369,6 +391,7 @@ def audit_vocal_glitches(
     f0_10ms: np.ndarray | None = None,
     use_fcpe: bool = False,
     exclude_known_breath_windows: list[tuple[float, float]] | None = None,
+    expected_f0_hz: tuple[float, float] | None = None,
 ) -> GlitchForensicsReport:
     """Run all 4 white-box acoustic glitch & hiccup gates on a dry vocal waveform or WAV path."""
     if isinstance(vocal_wav, (str, Path)):
@@ -384,7 +407,16 @@ def audit_vocal_glitches(
 
     extracted_f0 = f0_10ms is None
     if extracted_f0:
-        f0_10ms = extract_f0_10ms(y.astype(np.float32), sr, use_fcpe=use_fcpe)
+        f0_bounds = _resolve_expected_f0_bounds(expected_f0_hz) if not use_fcpe else None
+        if f0_bounds is not None:
+            f0_10ms = extract_f0_yin_10ms(
+                y.astype(np.float32),
+                sr,
+                fmin=f0_bounds[0],
+                fmax=f0_bounds[1],
+            )
+        else:
+            f0_10ms = extract_f0_10ms(y.astype(np.float32), sr, use_fcpe=use_fcpe)
     f0_10ms = np.asarray(f0_10ms, dtype=np.float64)
 
     hop_10ms = max(1, int(round(0.010 * sr)))
