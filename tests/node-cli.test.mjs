@@ -483,3 +483,77 @@ test("Sprint 23: patterns extract-shape and import-candidates appear in help and
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+
+test("Sprint 25: studies list/show run pure-Node and originals compile roundtrips JSON spec zero-NumPy", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals studies/);
+  assert.match(help.stdout, /dogfood-vocals originals compile/);
+
+  const badCmd = runCli(["unknown-sprint25-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const badCmdErr = JSON.parse(badCmd.stderr);
+  assert.match(badCmdErr.hint, /studies/);
+  assert.match(badCmdErr.hint, /originals/);
+
+  const listRes = runCli(["studies", "list", "--json"]);
+  assert.equal(listRes.status, 0, `stderr: ${listRes.stderr}`);
+  const studies = JSON.parse(listRes.stdout);
+  assert.equal(studies.length, 6);
+  assert.equal(studies[0].study_id, "REF-001");
+
+  const showRes = runCli(["studies", "show", "REF-003", "--json"]);
+  assert.equal(showRes.status, 0, `stderr: ${showRes.stderr}`);
+  const wayfaring = JSON.parse(showRes.stdout);
+  assert.equal(wayfaring.title, "Wayfaring Stranger");
+  assert.equal(wayfaring.license, "Public Domain");
+
+  const showSlug = runCli(["studies", "show", "wayfaring_stranger", "--json"]);
+  assert.equal(showSlug.status, 0, `stderr: ${showSlug.stderr}`);
+  assert.equal(JSON.parse(showSlug.stdout).study_id, "REF-003");
+
+  const badStudy = runCli(["studies", "show", "REF-999", "--json"]);
+  assert.equal(badStudy.status, 2);
+  const badStudyErr = JSON.parse(badStudy.stderr);
+  assert.equal(badStudyErr.code, "INPUT_UNKNOWN_STUDY");
+  assert.match(badStudyErr.hint, /REF-001/);
+
+  const outDir = mkdtempSync(join(tmpdir(), "dv-s25-originals-"));
+  try {
+    const specPath = join(outDir, "spec.json");
+    const outScore = join(outDir, "score.json");
+    writeFileSync(
+      specPath,
+      JSON.stringify({
+        song_id: "porch_light_demo",
+        title: "Porch Light Still On",
+        key: "F",
+        bpm: 60,
+        meter: "4/4",
+        phrases: [
+          {
+            pid: "v0_p0",
+            verse: 0,
+            start_beat: 0,
+            cadence: true,
+            syllables: [
+              { text: "Grace", midi: 53, beats: 1 },
+              { text: "appear", midi: 57, beats: 2 },
+            ],
+          },
+        ],
+        chords: [{ symbol: "F", start_beat: 0, beats: 4, bass_midi: 41, voicing_midis: [53, 57, 60] }],
+      }),
+      "utf8",
+    );
+    const compRes = runCli(["originals", "compile", specPath, "--out-score", outScore, "--json"]);
+    assert.equal(compRes.status, 0, `stderr: ${compRes.stderr}`);
+    const payload = JSON.parse(compRes.stdout);
+    assert.equal(payload.song_id, "porch_light_demo");
+    assert.equal(payload.craft_preflight.micro_rests_inserted, 1);
+    assert.ok(existsSync(outScore));
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});

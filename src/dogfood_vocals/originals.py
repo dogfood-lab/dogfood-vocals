@@ -11,6 +11,8 @@ progressive vibrato arc planning, and reference tessitura matching).
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+from pathlib import Path
 import re
 from typing import Any
 
@@ -86,6 +88,67 @@ class OriginalSongSpec:
     meter: str = "4/4"
     accompaniment_style: str = "studio_piano_bass"
     scale_pcs: tuple[int, ...] | None = None
+
+
+def load_original_song_spec(path_or_dict: str | Path | dict[str, Any]) -> OriginalSongSpec:
+    """Load and parse an ``OriginalSongSpec`` from a JSON path or mapping."""
+    if isinstance(path_or_dict, (str, Path)):
+        raw = json.loads(Path(path_or_dict).read_text(encoding="utf-8"))
+    elif isinstance(path_or_dict, dict):
+        raw = path_or_dict
+    else:
+        raise ValueError("path_or_dict must be a JSON file path or dict.")
+    if not isinstance(raw, dict):
+        raise ValueError("Original song spec JSON root must be an object.")
+
+    phrases_out: list[PhraseSpec] = []
+    for p in raw.get("phrases", []):
+        sylls = tuple(
+            SyllableNoteSpec(
+                text=str(n["text"]),
+                midi=int(n["midi"]),
+                beats=float(n["beats"]),
+                note_type=int(n.get("note_type", 2)),
+            )
+            for n in p.get("syllables", [])
+        )
+        phrases_out.append(
+            PhraseSpec(
+                pid=str(p["pid"]),
+                verse=int(p.get("verse", 0)),
+                start_beat=float(p["start_beat"]),
+                syllables=sylls,
+                cadence=bool(p.get("cadence", False)),
+                singer=str(p.get("singer", "lead")),
+            )
+        )
+
+    chords_out = tuple(
+        ChordSpanSpec(
+            symbol=str(c["symbol"]),
+            start_beat=float(c["start_beat"]),
+            beats=float(c["beats"]),
+            bass_midi=int(c["bass_midi"]),
+            voicing_midis=tuple(int(m) for m in c.get("voicing_midis", [])),
+            bar=int(c["bar"]) if c.get("bar") is not None else None,
+        )
+        for c in raw.get("chords", [])
+    )
+    raw_scale = raw.get("scale_pcs")
+    scale_pcs = tuple(int(pc) for pc in raw_scale) if raw_scale is not None else None
+
+    return OriginalSongSpec(
+        song_id=str(raw["song_id"]),
+        title=str(raw["title"]),
+        key=str(raw["key"]),
+        phrases=tuple(phrases_out),
+        chords=chords_out,
+        mode=str(raw.get("mode", "major")),
+        bpm=float(raw.get("bpm", 76.0)),
+        meter=str(raw.get("meter", "4/4")),
+        accompaniment_style=str(raw.get("accompaniment_style", "studio_piano_bass")),
+        scale_pcs=scale_pcs,
+    )
 
 
 def _resolve_scale_pcs(spec: OriginalSongSpec) -> frozenset[int] | None:

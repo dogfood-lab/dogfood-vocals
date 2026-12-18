@@ -7,14 +7,12 @@ import json
 from pathlib import Path
 import sys
 
-from . import ALL_CATALOG, DRILL_CATALOG, STANDARDS_CATALOG, render_clean_vocal_guide
-from vocal_critic.preflight import SINGER_SWEET_SPOTS, audit_score_preflight
-from vocal_critic.sheet_diff import build_diff_musicxml, engrave_musicxml
+from .originals import compile_original_song_score, load_original_song_spec
 
 
-def _resolve_item_id(raw_id: str) -> str | None:
+def _resolve_item_id(raw_id: str, catalog: dict) -> str | None:
     q = raw_id.strip().lower()
-    for key in ALL_CATALOG:
+    for key in catalog:
         if key.lower() == q or key.split("_", 1)[0].lower() == q:
             return key
     return None
@@ -23,19 +21,29 @@ def _resolve_item_id(raw_id: str) -> str | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="dogfood-vocals",
-        description="Standardized vocal mechanics drills, worldwide PD song benchmarks, and $0 bare previews.",
+        description="Standardized vocal mechanics drills, worldwide PD song benchmarks, originals compiler & $0 bare previews.",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_list = sub.add_parser("list", help="List all vocal mechanics drills (M01-M07) and PD standards (S01-S04).")
     p_list.add_argument("--json", action="store_true", help="Emit JSON catalog.")
 
+    p_orig = sub.add_parser("originals", help="Compile declarative original song JSON specs with zero NumPy/SciPy.")
+    orig_sub = p_orig.add_subparsers(dest="originals_cmd", required=True)
+    p_orig_c = orig_sub.add_parser("compile", help="Compile a declarative song spec JSON into score.json + craft_preflight.")
+    p_orig_c.add_argument("spec_json", type=Path, help="Input OriginalSongSpec JSON file.")
+    p_orig_c.add_argument("--out-score", type=Path, default=None, help="Optional output score.json path.")
+    p_orig_c.add_argument("--prompt-low", type=int, default=52, help="Prompt tessitura low MIDI (default 52).")
+    p_orig_c.add_argument("--prompt-high", type=int, default=64, help="Prompt tessitura high MIDI (default 64).")
+    p_orig_c.add_argument("--vibrato-style", default="ballad", choices=["ballad", "intimate", "gospel_climax"])
+    p_orig_c.add_argument("--json", action="store_true", help="Emit compiled score JSON to stdout.")
+
     p_prev = sub.add_parser("preview", help="Compile score, run vocal-critic v3 preflight, engrave sheet, and render $0 bare WAV.")
     p_prev.add_argument("item_id", help="Catalog ID (e.g. M01_vowel_sustain, S01_amazing_grace) or 'all'.")
     p_prev.add_argument(
         "--singer",
         type=str.lower,
-        choices=sorted(SINGER_SWEET_SPOTS.keys()),
+        choices=["celeste", "solomon"],
         default="solomon",
         help="Target singer sweet spot (solomon | celeste).",
     )
@@ -51,6 +59,37 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = parser.parse_args(argv)
+    if args.cmd == "originals" and args.originals_cmd == "compile":
+        spec = load_original_song_spec(args.spec_json)
+        compiled = compile_original_song_score(
+            spec,
+            prompt_low_midi=args.prompt_low,
+            prompt_high_midi=args.prompt_high,
+            vibrato_style=args.vibrato_style,
+        )
+        if args.out_score:
+            args.out_score.parent.mkdir(parents=True, exist_ok=True)
+            args.out_score.write_text(json.dumps(compiled, indent=2) + "\n", encoding="utf-8")
+        if args.json:
+            print(json.dumps(compiled, indent=2))
+        else:
+            cp = compiled["craft_preflight"]
+            tess = cp["tessitura"]
+            print(f"Compiled: {compiled['title']} ({compiled['song_id']})")
+            print(f"  Duration:        {compiled['total_sec']:.2f}s ({compiled['meter']} @ {compiled['bpm']:.0f} BPM, key {compiled['key']})")
+            print(f"  Tessitura:       {tess['verdict']} (MIDI {tess['song_low_midi']}-{tess['song_high_midi']}, shift {tess['recommended_transpose_semitones']:+d} st)")
+            print(f"  Out-of-Scale:    {cp['out_of_scale_count']}")
+            print(f"  Micro-Rests:     {cp['micro_rests_inserted']}")
+            print(f"  Hazards Fixed:   {cp['diction_hazards_sanitized']}")
+            print(f"  Vibrato Arc:     {len(cp['vibrato_plan'])} phrase(s)")
+            if args.out_score:
+                print(f"  Output Score:    {args.out_score}")
+        return 0
+
+    from . import ALL_CATALOG, DRILL_CATALOG, STANDARDS_CATALOG, render_clean_vocal_guide
+    from vocal_critic.preflight import audit_score_preflight
+    from vocal_critic.sheet_diff import build_diff_musicxml, engrave_musicxml
+
     if args.cmd == "list":
         rows = []
         for k, meta in DRILL_CATALOG.items():
@@ -67,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.item_id.strip().lower() == "all":
         item_ids = list(ALL_CATALOG.keys())
     else:
-        resolved = _resolve_item_id(args.item_id)
+        resolved = _resolve_item_id(args.item_id, ALL_CATALOG)
         if resolved is None:
             parser.error(f"Unknown catalog item '{args.item_id}'. Run `dogfood-vocals list` to see available IDs.")
         item_ids = [resolved]

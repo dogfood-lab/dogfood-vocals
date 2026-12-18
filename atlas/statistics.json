@@ -151,7 +151,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 25,
+      "qualifyingSourceCommits": 26,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 23,
+      "qualifyingSourceCommits": 24,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 15,
-        "lines": 274,
+        "commits": 16,
+        "lines": 293,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 15,
-        "lines": 859,
+        "commits": 16,
+        "lines": 916,
         "path": "atlas/page.json"
       },
       {
-        "commits": 15,
-        "lines": 1993,
+        "commits": 16,
+        "lines": 2108,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 15,
-        "lines": 5696,
+        "commits": 16,
+        "lines": 5852,
         "path": "atlas/structure.json"
       },
       {
@@ -316,6 +316,11 @@
         "commits": 2,
         "lines": 234,
         "path": "catalog/patterns.json"
+      },
+      {
+        "commits": 1,
+        "lines": 120,
+        "path": "catalog/reference_studies.json"
       },
       {
         "commits": 1,
@@ -563,8 +568,8 @@
         "path": "site/tsconfig.json"
       },
       {
-        "commits": 1,
-        "lines": 14,
+        "commits": 2,
+        "lines": 17,
         "path": "src/dogfood_vocals/__init__.py"
       },
       {
@@ -586,6 +591,11 @@
         "commits": 2,
         "lines": 594,
         "path": "src/dogfood_vocals/drills.py"
+      },
+      {
+        "commits": 1,
+        "lines": 367,
+        "path": "src/dogfood_vocals/originals.py"
       },
       {
         "commits": 1,
@@ -748,6 +758,11 @@
         "path": "tests/test_glitch_forensics.py"
       },
       {
+        "commits": 1,
+        "lines": 245,
+        "path": "tests/test_originals.py"
+      },
+      {
         "commits": 3,
         "lines": 470,
         "path": "tests/test_pattern_db.py"
@@ -793,9 +808,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T21:25:21.900Z",
+  "generatedAt": "2026-12-18T21:32:19.460Z",
   "generatedFrom": {
-    "commit": "b9c4aaa13257e21434a67d9e328104cfd75efbd5"
+    "commit": "94bcf0b0cc1c818ad0fde862883aab8fae274d8d"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -809,43 +824,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
@@ -901,16 +916,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T16:21:21-05:00",
+    "headDate": "2026-12-18T16:28:10-05:00",
     "inScopeFiles": 124,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 32,
+    "qualifyingCommits": 33,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T21:21:21.000Z",
+    "since": "2026-06-21T21:28:10.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

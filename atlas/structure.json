@@ -75,29 +75,39 @@
             {
               "in": "parseFlag",
               "kind": "throw",
-              "line": 88
+              "line": 90
             },
             {
               "in": "runPythonBridge",
               "kind": "throw",
-              "line": 128
+              "line": 130
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 156
+              "line": 158
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 272
+              "line": 290
+            },
+            {
+              "in": "run",
+              "kind": "throw",
+              "line": 305
+            },
+            {
+              "in": "run",
+              "kind": "throw",
+              "line": 326
             },
             {
               "kind": "catch",
-              "line": 284
+              "line": 338
             }
           ],
-          "hash": "f5c7e8e0c941d1f5bf5e0285bdad4031e754c6be650d0eafa4fe42282558abc0",
+          "hash": "ecbf8b1445c03dbaa87421d1048b01488220ca952dafb3fc5c18171ed1dab50e",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -106,7 +116,7 @@
             {
               "calls": [
                 {
-                  "line": 68,
+                  "line": 70,
                   "name": "toJSON",
                   "target": null
                 }
@@ -120,7 +130,7 @@
               "calls": [
                 {
                   "branch": "argv.includes(\"--version\") || argv.includes(\"-v\")",
-                  "line": 146,
+                  "line": 148,
                   "name": "getPackageVersion",
                   "target": {
                     "file": "src/index.mjs"
@@ -128,7 +138,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 166,
+                  "line": 168,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -136,7 +146,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 168,
+                  "line": 170,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -144,7 +154,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 169,
+                  "line": 171,
                   "name": "listAllBenchmarks",
                   "target": {
                     "file": "src/index.mjs"
@@ -152,7 +162,7 @@
                 },
                 {
                   "branch": "cmd === \"drills\"",
-                  "line": 181,
+                  "line": 183,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -160,7 +170,7 @@
                 },
                 {
                   "branch": "cmd === \"standards\"",
-                  "line": 193,
+                  "line": 195,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -168,7 +178,7 @@
                 },
                 {
                   "branch": "cmd === \"singers\"",
-                  "line": 205,
+                  "line": 207,
                   "name": "listSingers",
                   "target": {
                     "file": "src/index.mjs"
@@ -176,7 +186,7 @@
                 },
                 {
                   "branch": "cmd === \"laws\"",
-                  "line": 219,
+                  "line": 221,
                   "name": "listLaws",
                   "target": {
                     "file": "src/index.mjs"
@@ -184,7 +194,7 @@
                 },
                 {
                   "branch": "cmd === \"papers\"",
-                  "line": 231,
+                  "line": 233,
                   "name": "listMonographs",
                   "target": {
                     "file": "src/index.mjs"
@@ -192,7 +202,7 @@
                 },
                 {
                   "branch": "cmd === \"scorescope\"",
-                  "line": 243,
+                  "line": 245,
                   "name": "getScoreScopeUrls",
                   "target": {
                     "file": "src/index.mjs"
@@ -200,7 +210,7 @@
                 },
                 {
                   "branch": "cmd === \"show\"",
-                  "line": 255,
+                  "line": 257,
                   "name": "getCatalogItem",
                   "target": {
                     "file": "src/index.mjs"
@@ -1420,9 +1430,20 @@
       "externals": 0,
       "files": [
         {
-          "hash": "2ecc0f9921c0487dae789f31aad2a4032373782dbdee13764c80f5a5aa5aef81",
+          "failurePaths": [
+            {
+              "in": "__getattr__",
+              "kind": "raise",
+              "line": 31
+            }
+          ],
+          "hash": "949667e6ee90483c5341ca1ce553efebba835ac72f968e0997711fbd4f8a46ba",
+          "importOrder": [
+            "src/dogfood_vocals/originals.py",
+            "src/dogfood_vocals/drills.py",
+            "src/dogfood_vocals/standards.py"
+          ],
           "importsFiles": [
-            "src/dogfood_vocals/accompaniment.py",
             "src/dogfood_vocals/drills.py",
             "src/dogfood_vocals/originals.py",
             "src/dogfood_vocals/standards.py"
@@ -1443,8 +1464,6 @@
           "path": "src/dogfood_vocals/__main__.py"
         },
         {
-          "entry": "render_clean_vocal_guide",
-          "entryRule": 4,
           "exports": [
             "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
@@ -1454,129 +1473,7 @@
             "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
           ],
-          "path": "src/dogfood_vocals/accompaniment.py",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "line": 30,
-                  "name": "SalamanderGrandSampler",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "_get_salamander"
-            },
-            {
-              "calls": [
-                {
-                  "line": 74,
-                  "name": "peaking_eq_sos",
-                  "target": {
-                    "file": "src/dogfood_vocals/upright_bass.py"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "_apply_piano_studio_eq"
-            },
-            {
-              "calls": [
-                {
-                  "line": 176,
-                  "name": "PianoNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  }
-                },
-                {
-                  "line": 252,
-                  "name": "BassNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/upright_bass.py"
-                  }
-                },
-                {
-                  "line": 314,
-                  "name": "PianoNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  }
-                }
-              ],
-              "exported": true,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "build_studio_piano_bass_events"
-            },
-            {
-              "calls": [
-                {
-                  "line": 480,
-                  "name": "PianoNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  }
-                },
-                {
-                  "line": 252,
-                  "name": "BassNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/upright_bass.py"
-                  },
-                  "via": "build_studio_piano_bass_events"
-                },
-                {
-                  "line": 314,
-                  "name": "PianoNote",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  },
-                  "via": "build_studio_piano_bass_events"
-                },
-                {
-                  "line": 525,
-                  "name": "default_salamander_dir",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  }
-                },
-                {
-                  "line": 30,
-                  "name": "SalamanderGrandSampler",
-                  "target": {
-                    "file": "src/dogfood_vocals/salamander_piano.py"
-                  },
-                  "via": "_get_salamander"
-                },
-                {
-                  "line": 74,
-                  "name": "peaking_eq_sos",
-                  "target": {
-                    "file": "src/dogfood_vocals/upright_bass.py"
-                  },
-                  "via": "_apply_piano_studio_eq"
-                },
-                {
-                  "line": 543,
-                  "name": "render_upright_bass",
-                  "target": {
-                    "file": "src/dogfood_vocals/upright_bass.py"
-                  }
-                }
-              ],
-              "exported": true,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "render_clean_vocal_guide"
-            }
-          ]
+          "path": "src/dogfood_vocals/accompaniment.py"
         },
         {
           "entry": "main",
@@ -1584,9 +1481,10 @@
           "exports": [
             "main"
           ],
-          "hash": "73b9918d8feb5e9dc42068828383e9c28f34edba6a7083ae8d686646dc03871f",
+          "hash": "b93bc55b167f5d21a8c83f1f9c46b8a1d7cce5b2227e06f3e06a0dccb684d37a",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/originals.py",
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/sheet_diff.py"
           ],
@@ -1595,108 +1493,100 @@
             {
               "calls": [
                 {
-                  "line": 38,
-                  "name": "keys",
+                  "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
+                  "line": 63,
+                  "name": "load_original_song_spec",
                   "target": {
-                    "file": "src/vocal_critic/preflight.py"
+                    "file": "src/dogfood_vocals/originals.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
+                  "inner": [
+                    {
+                      "line": 293,
+                      "name": "sanitize_svs_diction_hazards",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 301,
+                      "name": "insert_sibilant_vowel_micro_rests",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 376,
+                      "name": "plan_progressive_vibrato_arc",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 401,
+                      "name": "match_reference_tessitura",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    }
+                  ],
+                  "line": 64,
+                  "name": "compile_original_song_score",
+                  "target": {
+                    "file": "src/dogfood_vocals/originals.py"
                   }
                 },
                 {
                   "branch": "args.cmd == \"list\"",
-                  "line": 56,
+                  "line": 95,
                   "name": "items",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 68,
+                  "line": 107,
                   "name": "keys",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 79,
+                  "line": 109,
+                  "name": "ALL_CATALOG",
+                  "passed": true,
+                  "target": {
+                    "file": "src/dogfood_vocals/__init__.py"
+                  }
+                },
+                {
+                  "line": 118,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
                   }
                 },
                 {
-                  "line": 86,
+                  "line": 125,
                   "name": "build_diff_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "line": 93,
+                  "line": 132,
                   "name": "engrave_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "inner": [
-                    {
-                      "line": 480,
-                      "name": "PianoNote",
-                      "target": {
-                        "file": "src/dogfood_vocals/salamander_piano.py"
-                      }
-                    },
-                    {
-                      "line": 252,
-                      "name": "BassNote",
-                      "target": {
-                        "file": "src/dogfood_vocals/upright_bass.py"
-                      },
-                      "via": "build_studio_piano_bass_events"
-                    },
-                    {
-                      "line": 314,
-                      "name": "PianoNote",
-                      "target": {
-                        "file": "src/dogfood_vocals/salamander_piano.py"
-                      },
-                      "via": "build_studio_piano_bass_events"
-                    },
-                    {
-                      "line": 525,
-                      "name": "default_salamander_dir",
-                      "target": {
-                        "file": "src/dogfood_vocals/salamander_piano.py"
-                      }
-                    },
-                    {
-                      "line": 30,
-                      "name": "SalamanderGrandSampler",
-                      "target": {
-                        "file": "src/dogfood_vocals/salamander_piano.py"
-                      },
-                      "via": "_get_salamander"
-                    },
-                    {
-                      "line": 74,
-                      "name": "peaking_eq_sos",
-                      "target": {
-                        "file": "src/dogfood_vocals/upright_bass.py"
-                      },
-                      "via": "_apply_piano_studio_eq"
-                    },
-                    {
-                      "line": 543,
-                      "name": "render_upright_bass",
-                      "target": {
-                        "file": "src/dogfood_vocals/upright_bass.py"
-                      }
-                    }
-                  ],
-                  "line": 100,
+                  "line": 139,
                   "name": "render_clean_vocal_guide",
                   "target": {
-                    "file": "src/dogfood_vocals/accompaniment.py"
+                    "file": "src/dogfood_vocals/__init__.py"
                   }
                 }
               ],
@@ -1724,94 +1614,27 @@
           "path": "src/dogfood_vocals/drills.py"
         },
         {
+          "entry": "compile_original_song_score",
+          "entryRule": 4,
           "exports": [
-            "compile_original_song_score"
+            "compile_original_song_score",
+            "load_original_song_spec"
           ],
           "failurePaths": [
             {
-              "in": "_validate_spec",
+              "in": "load_original_song_spec",
               "kind": "raise",
-              "line": 110
+              "line": 100
+            },
+            {
+              "in": "load_original_song_spec",
+              "kind": "raise",
+              "line": 102
             },
             {
               "in": "_validate_spec",
               "kind": "raise",
-              "line": 112
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 114
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 116
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 120
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 122
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 127
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 129
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 131
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 135
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 142
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 145
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 151
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 155
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 163
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 165
-            },
-            {
-              "in": "_validate_spec",
-              "kind": "raise",
-              "line": 169
+              "line": 173
             },
             {
               "in": "_validate_spec",
@@ -1826,19 +1649,137 @@
             {
               "in": "_validate_spec",
               "kind": "raise",
-              "line": 182
+              "line": 179
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 183
             },
             {
               "in": "_validate_spec",
               "kind": "raise",
               "line": 185
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 190
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 192
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 194
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 198
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 205
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 208
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 214
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 218
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 226
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 228
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 232
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 238
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 240
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 245
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 248
             }
           ],
-          "hash": "aef303db94a53522ce5ad5883227d58ffccbab8d2bf4702e50641a84804226b8",
+          "hash": "0f1f1ae297990f141cce22a88af75e72296cd773c527663655049934bf243c5b",
           "importsFiles": [
             "src/vocal_composer/song_craft.py"
           ],
-          "path": "src/dogfood_vocals/originals.py"
+          "path": "src/dogfood_vocals/originals.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 293,
+                  "name": "sanitize_svs_diction_hazards",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 301,
+                  "name": "insert_sibilant_vowel_micro_rests",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 376,
+                  "name": "plan_progressive_vibrato_arc",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 401,
+                  "name": "match_reference_tessitura",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "compile_original_song_score"
+            }
+          ]
         },
         {
           "exports": [
@@ -3160,15 +3101,15 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 17,
+          "reads": 19,
           "where": [
             "caller"
           ],
-          "writes": 19
+          "writes": 20
         }
       ],
-      "outsideReads": 17,
-      "outsideWrites": 19,
+      "outsideReads": 19,
+      "outsideWrites": 20,
       "role": "code",
       "testRunners": [
         "node --test",
@@ -3177,12 +3118,17 @@
       "testedBy": 13,
       "unresolvedNamed": [
         {
+          "path": "src/dogfood_vocals/__init__.py",
+          "specifier": null,
+          "why": "dynamic"
+        },
+        {
           "path": "src/vocal_critic/__init__.py",
           "specifier": null,
           "why": "dynamic"
         }
       ],
-      "unresolvedSites": 1
+      "unresolvedSites": 2
     },
     {
       "dynamicReads": 0,
@@ -3195,7 +3141,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "99dde0c88f7bae1f115528fe50ea487377184f2bd6c3ea0bdf55545a4fce4a42",
+          "hash": "81452a80a93e0f0e389d75468981b694c55ef5256ac1dd4963e1d1e36bf7908b",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3298,11 +3244,18 @@
             "test_compile_44_minor_out_of_scale_and_custom_scale",
             "test_compile_original_song_score_pipeline_and_metadata",
             "test_compile_original_song_validation_errors",
+            "test_load_original_song_spec_and_cli_zero_numpy",
             "test_reference_studies_catalog_schema"
           ],
-          "hash": "9c5e82d59ea29a5f153f5c540ba724bad4c02543684281b562dbd8e0ac804ea7",
+          "hash": "2188bd68619444915831d7cb573276df9f071ae5765294800a4985b915d2606e",
+          "importOrder": [
+            "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/originals.py",
+            "src/dogfood_vocals/cli.py"
+          ],
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/cli.py",
             "src/dogfood_vocals/originals.py"
           ],
           "path": "tests/test_originals.py",
@@ -4508,7 +4461,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "b9c4aaa13257e21434a67d9e328104cfd75efbd5",
+    "commit": "94bcf0b0cc1c818ad0fde862883aab8fae274d8d",
     "tracked": 119
   },
   "landings": [
@@ -4575,6 +4528,17 @@
         }
       ],
       "target": "catalog/patterns.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "bin/dogfood-vocals.mjs",
+          "call": "readFileSync",
+          "confidence": "ast"
+        }
+      ],
+      "target": "catalog/reference_studies.json",
       "writers": []
     },
     {
