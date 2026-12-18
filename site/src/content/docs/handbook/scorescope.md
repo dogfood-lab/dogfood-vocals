@@ -40,6 +40,7 @@ Clicking, scrubbing, or hovering anywhere on the musical staff lands on the exac
 - Plots `(RMS dBFS, Spectral Tilt dB/oct)` trajectories across each phrase alongside bandpass-isolated (`4.5–7.5 Hz`) vibrato extent (in cents) versus note progression `%`.
 - Natural human singing traces a positively sloped hysteretic loop ($r > +0.35$: louder subglottal drive brightens glottal closure tilt); dead synthetic renders collapse onto a horizontal line or negative phase-comb notch.
 - Displays **Clarity + Expressiveness** side by side in the summary strip: `Gate 1–5 Glitches` and `CPPS (med / p95)` alongside **`Glare / Warmth`** (`2.5–5.5 kHz` vs. `200–800 Hz` power ratio in dB across voiced frames), **`Phrase Dyn Range`** (dynamic range across score phrases, falling back to active-frame `p90–p10` RMS spread when no phrases are present), and **`Vibrato Mastery`** (`rate Hz · ±extent c · verdict` across sustained holds `>= 0.70 s`, color-coded for `CONTROLLED_BLOOM`, `STRAIGHT_FLAT`, `TOO_WIDE_WOBBLE`, and `IRREGULAR` using the same thresholds as `vocal_critic.vibrato`). For standalone CLI auditing, run `vocal-critic expression-scan <wav> [--score <score.json>] [--json]` or `vocal-critic vibrato-scan <wav> [--score <score.json>] [--json]` (also available via `dogfood-vocals`).
+- Displays a compact **Studio Readiness Scorecard** at the top of Lens 5 combining **Glitch Health (`45%`)**, **Vibrato Mastery (`30%`)**, and **Expression (`25%`)** into a `0–100` composite score (`STUDIO_READY` / `NEEDS_POLISH` / `FAIL`) with Wave 19 action guidance and hard-cap `<= 49` / `FAIL` on any Gate 1–5 glitch FAIL event. For the matching unified CLI report, run `vocal-critic scorecard <wav> [--score <score.json>] [--json | --markdown] [--out-json <path>]` (or `dogfood-vocals scorecard`).
 
 ## Running & Extending ScoreScope Locally
 
@@ -47,7 +48,7 @@ Clicking, scrubbing, or hovering anywhere on the musical staff lands on the exac
 cd scorescope
 npm install
 
-# Run TypeScript typecheck + 7 deterministic DSP/bijection unit tests + production build
+# Run TypeScript typecheck + 11 deterministic DSP/bijection unit tests + production build
 npm run verify
 
 # Launch local Vite dev workspace at http://127.0.0.1:3000

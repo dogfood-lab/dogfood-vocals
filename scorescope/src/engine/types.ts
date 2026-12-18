@@ -216,6 +216,16 @@ export interface StemSummary {
   vibratoMedianExtentCents: number | null;
   vibratoDelayedOnsetRatio: number | null;
   vibratoVerdict: 'CONTROLLED_BLOOM' | 'TOO_WIDE_WOBBLE' | 'STRAIGHT_FLAT' | 'IRREGULAR';
+  studioScorecard: StudioScorecard;
+}
+export type StudioReadinessVerdict = 'STUDIO_READY' | 'NEEDS_POLISH' | 'FAIL';
+export interface StudioScorecard {
+  glitchHealth0To100: number;
+  vibratoScore0To100: number;
+  expressionScore0To100: number;
+  compositeScore0To100: number;
+  overallVerdict: StudioReadinessVerdict;
+  actionItems: string[];
 }
 export interface StemAnalysis {
   stemId: string;

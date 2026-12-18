@@ -56,6 +56,7 @@ Four universally recognized pre-1900 / life+70-expired melodies and lyrics autho
 - **`vocal-critic glitch-scan`** — Five `5 ms`-hop white-box acoustic gates (outer-wing plosive-VOT-aware mid-vowel V-notch detector, homoscedastic punctured-quantile LPC-12 click detector, pre-onset orphan-chirp detector, sub-30 ms voicing-flicker gate, and Gate 5 CPPS periodicity & octave-jump glitch forensics) that catch sub-50 ms flow-matching SVS/SVC defects missed by macro `Audiobox MixPQ` and ~32 ms/token multimodal audio LLMs.
 - **`vocal-critic expression-scan`** — Audits phrase dynamic range, *messa di voce* swell, glare-to-warmth balance, and CPPS periodicity on a dry vocal WAV (also available as `dogfood-vocals expression-scan`).
 - **`vocal-critic vibrato-scan`** — Audits vibrato rate, extent, delayed bloom ratio, and wobble/flat defects on sustained vocal holds `>= 0.70 s` (also available as `dogfood-vocals vibrato-scan`).
+- **`vocal-critic scorecard`** — Unified 3-engine **Studio Readiness Scorecard** combining Gate 1–5 Glitch Health (`45%`, hard-capping `<= 49` / `FAIL` on any glitch), Vibrato Mastery (`30%`), and Expression (`25%`) into `STUDIO_READY`, `NEEDS_POLISH`, or `FAIL` with Wave 19 action items (supports `--score`, `--json`, `--markdown`, `--out-json`; also available as `dogfood-vocals scorecard`).
 - **`vocal-critic audit`** — Unified 5-pillar vocal craft report with optional local `Apache-2.0` Ear/Eye cross-checks.
 
 ### 4. `ScoreScope` (`scorescope/`) — 5-Lens Client-Side Scientific Instrument
@@ -109,6 +110,10 @@ vocal-critic expression-scan dry.wav --score out/s01/S01_amazing_grace_solomon/s
 
 # Audit vibrato mastery (rate, extent, delayed bloom, wobble/flat verdict)
 vocal-critic vibrato-scan dry.wav --score out/s01/S01_amazing_grace_solomon/score.json
+
+# Unified 3-engine Studio Readiness Scorecard (glitch + vibrato + expression)
+vocal-critic scorecard dry.wav --score out/s01/S01_amazing_grace_solomon/score.json --markdown
+dogfood-vocals scorecard dry.wav --score out/s01/S01_amazing_grace_solomon/score.json --json
 ```
 
 ---
