@@ -1545,7 +1545,7 @@
                   "branch": "args.cmd == \"studies\" and args.studies_cmd == \"analyze\"",
                   "inner": [
                     {
-                      "line": 280,
+                      "line": 352,
                       "name": "RecordingContourSummary",
                       "passed": true,
                       "target": {
@@ -1553,7 +1553,7 @@
                       }
                     },
                     {
-                      "line": 201,
+                      "line": 256,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -1561,7 +1561,7 @@
                       "via": "profile_wav_to_contour_summary"
                     },
                     {
-                      "line": 205,
+                      "line": 260,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -1569,7 +1569,7 @@
                       "via": "profile_wav_to_contour_summary"
                     },
                     {
-                      "line": 220,
+                      "line": 275,
                       "name": "audit_vocal_vibrato",
                       "target": {
                         "file": "src/vocal_critic/vibrato.py"
@@ -1577,7 +1577,7 @@
                       "via": "profile_wav_to_contour_summary"
                     },
                     {
-                      "line": 101,
+                      "line": 156,
                       "name": "_rms_db",
                       "target": {
                         "file": "src/vocal_critic/expression.py"
@@ -1585,7 +1585,7 @@
                       "via": "_compute_dynamic_swell_db"
                     },
                     {
-                      "line": 232,
+                      "line": 287,
                       "name": "PhraseContourSummary",
                       "target": {
                         "file": "src/vocal_critic/shape_patterns.py"
@@ -1593,7 +1593,7 @@
                       "via": "profile_wav_to_contour_summary"
                     },
                     {
-                      "line": 247,
+                      "line": 302,
                       "name": "RecordingContourSummary",
                       "target": {
                         "file": "src/vocal_critic/shape_patterns.py"
@@ -1601,28 +1601,28 @@
                       "via": "profile_wav_to_contour_summary"
                     },
                     {
-                      "line": 300,
+                      "line": 372,
                       "name": "extract_shape_patterns",
                       "target": {
                         "file": "src/vocal_critic/shape_patterns.py"
                       }
                     },
                     {
-                      "line": 307,
+                      "line": 379,
                       "name": "render_comparison_report",
                       "target": {
                         "file": "src/vocal_critic/shape_patterns.py"
                       }
                     },
                     {
-                      "line": 331,
+                      "line": 403,
                       "name": "PatternDatabase",
                       "target": {
                         "file": "src/vocal_critic/pattern_db.py"
                       }
                     },
                     {
-                      "line": 333,
+                      "line": 405,
                       "name": "import_candidates",
                       "receiver": "PatternDatabase",
                       "target": {
@@ -1630,7 +1630,7 @@
                       }
                     },
                     {
-                      "line": 338,
+                      "line": 410,
                       "name": "close",
                       "receiver": "PatternDatabase",
                       "target": {
@@ -1944,17 +1944,22 @@
               "line": 46
             },
             {
-              "in": "run_reference_study",
-              "kind": "raise",
-              "line": 273
+              "in": "_resolve_catalog_study_title",
+              "kind": "except",
+              "line": 318
             },
             {
               "in": "run_reference_study",
               "kind": "raise",
-              "line": 295
+              "line": 345
+            },
+            {
+              "in": "run_reference_study",
+              "kind": "raise",
+              "line": 367
             }
           ],
-          "hash": "862412113a3b5f1b9a832a8541e37c67e75374b3d46fc5c1092ab928a40c1908",
+          "hash": "7dc6e9a9ddceed894c0b91426da2bdb87a83d4245ebdf09c778c94e440252e18",
           "importsFiles": [
             "src/vocal_critic/expression.py",
             "src/vocal_critic/pattern_db.py",
@@ -1967,7 +1972,7 @@
             {
               "calls": [
                 {
-                  "line": 101,
+                  "line": 156,
                   "name": "_rms_db",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
@@ -1982,28 +1987,28 @@
             {
               "calls": [
                 {
-                  "line": 201,
+                  "line": 256,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 205,
+                  "line": 260,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 220,
+                  "line": 275,
                   "name": "audit_vocal_vibrato",
                   "target": {
                     "file": "src/vocal_critic/vibrato.py"
                   }
                 },
                 {
-                  "line": 101,
+                  "line": 156,
                   "name": "_rms_db",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
@@ -2011,14 +2016,14 @@
                   "via": "_compute_dynamic_swell_db"
                 },
                 {
-                  "line": 232,
+                  "line": 287,
                   "name": "PhraseContourSummary",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
                   }
                 },
                 {
-                  "line": 247,
+                  "line": 302,
                   "name": "RecordingContourSummary",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
@@ -2033,7 +2038,7 @@
             {
               "calls": [
                 {
-                  "line": 280,
+                  "line": 352,
                   "name": "RecordingContourSummary",
                   "passed": true,
                   "target": {
@@ -2041,7 +2046,7 @@
                   }
                 },
                 {
-                  "line": 201,
+                  "line": 256,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2049,7 +2054,7 @@
                   "via": "profile_wav_to_contour_summary"
                 },
                 {
-                  "line": 205,
+                  "line": 260,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2057,7 +2062,7 @@
                   "via": "profile_wav_to_contour_summary"
                 },
                 {
-                  "line": 220,
+                  "line": 275,
                   "name": "audit_vocal_vibrato",
                   "target": {
                     "file": "src/vocal_critic/vibrato.py"
@@ -2065,7 +2070,7 @@
                   "via": "profile_wav_to_contour_summary"
                 },
                 {
-                  "line": 101,
+                  "line": 156,
                   "name": "_rms_db",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
@@ -2073,7 +2078,7 @@
                   "via": "_compute_dynamic_swell_db"
                 },
                 {
-                  "line": 232,
+                  "line": 287,
                   "name": "PhraseContourSummary",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
@@ -2081,7 +2086,7 @@
                   "via": "profile_wav_to_contour_summary"
                 },
                 {
-                  "line": 247,
+                  "line": 302,
                   "name": "RecordingContourSummary",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
@@ -2089,28 +2094,28 @@
                   "via": "profile_wav_to_contour_summary"
                 },
                 {
-                  "line": 300,
+                  "line": 372,
                   "name": "extract_shape_patterns",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
                   }
                 },
                 {
-                  "line": 307,
+                  "line": 379,
                   "name": "render_comparison_report",
                   "target": {
                     "file": "src/vocal_critic/shape_patterns.py"
                   }
                 },
                 {
-                  "line": 331,
+                  "line": 403,
                   "name": "PatternDatabase",
                   "target": {
                     "file": "src/vocal_critic/pattern_db.py"
                   }
                 },
                 {
-                  "line": 333,
+                  "line": 405,
                   "name": "import_candidates",
                   "receiver": "PatternDatabase",
                   "target": {
@@ -2118,7 +2123,7 @@
                   }
                 },
                 {
-                  "line": 338,
+                  "line": 410,
                   "name": "close",
                   "receiver": "PatternDatabase",
                   "target": {
@@ -3680,9 +3685,12 @@
           "exports": [
             "test_cli_studies_analyze_and_originals_stays_zero_numpy",
             "test_profile_wav_to_contour_summary_and_helpers",
-            "test_run_reference_study_two_and_three_wavs_with_db_import"
+            "test_run_reference_study_two_and_three_wavs_with_db_import",
+            "test_sprint28_adaptive_phrase_clustering_and_rubato",
+            "test_sprint28_auto_resolve_catalog_study_title",
+            "test_sprint28_plateau_relative_pitch_stability_and_scoop"
           ],
-          "hash": "976ad948c55dc9cd75ebebe4e06890aa1ab4119f7fb70f7bf3e9f9fdf7d3fa0e",
+          "hash": "c978832649186a4c8cafa727a504c57ed94945484b685dee8709009411ef7eff",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/dogfood_vocals/study_runner.py",
@@ -4822,7 +4830,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "46e5d9650216fc4d45c5abcce033e9533061ab73",
+    "commit": "3b948338cd8a087b25669891f97e16b3e40e87ad",
     "tracked": 121
   },
   "landings": [
@@ -4906,6 +4914,11 @@
         {
           "by": "bin/dogfood-vocals.mjs",
           "call": "readFileSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "src/dogfood_vocals/study_runner.py",
+          "call": "read_text",
           "confidence": "ast"
         },
         {

@@ -1,16 +1,15 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit 46e5d96 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 3b94833 by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (45 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (d157088)
+## What changed since 2026-12-18 (46e5d96)
 
-- catalog/patterns.json is now also read by src/index.mjs.
-- catalog/reference_studies.json is now also read by src/index.mjs.
-- 5 files changed content, across 3 parts.
+- catalog/reference_studies.json is now also read by src/dogfood_vocals/study_runner.py.
+- 2 files changed content, across 2 parts.
 
 ## What comes in
 
@@ -53,7 +52,7 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 8 of 10 commits, though neither part imports the other.
+- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 8 of 11 commits, though neither part imports the other.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
 - **src/vocal_critic/__init__.py** and **src/vocal_critic/cli.py** changed together in 5 of 10 commits, inside the src part.
 
@@ -61,7 +60,7 @@ CI writes nothing this map can see.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 

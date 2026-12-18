@@ -76,14 +76,69 @@ def _segment_phrases(
                     spans.append((seg_start, seg_end))
             if len(spans) == n_phrases:
                 return spans
+            if len(spans) > n_phrases:
+                merged = list(spans)
+                while len(merged) > n_phrases:
+                    best_i = min(
+                        range(len(merged) - 1),
+                        key=lambda i: merged[i + 1][0] - merged[i][1],
+                    )
+                    merged[best_i : best_i + 2] = [(merged[best_i][0], merged[best_i + 1][1])]
+                return merged
 
     edges = np.linspace(0, total, n_phrases + 1, dtype=int)
     return [(int(edges[i]), int(edges[i + 1])) for i in range(n_phrases)]
 
 
 def _compute_pitch_stability_and_scoop(f0_seg: np.ndarray) -> tuple[float, float]:
-    """Return ``(pitch_scoop_cents, pitch_mae_cents)`` from a phrase f0 slice."""
-    voiced = f0_seg[np.isfinite(f0_seg) & (f0_seg > 40.0)]
+    """Return note-plateau-relative ``(pitch_scoop_cents, pitch_mae_cents)``."""
+    arr = np.asarray(f0_seg, dtype=np.float64)
+    plateaus: list[np.ndarray] = []
+    cur: list[float] = []
+    unvoiced_run = 0
+    prev_voiced: float | None = None
+
+    for val in arr:
+        is_voiced = bool(np.isfinite(val) and val > 40.0)
+        if not is_voiced:
+            unvoiced_run += 1
+            if unvoiced_run >= 5 and cur:
+                plateaus.append(np.asarray(cur, dtype=np.float64))
+                cur = []
+                prev_voiced = None
+            continue
+
+        unvoiced_run = 0
+        f_val = float(val)
+        if prev_voiced is not None:
+            jump_cents = abs(1200.0 * math.log2(f_val / max(prev_voiced, 1e-6)))
+            if jump_cents > 80.0 and cur:
+                plateaus.append(np.asarray(cur, dtype=np.float64))
+                cur = []
+        cur.append(f_val)
+        prev_voiced = f_val
+
+    if cur:
+        plateaus.append(np.asarray(cur, dtype=np.float64))
+
+    valid_plateaus = [p for p in plateaus if len(p) >= 8]
+    if valid_plateaus:
+        weighted_abs_sum = 0.0
+        total_frames = 0
+        scoops: list[float] = []
+        for p in valid_plateaus:
+            med_hz = float(np.median(p))
+            cents = 1200.0 * np.log2(p / max(med_hz, 1e-6))
+            weighted_abs_sum += float(np.sum(np.abs(cents)))
+            total_frames += len(p)
+            onset_n = min(8, max(2, len(p) // 4))
+            onset_scoop = float(np.median(cents[:onset_n]))
+            scoops.append(max(-150.0, min(150.0, onset_scoop)))
+        mae_cents = weighted_abs_sum / float(max(total_frames, 1))
+        scoop_cents = float(np.median(np.asarray(scoops, dtype=np.float64)))
+        return scoop_cents, mae_cents
+
+    voiced = arr[np.isfinite(arr) & (arr > 40.0)]
     if len(voiced) < 4:
         return 0.0, 0.0
 
@@ -253,6 +308,23 @@ def profile_wav_to_contour_summary(
     )
 
 
+def _resolve_catalog_study_title(study_id: str) -> str | None:
+    """Look up a study's title in ``catalog/reference_studies.json`` if present."""
+    catalog_path = Path(__file__).resolve().parents[2] / "catalog" / "reference_studies.json"
+    if not catalog_path.exists():
+        return None
+    try:
+        payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    target = study_id.strip().lower()
+    for entry in payload.get("studies", []):
+        if str(entry.get("study_id", "")).strip().lower() == target:
+            title = str(entry.get("title", "")).strip()
+            return title or None
+    return None
+
+
 def run_reference_study(
     study_id: str,
     recordings: Sequence[RecordingContourSummary | Mapping[str, Any]],
@@ -296,7 +368,7 @@ def run_reference_study(
                 "Each recording must be a RecordingContourSummary or a manifest mapping."
             )
 
-    resolved_title = song_title or study_id
+    resolved_title = song_title or _resolve_catalog_study_title(study_id) or study_id
     bundle = extract_shape_patterns(
         resolved_title,
         summaries,
