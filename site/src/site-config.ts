@@ -141,8 +141,8 @@ export const config: SiteConfig = {
           desc: 'Transcribes isolated vocal renders and engraves Intended Lead, Performed Transcription, and Harmonic Backing onto synchronized MusicXML 4.0 and Verovio SVG/PNG sheets.',
         },
         {
-          title: '4-Gate 5-ms Glitch-Scan',
-          desc: 'Detects mid-vowel V-notch hiccups (with > -38 dBFS outer-wing plosive-VOT discrimination), homoscedastic LPC-12 clicks, pre-onset pitch chirps, and sub-30 ms voicing flicker.',
+          title: '5-Gate 5-ms Glitch-Scan',
+          desc: 'Detects mid-vowel V-notch hiccups (with > -38 dBFS outer-wing plosive-VOT discrimination), homoscedastic LPC-12 clicks, pre-onset pitch chirps, sub-30 ms voicing flicker, and Gate 5 CPPS periodicity / octave-jump glitches.',
         },
         {
           title: 'Empirical Vocal Shape Atlas',
@@ -169,7 +169,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Render Previews, Sheet-Diffs & Glitch Audits (Python >= 3.11)',
-          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 3-staff Intended-vs-Performed sheet diff + 5-ms glitch gate\nvocal-critic sheet-diff --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --out-dir out/diff\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json`,
+          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 3-staff Intended-vs-Performed sheet diff + 5-ms glitch gate\nvocal-critic sheet-diff --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --out-dir out/diff\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic expression-scan dry.wav --score out/s01/S01_amazing_grace_celeste/score.json`,
         },
       ],
     },

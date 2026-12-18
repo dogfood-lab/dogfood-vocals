@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Wave 19 Gate 5 `CPPS` Periodicity & `octave_jump_glitch` Forensics (`vocal_critic.glitch_forensics`):** Added cepstral peak prominence smoothed (CPPS) periodicity metrics (`cpps_median_db`, `cpps_p95_db`, `cpps_over_periodic`, `cpps_periodicity_drop`) and `octave_jump_glitch` detection to the white-box `5 ms` acoustic glitch gate.
+- **`vocal_critic.expression` Module:** Added *messa di voce* dynamic shaping, duration-preserving GTSinger whole-word slur ornaments with scale-lock and diphthong safety, and `audit_vocal_expressiveness`.
+- **`expression-scan` CLI Command (Python & Node):** Added `vocal-critic expression-scan` and `dogfood-vocals expression-scan` for auditing phrase dynamic range, swell, glare-to-warmth balance, and CPPS on dry vocal stems.
+- **`ScoreScope` Clarity & Expressiveness Readout:** Wired `glareToWarmthDb`, `phraseDynamicRangeDb`, and Gate 5 glitch & CPPS metrics into `PhasePortraitsPanel`.
+- **Verified Open-Source License Manifest:** Added a full-chain `Apache-2.0`/`MIT` open-source license manifest table to the handbook docs.
+
+### Fixed
+- **`S02`/`S03` Score Lyric Parity & `S02` Contour:** Fixed `S02`/`S03` score lyric-parity discrepancies with a regression guard and refined the `S02` 6/8 legato and descending `p2` contour.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
