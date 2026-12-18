@@ -10,15 +10,21 @@ import {
   VocalsCliError,
   getCatalogItem,
   getPackageVersion,
+  getPattern,
+  getReferenceStudy,
   getScoreScopeUrls,
   getSinger,
   listAllBenchmarks,
   listDrills,
   listLaws,
   listMonographs,
+  listPatterns,
+  listReferenceStudies,
   listSingers,
   listStandards,
   loadCatalog,
+  loadPatternsCatalog,
+  loadReferenceStudiesCatalog,
 } from "../src/index.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -570,4 +576,53 @@ test("Sprint 26: studies analyze appears in help/hints and validates unknown stu
   assert.equal(badSubErr.code, "INPUT_UNKNOWN_COMMAND");
   assert.match(badSubErr.hint, /studies analyze/);
 });
+
+
+test("Sprint 27: Node SDK exposes patterns and reference studies catalog helpers with typed errors", () => {
+  const patCat = loadPatternsCatalog();
+  assert.equal(patCat.schema_version, "vocal-patterns/v1");
+  const allPatterns = listPatterns();
+  assert.ok(allPatterns.length >= 19, `expected >= 19 patterns, got ${allPatterns.length}`);
+
+  const dictionPatterns = listPatterns({ domain: "diction" });
+  assert.ok(dictionPatterns.length >= 1);
+  assert.ok(dictionPatterns.every((p) => p.domain.toLowerCase() === "diction"));
+
+  const proven = listPatterns({ status: "PROVEN" });
+  const falsified = listPatterns({ status: "FALSIFIED" });
+  assert.ok(proven.length > 0 && falsified.length > 0);
+  assert.ok(proven.every((p) => p.status === "PROVEN"));
+  assert.ok(falsified.every((p) => p.status === "FALSIFIED"));
+
+  assert.equal(getPattern("PAT-001").pattern_id, "PAT-001");
+  assert.equal(getPattern("pat-019").pattern_id, "PAT-019");
+
+  assert.throws(
+    () => getPattern("   "),
+    (err) => err instanceof VocalsCliError && err.code === "INPUT_PATTERN_REQUIRED" && err.exitCode === 2,
+  );
+  assert.throws(
+    () => getPattern("PAT-999"),
+    (err) => err instanceof VocalsCliError && err.code === "INPUT_UNKNOWN_PATTERN" && err.exitCode === 2,
+  );
+
+  const studyCat = loadReferenceStudiesCatalog();
+  assert.equal(studyCat.schema_version, "reference-studies/v1");
+  const studies = listReferenceStudies();
+  assert.equal(studies.length, 6);
+
+  assert.equal(getReferenceStudy("REF-003").title, "Wayfaring Stranger");
+  assert.equal(getReferenceStudy("wayfaring-stranger").study_id, "REF-003");
+  assert.equal(getReferenceStudy("amazing-grace").study_id, "REF-001");
+
+  assert.throws(
+    () => getReferenceStudy(""),
+    (err) => err instanceof VocalsCliError && err.code === "INPUT_STUDY_REQUIRED" && err.exitCode === 2,
+  );
+  assert.throws(
+    () => getReferenceStudy("REF-999"),
+    (err) => err instanceof VocalsCliError && err.code === "INPUT_UNKNOWN_STUDY" && err.exitCode === 2,
+  );
+});
+
 

@@ -1,14 +1,16 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit d157088 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 46e5d96 by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (45 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (94bcf0b)
+## What changed since 2026-12-18 (d157088)
 
-Nothing structural changed since 2026-12-18; 2 files added and 3 changed content.
+- catalog/patterns.json is now also read by src/index.mjs.
+- catalog/reference_studies.json is now also read by src/index.mjs.
+- 5 files changed content, across 3 parts.
 
 ## What comes in
 
@@ -51,11 +53,9 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 7 of 9 commits, though neither part imports the other.
+- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 8 of 10 commits, though neither part imports the other.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
-- **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 5 of 10 commits, and the bin part imports the src part.
 - **src/vocal_critic/__init__.py** and **src/vocal_critic/cli.py** changed together in 5 of 10 commits, inside the src part.
-- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 5 of 10 commits, and the tests part imports the src part.
 
 1 file changed together with its own test, as expected.
 

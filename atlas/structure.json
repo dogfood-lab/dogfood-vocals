@@ -1245,11 +1245,11 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "bfe4e76b72d116accecfce2bd9f6c4b0a3aee1fc94851c78f157736f1e41ac9f",
+          "hash": "4039c12238a33673c3fa3ec0577847faf297ae5a40cdd7e5143967d058cd1963",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
-          "hash": "84a79b489ec00f399b9395b7b9ca1e187873e70eab132c0ea16e4d2d2a7be8e0",
+          "hash": "cdd0bca949e621a22169c05933cc100f52200fdb431ca4a8159d139e9d31b399",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2142,22 +2142,28 @@
           "path": "src/dogfood_vocals/upright_bass.py"
         },
         {
-          "hash": "651303d35eddd74b93144fb19ad3a791bbb7440e671180bd2bec2a9627618f77",
+          "hash": "fa78343482d6a21f934c3c41becf454096d399a99e7c357f01c68b711072f7b0",
           "path": "src/index.d.ts"
         },
         {
           "exports": [
             "getCatalogItem",
             "getPackageVersion",
+            "getPattern",
+            "getReferenceStudy",
             "getScoreScopeUrls",
             "getSinger",
             "listAllBenchmarks",
             "listDrills",
             "listLaws",
             "listMonographs",
+            "listPatterns",
+            "listReferenceStudies",
             "listSingers",
             "listStandards",
-            "loadCatalog"
+            "loadCatalog",
+            "loadPatternsCatalog",
+            "loadReferenceStudiesCatalog"
           ],
           "failurePaths": [
             {
@@ -2184,9 +2190,39 @@
               "in": "getCatalogItem",
               "kind": "throw",
               "line": 169
+            },
+            {
+              "in": "loadPatternsCatalog",
+              "kind": "throw",
+              "line": 181
+            },
+            {
+              "in": "getPattern",
+              "kind": "throw",
+              "line": 210
+            },
+            {
+              "in": "getPattern",
+              "kind": "throw",
+              "line": 222
+            },
+            {
+              "in": "loadReferenceStudiesCatalog",
+              "kind": "throw",
+              "line": 236
+            },
+            {
+              "in": "getReferenceStudy",
+              "kind": "throw",
+              "line": 254
+            },
+            {
+              "in": "getReferenceStudy",
+              "kind": "throw",
+              "line": 274
             }
           ],
-          "hash": "cae3fc7a52a761b30bcd1e499b7cb62e8aa6dc8335bed8ee9981b028ab7f5f3d",
+          "hash": "fe60425026e8ca72df39017f5869a33478f01f33e29c46c914e0d44606a97006",
           "path": "src/index.mjs"
         },
         {
@@ -3450,7 +3486,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "fecf621757763cf3602455d2b7c0ad479bce8a93b4b77efd6a5d93c266e07046",
+          "hash": "c140298013856b50e1ed5a07de646c0314e469a15504a1f481bd5af1a5ef27ea",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -4786,7 +4822,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "d1570887adfb9fd336ebc8af7587562b312f79b6",
+    "commit": "46e5d9650216fc4d45c5abcce033e9533061ab73",
     "tracked": 121
   },
   "landings": [
@@ -4847,6 +4883,16 @@
     {
       "readers": [
         {
+          "by": "src/index.mjs",
+          "call": "existsSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "src/index.mjs",
+          "call": "readFileSync",
+          "confidence": "ast"
+        },
+        {
           "by": "src/vocal_critic/pattern_db.py",
           "call": "read_text",
           "confidence": "ast"
@@ -4859,6 +4905,16 @@
       "readers": [
         {
           "by": "bin/dogfood-vocals.mjs",
+          "call": "readFileSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "src/index.mjs",
+          "call": "existsSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "src/index.mjs",
           "call": "readFileSync",
           "confidence": "ast"
         }
