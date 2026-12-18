@@ -27,6 +27,11 @@ from .physics import (
     extract_f0_yin_10ms,
     read_wav_mono,
 )
+from .scorecard import (
+    StudioVocalScorecard,
+    audit_vocal_scorecard,
+    render_scorecard_markdown,
+)
 from .preflight import (
     PreflightIssue,
     PreflightReport,
@@ -70,6 +75,7 @@ __all__ = [
     "PreflightReport",
     "SINGER_SWEET_SPOTS",
     "SheetDiffReport",
+    "StudioVocalScorecard",
     "SyllableShapeRecord",
     "TranscribedNote",
     "VibratoNoteMetric",
@@ -82,6 +88,7 @@ __all__ = [
     "audit_vocal_expressiveness",
     "audit_vocal_glitches",
     "audit_vocal_performance",
+    "audit_vocal_scorecard",
     "audit_vocal_vibrato",
     "build_diff_musicxml",
     "calibrate_vocal_sinc_varispeed",
@@ -102,6 +109,7 @@ __all__ = [
     "profile_vocal_recording",
     "read_wav_mono",
     "render_interactive_atlas_html",
+    "render_scorecard_markdown",
     "render_shape_atlas_svg",
     "render_visual_sheet_png",
     "render_visual_sheet_svg",

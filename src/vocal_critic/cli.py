@@ -16,6 +16,7 @@ from .preflight import audit_score_preflight
 from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
 from .shape_profiler import profile_vocal_recording
 from .sheet_diff import run_sheet_diff_audit
+from .scorecard import audit_vocal_scorecard, render_scorecard_markdown
 from .vibrato import audit_vocal_vibrato
 
 
@@ -38,6 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     p_vib.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
     p_vib.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
     p_vib.add_argument("--json", action="store_true", help="Emit VibratoReport JSON to stdout.")
+
+    p_sc = sub.add_parser("scorecard", help="Run unified 3-engine studio vocal scorecard (glitch + expressiveness + vibrato) on a dry vocal WAV.")
+    p_sc.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
+    p_sc.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
+    fmt_grp = p_sc.add_mutually_exclusive_group()
+    fmt_grp.add_argument("--json", action="store_true", help="Emit StudioVocalScorecard JSON to stdout.")
+    fmt_grp.add_argument("--markdown", action="store_true", help="Emit GitHub-ready Markdown scorecard table to stdout.")
+    p_sc.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON scorecard report.")
+    p_sc.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (default, CPU-only mode).")
+    p_sc.add_argument("--fcpe", action="store_true", help="Enable FCPE pitch tracker if installed.")
 
     p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -134,6 +145,29 @@ def main(argv: list[str] | None = None) -> int:
             for note in rep.notes:
                 print(f"  Note: {note}")
         return 0 if rep.verdict == "CONTROLLED_BLOOM" else 1
+
+    if args.cmd == "scorecard":
+        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        use_fcpe = bool(args.fcpe and not args.no_fcpe)
+        rep = audit_vocal_scorecard(args.wav, score=sc, use_fcpe=use_fcpe)
+        payload = json.dumps(rep.to_dict(), indent=2)
+        if args.out_json:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(payload + "\n", encoding="utf-8")
+        if args.json:
+            print(payload)
+        elif args.markdown:
+            print(render_scorecard_markdown(rep), end="")
+        else:
+            print(f"Studio Vocal Scorecard: {args.wav}")
+            print(f"  Overall Verdict:   {rep.overall_verdict}")
+            print(f"  Composite Score:   {rep.composite_score_0_100:.1f} / 100")
+            print(f"  Glitch Health:     {rep.glitch_health_0_100:.1f} ({rep.glitch['verdict']})")
+            print(f"  Vibrato Mastery:   {rep.vibrato_score_0_100:.1f} ({rep.vibrato['verdict']})")
+            print(f"  Expressiveness:    {rep.expression_score_0_100:.1f} ({rep.expression['verdict']})")
+            for item in rep.action_items:
+                print(f"  Action: {item}")
+        return 0 if rep.overall_verdict != "FAIL" else 1
 
     if args.cmd == "glitch-scan":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
