@@ -9,6 +9,12 @@ from .calibration import (
 )
 from .critic import CriticReport, audit_vocal_performance, score_five_pillars
 from .ear_critic import run_clap_artifact_guard, run_ollama_vision_eye, run_qwen25_omni_ear
+from .expression import (
+    ExpressivenessReport,
+    add_expressive_melodic_ornaments,
+    audit_vocal_expressiveness,
+    shape_messa_di_voce_phrase,
+)
 from .glitch_forensics import GlitchEvent, GlitchForensicsReport, audit_vocal_glitches
 from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
 from .physics import (
@@ -52,6 +58,7 @@ from .visual_sheet import render_visual_sheet_png, render_visual_sheet_svg
 __all__ = [
     "BreathEvent",
     "CriticReport",
+    "ExpressivenessReport",
     "GlitchEvent",
     "GlitchForensicsReport",
     "NEW_BRITAIN_CANONICAL_STANZA",
@@ -63,9 +70,11 @@ __all__ = [
     "SyllableShapeRecord",
     "TranscribedNote",
     "VocalShapeProfile",
+    "add_expressive_melodic_ornaments",
     "align_and_score_diff",
     "append_sheet_diff_to_ledger",
     "audit_score_preflight",
+    "audit_vocal_expressiveness",
     "audit_vocal_glitches",
     "audit_vocal_performance",
     "build_diff_musicxml",
@@ -77,12 +86,12 @@ __all__ = [
     "detect_first_vowel_onset_sec",
     "detect_key_mode_from_text",
     "engrave_musicxml",
-    "parse_chord_pitch_classes",
-    "place_phrase_on_vowel_onset",
     "extract_10_variable_frames",
     "extract_f0_10ms",
     "extract_f0_yin_10ms",
     "merge_vibrato_fragments",
+    "parse_chord_pitch_classes",
+    "place_phrase_on_vowel_onset",
     "profile_vocal_recording",
     "read_wav_mono",
     "render_interactive_atlas_html",
@@ -94,6 +103,7 @@ __all__ = [
     "run_qwen25_omni_ear",
     "run_sheet_diff_audit",
     "score_five_pillars",
+    "shape_messa_di_voce_phrase",
     "sinc_varispeed_segment",
     "summarize_lever_ledger",
     "transcribe_vocal_stem",

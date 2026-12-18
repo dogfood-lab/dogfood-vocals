@@ -1,6 +1,6 @@
 ---
 title: Vocal-Critic & 5-ms Glitch Forensics
-description: How preflight, 3-staff sheet-music diffing, the Empirical Human Vocal Shape Atlas, and 5-gate 5-ms white-box glitch-scan work together.
+description: How preflight, 3-staff sheet-music diffing, the Empirical Human Vocal Shape Atlas, vocal expression shaping, and 5-gate 5-ms white-box glitch-scan work together.
 sidebar:
   order: 3
 ---
@@ -59,13 +59,21 @@ vocal-critic glitch-scan \
 - `verdict: "PASS"` (`0` FAIL-severity events) exits with code `0`.
 - `verdict: "FAIL"` (`>= 1` FAIL-severity glitch) exits with code `1` and lists exact timestamps (`start_sec`, `peak_sec`, `end_sec`), gate codes, dB/sigma magnitudes, and nearest score lyric syllables.
 
+## 5. Expression Shaping & Auditing (`vocal_critic.expression`)
+
+For white-box phrasing polish without black-box neural re-synthesis, `vocal_critic.expression` provides pure NumPy/SciPy utilities exported directly from `vocal_critic`:
+
+- **`add_expressive_melodic_ornaments(notes, phrase_index=0)`** — Inserts at most one canonical GTSinger whole-word slur continuation (`note_type=3`) per phrase on an interior strong content syllable (`duration >= 1.05 s`), strictly excluding weak function words and preserving exact total duration without mutating input notes.
+- **`shape_messa_di_voce_phrase(...)`** — Applies sustained-vowel *messa di voce* bell arches (`-1.1 dB` onset → `+1.1 dB` peak at `55%` → `-1.5 dB` taper on holds `>= 0.75 s`), a gentle `1.5:1` `220–3800 Hz` spike safety guard, a 4-phrase emotional macro arch with verse lift, chest resonance (`310 Hz`) / upper-mid anti-glare (`3250 Hz`, `Q=1.3`) peaking EQ, zero-DC bandpass-filtered (`160–1800 Hz`) 2nd-order even-harmonic warmth, and `16 ms` / `280 ms` half-cosine edge tapers.
+- **`audit_vocal_expressiveness(audio, sr=44100, score=None)` / `ExpressivenessReport`** — Reports `phrase_rms_db`, `phrase_rms_range_db`, `climax_lift_db`, `mean_swell_db`, `glare_to_warmth_db`, `cpps_median_db`, and a structured verdict (`"EXPRESSIVE"`, `"MODERATE"`, or `"FLAT_OR_METALLIC"`).
+
 ### Verified Open-Source Full-Chain License Stack
 
 All upstream synthesis and vocoder dependencies audited directly from their upstream `LICENSE` manifests (`raw.githubusercontent.com`):
 
 | Component | License | Source Manifest |
 | :--- | :--- | :--- |
-| **`SemBridge`** | `Apache-2.0` | White-box single-stage 44.1 kHz synthesis bridge |
+| **`SemBridge`** | `Apache-2.0` | `ASLP-lab/SemBridge` (`Apache-2.0` code & weights) |
 | **`SoulX-Singer`** | `Apache-2.0` | `Soul-AILab/SoulX-Singer` (`LICENSE`: Apache License 2.0) |
 | **`BigVGAN v2`** | `MIT` | `NVIDIA/BigVGAN` (`LICENSE`: MIT, © 2024 NVIDIA CORPORATION) |
 | **`Vocos`** | `MIT` | `gemelo-ai/vocos` (`LICENSE`: MIT, © 2023 Charactr Inc.) |

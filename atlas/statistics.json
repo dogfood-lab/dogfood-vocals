@@ -113,7 +113,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "scorescope",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -148,7 +148,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 5,
+      "qualifyingSourceCommits": 8,
       "rebaseline": null
     },
     {
@@ -164,7 +164,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     }
   ],
@@ -272,8 +272,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 3,
-        "lines": 112,
+        "commits": 4,
+        "lines": 118,
         "path": "atlas/README.md"
       },
       {
@@ -282,18 +282,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 3,
-        "lines": 415,
+        "commits": 4,
+        "lines": 429,
         "path": "atlas/page.json"
       },
       {
-        "commits": 3,
-        "lines": 829,
+        "commits": 4,
+        "lines": 881,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 3,
-        "lines": 4142,
+        "commits": 4,
+        "lines": 4158,
         "path": "atlas/structure.json"
       },
       {
@@ -367,8 +367,8 @@
         "path": "scorescope/src/components/ImportModal.tsx"
       },
       {
-        "commits": 1,
-        "lines": 574,
+        "commits": 2,
+        "lines": 587,
         "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
       },
       {
@@ -402,13 +402,13 @@
         "path": "scorescope/src/engine/bijection.ts"
       },
       {
-        "commits": 1,
-        "lines": 1046,
+        "commits": 2,
+        "lines": 1245,
         "path": "scorescope/src/engine/dsp.ts"
       },
       {
-        "commits": 1,
-        "lines": 233,
+        "commits": 2,
+        "lines": 258,
         "path": "scorescope/src/engine/engine.test.ts"
       },
       {
@@ -427,8 +427,8 @@
         "path": "scorescope/src/engine/parsers.ts"
       },
       {
-        "commits": 1,
-        "lines": 260,
+        "commits": 2,
+        "lines": 274,
         "path": "scorescope/src/engine/types.ts"
       },
       {
@@ -487,13 +487,13 @@
         "path": "site/src/content/docs/handbook/drills-and-standards.md"
       },
       {
-        "commits": 1,
-        "lines": 86,
+        "commits": 2,
+        "lines": 88,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 1,
-        "lines": 38,
+        "commits": 2,
+        "lines": 40,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
@@ -507,8 +507,8 @@
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
-        "commits": 1,
-        "lines": 54,
+        "commits": 2,
+        "lines": 56,
         "path": "site/src/content/docs/handbook/scorescope.md"
       },
       {
@@ -517,8 +517,8 @@
         "path": "site/src/content/docs/handbook/security.md"
       },
       {
-        "commits": 1,
-        "lines": 59,
+        "commits": 2,
+        "lines": 77,
         "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
       },
       {
@@ -577,8 +577,8 @@
         "path": "src/dogfood_vocals/salamander_piano.py"
       },
       {
-        "commits": 3,
-        "lines": 1729,
+        "commits": 4,
+        "lines": 1760,
         "path": "src/dogfood_vocals/standards.py"
       },
       {
@@ -632,8 +632,8 @@
         "path": "src/vocal_critic/ear_critic.py"
       },
       {
-        "commits": 1,
-        "lines": 471,
+        "commits": 2,
+        "lines": 650,
         "path": "src/vocal_critic/glitch_forensics.py"
       },
       {
@@ -677,13 +677,13 @@
         "path": "tests/node-cli.test.mjs"
       },
       {
-        "commits": 4,
-        "lines": 226,
+        "commits": 5,
+        "lines": 273,
         "path": "tests/test_dogfood_vocals.py"
       },
       {
-        "commits": 4,
-        "lines": 923,
+        "commits": 5,
+        "lines": 1013,
         "path": "tests/test_vocal_critic.py"
       },
       {
@@ -697,9 +697,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-18T16:35:27.423Z",
+  "generatedAt": "2026-12-18T16:56:41.549Z",
   "generatedFrom": {
-    "commit": "119406fc98e3bb379e3bf5d1ade76b446f2773b2"
+    "commit": "89895d36d0c7033fdb146e1b0e66cfb59fc1e4b7"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -711,7 +711,7 @@
   },
   "pairs": [],
   "parameters": {
-    "appliedChangesetLimit": 25.75,
+    "appliedChangesetLimit": 26.25,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -720,16 +720,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-18T10:55:11-05:00",
-    "inScopeFiles": 103,
+    "headDate": "2026-12-18T11:50:35-05:00",
+    "inScopeFiles": 105,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 8,
+    "qualifyingCommits": 11,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T15:55:11.000Z",
+    "since": "2026-06-21T16:50:35.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
