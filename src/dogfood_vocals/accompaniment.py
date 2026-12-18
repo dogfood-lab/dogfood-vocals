@@ -1,7 +1,8 @@
 """Genre-agnostic $0 acoustic accompaniment & bare-melody preview renderer for dogfood-vocals.
 
-Supports three clean pedagogical & concert styles (zero jazz drums/swing unless requested):
+Supports four clean pedagogical & concert styles (zero jazz drums/swing unless requested):
   - `piano_ballad`: Acoustic Salamander Concert Grand (or pure-NumPy grand fallback) + warm bass root
+  - `studio_piano_bass`: Gospel/Soul Concert Grand + acoustic pizzicato upright double bass duo (zero drums)
   - `arpeggio_68`: Rolling 6/8 broken-chord acoustic accompaniment (ideal for House of the Rising Sun, etc.)
   - `drone_and_guide`: Sustained warm cello/organ tonic drone + gentle piano guide (Bel Canto drills M01-M06)
 """
@@ -17,6 +18,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 from .salamander_piano import PianoNote, SalamanderGrandSampler, default_salamander_dir
+from .upright_bass import BassNote, peaking_eq_sos, render_upright_bass
 
 SAMPLE_RATE = 44_100
 _SALAMANDER_SINGLETON: SalamanderGrandSampler | None = None
@@ -31,6 +33,225 @@ def _get_salamander() -> SalamanderGrandSampler:
 
 def _midi_to_hz(midi: float) -> float:
     return 440.0 * (2.0 ** ((midi - 69.0) / 12.0))
+
+
+def _fit_midi_range(midi: int, lo: int, hi: int) -> int:
+    m = int(midi)
+    while m < lo:
+        m += 12
+    while m > hi:
+        m -= 12
+    return max(lo, min(hi, m))
+
+
+def _velocity_arc_scale(t_norm: float) -> float:
+    """Dynamic verse/climax velocity arc: intimate V1 -> warmer V2 -> Phrase 3 climax -> settle."""
+    if t_norm < 0.33:
+        return 0.86
+    if t_norm < 0.62:
+        return 0.98
+    if t_norm < 0.86:
+        return 1.16
+    return 0.92
+
+
+def _clamp_vel(vel: float) -> int:
+    return max(1, min(127, int(round(vel))))
+
+
+def _apply_piano_studio_eq(stereo: np.ndarray, sr: int = SAMPLE_RATE) -> np.ndarray:
+    """Glass-clear studio separation on the piano bus for upright bass + center vocal pocket.
+
+    Applies:
+      - 120 Hz 2nd-order high-pass filter (clears 55-120 Hz wood foundation for upright bass)
+      - -2.5 dB @ 250 Hz mud carve
+      - -2.2 dB @ 1800 Hz vocal-pocket carve
+    """
+    if stereo.shape[0] == 0:
+        return stereo
+    nyq = 0.5 * sr
+    sos_hp = butter(2, min(0.45 * sr, 120.0) / nyq, btype="high", output="sos")
+    sos_mud = peaking_eq_sos(250.0, -2.5, 1.4, sr)
+    sos_vox = peaking_eq_sos(1800.0, -2.2, 1.6, sr)
+    out = np.empty_like(stereo, dtype=np.float64)
+    for ch in range(stereo.shape[1]):
+        x = sosfilt(sos_hp, stereo[:, ch])
+        x = sosfilt(sos_mud, x)
+        x = sosfilt(sos_vox, x)
+        out[:, ch] = x
+    return out
+
+
+def build_studio_piano_bass_events(
+    score: dict[str, Any],
+    *,
+    seed: int = 2026,
+) -> tuple[list[PianoNote], list[BassNote]]:
+    """Build Gospel/Soul Concert Grand + acoustic upright bass duo events (zero drums).
+
+    Separates registers cleanly:
+      - Upright bass: roots strictly in MIDI 33..46, entering from bar 2 with beat-3
+        walking/approach tones from Verse 2 onward.
+      - Piano left hand: lifted into warm open-fifth tenor range (MIDI 43..55).
+      - Piano right hand: rolled add9 voicings with flowing 3/4 or 4/4 beat-2 inner
+        pulses and tender 3-note cadence answer fills during phrase endings.
+    """
+    rng = np.random.default_rng(seed)
+    bpm = float(score.get("bpm", 78.0))
+    ts = str(score.get("time_signature", "4/4"))
+    beats_num, beat_type = (int(ts.split("/")[0]), int(ts.split("/")[1])) if "/" in ts else (4, 4)
+    beat_sec = (60.0 / bpm) * (4.0 / beat_type)
+    bar_sec = beats_num * beat_sec
+    total_sec = float(score.get("total_sec", 30.0))
+
+    chords = list(score.get("chords") or [])
+    piano_notes: list[PianoNote] = []
+    bass_notes: list[BassNote] = []
+
+    def _jitter(t: float) -> float:
+        return max(0.0, t + float(rng.uniform(-0.006, 0.006)))
+
+    for idx, ch in enumerate(chords):
+        st = float(ch["start_sec"])
+        en = float(ch["end_sec"])
+        dur = max(0.25, en - st)
+        t_norm = max(0.0, min(1.0, st / max(1e-6, total_sec)))
+        arc = _velocity_arc_scale(t_norm)
+
+        raw_bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
+        bass_root = _fit_midi_range(raw_bm, 33, 46)
+        root_pc = raw_bm % 12
+
+        # 1) Piano left hand: warm open-fifth tenor range (strictly MIDI 43..55)
+        lh_root = _fit_midi_range(raw_bm, 43, 54)
+        if lh_root + 7 <= 55:
+            lh_voicing = sorted((lh_root, lh_root + 7))
+        else:
+            lh_voicing = sorted((lh_root - 5, lh_root))
+        lh_vel = _clamp_vel(48 * arc)
+        for im, lm in enumerate(lh_voicing):
+            piano_notes.append(PianoNote(_jitter(st + 0.012 * im), dur * 0.90, lm, lh_vel))
+
+        # 2) Piano right hand: rolled add9 voicings above tenor left hand
+        raw_voicings = sorted(
+            int(m) for m in (ch.get("voicing_midis") or [m for m in ch.get("pitches", []) if m != raw_bm])
+        )
+        if not raw_voicings:
+            raw_voicings = [raw_bm + 12, raw_bm + 16, raw_bm + 19]
+
+        rh_voicing: list[int] = []
+        seen_pcs: set[int] = set()
+        for vm in raw_voicings:
+            placed = _fit_midi_range(vm, 55, 74)
+            if placed % 12 not in seen_pcs:
+                rh_voicing.append(placed)
+                seen_pcs.add(placed % 12)
+        ninth_pc = (root_pc + 2) % 12
+        if ninth_pc not in seen_pcs:
+            ninth_midi = 60 + ((ninth_pc - 60) % 12)
+            while ninth_midi < 62:
+                ninth_midi += 12
+            rh_voicing.append(min(76, ninth_midi))
+        rh_voicing = sorted(rh_voicing)[:4]
+
+        rh_base_vel = 50 * arc
+        for im, vm in enumerate(rh_voicing):
+            vel_v = _clamp_vel(rh_base_vel + (3 if im == len(rh_voicing) - 1 else 0))
+            piano_notes.append(PianoNote(_jitter(st + 0.022 * im), dur * 0.88, vm, vel_v))
+
+        # 3) Flowing 3/4 or 4/4 beat-2 inner pulses for sustained chords
+        if beats_num >= 3 and dur >= 2.2 * beat_sec:
+            inner_voices = rh_voicing[:2] if len(rh_voicing) >= 2 else rh_voicing
+            pulse_t = st + beat_sec
+            if pulse_t < en - 0.18:
+                pulse_dur = max(0.24, min(beat_sec * 1.4, en - pulse_t - 0.04))
+                pulse_vel = _clamp_vel(38 * arc)
+                for im, vm in enumerate(inner_voices):
+                    piano_notes.append(PianoNote(_jitter(pulse_t + 0.010 * im), pulse_dur, vm, pulse_vel))
+            # Gentle secondary shimmer on beat 4 for full 4/4 bars
+            if beats_num == 4 and dur >= 3.6 * beat_sec:
+                p4_t = st + 3.0 * beat_sec
+                if p4_t < en - 0.15 and inner_voices:
+                    piano_notes.append(
+                        PianoNote(_jitter(p4_t), max(0.20, en - p4_t - 0.04), inner_voices[-1], _clamp_vel(34 * arc))
+                    )
+
+        # 4) Warm acoustic upright bass: enters gently from bar 2 (roots MIDI 33..46)
+        bar_num = ch.get("bar")
+        in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
+        if not in_bar_one:
+            bass_vel = _clamp_vel(74 * arc)
+            # Smooth beat-3 walking/approach tones from Verse 2 onward
+            do_walk = (t_norm >= 0.30) and (dur >= 2.6 * beat_sec) and (idx + 1 < len(chords))
+            if do_walk:
+                walk_t = st + 2.0 * beat_sec
+                if walk_t < en - 0.22:
+                    root_dur = max(0.25, (walk_t - st) * 0.92)
+                    bass_notes.append(BassNote(_jitter(st), root_dur, bass_root, bass_vel))
+
+                    next_raw = int(chords[idx + 1].get("bass_midi", bass_root))
+                    next_root = _fit_midi_range(next_raw, 33, 46)
+                    if next_root != bass_root:
+                        step = -1 if next_root > bass_root else 1
+                        approach = _fit_midi_range(next_root + step, 33, 46)
+                    else:
+                        # Subtle chromatic neighbor returning to the same root
+                        approach = _fit_midi_range(bass_root + 2 if bass_root + 2 <= 46 else bass_root - 2, 33, 46)
+                    walk_dur = max(0.22, (en - walk_t) * 0.90)
+                    bass_notes.append(BassNote(_jitter(walk_t), walk_dur, approach, _clamp_vel(62 * arc)))
+                else:
+                    bass_notes.append(BassNote(_jitter(st), dur * 0.90, bass_root, bass_vel))
+            else:
+                bass_notes.append(BassNote(_jitter(st), dur * 0.90, bass_root, bass_vel))
+
+    # 5) Tender 3-note cadence answer fills during phrase endings
+    solo_phrases = [
+        ph
+        for ph in (score.get("phrases") or [])
+        if str(ph.get("role", "solo")) != "harmony_support" and ph.get("end_sec") is not None
+    ]
+    solo_phrases.sort(key=lambda p: float(p["end_sec"]))
+    for pi, ph in enumerate(solo_phrases):
+        ph_end = float(ph["end_sec"])
+        next_start = float(solo_phrases[pi + 1]["start_sec"]) if (pi + 1 < len(solo_phrases)) else total_sec
+        gap = next_start - ph_end
+        if gap < 0.45:
+            continue
+        # Find active chord near the phrase ending
+        active_ch = None
+        for ch in chords:
+            if float(ch["start_sec"]) <= ph_end + 0.05 <= float(ch["end_sec"]) + 0.05:
+                active_ch = ch
+                break
+        if active_ch is None and chords:
+            active_ch = chords[-1]
+        if active_ch is None:
+            continue
+
+        raw_bm = int(active_ch.get("bass_midi", 43))
+        v_tones = sorted(
+            _fit_midi_range(int(m), 60, 79)
+            for m in (active_ch.get("voicing_midis") or [raw_bm + 12, raw_bm + 16, raw_bm + 19])
+        )
+        ninth = _fit_midi_range((raw_bm % 12) + 62, 62, 79)
+        if len(v_tones) >= 2:
+            fill_pitches = [v_tones[0], ninth, v_tones[-1]]
+        else:
+            fill_pitches = [v_tones[0], min(79, v_tones[0] + 4), min(79, v_tones[0] + 7)]
+
+        t_norm = max(0.0, min(1.0, ph_end / max(1e-6, total_sec)))
+        arc = _velocity_arc_scale(t_norm)
+        step_sec = min(0.32, max(0.14, (gap - 0.12) / 3.2))
+        fill_start = ph_end + 0.06
+        for fi, fp in enumerate(fill_pitches):
+            ft = fill_start + fi * step_sec
+            if ft >= total_sec - 0.08:
+                break
+            fdur = max(0.20, step_sec * (1.8 if fi == 2 else 1.2))
+            fvel = _clamp_vel((44 + 3 * fi) * arc)
+            piano_notes.append(PianoNote(_jitter(ft), fdur, fp, fvel))
+
+    return piano_notes, bass_notes
 
 
 def _render_synth_piano(notes: list[PianoNote], total_sec: float, sr: int = SAMPLE_RATE) -> np.ndarray:
@@ -152,7 +373,7 @@ def render_clean_vocal_guide(
     sr: int = SAMPLE_RATE,
     use_salamander: bool = True,
 ) -> dict[str, Any]:
-    """Render a $0 genre-agnostic acoustic piano/drone bare-melody guide (or backing-only track).
+    """Render a $0 genre-agnostic acoustic piano/drone/duo bare-melody guide (or backing-only track).
 
     Set `include_guide_melody=False` to produce a clean studio backing WAV for sung vocals.
     """
@@ -167,6 +388,7 @@ def render_clean_vocal_guide(
 
     melody_notes: list[PianoNote] = []
     comp_notes: list[PianoNote] = []
+    bass_notes: list[BassNote] = []
 
     all_syls = [
         s
@@ -189,44 +411,47 @@ def render_clean_vocal_guide(
             melody_notes.append(PianoNote(st, max(0.08, dur * 0.95), p, vel))
 
     chords = score.get("chords") or []
-    for ch in chords:
-        st = float(ch["start_sec"])
-        en = float(ch["end_sec"])
-        dur = max(0.25, en - st)
-        bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
-        voicings = sorted(int(m) for m in (ch.get("voicing_midis") or [m for m in ch.get("pitches", []) if m != bm]))
-        if not voicings:
-            voicings = [bm + 12, bm + 16, bm + 19]
+    if style == "studio_piano_bass":
+        comp_notes, bass_notes = build_studio_piano_bass_events(score)
+    else:
+        for ch in chords:
+            st = float(ch["start_sec"])
+            en = float(ch["end_sec"])
+            dur = max(0.25, en - st)
+            bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
+            voicings = sorted(int(m) for m in (ch.get("voicing_midis") or [m for m in ch.get("pitches", []) if m != bm]))
+            if not voicings:
+                voicings = [bm + 12, bm + 16, bm + 19]
 
-        if style == "arpeggio_68" and beat_type == 8:
-            # Classic rolling 6/8 acoustic arpeggio: bass -> chord up -> chord down across the 6 eighths
-            arp_seq = [bm] + voicings[:3]
-            if len(arp_seq) < 4:
-                arp_seq.append(voicings[-1] + 12 if voicings else bm + 12)
-            pattern = [arp_seq[0], arp_seq[1], arp_seq[2], arp_seq[3], arp_seq[2], arp_seq[1]]
-            n_steps = max(1, int(round(dur / beat_sec)))
-            for step_i in range(n_steps):
-                t_step = st + step_i * beat_sec
-                if t_step >= en - 0.02:
-                    break
-                pitch_s = pattern[step_i % len(pattern)]
-                vel_s = 56 if (step_i % 6 == 0) else (48 if (step_i % 6 == 3) else 42)
-                comp_notes.append(PianoNote(t_step, min(en - t_step, beat_sec * 1.9), pitch_s, vel_s))
-        elif style == "drone_and_guide":
-            # Soft piano harmonic anchor on Beat 1 alongside sustained cello drone
-            comp_notes.append(PianoNote(st, min(dur * 0.92, 2.2), bm, 46))
-            for im, vm in enumerate(voicings):
-                comp_notes.append(PianoNote(st + 0.018 * im, min(dur * 0.88, 2.0), vm, 38))
-        else:
-            # Clean concert piano ballad: warm bass on beat 1 + gently rolled upper triad
-            comp_notes.append(PianoNote(st, dur * 0.94, bm, 54))
-            for im, vm in enumerate(voicings):
-                comp_notes.append(PianoNote(st + 0.020 * im, dur * 0.92, vm, 46))
-            # Gentle inner-voice pulse on mid-bar for long 4-beat or 3-beat chords
-            if beats_num >= 3 and dur >= 2.8 * beat_sec:
-                mid_t = st + (2.0 if beats_num == 4 else 1.0) * beat_sec
-                for vm in voicings[:2]:
-                    comp_notes.append(PianoNote(mid_t, max(0.3, en - mid_t - 0.05), vm, 36))
+            if style == "arpeggio_68" and beat_type == 8:
+                # Classic rolling 6/8 acoustic arpeggio: bass -> chord up -> chord down across the 6 eighths
+                arp_seq = [bm] + voicings[:3]
+                if len(arp_seq) < 4:
+                    arp_seq.append(voicings[-1] + 12 if voicings else bm + 12)
+                pattern = [arp_seq[0], arp_seq[1], arp_seq[2], arp_seq[3], arp_seq[2], arp_seq[1]]
+                n_steps = max(1, int(round(dur / beat_sec)))
+                for step_i in range(n_steps):
+                    t_step = st + step_i * beat_sec
+                    if t_step >= en - 0.02:
+                        break
+                    pitch_s = pattern[step_i % len(pattern)]
+                    vel_s = 56 if (step_i % 6 == 0) else (48 if (step_i % 6 == 3) else 42)
+                    comp_notes.append(PianoNote(t_step, min(en - t_step, beat_sec * 1.9), pitch_s, vel_s))
+            elif style == "drone_and_guide":
+                # Soft piano harmonic anchor on Beat 1 alongside sustained cello drone
+                comp_notes.append(PianoNote(st, min(dur * 0.92, 2.2), bm, 46))
+                for im, vm in enumerate(voicings):
+                    comp_notes.append(PianoNote(st + 0.018 * im, min(dur * 0.88, 2.0), vm, 38))
+            else:
+                # Clean concert piano ballad: warm bass on beat 1 + gently rolled upper triad
+                comp_notes.append(PianoNote(st, dur * 0.94, bm, 54))
+                for im, vm in enumerate(voicings):
+                    comp_notes.append(PianoNote(st + 0.020 * im, dur * 0.92, vm, 46))
+                # Gentle inner-voice pulse on mid-bar for long 4-beat or 3-beat chords
+                if beats_num >= 3 and dur >= 2.8 * beat_sec:
+                    mid_t = st + (2.0 if beats_num == 4 else 1.0) * beat_sec
+                    for vm in voicings[:2]:
+                        comp_notes.append(PianoNote(mid_t, max(0.3, en - mid_t - 0.05), vm, 36))
 
     salamander_ok = use_salamander and (default_salamander_dir() / "SalamanderGrandPianoV3.sfz").exists()
     engine_name = "salamander_grand" if salamander_ok else "synth_grand_fallback"
@@ -242,12 +467,19 @@ def render_clean_vocal_guide(
     n_tot = max(len(mel_44k), len(comp_44k), int(round(total_sec * sr)))
     mix = np.zeros((n_tot, 2), dtype=np.float64)
     mix[: len(mel_44k)] += mel_44k * 1.15
-    mix[: len(comp_44k)] += comp_44k * (0.62 if include_guide_melody else 0.92)
-    if style == "drone_and_guide" and chords:
-        drone = _render_cello_drone(chords, total_sec, sr=sr, gain=0.22)
-        mix[: len(drone)] += drone
 
-    mix = _apply_hall_reverb(mix, sr=sr, mix=0.18)
+    if style == "studio_piano_bass":
+        comp_44k = _apply_piano_studio_eq(comp_44k, sr=sr)
+        mix[: len(comp_44k)] += comp_44k * (0.64 if include_guide_melody else 0.90)
+        bass_44k = render_upright_bass(bass_notes, total_sec, sr=sr, pan=-0.12) if bass_notes else np.zeros((n_tot, 2))
+        mix[: len(bass_44k)] += bass_44k * (0.52 if include_guide_melody else 0.72)
+    else:
+        mix[: len(comp_44k)] += comp_44k * (0.62 if include_guide_melody else 0.92)
+        if style == "drone_and_guide" and chords:
+            drone = _render_cello_drone(chords, total_sec, sr=sr, gain=0.22)
+            mix[: len(drone)] += drone
+
+    mix = _apply_hall_reverb(mix, sr=sr, mix=0.18 if style != "studio_piano_bass" else 0.14)
 
     # Normalize cleanly to ~ -16.5 dB RMS (with -1.5 dBFS peak ceiling)
     rms = float(np.sqrt(np.mean(mix * mix) + 1e-12))
@@ -272,5 +504,6 @@ def render_clean_vocal_guide(
         "peak_dbfs": final_peak_db,
         "n_melody_notes": len(melody_notes),
         "n_comp_notes": len(comp_notes),
+        "n_bass_notes": len(bass_notes),
         "n_chords": len(chords),
     }
