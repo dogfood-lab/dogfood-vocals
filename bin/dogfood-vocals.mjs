@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,6 +39,8 @@ Usage:
   dogfood-vocals sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--no-basic-pitch] [--no-fcpe] [--no-png]
   dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier tier1_full_physics|tier2_pitch_rubato|synthetic_render] [--style folk_hymn|gospel_soul|lyric_classical] [--melody-template new_britain|calibration_notes] [--title <title>] [--no-fcpe] [--no-png]
   dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates> [options]
+  dogfood-vocals studies <list|show <study_id>> [--json]
+  dogfood-vocals originals compile <spec.json> [--out-score <score.json>] [--json]
   dogfood-vocals audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe]
   dogfood-vocals --version
   dogfood-vocals --help
@@ -263,6 +265,58 @@ function run(argv) {
     return;
   }
 
+  if (cmd === "studies") {
+    const studiesPath = join(PKG_ROOT, "catalog", "reference_studies.json");
+    const studies = JSON.parse(readFileSync(studiesPath, "utf8")).studies;
+    const subCmd = rest[0] || "list";
+    if (subCmd === "list") {
+      if (asJson) {
+        process.stdout.write(`${JSON.stringify(studies, null, 2)}\n`);
+        return;
+      }
+      for (const s of studies) {
+        process.stdout.write(`${s.study_id}  ${s.title.padEnd(28)} [${s.meter}, ${s.mode}, key ${s.recommended_key}]\n`);
+      }
+      return;
+    }
+    if (subCmd === "show") {
+      const target = String(rest[1] || "").trim().toLowerCase();
+      const hit = studies.find((s) => {
+        const slug = s.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+        return s.study_id.toLowerCase() === target || slug === target;
+      });
+      if (!hit) {
+        const valid = studies.map((s) => `${s.study_id} (${s.title})`).join(", ");
+        throw new VocalsCliError(
+          "INPUT_UNKNOWN_STUDY",
+          `No reference study matched '${rest[1] || ""}'.`,
+          `Valid study IDs: ${valid}`,
+          false,
+          2,
+        );
+      }
+      if (asJson) {
+        process.stdout.write(`${JSON.stringify(hit, null, 2)}\n`);
+        return;
+      }
+      process.stdout.write(`${hit.study_id}: ${hit.title} (${hit.license})\n  Meter: ${hit.meter} | Mode: ${hit.mode} | Key: ${hit.recommended_key}\n  Voices: ${hit.target_voices.join(", ")}\n`);
+      return;
+    }
+    throw new VocalsCliError(
+      "INPUT_UNKNOWN_COMMAND",
+      `Unknown studies subcommand '${subCmd}'.`,
+      "Use `dogfood-vocals studies list [--json]` or `dogfood-vocals studies show <study_id> [--json]`.",
+      false,
+      2,
+    );
+  }
+
+  if (cmd === "originals") {
+    const forward = argv.slice(1).filter((a) => a !== "--debug");
+    runPythonBridge("dogfood_vocals.cli", [cmd, ...forward]);
+    return;
+  }
+
   if (["preflight", "expression-scan", "vibrato-scan", "scorecard", "glitch-scan", "sheet-diff", "shape-atlas", "patterns", "audit"].includes(cmd)) {
     const forward = argv.slice(1).filter((a) => a !== "--debug");
     runPythonBridge("vocal_critic", [cmd, ...forward]);
@@ -272,7 +326,7 @@ function run(argv) {
   throw new VocalsCliError(
     "INPUT_UNKNOWN_COMMAND",
     `Unknown command '${cmd}'.`,
-    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, expression-scan, vibrato-scan, scorecard, glitch-scan, sheet-diff, shape-atlas, patterns, audit. Run `dogfood-vocals --help`.",
+    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, expression-scan, vibrato-scan, scorecard, glitch-scan, sheet-diff, shape-atlas, patterns, studies, originals, audit. Run `dogfood-vocals --help`.",
     false,
     2,
   );

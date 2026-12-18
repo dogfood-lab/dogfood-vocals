@@ -243,3 +243,83 @@ def test_reference_studies_catalog_schema() -> None:
         assert len(s["target_voices"]) >= 2
         assert len(s["teaching_focus"]) >= 2
         assert len(s["clean_source_archives"]) >= 2
+
+
+def test_load_original_song_spec_and_cli_zero_numpy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import subprocess
+    import sys
+
+    from dogfood_vocals import load_original_song_spec
+    from dogfood_vocals.cli import main as dv_main
+
+    raw_spec = {
+        "song_id": "porch_light_demo",
+        "title": "Porch Light Still On",
+        "key": "F",
+        "mode": "major",
+        "bpm": 60.0,
+        "meter": "4/4",
+        "phrases": [
+            {
+                "pid": "v0_p0",
+                "verse": 0,
+                "start_beat": 0.0,
+                "cadence": True,
+                "syllables": [
+                    {"text": "Grace", "midi": 53, "beats": 1.0},
+                    {"text": "appear", "midi": 57, "beats": 2.0},
+                ],
+            }
+        ],
+        "chords": [
+            {
+                "symbol": "F",
+                "start_beat": 0.0,
+                "beats": 4.0,
+                "bass_midi": 41,
+                "voicing_midis": [53, 57, 60],
+            }
+        ],
+    }
+    spec_path = tmp_path / "spec.json"
+    out_score = tmp_path / "score.json"
+    spec_path.write_text(json.dumps(raw_spec), encoding="utf-8")
+
+    # Dict and path loaders match identically.
+    s_dict = load_original_song_spec(raw_spec)
+    s_file = load_original_song_spec(spec_path)
+    assert s_dict == s_file
+
+    with pytest.raises(ValueError, match="path or dict"):
+        load_original_song_spec(123)  # type: ignore[arg-type]
+    bad_json = tmp_path / "bad.json"
+    bad_json.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="object"):
+        load_original_song_spec(bad_json)
+
+    # CLI originals compile --json and plain text
+    assert dv_main(["originals", "compile", str(spec_path), "--out-score", str(out_score), "--json"]) == 0
+    compiled = json.loads(capsys.readouterr().out)
+    assert compiled["song_id"] == "porch_light_demo"
+    assert compiled["craft_preflight"]["micro_rests_inserted"] == 1
+    assert out_score.exists()
+
+    assert dv_main(["originals", "compile", str(spec_path), "--out-score", str(out_score)]) == 0
+    txt = capsys.readouterr().out
+    assert "Porch Light Still On" in txt
+    assert "Tessitura:" in txt
+    assert "Micro-Rests:" in txt
+
+    # Verify zero-NumPy/SciPy import on CLI originals compile subprocess.
+    code = (
+        "import sys; "
+        "from dogfood_vocals.cli import main; "
+        f"rc = main(['originals', 'compile', {str(spec_path)!r}, '--json']); "
+        "assert rc == 0; "
+        "assert 'numpy' not in sys.modules; "
+        "assert 'scipy' not in sys.modules"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"stderr: {proc.stderr}"

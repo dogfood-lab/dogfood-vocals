@@ -1,14 +1,15 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit b9c4aaa by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 94bcf0b by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (43 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (090d036)
+## What changed since 2026-12-18 (b9c4aaa)
 
-Nothing structural changed since 2026-12-18; 3 files added and 1 changed content.
+- catalog/reference_studies.json is now read by bin/dogfood-vocals.mjs.
+- 6 files changed content, across 3 parts.
 
 ## What comes in
 
@@ -93,10 +94,10 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 1 import could not be resolved: `src/vocal_critic/__init__.py` imports a path built at run time.
+- 2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.
 - 1 write and 2 reads use paths built at run time and are not named here.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
-- 19 writes and 23 reads go to a path their caller passes, not to this repository.
+- 20 writes and 25 reads go to a path their caller passes, not to this repository.
 - 10 commands are built at run time and not followed, 9 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
