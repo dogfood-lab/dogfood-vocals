@@ -154,3 +154,73 @@ def test_catalog_json_matches_python_drills_standards_and_singers() -> None:
         for k, v in anchor.items():
             assert json_singers[singer_id][k] == v
 
+
+
+def test_dogfood_vocals_cli_short_code_case_insensitive_and_singer_validation(tmp_path: Path) -> None:
+    """Covers Fix D: short-code resolution (m01/S01), case-insensitive IDs, and --singer argparse validation."""
+    env_path = str(Path(__file__).resolve().parents[1] / "src")
+    env = {**dict(os.environ), "PYTHONPATH": env_path}
+
+    out_dir = tmp_path / "short_prev"
+    res_short = subprocess.run(
+        [
+            sys.executable, "-m", "dogfood_vocals", "preview", "m01",
+            "--singer", "CELESTE", "--out-dir", str(out_dir), "--no-salamander", "--no-png",
+        ],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL, env=env, timeout=60,
+    )
+    assert res_short.returncode == 0, res_short.stderr
+    payload = json.loads(res_short.stdout)
+    assert len(payload) == 1
+    assert payload[0]["id"] == "M01_vowel_sustain"
+    assert payload[0]["singer"] == "celeste"
+    assert Path(payload[0]["musicxml_path"]).exists()
+    assert Path(payload[0]["wav_path"]).exists()
+
+    res_bad_id = subprocess.run(
+        [
+            sys.executable, "-m", "dogfood_vocals", "preview", "NO_SUCH_ITEM",
+            "--out-dir", str(out_dir), "--no-salamander", "--no-png",
+        ],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL, env=env, timeout=30,
+    )
+    assert res_bad_id.returncode == 2
+    assert "Unknown catalog item" in res_bad_id.stderr
+
+    res_bad_singer = subprocess.run(
+        [
+            sys.executable, "-m", "dogfood_vocals", "preview", "S01",
+            "--singer", "invalid_voice", "--out-dir", str(out_dir), "--no-salamander", "--no-png",
+        ],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL, env=env, timeout=30,
+    )
+    assert res_bad_singer.returncode == 2
+    assert "invalid choice" in res_bad_singer.stderr
+
+
+def test_dogfood_vocals_cli_inprocess_coverage(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """In-process CLI coverage for Fix D (_resolve_item_id, case-insensitive lookup, --singer validation)."""
+    from dogfood_vocals.cli import _resolve_item_id, main as cli_main
+
+    assert _resolve_item_id("m01") == "M01_vowel_sustain"
+    assert _resolve_item_id("S01") == "S01_amazing_grace"
+    assert _resolve_item_id("s01_amazing_grace") == "S01_amazing_grace"
+    assert _resolve_item_id("UNKNOWN") is None
+
+    assert cli_main(["list", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 11
+
+    out_dir = tmp_path / "inproc_prev"
+    assert cli_main(["preview", "m01", "--singer", "CELESTE", "--out-dir", str(out_dir), "--no-salamander", "--no-png"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload[0]["id"] == "M01_vowel_sustain"
+    assert payload[0]["singer"] == "celeste"
+
+    with pytest.raises(SystemExit) as exc_item:
+        cli_main(["preview", "NO_SUCH_ITEM", "--out-dir", str(out_dir), "--no-salamander", "--no-png"])
+    assert exc_item.value.code == 2
+
+    with pytest.raises(SystemExit) as exc_singer:
+        cli_main(["preview", "S01", "--singer", "invalid_voice", "--out-dir", str(out_dir), "--no-salamander", "--no-png"])
+    assert exc_singer.value.code == 2

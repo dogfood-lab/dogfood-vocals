@@ -8,8 +8,16 @@ from pathlib import Path
 import sys
 
 from . import ALL_CATALOG, DRILL_CATALOG, STANDARDS_CATALOG, render_clean_vocal_guide
-from vocal_critic.preflight import audit_score_preflight
+from vocal_critic.preflight import SINGER_SWEET_SPOTS, audit_score_preflight
 from vocal_critic.sheet_diff import build_diff_musicxml, engrave_musicxml
+
+
+def _resolve_item_id(raw_id: str) -> str | None:
+    q = raw_id.strip().lower()
+    for key in ALL_CATALOG:
+        if key.lower() == q or key.split("_", 1)[0].lower() == q:
+            return key
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,7 +32,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p_prev = sub.add_parser("preview", help="Compile score, run vocal-critic v3 preflight, engrave sheet, and render $0 bare WAV.")
     p_prev.add_argument("item_id", help="Catalog ID (e.g. M01_vowel_sustain, S01_amazing_grace) or 'all'.")
-    p_prev.add_argument("--singer", default="solomon", help="Target singer sweet spot (solomon | celeste).")
+    p_prev.add_argument(
+        "--singer",
+        type=str.lower,
+        choices=sorted(SINGER_SWEET_SPOTS.keys()),
+        default="solomon",
+        help="Target singer sweet spot (solomon | celeste).",
+    )
     p_prev.add_argument("--out-dir", type=Path, required=True, help="Output directory for score JSON, MusicXML/SVG/PNG, and WAV.")
     p_prev.add_argument("--backing-only", action="store_true", help="Omit guide piano melody (clean backing track only).")
     p_prev.add_argument("--no-png", action="store_true", help="Skip PNG rasterization.")
@@ -44,11 +58,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[{r['kind']:8s}] {r['id']:28s} | {r['title']}")
         return 0
 
-    item_ids = list(ALL_CATALOG.keys()) if args.item_id == "all" else [args.item_id]
+    if args.item_id.strip().lower() == "all":
+        item_ids = list(ALL_CATALOG.keys())
+    else:
+        resolved = _resolve_item_id(args.item_id)
+        if resolved is None:
+            parser.error(f"Unknown catalog item '{args.item_id}'. Run `dogfood-vocals list` to see available IDs.")
+        item_ids = [resolved]
     results = []
     for iid in item_ids:
-        if iid not in ALL_CATALOG:
-            parser.error(f"Unknown catalog item '{iid}'. Run `dogfood-vocals list` to see available IDs.")
         meta = ALL_CATALOG[iid]
         ir = meta.builder(args.singer)
         compiled = ir.compile_score()

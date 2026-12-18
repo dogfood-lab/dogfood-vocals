@@ -192,8 +192,8 @@
         "path": ".github/workflows/release.yml"
       },
       {
-        "commits": 4,
-        "lines": 33,
+        "commits": 5,
+        "lines": 34,
         "path": ".gitignore"
       },
       {
@@ -288,12 +288,12 @@
       },
       {
         "commits": 2,
-        "lines": 793,
+        "lines": 801,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 2,
-        "lines": 4051,
+        "lines": 4063,
         "path": "atlas/structure.json"
       },
       {
@@ -457,13 +457,13 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 1,
-        "lines": 6592,
+        "commits": 2,
+        "lines": 6601,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 18,
+        "commits": 2,
+        "lines": 21,
         "path": "site/package.json"
       },
       {
@@ -687,8 +687,8 @@
         "path": "tests/test_vocal_critic.py"
       },
       {
-        "commits": 1,
-        "lines": 3081,
+        "commits": 2,
+        "lines": 6162,
         "path": "uv.lock"
       }
     ]
@@ -697,9 +697,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-17T08:00:05.682Z",
+  "generatedAt": "2026-12-18T15:53:31.951Z",
   "generatedFrom": {
-    "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771"
+    "commit": "f6956da467df9f33cbfe1fef4dc440d2d8f7f8df"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -720,7 +720,7 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-17T02:58:32-05:00",
+    "headDate": "2026-12-17T03:01:39-05:00",
     "inScopeFiles": 103,
     "pinnedStart": null,
     "priorFloor": "fallen",
@@ -729,7 +729,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-20T07:58:32.000Z",
+    "since": "2026-06-20T08:01:39.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

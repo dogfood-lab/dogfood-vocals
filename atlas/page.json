@@ -41,22 +41,22 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 3,
+      "changed": 5,
       "moved": 0,
-      "parts": 2,
-      "removed": 1,
+      "parts": 3,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-17; 1 file removed and 3 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-17; 5 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "c772ddb4c1d0cb40f510cc51a15176e17396aab3",
-      "generatedAt": "2026-12-17T07:58:30.771Z"
+      "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771",
+      "generatedAt": "2026-12-17T08:00:05.682Z"
     },
     "unchanged": true
   },
@@ -65,8 +65,8 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771",
-  "defaultBranch": "fix/starlight-light-wcag2aa",
+  "commit": "f6956da467df9f33cbfe1fef4dc440d2d8f7f8df",
+  "defaultBranch": "main",
   "derived": "10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
@@ -94,7 +94,7 @@
         {
           "boundary": "src",
           "depth": 1,
-          "files": 20
+          "files": 21
         }
       ],
       "runs": [
@@ -327,12 +327,12 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-17T08:00:05.682Z",
+  "generatedAt": "2026-12-18T15:53:31.951Z",
   "limits": [
     "2 reads use paths built at run time and are not named here.",
     "3 writes go to places this repository does not track, so they are not listed as generated.",
     "15 writes and 16 reads go to a path their caller passes, not to this repository.",
-    "1 command is built at run time and not followed.",
+    "3 commands are built at run time and not followed, 2 of them in tests.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
