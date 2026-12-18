@@ -224,3 +224,50 @@ def test_dogfood_vocals_cli_inprocess_coverage(tmp_path: Path, capsys: pytest.Ca
     with pytest.raises(SystemExit) as exc_singer:
         cli_main(["preview", "S01", "--singer", "invalid_voice", "--out-dir", str(out_dir), "--no-salamander", "--no-png"])
     assert exc_singer.value.code == 2
+
+
+# Pre-existing condensed 6-note verse stubs in S04_swing_low_sweet_chariot whose
+# display `lyrics` keep the full traditional spiritual line while singing an abridged
+# 6-note motif. Excluded explicitly so no new lyric-vs-syllable drift can sneak in.
+_S04_CONDENSED_VERSE_STUBS = {
+    ("S04_swing_low_sweet_chariot", "s2_p1"),
+    ("S04_swing_low_sweet_chariot", "s2_p3"),
+    ("S04_swing_low_sweet_chariot", "s4_p1"),
+    ("S04_swing_low_sweet_chariot", "s4_p3"),
+}
+
+
+def _normalize_lyric_text(value: str) -> str:
+    import re
+
+    cleaned = value.lower().replace("\u2019", "'")
+    cleaned = re.sub(r"[^a-z0-9'\s]", " ", cleaned)
+    return " ".join(cleaned.split())
+
+
+def _join_sung_syllables(syllables: list[dict[str, object]]) -> str:
+    words: list[str] = []
+    for syl in syllables:
+        tok = str(syl["syl_text"]).strip()
+        if tok.startswith("-") and words:
+            words[-1] = words[-1] + tok.strip("-")
+        else:
+            part = tok.rstrip("-")
+            if part:
+                words.append(part)
+    return " ".join(words)
+
+
+@pytest.mark.parametrize("std_id", sorted(STANDARDS_CATALOG.keys()))
+def test_pd_standards_lyrics_match_sung_syllables(std_id: str) -> None:
+    """Regression guard: normalized joined sung words must match normalized phrase lyrics."""
+    score = STANDARDS_CATALOG[std_id].builder("solomon").compile_score()
+    for phrase in score["phrases"]:
+        pid = phrase["pid"]
+        if (std_id, pid) in _S04_CONDENSED_VERSE_STUBS:
+            continue
+        expected = _normalize_lyric_text(phrase["lyrics"])
+        actual = _normalize_lyric_text(_join_sung_syllables(phrase["syllables"]))
+        assert actual == expected, (
+            f"{std_id} {pid}: sung syllables {actual!r} != lyrics {expected!r}"
+        )

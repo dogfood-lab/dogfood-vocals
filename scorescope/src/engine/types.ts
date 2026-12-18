@@ -171,9 +171,16 @@ export interface ScatterPoint {
   syllableId: string | null;
   timeSec: number;
 }
+export type GlitchMarkerKind =
+  | 'hiccup'
+  | 'click'
+  | 'chirp'
+  | 'cpps_over_periodic'
+  | 'cpps_periodicity_drop'
+  | 'octave_jump_glitch';
 export interface GlitchMarker {
   id: string;
-  kind: 'hiccup' | 'click' | 'chirp';
+  kind: GlitchMarkerKind;
   timeSec: number;
   magnitude: number;
   label: string;
@@ -198,6 +205,11 @@ export interface StemSummary {
   sustainedClashCount: number;
   hiccupCount: number;
   clickCount: number;
+  cpps_median_db: number | null;
+  cpps_p95_db: number | null;
+  cppsOverPeriodicCount: number;
+  cppsPeriodicityDropCount: number;
+  octaveJumpCount: number;
 }
 export interface StemAnalysis {
   stemId: string;

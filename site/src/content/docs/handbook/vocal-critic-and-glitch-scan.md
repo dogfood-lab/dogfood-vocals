@@ -1,6 +1,6 @@
 ---
 title: Vocal-Critic & 5-ms Glitch Forensics
-description: How preflight, 3-staff sheet-music diffing, the Empirical Human Vocal Shape Atlas, and 4-gate 5-ms white-box glitch-scan work together.
+description: How preflight, 3-staff sheet-music diffing, the Empirical Human Vocal Shape Atlas, and 5-gate 5-ms white-box glitch-scan work together.
 sidebar:
   order: 3
 ---
@@ -32,11 +32,11 @@ Even when an SVS model hits `98%` of the right MIDI pitches, it sounds robotic i
 - **Gate A (Macro Phrasing & Biomechanics):** Agogic rubato elasticity, Phrase-3 climax dynamic arch (`+3.5` to `+6.5 dB` over Phrase 1), positive zero-phase `RMS ↔ Spectral Tilt` coupling ($r > +0.35$ — brighter harmonic tilt as subglottal intensity rises), delayed vibrato bloom (`4.8–6.8 Hz` emerging into sustained nuclei), and natural phrase-end release tapers.
 - **Gate B (Timbral Cleanliness):** Cepstral Peak Prominence Smoothed (`CPPS`), Harmonics-to-Noise Ratio (`HNR`), and `2.5–5.5 kHz` upper-mid glare ratio.
 
-## 4. 4-Gate `5 ms` White-Box Glitch Forensics (`vocal-critic glitch-scan`)
+## 4. 5-Gate `5 ms` White-Box Glitch Forensics (`vocal-critic glitch-scan`)
 
 During blind testing of our multi-engine shootout, macro `Audiobox MixPQ` (`8.064` vs. `7.594`) and ~32 ms/token multimodal audio LLM judges failed to penalize sub-50 ms SVC boundary hiccups that human listeners immediately heard.
 
-`vocal-critic glitch-scan` operates on a **`5 ms` hop** across four white-box acoustic gates:
+`vocal-critic glitch-scan` operates on a **`5 ms` hop** across five white-box acoustic gates:
 
 | Gate | Defect Class | Physical Detection Mechanism |
 | :--- | :--- | :--- |
@@ -44,6 +44,7 @@ During blind testing of our multi-engine shootout, macro `Audiobox MixPQ` (`8.06
 | **Gate 2 (`sample_click`)** | Waveform discontinuity / vocoder frame pop | Computes second-difference $|\Delta^2 y[n]|$ and **LPC-12 linear-prediction residual spikes** normalized via a homoscedastic punctured local quantile window so natural consonant transients do not mask single-sample phase clicks. |
 | **Gate 3 (`pre_onset_chirp`)** | Pre-note orphan pitch chirp / breath bleed | Detects isolated voiced $F_0$ islands (`15–70 ms`) or `> 6 semitone` pitch spikes immediately preceding a scheduled syllable onset or inside a score rest. |
 | **Gate 4 (`voicing_flicker`)** | Rapid UV/V chatter & $F_0$ acceleration glitch | Flags sub-`30 ms` voiced/unvoiced state toggles inside a held vowel nucleus and unphysical instantaneous $|d^2 F_0 / dt^2|$ pitch jumps (`> 180 st/s²`). |
+| **Gate 5 (`cpps_over_periodic` / `cpps_periodicity_drop` / `octave_jump_glitch`)** | Wave 19 CPPS periodicity & transient octave jumps | Computes frame-synchronous CPPS (`cpps_median_db`, `cpps_p95_db`) on active voiced holds (`> -34 dBFS`, excluding `±45 ms` around syllable edges) to catch robotic over-periodicity (`> 16.5 dB` for `>= 120 ms`) and periodicity drops (`< 3.5 dB` for `>= 100 ms`), plus `10–50 ms` octave-jump / sub-harmonic halving glitches (`1050–1350c`) returning within `150c` of baseline within `60 ms`. |
 
 ### Running `glitch-scan` in CI or Offline CPU Environments
 
@@ -57,3 +58,14 @@ vocal-critic glitch-scan \
 
 - `verdict: "PASS"` (`0` FAIL-severity events) exits with code `0`.
 - `verdict: "FAIL"` (`>= 1` FAIL-severity glitch) exits with code `1` and lists exact timestamps (`start_sec`, `peak_sec`, `end_sec`), gate codes, dB/sigma magnitudes, and nearest score lyric syllables.
+
+### Verified Open-Source Full-Chain License Stack
+
+All upstream synthesis and vocoder dependencies audited directly from their upstream `LICENSE` manifests (`raw.githubusercontent.com`):
+
+| Component | License | Source Manifest |
+| :--- | :--- | :--- |
+| **`SemBridge`** | `Apache-2.0` | White-box single-stage 44.1 kHz synthesis bridge |
+| **`SoulX-Singer`** | `Apache-2.0` | `Soul-AILab/SoulX-Singer` (`LICENSE`: Apache License 2.0) |
+| **`BigVGAN v2`** | `MIT` | `NVIDIA/BigVGAN` (`LICENSE`: MIT, © 2024 NVIDIA CORPORATION) |
+| **`Vocos`** | `MIT` | `gemelo-ai/vocos` (`LICENSE`: MIT, © 2023 Charactr Inc.) |

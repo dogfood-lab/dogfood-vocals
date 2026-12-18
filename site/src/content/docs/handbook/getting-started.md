@@ -8,7 +8,7 @@ sidebar:
 `dogfood-vocals` ships as a dual-ecosystem toolkit:
 
 - **Node.js (`@dogfood-lab/dogfood-vocals`, Node `>= 22.0.0`)** — Zero-dependency CLI and typed ESM SDK for browsing the benchmark catalog, singer sweet-spot anchors, White-Box SVS Laws `I–VIII`, and research monographs, with direct subprocess bridges to the local Python DSP engine.
-- **Python (`dogfood-vocals`, Python `>= 3.11`)** — Symbolic `VocalScoreIR` compiler, `$0` acoustic piano/guide renderer, 3-staff MusicXML 4.0 + Verovio sheet-music differ, Empirical Vocal Shape Atlas profiler, and `5 ms` 4-gate white-box glitch scanner.
+- **Python (`dogfood-vocals`, Python `>= 3.11`)** — Symbolic `VocalScoreIR` compiler, `$0` acoustic piano/guide renderer, 3-staff MusicXML 4.0 + Verovio sheet-music differ, Empirical Vocal Shape Atlas profiler, and `5 ms` 5-gate white-box glitch scanner.
 
 ## 1. Install the Packages
 

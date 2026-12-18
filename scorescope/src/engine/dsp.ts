@@ -1000,9 +1000,203 @@ label: `CLICK ${ratio.toFixed(1)}x`,
 lastClickSec = tSec;
 }
 }
+// ==========================================================================
+// Pass 7: Wave 19 Gate 5 — CPPS Periodicity & Transient Octave-Jump Detection
+// ==========================================================================
+const activeCppsVals: number[] = [];
+const cppsHopFrames = 2; // 10 ms hop from 5 ms base frames
+const cppsWinLen = 2048;
+const cppsRe = new Float32Array(cppsWinLen);
+const cppsIm = new Float32Array(cppsWinLen);
+const cppsLogSpec = new Float32Array(cppsWinLen);
+const cppsCepIm = new Float32Array(cppsWinLen);
+const qMin = Math.max(1, Math.floor(sampleRate / 1000));
+const qMax = Math.min((cppsWinLen >> 1) - 1, Math.floor(sampleRate / 60));
+const qLen = Math.max(1, qMax - qMin + 1);
+const qMean = (qMin + qMax) * 0.5;
+let qVar = 0;
+for (let q = qMin; q <= qMax; q++) {
+  const dq = q - qMean;
+  qVar += dq * dq;
+}
+qVar = Math.max(qVar, 1e-12);
+
+let highCppsStart = -1;
+let highCppsCount = 0;
+let highCppsPeak = -Infinity;
+let lowCppsStart = -1;
+let lowCppsCount = 0;
+let lowCppsMin = Infinity;
+
+const flushHighCpps = () => {
+  if (highCppsCount >= 12) {
+    glitches.push({
+      id: `cpps_hi_${glitches.length}`,
+      kind: 'cpps_over_periodic',
+      timeSec: Math.round(highCppsStart * 1000) / 1000,
+      magnitude: Math.round(highCppsPeak * 10) / 10,
+      label: `CPPS ${highCppsPeak.toFixed(1)}dB`,
+    });
+  }
+  highCppsStart = -1;
+  highCppsCount = 0;
+  highCppsPeak = -Infinity;
+};
+
+const flushLowCpps = () => {
+  if (lowCppsCount >= 10) {
+    glitches.push({
+      id: `cpps_lo_${glitches.length}`,
+      kind: 'cpps_periodicity_drop',
+      timeSec: Math.round(lowCppsStart * 1000) / 1000,
+      magnitude: Math.round(lowCppsMin * 10) / 10,
+      label: `CPPS ${lowCppsMin.toFixed(1)}dB`,
+    });
+  }
+  lowCppsStart = -1;
+  lowCppsCount = 0;
+  lowCppsMin = Infinity;
+};
+
+for (let fi = 0; fi < frames.length; fi += cppsHopFrames) {
+  const f = frames[fi];
+  let nearEdge = false;
+  for (let bi = 0; bi < boundarySecs.length; bi++) {
+    if (Math.abs(f.timeSec - boundarySecs[bi]) <= 0.045) {
+      nearEdge = true;
+      break;
+    }
+  }
+  const inSyl = score.syllables.length === 0 || f.activeSyllableId !== null;
+  if (!inSyl || nearEdge || f.rmsDb <= -34) {
+    flushHighCpps();
+    flushLowCpps();
+    continue;
+  }
+
+  const startSample = fi * hopSamples;
+  for (let i = 0; i < cppsWinLen; i++) {
+    cppsRe[i] = (samples[startSample + i] ?? 0) * HANN_2048[i];
+    cppsIm[i] = 0;
+  }
+  fftInPlace(cppsRe, cppsIm, false);
+  for (let i = 0; i < cppsWinLen; i++) {
+    const p = cppsRe[i] * cppsRe[i] + cppsIm[i] * cppsIm[i];
+    cppsLogSpec[i] = Math.log(p + 1e-12);
+    cppsCepIm[i] = 0;
+  }
+  fftInPlace(cppsLogSpec, cppsCepIm, false);
+
+  let cepMean = 0;
+  for (let q = qMin; q <= qMax; q++) {
+    const cp = cppsLogSpec[q] * cppsLogSpec[q] + cppsCepIm[q] * cppsCepIm[q];
+    const cdb = 10 * Math.log10(cp + 1e-12);
+    cppsCepIm[q] = cdb; // reuse buffer for smoothed quefrency profile
+    cepMean += cdb;
+  }
+  cepMean /= qLen;
+
+  let cov = 0;
+  for (let q = qMin; q <= qMax; q++) {
+    cov += (q - qMean) * (cppsCepIm[q] - cepMean);
+  }
+  const slope = cov / qVar;
+  let cppsVal = -Infinity;
+  for (let q = qMin; q <= qMax; q++) {
+    const baseline = cepMean + slope * (q - qMean);
+    const diff = cppsCepIm[q] - baseline;
+    if (diff > cppsVal) cppsVal = diff;
+  }
+
+  if (Number.isFinite(cppsVal)) {
+    activeCppsVals.push(cppsVal);
+    if (cppsVal > 16.5) {
+      if (highCppsStart < 0) highCppsStart = f.timeSec;
+      highCppsCount++;
+      if (cppsVal > highCppsPeak) highCppsPeak = cppsVal;
+    } else {
+      flushHighCpps();
+    }
+    if (cppsVal < 3.5) {
+      if (lowCppsStart < 0) lowCppsStart = f.timeSec;
+      lowCppsCount++;
+      if (cppsVal < lowCppsMin) lowCppsMin = cppsVal;
+    } else {
+      flushLowCpps();
+    }
+  }
+}
+flushHighCpps();
+flushLowCpps();
+
+let cppsMedianDb: number | null = null;
+let cppsP95Db: number | null = null;
+if (activeCppsVals.length > 0) {
+  activeCppsVals.sort((a, b) => a - b);
+  const mid = activeCppsVals.length >> 1;
+  const med = activeCppsVals.length % 2 === 1
+    ? activeCppsVals[mid]
+    : 0.5 * (activeCppsVals[mid - 1] + activeCppsVals[mid]);
+  const p95Idx = Math.min(activeCppsVals.length - 1, Math.floor(0.95 * (activeCppsVals.length - 1)));
+  cppsMedianDb = Math.round(med * 100) / 100;
+  cppsP95Db = Math.round(activeCppsVals[p95Idx] * 100) / 100;
+}
+
+// Gate 5B: Transient 10-50 ms octave-jump / sub-harmonic halving glitches returning within 60 ms
+let lastOctaveJumpSec = -1;
+const octStep = 2; // 10 ms stride
+for (let fi = octStep; fi < frames.length - octStep * 2; fi += octStep) {
+  const prevF = frames[fi - octStep];
+  const curF = frames[fi];
+  if (curF.timeSec - lastOctaveJumpSec < 0.08) continue;
+  if (prevF.f0Hz <= 75 || curF.f0Hz <= 75 || curF.rmsDb <= -34) continue;
+  if (score.syllables.length > 0 && !curF.activeSyllableId) continue;
+  let nearEdge = false;
+  for (let bi = 0; bi < boundarySecs.length; bi++) {
+    if (Math.abs(curF.timeSec - boundarySecs[bi]) <= 0.045) {
+      nearEdge = true;
+      break;
+    }
+  }
+  if (nearEdge) continue;
+
+  const dc0 = 1200 * Math.log2(curF.f0Hz / prevF.f0Hz);
+  if (Math.abs(dc0) < 1050 || Math.abs(dc0) > 1350) continue;
+
+  let j = fi;
+  let steps = 0;
+  let peakDc = dc0;
+  while (j < frames.length && steps < 5 && frames[j].f0Hz > 75) {
+    const dcJ = 1200 * Math.log2(frames[j].f0Hz / prevF.f0Hz);
+    if (Math.abs(dcJ) >= 1050 && Math.abs(dcJ) <= 1350 && dcJ * dc0 > 0) {
+      if (Math.abs(dcJ) > Math.abs(peakDc)) peakDc = dcJ;
+      j += octStep;
+      steps++;
+    } else {
+      break;
+    }
+  }
+  if (steps >= 1 && steps <= 5 && j < frames.length && frames[j].f0Hz > 75) {
+    const retDc = Math.abs(1200 * Math.log2(frames[j].f0Hz / prevF.f0Hz));
+    if (retDc <= 150) {
+      glitches.push({
+        id: `oct_${glitches.length}`,
+        kind: 'octave_jump_glitch',
+        timeSec: Math.round(curF.timeSec * 1000) / 1000,
+        magnitude: Math.round(Math.abs(peakDc) * 10) / 10,
+        label: `OCT ${peakDc > 0 ? '+' : ''}${Math.round(peakDc)}c`,
+      });
+      lastOctaveJumpSec = curF.timeSec;
+    }
+  }
+}
+
 glitches.sort((a, b) => a.timeSec - b.timeSec);
 const hiccupCount = glitches.filter((g) => g.kind === 'hiccup').length;
 const clickCount = glitches.filter((g) => g.kind === 'click').length;
+const cppsOverPeriodicCount = glitches.filter((g) => g.kind === 'cpps_over_periodic').length;
+const cppsPeriodicityDropCount = glitches.filter((g) => g.kind === 'cpps_periodicity_drop').length;
+const octaveJumpCount = glitches.filter((g) => g.kind === 'octave_jump_glitch').length;
 
 const summary: StemSummary = {
 meanAbsCentError: Math.round(meanAbsCentError * 10) / 10,
@@ -1027,6 +1221,11 @@ breathCount: breaths.length,
 sustainedClashCount: clashes.length,
 hiccupCount,
 clickCount,
+cpps_median_db: cppsMedianDb,
+cpps_p95_db: cppsP95Db,
+cppsOverPeriodicCount,
+cppsPeriodicityDropCount,
+octaveJumpCount,
 };
 
 return {
