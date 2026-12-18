@@ -25,7 +25,17 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Handbook',
-          items: [{ autogenerate: { directory: 'handbook' } }],
+          items: [
+            'handbook',
+            'handbook/getting-started',
+            'handbook/drills-and-standards',
+            'handbook/vocal-critic-and-glitch-scan',
+            'handbook/scorescope',
+            'handbook/pattern-database',
+            'handbook/monographs',
+            'handbook/reference',
+            'handbook/security',
+          ],
         },
       ],
       customCss: ['./src/styles/starlight-custom.css'],

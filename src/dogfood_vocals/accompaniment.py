@@ -372,6 +372,7 @@ def render_clean_vocal_guide(
     include_guide_melody: bool = True,
     sr: int = SAMPLE_RATE,
     use_salamander: bool = True,
+    bass_gain_db: float = 2.5,
 ) -> dict[str, Any]:
     """Render a $0 genre-agnostic acoustic piano/drone/duo bare-melody guide (or backing-only track).
 
@@ -472,7 +473,8 @@ def render_clean_vocal_guide(
         comp_44k = _apply_piano_studio_eq(comp_44k, sr=sr)
         mix[: len(comp_44k)] += comp_44k * (0.64 if include_guide_melody else 0.90)
         bass_44k = render_upright_bass(bass_notes, total_sec, sr=sr, pan=-0.12) if bass_notes else np.zeros((n_tot, 2))
-        mix[: len(bass_44k)] += bass_44k * (0.52 if include_guide_melody else 0.72)
+        bass_gain_lin = 10.0 ** (float(bass_gain_db) / 20.0)
+        mix[: len(bass_44k)] += bass_44k * ((0.52 if include_guide_melody else 0.72) * bass_gain_lin)
     else:
         mix[: len(comp_44k)] += comp_44k * (0.62 if include_guide_melody else 0.92)
         if style == "drone_and_guide" and chords:
@@ -506,4 +508,5 @@ def render_clean_vocal_guide(
         "n_comp_notes": len(comp_notes),
         "n_bass_notes": len(bass_notes),
         "n_chords": len(chords),
+        "bass_gain_db": float(bass_gain_db),
     }

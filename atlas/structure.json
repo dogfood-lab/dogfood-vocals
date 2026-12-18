@@ -297,7 +297,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "d163d45e59923a905ac243bce960f7f9b7d5bec30ac23fbf33609bcb8a49b48f",
+          "hash": "c3743007736bd1143074e285d7cd73991485b19f52fa0ed79b01d634b595261d",
           "path": "CHANGELOG.md"
         },
         {
@@ -1102,7 +1102,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "e604aaada1138a794918061338afff3b5557c86d43d232350fe91cec2e560441",
+          "hash": "4d917d114d18e2f0a138707ee063a0c40937ea1718eb0231ecca44f5ae7cc091",
           "importNames": [
             {
               "form": "import",
@@ -1223,8 +1223,12 @@
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "c1a1aedab3c03c5705a423ac96e5d65d8368bdbd7b34f946a55819c0eac44f2d",
+          "hash": "0184e46484b307dd89f90c394328843104202d22d807a0bb7ecd2e44b23f1d7d",
           "path": "site/src/content/docs/handbook/monographs.md"
+        },
+        {
+          "hash": "7a26e56bdf9347922f7ed5b504ae13e19a2a7c1f8fd995414b9dc480d64fe1ba",
+          "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
           "hash": "84a79b489ec00f399b9395b7b9ca1e187873e70eab132c0ea16e4d2d2a7be8e0",
@@ -1436,7 +1440,7 @@
             "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
           ],
-          "hash": "2f2b34954b8521be602fc0789383451ae90fe2bdb16d36a6cf6b10728388d044",
+          "hash": "95a80ef011ef6366ee74e910075684ba9b33da516ea5b724ea08ccba14429446",
           "importsFiles": [
             "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
@@ -1505,7 +1509,7 @@
             {
               "calls": [
                 {
-                  "line": 411,
+                  "line": 412,
                   "name": "PianoNote",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
@@ -1528,7 +1532,7 @@
                   "via": "build_studio_piano_bass_events"
                 },
                 {
-                  "line": 456,
+                  "line": 457,
                   "name": "default_salamander_dir",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
@@ -1551,7 +1555,7 @@
                   "via": "_apply_piano_studio_eq"
                 },
                 {
-                  "line": 474,
+                  "line": 475,
                   "name": "render_upright_bass",
                   "target": {
                     "file": "src/dogfood_vocals/upright_bass.py"
@@ -1627,7 +1631,7 @@
                 {
                   "inner": [
                     {
-                      "line": 411,
+                      "line": 412,
                       "name": "PianoNote",
                       "target": {
                         "file": "src/dogfood_vocals/salamander_piano.py"
@@ -1650,7 +1654,7 @@
                       "via": "build_studio_piano_bass_events"
                     },
                     {
-                      "line": 456,
+                      "line": 457,
                       "name": "default_salamander_dir",
                       "target": {
                         "file": "src/dogfood_vocals/salamander_piano.py"
@@ -1673,7 +1677,7 @@
                       "via": "_apply_piano_studio_eq"
                     },
                     {
-                      "line": 474,
+                      "line": 475,
                       "name": "render_upright_bass",
                       "target": {
                         "file": "src/dogfood_vocals/upright_bass.py"
@@ -2038,14 +2042,21 @@
                   "branch": "args.cmd == \"glitch-scan\"",
                   "inner": [
                     {
-                      "line": 309,
+                      "line": 398,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 320,
+                      "line": 412,
+                      "name": "extract_f0_yin_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 419,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -2436,7 +2447,14 @@
           "exports": [
             "audit_vocal_glitches"
           ],
-          "hash": "c714d2fb92b72bb5fa52825f99344585d4455dfc1c5f37154a3ea120b7f97211",
+          "failurePaths": [
+            {
+              "in": "_resolve_expected_f0_bounds",
+              "kind": "except",
+              "line": 373
+            }
+          ],
+          "hash": "692b57d106e397ea194c8283705bc4835a138163604d1820159fda6f04de5c89",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -2445,14 +2463,21 @@
             {
               "calls": [
                 {
-                  "line": 309,
+                  "line": 398,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 320,
+                  "line": 412,
+                  "name": "extract_f0_yin_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 419,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2876,10 +2901,11 @@
         {
           "exports": [
             "test_build_studio_piano_bass_events_register_arc_and_fills",
+            "test_render_clean_vocal_guide_bass_gain_db_scales_low_end",
             "test_render_clean_vocal_guide_studio_piano_bass_wav",
             "test_render_upright_bass_low_end_finite_stereo_and_fast"
           ],
-          "hash": "d8c8126c7d2263e3b6b848dbb282cbfad3fe8a387ac83417ac482addf16c956d",
+          "hash": "75eec215db82620006a64180543ed6969f1002c51e68723cf235a69a4165b589",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
@@ -2936,13 +2962,23 @@
         },
         {
           "exports": [
+            "test_audit_vocal_glitches_score_guided_yin_bounds_baritone_and_soprano",
             "test_clean_baritone_isolated_yin_octave_flip_zero_false_fails",
             "test_despiker_respects_rms_and_cpps_transients_and_fcpe_flag",
-            "test_real_30ms_octave_jump_glitch_is_preserved"
+            "test_multiframe_30ms_yin_subharmonic_unwrap_vs_real_glitches",
+            "test_real_30ms_octave_jump_glitch_is_preserved",
+            "test_resolve_expected_f0_bounds_handles_invalid_and_clamps"
           ],
-          "hash": "899ca67bd47af404de181d2bba20ccd87ae649e2c262372ea025ff277013147d",
+          "hash": "22c3a27c749b7d4b84d1212b870a83df9a28a011c4a25d6f340f939b1b11cdf2",
+          "importOrder": [
+            "src/vocal_critic/glitch_forensics.py",
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/physics.py"
+          ],
           "importsFiles": [
-            "src/vocal_critic/glitch_forensics.py"
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/glitch_forensics.py",
+            "src/vocal_critic/physics.py"
           ],
           "path": "tests/test_glitch_forensics.py",
           "pytestStyle": true
@@ -4077,8 +4113,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "4783ca3be6cfc2a368b5c0a8ac81732ec3764fc4",
-    "tracked": 107
+    "commit": "40250af8fef0e16c0c2acc0e74121f3ad735b476",
+    "tracked": 108
   },
   "landings": [
     {
@@ -4257,17 +4293,6 @@
         }
       ],
       "target": "site/src/content/docs",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": "site/astro.config.mjs",
-          "call": "autogenerate",
-          "confidence": "ast"
-        }
-      ],
-      "target": "site/src/content/docs/handbook",
       "writers": []
     },
     {

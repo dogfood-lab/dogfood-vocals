@@ -6,7 +6,11 @@ import math
 
 import numpy as np
 
-from vocal_critic.glitch_forensics import _despike_yin_octave_flips, audit_vocal_glitches
+from vocal_critic.glitch_forensics import (
+    _despike_yin_octave_flips,
+    _resolve_expected_f0_bounds,
+    audit_vocal_glitches,
+)
 
 
 def _synth_baritone_tone(
@@ -199,3 +203,85 @@ def test_multiframe_30ms_yin_subharmonic_unwrap_vs_real_glitches(monkeypatch) ->
         if e.severity == "FAIL" and e.kind == "f0_accel_spike"
     ]
     assert len(non_oct_fails) >= 1, f"Expected FAIL on +10 st non-octave jump, got {rep_10st.events}"
+
+
+def test_resolve_expected_f0_bounds_handles_invalid_and_clamps() -> None:
+    """Sprint 20: invalid/degenerate expected_f0_hz tuples return None; valid values clamp cleanly."""
+    assert _resolve_expected_f0_bounds(None) is None
+    assert _resolve_expected_f0_bounds((0.0, 300.0)) is None
+    assert _resolve_expected_f0_bounds((-50.0, 200.0)) is None
+    assert _resolve_expected_f0_bounds((300.0, 150.0)) is None
+    assert _resolve_expected_f0_bounds((220.0, 220.0)) is None
+    assert _resolve_expected_f0_bounds((float("nan"), 300.0)) is None
+    assert _resolve_expected_f0_bounds((100.0, float("inf"))) is None
+    assert _resolve_expected_f0_bounds((1500.0, 1800.0)) is None
+    assert _resolve_expected_f0_bounds("bad") is None  # type: ignore[arg-type]
+
+    assert _resolve_expected_f0_bounds((20.0, 2000.0)) == (40.0, 1400.0)
+    assert _resolve_expected_f0_bounds((110.0, 260.0)) == (110.0, 260.0)
+    assert _resolve_expected_f0_bounds((390.0, 880.0)) == (390.0, 880.0)
+
+
+def test_audit_vocal_glitches_score_guided_yin_bounds_baritone_and_soprano(monkeypatch) -> None:
+    """Sprint 20: expected_f0_hz clamps YIN search for baritone & soprano without sub-harmonic false positives."""
+    sr = 44100
+    score_tmpl = {
+        "phrases": [
+            {
+                "pid": "P1",
+                "syllables": [{"syl_text": "ah", "start_sec": 0.0, "duration_sec": 1.2}],
+            }
+        ]
+    }
+
+    # (a) Baritone D3 (146.83 Hz) with tessitura bounds (110, 260)
+    wav_bar = _synth_baritone_tone(duration_sec=1.2, sr=sr, f0_hz=146.83, amp=0.25)
+    calls: list[tuple[float, float]] = []
+    from vocal_critic import physics as _physics
+    real_yin = _physics.extract_f0_yin_10ms
+
+    def _spy_yin(mono, sample_rate, fmin=65.0, fmax=750.0):
+        calls.append((fmin, fmax))
+        return real_yin(mono, sample_rate, fmin=fmin, fmax=fmax)
+
+    monkeypatch.setattr("vocal_critic.glitch_forensics.extract_f0_yin_10ms", _spy_yin)
+
+    rep_bar = audit_vocal_glitches(
+        wav_bar, sr=sr, score=score_tmpl, f0_10ms=None, use_fcpe=False, expected_f0_hz=(110.0, 260.0)
+    )
+    assert calls[-1] == (110.0, 260.0)
+    bar_f0 = real_yin(wav_bar.astype(np.float32), sr, fmin=110.0, fmax=260.0)
+    voiced_bar = bar_f0[bar_f0 > 0.0]
+    assert len(voiced_bar) > 50
+    assert float(np.min(voiced_bar)) >= 109.0
+    assert float(np.max(voiced_bar)) <= 261.0
+    assert not any(e.kind in ("octave_jump_glitch", "f0_accel_spike") for e in rep_bar.events)
+
+    # (b) Soprano C5 (523.25 Hz) with tessitura bounds (390, 880)
+    wav_sop = _synth_baritone_tone(duration_sec=1.2, sr=sr, f0_hz=523.25, amp=0.25)
+    rep_sop = audit_vocal_glitches(
+        wav_sop, sr=sr, score=score_tmpl, f0_10ms=None, use_fcpe=False, expected_f0_hz=(390.0, 880.0)
+    )
+    assert calls[-1] == (390.0, 880.0)
+    sop_f0 = real_yin(wav_sop.astype(np.float32), sr, fmin=390.0, fmax=880.0)
+    voiced_sop = sop_f0[sop_f0 > 0.0]
+    assert len(voiced_sop) > 50
+    assert float(np.min(voiced_sop)) >= 389.0
+    assert float(np.max(voiced_sop)) <= 881.0
+    assert not any(e.kind in ("octave_jump_glitch", "f0_accel_spike") for e in rep_sop.events)
+
+    # (c) Degenerate expected_f0_hz falls back safely to default extract_f0_10ms
+    fallback_called = {"n": 0}
+    real_ext = _physics.extract_f0_10ms
+
+    def _spy_ext(mono, sample_rate, use_fcpe=True):
+        fallback_called["n"] += 1
+        return real_ext(mono, sample_rate, use_fcpe=use_fcpe)
+
+    monkeypatch.setattr("vocal_critic.glitch_forensics.extract_f0_10ms", _spy_ext)
+    n_calls_before = len(calls)
+    audit_vocal_glitches(
+        wav_bar, sr=sr, score=score_tmpl, f0_10ms=None, use_fcpe=False, expected_f0_hz=(300.0, 100.0)
+    )
+    assert fallback_called["n"] == 1
+    assert len(calls) == n_calls_before
