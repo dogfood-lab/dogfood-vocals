@@ -36,3 +36,26 @@ You can query these programmatically at any time via `npx @dogfood-lab/dogfood-v
 6. **`LAW-VI` — Phrase-3-Only `-43.5 dB` Unvoiced Breath Gating:** Insert subtle breath intakes (`<= -43.5 dBFS`, `0.0%` voiced periodicity, soft `tanh` ceiling) strictly before major Phrase-3 climaxes—never hard-clipped (`np.clip`) breath loops before every line.
 7. **`LAW-VII` — Empirical P-Center Agogic & Stanza-Indexed Subglottal Arc:** Drive phrase-level subglottal pressure $P_s(E_{v,p})$, delayed vibrato bloom, and consonant P-center pre-roll from empirical human vocal shape curves rather than rectangular MIDI gate steps.
 8. **`LAW-VIII` — `5-ms` White-Box Glitch Gate Before Macro Perceptual Scoring:** Always run `vocal-critic glitch-scan` (`5 ms` hop) prior to `Audiobox MixPQ` or multimodal LLM ear scoring, which average over sub-`50 ms` clicks and V-notch dropouts.
+
+---
+
+## Wave 19 — White-Box v4.3 Blind 3-Arm Prompt Shootout & Laws IX–X (2026-12-18)
+
+A blind AI Studio (`gemini-4-carbon`) evaluation compared three single-stage `SemBridge 44.1 kHz White-Box v4.3` arms across identical *Amazing Grace* scoring to isolate real human reference prompts from synthetic self-bootstrapping:
+
+| Arm | Prompt Source | Nat | Int | Expr | Dict | Key Acoustic & Glitch Receipts |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Arm A (Elena)** | Real human `VocalSet female2` vibrato prompt | **5.6** | **6.6** | **6.1** | 5.3 | `0.0%` WER, `MixPQ=7.829`, `CPPS=12.75 dB`, `phrase_rms_range_db=3.90 dB`, `climax_lift_db=+2.40 dB` |
+| **Arm B (Clara)** | Synthetic `v4.1` self-bootstrap prompt | 3.8 | 6.5 | 3.5 | **5.5** | Demonstrates `-1.8` Nat / `-2.6` Expr collapse vs. Arm A |
+| **Arm C (Marcus)** | Real human `VocalSet male6` baritone prompt | 4.8 | 6.0 | 5.4 | 4.6 | `0` Glitch FAILs, `86.5/100`, `CPPS=13.11 dB`, `14.4c` MAE, `1.56%` WER (`+1.0` Nat / `+1.9` Expr vs. Arm B) |
+
+### Additional Falsifiable Laws (`Laws IX–X`)
+
+9. **`LAW-IX` — Never Self-Bootstrap SVS on Synthetic Output (Generation-2 Vocoder Collapse):** Conditioning a flow-matching vocal decoder on its own previously synthesized output (`Arm B`) collapses perceived Naturalness (`5.6 → 3.8`, `-1.8`) and Expression (`6.1 → 3.5`, `-2.6`) while leaving pitch intonation superficially intact (`6.5`).
+10. **`LAW-X` — Real Human Prompt Dominance & Diction Inheritance:** Real human singing prompts unlock large blind Naturalness and Expression gains over synthetic prompts (`Arm A: +1.8 Nat / +2.6 Expr`; `Arm C: +1.0 Nat / +1.9 Expr`), while prompt diction and consonant sharpness transfer directly into the generated vocal.
+
+### White-Box v4.4 Path
+
+- **Zero-IMD default:** `shape_messa_di_voce_phrase(..., second_harmonic_mix=0.0)` disables quadratic `y * y` waveshaping by default so multi-formant singing avoids intermodulation distortion (IMD) sum/difference buzz in the upper mids (opt-in `second_harmonic_mix > 0.0` remains available).
+- **Unvoiced physiological breaths:** `synthesize_natural_breath_intake` and `place_pre_phrase_breaths` inject zero-$F_0$ inhalation noise in available pre-phrase silence gaps without overlapping sung syllables or tripping `orphan_chirp` FAILs.
+- **Commercial-safe dry English solo vocal prompts (`CC BY 3.0` / `CC BY 4.0`):** Verified soul, blues, and folk candidates for `v4.4` benchmarking include Michelle Noel (*"Queen of Karma"*), Control K (*"Vonnegut's Blues"*), and SirWillPerkins (*"A memory"*).
