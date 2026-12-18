@@ -255,7 +255,7 @@ def test_insert_sibilant_vowel_micro_rests_prevents_liaison() -> None:
 
     assert notes == snapshot  # pure non-mutating
     texts = [n["text"] for n in out]
-    assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "is", "<SP>", "ours"]
+    assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "<SP>", "is", "<SP>", "ours"]
     assert out[1]["duration"] == pytest.approx(0.130)
     assert out[1]["pitch"] == 0
     assert out[1]["start_sec"] == pytest.approx(1.6)
@@ -292,3 +292,32 @@ def test_passes_cadence_pitch_gate_pat019() -> None:
     assert passes_cadence_pitch_gate(19.5, 9.0) is False
     assert passes_cadence_pitch_gate(float("nan"), 8.0) is False
     assert passes_cadence_pitch_gate(-1.0, 8.0) is False
+
+
+def test_ing_slur_split_and_plosive_comma_micro_rests() -> None:
+    from vocal_composer import insert_sibilant_vowel_micro_rests, sanitize_svs_diction_hazards
+
+    slurred = [
+        {"text": "Glowing", "pitch": 60, "duration": 0.5, "note_type": 2},
+        {"text": "Glowing", "pitch": 62, "duration": 0.5, "note_type": 3},
+        {"text": "Shining", "pitch": 64, "duration": 0.4, "note_type": 2},
+        {"text": "Shining", "pitch": 62, "duration": 0.4, "note_type": 3},
+    ]
+    split = sanitize_svs_diction_hazards(slurred)
+    assert [(n["text"], n["note_type"]) for n in split] == [
+        ("Glow", 2),
+        ("ing", 2),
+        ("Shine", 2),
+        ("ing", 2),
+    ]
+
+    phrase = [
+        {"text": "set,", "pitch": 60, "duration": 0.5, "note_type": 2, "start_sec": 0.0},
+        {"text": "and", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 0.5},
+        {"text": "light", "pitch": 64, "duration": 0.5, "note_type": 2, "start_sec": 0.9},
+        {"text": "is", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 1.4},
+    ]
+    rested = insert_sibilant_vowel_micro_rests(phrase)
+    assert [n["text"] for n in rested] == ["set,", "<SP>", "and", "light", "<SP>", "is"]
+    assert rested[1]["duration"] == pytest.approx(0.130)
+    assert rested[4]["duration"] == pytest.approx(0.130)

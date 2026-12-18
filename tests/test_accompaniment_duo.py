@@ -265,3 +265,27 @@ def test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout(tmp_path: Path) ->
     tail_rms = float(np.sqrt(np.mean(tail_win * tail_win) + 1e-18))
     tail_rms_db = 20.0 * np.log10(max(1e-12, tail_rms))
     assert tail_rms_db < -55.0, f"Expected final 0.1s RMS < -55 dBFS, got {tail_rms_db:.1f} dBFS"
+
+
+def test_sprint32_lh_lift_v3_arpeggio_and_walking_bass() -> None:
+    score = ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score()
+    piano_notes, bass_notes = build_studio_piano_bass_events(score, seed=2026, stanza_pyramid=True)
+
+    v2_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v2_"))
+    v3_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v3_"))
+    v4_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v4_"))
+
+    # Once upright bass enters (V2+), piano LH sits >= MIDI 48 (C3)
+    v2plus_low_piano = [n for n in piano_notes if n.start_sec >= v2_start + 0.5 and n.midi < 48]
+    assert v2plus_low_piano == [], f"Unexpected piano LH note below C3 with bass active: {v2plus_low_piano}"
+
+    # V3 8th-note rolling arpeggios produce higher piano note density than V1 or V2
+    v1_count = sum(1 for n in piano_notes if n.start_sec < v2_start)
+    v2_count = sum(1 for n in piano_notes if v2_start <= n.start_sec < v3_start)
+    v3_count = sum(1 for n in piano_notes if v3_start <= n.start_sec < v4_start)
+    assert v3_count > v2_count > v1_count, f"Expected V3 ({v3_count}) > V2 ({v2_count}) > V1 ({v1_count})"
+
+    # Independent walking bass moves between V2 and V4
+    v2_bass = [n for n in bass_notes if v2_start <= n.start_sec < v3_start]
+    v3_bass = [n for n in bass_notes if v3_start <= n.start_sec < v4_start]
+    assert len(v3_bass) >= len(v2_bass)

@@ -385,6 +385,85 @@
         "bar-alignment"
       ],
       "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-021",
+      "title": "-ing Two-Syllable Slur Split & Plosive/Comma-to-Vowel 130 ms Micro-Rests",
+      "domain": "diction",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Split duplicated slurred '-ing' words into stem + 'ing' (both note_type=2) to stop 3-syllable 'Glo-we-wing' stutters, and insert 130 ms <SP> micro-rests after commas/semicolons or alveolar stops (t/d) before vowel-initial words.",
+      "evidence": "Blind AI Studio (6.4/10) and Director review of Original Song #1 ('Porch Light Still On') flagged slurred '-ing' stutters and 'set, and' consonant flapping.",
+      "actionable_rule": "Run sanitize_svs_diction_hazards (with -ing slur split) and insert_sibilant_vowel_micro_rests (sibilants, t/d stops, comma/semicolon before vowels, gap_sec=0.130) before SVS synthesis.",
+      "tags": [
+        "diction",
+        "slur",
+        "ing",
+        "plosive",
+        "comma",
+        "micro-rest",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-022",
+      "title": "Cross-Phrase Vocal Timbre & RMS Continuity Guard",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Keep adjacent phrase takes within consistent timbre and RMS bands so whisper-soft and full-belt renders are never spliced directly back-to-back across phrase boundaries.",
+      "evidence": "Original Song #1 ('Porch Light Still On') ear audit highlighted abrupt dynamic jumps when unnormalized takes differed sharply in chest weight and RMS.",
+      "actionable_rule": "Level-match and screen adjacent phrase takes for spectral tilt and RMS continuity before final vocal stem assembly.",
+      "tags": [
+        "mixing",
+        "timbre",
+        "rms",
+        "continuity",
+        "splice",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-023",
+      "title": "Psychoacoustic Upright Bass Fingerboard Definition & Continuous 3/4 Waltz Arpeggios",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Add 750-1150 Hz fingerboard snap (18 ms burst + +2.5 dB @ 800 Hz EQ, keeping 1.8 kHz 4th-order LPF), lift piano LH to MIDI 48-58 once bass enters, and drive V2-V3 with quarter-note pulse, 8th-note broken arpeggios, and independent walking bass counter-motion.",
+      "evidence": "V2-V4 stems of Original Song #1 showed bass +5.10 dB louder in RMS than piano yet perceptually fused until restoring 700-1150 Hz fingerboard wood snap and clearing piano LH below C3.",
+      "actionable_rule": "Raise Karplus-Strong thumb LPF to 1150 Hz with an 18 ms 750-1050 Hz fingerboard snap and +2.5 dB @ 800 Hz EQ, keep piano LH >= C3 with bass active, and use V3 rolling 8th-note arpeggios with walking bass counter-motion.",
+      "tags": [
+        "accompaniment",
+        "upright-bass",
+        "fingerboard",
+        "waltz",
+        "arpeggio",
+        "walking-bass",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-024",
+      "title": "Cadence Hold Restraint & A-A-B-A Contrasting Bridge Form",
+      "domain": "composition",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Reserve 2.5-3.0 beat sustained holds exclusively for emotional climaxes or final Amen cadences, keeping conversational line endings at 1.5-2.0 beats within an A-A-B-A contrasting bridge structure.",
+      "evidence": "Matched ear audits of Original Song #1 ('Porch Light Still On') rewarded natural pacing and contrasting section energy over repetitive long holds on every line.",
+      "actionable_rule": "Keep routine phrase endings at 1.5-2.0 beats, save 2.5-3.0 beat holds for peak/final cadences, and structure original ballads with a contrasting B bridge section (A-A-B-A).",
+      "tags": [
+        "composition",
+        "cadence",
+        "sustain",
+        "aaba",
+        "bridge",
+        "pacing",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
     }
   ]
 }

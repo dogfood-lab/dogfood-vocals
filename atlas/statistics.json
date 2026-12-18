@@ -39,6 +39,7 @@
     {
       "breakage": {
         "coChangesOnly": [
+          "src",
           "tests"
         ],
         "collapsed": false,
@@ -51,7 +52,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "bin",
-      "qualifyingSourceCommits": 9,
+      "qualifyingSourceCommits": 10,
       "rebaseline": null
     },
     {
@@ -140,18 +141,17 @@
         "collapsed": false,
         "confidence": "low",
         "importsAndCoChanges": [
+          "bin",
           "tests"
         ],
-        "importsOnly": [
-          "bin"
-        ]
+        "importsOnly": []
       },
-      "cohesion": 0.230769,
+      "cohesion": 0,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 31,
+      "qualifyingSourceCommits": 32,
       "rebaseline": null
     },
     {
@@ -167,10 +167,10 @@
       },
       "cohesion": 0,
       "cohesionDropped": false,
-      "confidence": "low",
+      "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 29,
+      "qualifyingSourceCommits": 30,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 22,
-        "lines": 365,
+        "commits": 23,
+        "lines": 371,
         "path": "atlas/README.md"
       },
       {
@@ -288,23 +288,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 22,
-        "lines": 1148,
+        "commits": 23,
+        "lines": 1162,
         "path": "atlas/page.json"
       },
       {
-        "commits": 22,
-        "lines": 2633,
+        "commits": 23,
+        "lines": 2695,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 22,
-        "lines": 6934,
+        "commits": 23,
+        "lines": 7020,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 10,
-        "lines": 378,
+        "commits": 11,
+        "lines": 380,
         "path": "bin/dogfood-vocals.mjs"
       },
       {
@@ -658,8 +658,8 @@
         "path": "src/vocal_critic/calibration.py"
       },
       {
-        "commits": 8,
-        "lines": 502,
+        "commits": 9,
+        "lines": 563,
         "path": "src/vocal_critic/cli.py"
       },
       {
@@ -688,8 +688,8 @@
         "path": "src/vocal_critic/lever_ledger.py"
       },
       {
-        "commits": 2,
-        "lines": 484,
+        "commits": 3,
+        "lines": 598,
         "path": "src/vocal_critic/pattern_db.py"
       },
       {
@@ -738,8 +738,8 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 12,
-        "lines": 634,
+        "commits": 13,
+        "lines": 689,
         "path": "tests/node-cli.test.mjs"
       },
       {
@@ -768,8 +768,8 @@
         "path": "tests/test_originals.py"
       },
       {
-        "commits": 4,
-        "lines": 487,
+        "commits": 5,
+        "lines": 623,
         "path": "tests/test_pattern_db.py"
       },
       {
@@ -818,9 +818,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T22:58:21.307Z",
+  "generatedAt": "2026-12-18T23:50:29.255Z",
   "generatedFrom": {
-    "commit": "d1eef184efbfaef6d517bf3cd816d6520dfceb54"
+    "commit": "0e1873e605a5f20f021a385a19a2176f118ddb22"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -834,51 +834,58 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "bin/dogfood-vocals.mjs",
-      "b": "tests/node-cli.test.mjs",
+      "b": "src/vocal_critic/cli.py",
       "either": 12,
-      "shared": 8,
-      "strength": 0.666667
+      "shared": 6,
+      "strength": 0.5
+    },
+    {
+      "a": "bin/dogfood-vocals.mjs",
+      "b": "tests/node-cli.test.mjs",
+      "either": 13,
+      "shared": 9,
+      "strength": 0.692308
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -886,13 +893,6 @@
       "either": 6,
       "shared": 4,
       "strength": 0.666667
-    },
-    {
-      "a": "src/vocal_critic/__init__.py",
-      "b": "src/vocal_critic/cli.py",
-      "either": 10,
-      "shared": 5,
-      "strength": 0.5
     },
     {
       "a": "src/vocal_critic/expression.py",
@@ -912,16 +912,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T17:54:51-05:00",
+    "headDate": "2026-12-18T18:01:02-05:00",
     "inScopeFiles": 126,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 39,
+    "qualifyingCommits": 40,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T22:54:51.000Z",
+    "since": "2026-06-21T23:01:02.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -937,7 +937,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 1,
+    "sourceFilesReachingStrongFloor": 2,
     "strength": 0.5,
     "windowDays": 180
   },

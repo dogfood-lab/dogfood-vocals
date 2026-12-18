@@ -139,6 +139,36 @@ def sanitize_svs_diction_hazards(
                 out.append(nxt)
                 idx += 2
                 continue
+            # Split duplicated slurred "-ing" words (e.g. "Glowing"+"Glowing" -> "Glow"+"ing")
+            if (
+                core_low == n_core.lower()
+                and core_low.endswith("ing")
+                and len(core_low) >= 5
+                and int(note.get("note_type", 2)) == 2
+                and int(nxt.get("note_type", 2)) == 3
+            ):
+                _SILENT_E_ING = {
+                    "shaking": "Shake",
+                    "shining": "Shine",
+                    "making": "Make",
+                    "taking": "Take",
+                    "waking": "Wake",
+                    "rising": "Rise",
+                    "fading": "Fade",
+                    "coming": "Come",
+                    "loving": "Love",
+                    "moving": "Move",
+                    "leaving": "Leave",
+                }
+                stem_tok = _SILENT_E_ING.get(core_low, core[:-3])
+                note[key_text] = f"{lead}{_apply_case(core, stem_tok)}{trail}"
+                nxt[nxt_key_text] = f"{n_lead}ing{n_trail}"
+                note["note_type"] = 2
+                nxt["note_type"] = 2
+                out.append(note)
+                out.append(nxt)
+                idx += 2
+                continue
 
         replacement = hazards.get(core_low)
         if not replacement:
@@ -473,7 +503,7 @@ def insert_sibilant_vowel_micro_rests(
         if nxt_raw == "<SP>" or int(nxt.get("pitch", 1)) <= 0:
             continue
 
-        _, cur_core, _ = _split_word_punctuation(cur_raw)
+        _, cur_core, cur_trail = _split_word_punctuation(cur_raw)
         _, nxt_core, _ = _split_word_punctuation(nxt_raw)
         cur_low = cur_core.lower()
         nxt_low = nxt_core.lower()
@@ -481,8 +511,10 @@ def insert_sibilant_vowel_micro_rests(
             continue
 
         ends_sibilant = cur_low.endswith(_SIBILANT_SUFFIXES)
+        ends_stop = cur_low.endswith(("t", "d"))
+        ends_pause_punct = ("," in cur_trail) or (";" in cur_trail)
         starts_vowel = nxt_low[0] in _VOWEL_CHARS
-        if not (ends_sibilant and starts_vowel):
+        if not ((ends_sibilant or ends_stop or ends_pause_punct) and starts_vowel):
             continue
 
         rest: dict[str, Any] = {

@@ -45,3 +45,17 @@ def test_woody_upright_bass_low_glare_and_body_resonance() -> None:
     # Warm woody spectral centroid stays well below 450 Hz even at high pluck velocities
     centroid = _spectral_centroid_hz(stereo, sr)
     assert centroid < 450.0, f"Expected woody centroid < 450 Hz, got {centroid:.1f} Hz"
+
+
+def test_upright_bass_fingerboard_presence_700_1150_hz() -> None:
+    sr = 44_100
+    notes = [
+        BassNote(start_sec=0.1, duration_sec=0.9, midi=38, velocity=100),
+        BassNote(start_sec=1.1, duration_sec=0.9, midi=43, velocity=108),
+    ]
+    stereo = render_upright_bass(notes, total_duration_sec=2.5, sr=sr, seed=2026)
+    e_total = _band_energy(stereo, sr, 20.0, 16000.0)
+    e_snap = _band_energy(stereo, sr, 700.0, 1150.0)
+    e_glare = _band_energy(stereo, sr, 2000.0, 12000.0)
+    assert e_snap / max(1e-12, e_total) > 0.002
+    assert e_glare / max(1e-12, e_total) < 0.002

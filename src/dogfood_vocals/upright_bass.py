@@ -83,7 +83,7 @@ def _karplus_strong_pluck(
     # Periodic thumb-flesh low-pass (<= 650 Hz) to eliminate metallic guitar-like pluck transients
     if p_int >= 12:
         freqs = np.fft.rfftfreq(p_int, d=1.0 / sr)
-        fc_thumb = min(0.42 * sr, 650.0)
+        fc_thumb = min(0.42 * sr, 1150.0)
         lpf_mag = 1.0 / (1.0 + (freqs / max(1.0, fc_thumb)) ** 4)
         buf = np.fft.irfft(np.fft.rfft(buf) * lpf_mag, n=p_int)
         buf -= np.mean(buf)
@@ -158,9 +158,18 @@ def _render_single_note(
     # Combine waveguide articulation and warm wood-chest bloom
     sig = 0.56 * ks + 0.44 * bloom
 
-    # Subtle fingertip thump attack (< 18 ms)
+    # Subtle fingertip thump attack (< 18 ms) + woody fingerboard snap (750-1050 Hz, 18 ms)
     thump = np.exp(-t / 0.009) * np.sin(2.0 * math.pi * min(145.0, f0 * 1.9) * t)
     sig += 0.10 * vel_norm * thump
+    n_snap = min(n_samples, max(1, int(round(0.018 * sr))))
+    t_snap = t[:n_snap]
+    snap_env = np.exp(-t_snap / 0.0055) * np.sin(math.pi * np.arange(n_snap) / max(1, n_snap))
+    snap_tone = (
+        0.55 * np.sin(2.0 * math.pi * 880.0 * t_snap)
+        + 0.30 * np.sin(2.0 * math.pi * 1020.0 * t_snap + 0.4)
+        + 0.25 * rng.uniform(-1.0, 1.0, size=n_snap)
+    )
+    sig[:n_snap] += 0.095 * vel_norm * snap_env * snap_tone
 
     # Fast anti-click attack + smooth finger-damping release after duration_sec
     att = np.minimum(1.0, t / 0.0045)
@@ -193,13 +202,14 @@ def render_upright_bass(
         ib = min(n_tot, ia + len(rendered))
         mono[ia:ib] += rendered[: ib - ia]
 
-    # Spruce/Helmholtz body EQ: 68 Hz air mode, 90 Hz hollow wooden body, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box, +2.2 dB @ 420 Hz fingerboard articulation
+    # Spruce/Helmholtz body EQ: 68 Hz air mode, 90 Hz hollow wooden body, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box, +2.2 dB @ 420 Hz articulation, +2.5 dB @ 800 Hz fingerboard presence
     eq_sections = [
         peaking_eq_sos(68.0, 3.0, 1.4, sr),
         peaking_eq_sos(90.0, 4.2, 2.2, sr),
         peaking_eq_sos(195.0, 2.2, 1.6, sr),
         peaking_eq_sos(340.0, -2.8, 1.8, sr),
         peaking_eq_sos(420.0, 2.2, 1.6, sr),
+        peaking_eq_sos(800.0, 2.5, 1.5, sr),
     ]
     for sos in eq_sections:
         mono = sosfilt(sos, mono)

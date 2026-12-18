@@ -403,7 +403,7 @@ test("Sprint 19: patterns appears in help/hints and runs cross-runtime list/sear
   const listRes = runCli(["patterns", "list", "--json"]);
   assert.equal(listRes.status, 0, `stderr: ${listRes.stderr}`);
   const listed = JSON.parse(listRes.stdout);
-  assert.equal(listed.length, 20);
+  assert.equal(listed.length, 24);
   assert.equal(listed[0].pattern_id, "PAT-001");
 
   const searchRes = runCli(["patterns", "search", "vibrato", "--json"]);
@@ -674,7 +674,7 @@ test("Sprint 31: patterns promote, critiques, and stats work cross-runtime zero-
     const stats = runCli(["patterns", "stats", "--db", dbPath, "--json"]);
     assert.equal(stats.status, 0, `stderr: ${stats.stderr}`);
     const statsObj = JSON.parse(stats.stdout);
-    assert.equal(statsObj.total_patterns, 20);
+    assert.equal(statsObj.total_patterns, 24);
     assert.equal(statsObj.total_critiques, 1);
     assert.equal(statsObj.unique_songs_audited, 1);
   } finally {
