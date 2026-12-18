@@ -14,6 +14,12 @@ Bel Canto phrasing (*messa di voce*) and canonical whole-word slur placement:
 - ``audit_vocal_expressiveness`` / ``ExpressivenessReport``: Evaluates dynamic
   phrase range, Phrase-3 climax lift, sustained-vowel bloom, upper-mid glare-to-warmth
   ratio, and frame-synchronous CPPS periodicity.
+- ``synthesize_natural_breath_intake``: Generates strictly unvoiced, zero-F0
+  physiological oral/nasal inhalation noise shaped with vocal-tract formant
+  resonators and an asymmetric inhalation envelope.
+- ``place_pre_phrase_breaths``: Places varied unvoiced pre-phrase breaths in
+  available silence gaps before phrase onsets without mutating the input array
+  or overlapping sung syllables.
 """
 
 from __future__ import annotations
@@ -24,7 +30,7 @@ from typing import Any, Iterable
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
-from scipy.signal import butter, sosfiltfilt
+from scipy.signal import butter, iirpeak, sosfiltfilt, tf2sos
 
 from .glitch_forensics import _compute_cpps_10ms
 
@@ -277,6 +283,30 @@ def _extract_syllable_spans(phrase_spec: dict[str, Any], total_dur_sec: float) -
     return spans
 
 
+def _extract_phrase_spans(
+    score: dict[str, Any] | None,
+    total_dur_sec: float,
+) -> list[tuple[float, float]]:
+    """Extract (start_sec, end_sec) phrase spans from a score dict."""
+    phrase_spans: list[tuple[float, float]] = []
+    if score and isinstance(score.get("phrases"), list):
+        for p in score["phrases"]:
+            if not isinstance(p, dict):
+                continue
+            span = _get_note_span(p)
+            if span is not None:
+                s, e = span
+            else:
+                syls = _extract_syllable_spans(p, total_dur_sec)
+                if syls:
+                    s, e = syls[0][0], syls[-1][1]
+                else:
+                    continue
+            if e > s:
+                phrase_spans.append((max(0.0, s), min(total_dur_sec, e)))
+    return phrase_spans
+
+
 def shape_messa_di_voce_phrase(
     audio: np.ndarray,
     phrase_spec: dict[str, Any],
@@ -447,25 +477,7 @@ def audit_vocal_expressiveness(
     total_dur_sec = n_samples / float(sr)
 
     # 1. Phrase RMS profile
-    phrase_spans: list[tuple[float, float]] = []
-    if score and isinstance(score.get("phrases"), list):
-        cursor = 0.0
-        for p in score["phrases"]:
-            if not isinstance(p, dict):
-                continue
-            span = _get_note_span(p)
-            if span is not None:
-                s, e = span
-                cursor = max(cursor, e)
-            else:
-                syls = _extract_syllable_spans(p, total_dur_sec)
-                if syls:
-                    s, e = syls[0][0], syls[-1][1]
-                    cursor = max(cursor, e)
-                else:
-                    continue
-            if e > s:
-                phrase_spans.append((max(0.0, s), min(total_dur_sec, e)))
+    phrase_spans = _extract_phrase_spans(score, total_dur_sec)
 
     phrase_rms_db: list[float] = []
     if phrase_spans:
@@ -572,3 +584,162 @@ def audit_vocal_expressiveness(
         verdict=verdict,
         notes=notes,
     )
+
+
+def synthesize_natural_breath_intake(
+    duration_sec: float = 0.28,
+    *,
+    sr: int = 44100,
+    target_rms_db: float = -33.0,
+    breath_intensity: float = 1.0,
+    seed: int = 0,
+) -> np.ndarray:
+    """Synthesize strictly unvoiced, zero-F0 physiological oral/nasal breath intake.
+
+    Generates deterministic 1/f pink-shaped noise filtered through cascaded
+    vocal-tract formant resonators (~850 Hz, ~2300 Hz, ~4600 Hz), strongly
+    high-passed above 280 Hz to prevent sub-250 Hz rumble or spurious voiced F0
+    detection, and shaped with an asymmetric inhalation envelope peaking near
+    62% of the duration with click-free zero edges.
+    """
+    if sr <= 0 or duration_sec <= 0.0:
+        return np.zeros(0, dtype=np.float32)
+
+    n_samples = int(round(float(duration_sec) * float(sr)))
+    if n_samples <= 0:
+        return np.zeros(0, dtype=np.float32)
+    if breath_intensity <= 0.0:
+        return np.zeros(n_samples, dtype=np.float32)
+
+    rng = np.random.default_rng(seed)
+    white = rng.standard_normal(n_samples)
+
+    # 1/f pink spectral shaping (amplitude ~ 1 / sqrt(f), zero DC)
+    spec = np.fft.rfft(white)
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / float(sr))
+    shaping = 1.0 / np.sqrt(np.maximum(freqs, 20.0))
+    shaping[0] = 0.0
+    pink = np.fft.irfft(spec * shaping, n=n_samples)
+
+    # Parallel vocal-tract formant resonators (oral/nasal inhalation cavity + air band)
+    nyq_limit = 0.45 * float(sr)
+    y = np.zeros(n_samples, dtype=np.float64)
+    formant_specs = (
+        (850.0, 2.2, 0.55),
+        (2300.0, 3.0, 0.35),
+        (4600.0, 2.0, 0.20),
+    )
+    if n_samples >= 32:
+        for fc_hz, q, weight in formant_specs:
+            if 0.0 < fc_hz < nyq_limit:
+                b, a = iirpeak(fc_hz, q, fs=sr)
+                sos_peak = tf2sos(b, a)
+                y += weight * sosfiltfilt(sos_peak, pink)
+        if not np.any(y):
+            y = pink.copy()
+
+        # 4th-order Butterworth high-pass at 290 Hz to strictly suppress sub-250 Hz rumble
+        hp_hz = min(290.0, nyq_limit)
+        if hp_hz > 10.0:
+            sos_hp = butter(4, hp_hz, btype="highpass", fs=sr, output="sos")
+            y = sosfiltfilt(sos_hp, y)
+    else:
+        y = pink.copy()
+
+    # Asymmetric inhalation envelope peaking at t_peak = 0.62
+    if n_samples == 1:
+        env = np.zeros(1, dtype=np.float64)
+    else:
+        t_peak = 0.62
+        u = np.linspace(0.0, 1.0, n_samples, endpoint=True)
+        env = np.empty(n_samples, dtype=np.float64)
+        rise = u <= t_peak
+        p_rise = u[rise] / t_peak
+        env[rise] = 0.5 * (1.0 - np.cos(math.pi * p_rise))
+        fall = ~rise
+        p_fall = (u[fall] - t_peak) / (1.0 - t_peak)
+        env[fall] = (0.5 * (1.0 + np.cos(math.pi * p_fall))) ** 1.3
+
+        # Short half-cosine edge fades so boundaries are exact 0.0 with zero clicks
+        fade_len = min(n_samples // 4, max(2, int(round(0.012 * float(sr)))))
+        if fade_len > 1:
+            fade_in = 0.5 * (1.0 - np.cos(math.pi * np.linspace(0.0, 1.0, fade_len)))
+            fade_out = fade_in[::-1]
+            env[:fade_len] *= fade_in
+            env[-fade_len:] *= fade_out
+        env[0] = 0.0
+        env[-1] = 0.0
+
+    y *= env
+
+    # Scale to target RMS dBFS and linear breath_intensity
+    rms = float(np.sqrt(np.mean(y * y) + 1e-18))
+    if rms > 1e-12:
+        target_rms = 10.0 ** (float(target_rms_db) / 20.0)
+        y *= (target_rms / rms) * float(breath_intensity)
+
+    y = np.nan_to_num(y, nan=0.0, posinf=0.95, neginf=-0.95)
+    return np.clip(y, -0.95, 0.95).astype(np.float32)
+
+
+def place_pre_phrase_breaths(
+    audio: np.ndarray,
+    score: dict[str, Any],
+    *,
+    sr: int = 44100,
+    target_rms_db: float = -33.0,
+    min_gap_sec: float = 0.45,
+    lead_offset_sec: float = 0.055,
+    seed: int = 2026,
+) -> np.ndarray:
+    """Place varied unvoiced inhalation breaths in wide silence gaps before phrases.
+
+    Returns a new finite ``float32`` array clipped to ``[-0.95, 0.95]`` without
+    mutating ``audio`` or overlapping sung phrase spans. Climax Phrase 3
+    (``idx % 4 == 2``) receives a ``+2.0 dB`` breath lift.
+    """
+    src = np.asarray(audio, dtype=np.float64).reshape(-1)
+    n_samples = len(src)
+    if n_samples == 0 or sr <= 0:
+        return np.zeros(n_samples, dtype=np.float32)
+
+    out = np.nan_to_num(src, nan=0.0, posinf=0.0, neginf=0.0).copy()
+    total_dur_sec = n_samples / float(sr)
+    phrase_spans = _extract_phrase_spans(score, total_dur_sec)
+
+    for idx, (phrase_start, _phrase_end) in enumerate(phrase_spans):
+        prev_end = 0.0 if idx == 0 else phrase_spans[idx - 1][1]
+        gap_sec = phrase_start - prev_end
+        if gap_sec < min_gap_sec:
+            continue
+
+        max_dur = gap_sec - lead_offset_sec - 0.02
+        if max_dur <= 0.0:
+            continue
+
+        breath_seed = seed + idx * 1009 + 17
+        rng = np.random.default_rng(breath_seed)
+        breath_dur = min(float(rng.uniform(0.22, 0.31)), max_dur)
+        breath_rms_db = float(target_rms_db) + (2.0 if (idx % 4 == 2) else 0.0)
+
+        breath = synthesize_natural_breath_intake(
+            duration_sec=breath_dur,
+            sr=sr,
+            target_rms_db=breath_rms_db,
+            breath_intensity=1.0,
+            seed=breath_seed,
+        )
+        if len(breath) == 0:
+            continue
+
+        end_idx = int(round((phrase_start - lead_offset_sec) * float(sr)))
+        end_idx = max(0, min(n_samples, end_idx))
+        start_idx = end_idx - len(breath)
+        if start_idx < 0:
+            breath = breath[-start_idx:]
+            start_idx = 0
+        if end_idx > start_idx:
+            out[start_idx:end_idx] += breath[: end_idx - start_idx].astype(np.float64)
+
+    out = np.nan_to_num(out, nan=0.0, posinf=0.95, neginf=-0.95)
+    return np.clip(out, -0.95, 0.95).astype(np.float32)

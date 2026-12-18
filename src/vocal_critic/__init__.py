@@ -13,7 +13,9 @@ from .expression import (
     ExpressivenessReport,
     add_expressive_melodic_ornaments,
     audit_vocal_expressiveness,
+    place_pre_phrase_breaths,
     shape_messa_di_voce_phrase,
+    synthesize_natural_breath_intake,
 )
 from .glitch_forensics import GlitchEvent, GlitchForensicsReport, audit_vocal_glitches
 from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
@@ -92,6 +94,7 @@ __all__ = [
     "merge_vibrato_fragments",
     "parse_chord_pitch_classes",
     "place_phrase_on_vowel_onset",
+    "place_pre_phrase_breaths",
     "profile_vocal_recording",
     "read_wav_mono",
     "render_interactive_atlas_html",
@@ -106,5 +109,6 @@ __all__ = [
     "shape_messa_di_voce_phrase",
     "sinc_varispeed_segment",
     "summarize_lever_ledger",
+    "synthesize_natural_breath_intake",
     "transcribe_vocal_stem",
 ]
