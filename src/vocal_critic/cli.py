@@ -16,6 +16,7 @@ from .preflight import audit_score_preflight
 from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
 from .shape_profiler import profile_vocal_recording
 from .sheet_diff import run_sheet_diff_audit
+from .vibrato import audit_vocal_vibrato
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,6 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ex.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
     p_ex.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
     p_ex.add_argument("--json", action="store_true", help="Emit ExpressivenessReport JSON to stdout.")
+
+    p_vib = sub.add_parser("vibrato-scan", help="Audit vocal vibrato rate, extent, delayed bloom, and wobble/flat defects on a dry vocal WAV.")
+    p_vib.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
+    p_vib.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
+    p_vib.add_argument("--json", action="store_true", help="Emit VibratoReport JSON to stdout.")
 
     p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -107,6 +113,27 @@ def main(argv: list[str] | None = None) -> int:
             for note in rep.notes:
                 print(f"  Note: {note}")
         return 0 if rep.verdict in ("EXPRESSIVE", "MODERATE") else 1
+
+    if args.cmd == "vibrato-scan":
+        audio, sr = read_wav_mono(args.wav)
+        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        rep = audit_vocal_vibrato(audio, sr=sr, score=sc)
+        if args.json:
+            print(json.dumps(rep.to_dict(), indent=2))
+        else:
+            rate_s = f"{rep.median_rate_hz:.2f} Hz" if rep.median_rate_hz is not None else "n/a"
+            ratio_s = f"{rep.delayed_onset_ratio:.2f}x" if rep.delayed_onset_ratio is not None else "n/a"
+            print(f"Vibrato Scan: {args.wav}")
+            print(f"  Verdict:           {rep.verdict}")
+            print(f"  Score (0-100):     {rep.vibrato_score_0_100:.1f}")
+            print(f"  Holds Analyzed:    {rep.hold_count}")
+            print(f"  Median Rate:       {rate_s}")
+            print(f"  Median Extent:     {rep.median_extent_cents:.1f} c (p90 {rep.p90_extent_cents:.1f} c)")
+            print(f"  Delayed Bloom:     {ratio_s}")
+            print(f"  Wobble / Flat:     {rep.excessive_wobble_count} / {rep.dead_flat_count}")
+            for note in rep.notes:
+                print(f"  Note: {note}")
+        return 0 if rep.verdict == "CONTROLLED_BLOOM" else 1
 
     if args.cmd == "glitch-scan":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None

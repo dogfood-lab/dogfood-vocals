@@ -55,6 +55,7 @@ from .sheet_diff import (
     run_sheet_diff_audit,
     transcribe_vocal_stem,
 )
+from .vibrato import VibratoNoteMetric, VibratoReport, audit_vocal_vibrato
 from .visual_sheet import render_visual_sheet_png, render_visual_sheet_svg
 
 __all__ = [
@@ -71,6 +72,8 @@ __all__ = [
     "SheetDiffReport",
     "SyllableShapeRecord",
     "TranscribedNote",
+    "VibratoNoteMetric",
+    "VibratoReport",
     "VocalShapeProfile",
     "add_expressive_melodic_ornaments",
     "align_and_score_diff",
@@ -79,6 +82,7 @@ __all__ = [
     "audit_vocal_expressiveness",
     "audit_vocal_glitches",
     "audit_vocal_performance",
+    "audit_vocal_vibrato",
     "build_diff_musicxml",
     "calibrate_vocal_sinc_varispeed",
     "compute_backing_consonance_and_mode",

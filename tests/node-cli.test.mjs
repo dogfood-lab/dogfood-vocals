@@ -271,3 +271,56 @@ test("Sprint 4: expression-scan appears in help/hints and runs cross-runtime whe
     }
   }
 });
+
+
+test("Sprint 11: vibrato-scan appears in help/hints and runs cross-runtime when numpy+scipy are installed", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals vibrato-scan/);
+
+  const badCmd = runCli(["unknown-sprint11-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const errObj = JSON.parse(badCmd.stderr);
+  assert.match(errObj.hint, /vibrato-scan/);
+
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.PYTHON;
+  const pyCandidate =
+    process.platform === "win32"
+      ? existsSync(join(ROOT, ".venv", "Scripts", "python.exe"))
+        ? join(ROOT, ".venv", "Scripts", "python.exe")
+        : "python"
+      : existsSync(join(ROOT, ".venv", "bin", "python"))
+        ? join(ROOT, ".venv", "bin", "python")
+        : "python3";
+  const depProbe = spawnSync(pyCandidate, ["-c", "import numpy, scipy"], {
+    stdio: "ignore",
+    shell: false,
+  });
+  if (depProbe.status === 0) {
+    const outDir = mkdtempSync(join(tmpdir(), "dv-vib-scan-"));
+    try {
+      const wavPath = join(outDir, "flat.wav");
+      const gen = spawnSync(
+        pyCandidate,
+        [
+          "-c",
+          `import wave, numpy as np; sr=16000; t=np.arange(int(sr*1.2))/sr; y=(0.25*np.sin(2*np.pi*261.63*t)*32767).astype(np.int16); w=wave.open(${JSON.stringify(wavPath)},'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes()); w.close()`,
+        ],
+        { encoding: "utf8", shell: false },
+      );
+      assert.equal(gen.status, 0, `stderr: ${gen.stderr}`);
+      const res = spawnSync(
+        process.execPath,
+        [CLI, "vibrato-scan", wavPath, "--json"],
+        { cwd: ROOT, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.ok(res.status === 0 || res.status === 1, `unexpected exit ${res.status}: ${res.stderr}`);
+      const payload = JSON.parse(res.stdout);
+      assert.equal(payload.verdict, "STRAIGHT_FLAT");
+      assert.equal(typeof payload.vibrato_score_0_100, "number");
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }
+});
