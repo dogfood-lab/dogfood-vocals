@@ -63,6 +63,14 @@ dogfood-vocals patterns import-candidates \
   --db data/patterns.db \
   --in-json candidates/amazing-grace-candidates.json \
   --json
+
+# Run the entire multi-WAV reference study flywheel in one command
+dogfood-vocals studies analyze \
+  --study-id REF-003 \
+  --manifest manifests/wayfaring-stranger.json \
+  --out-dir reports/ref-003 \
+  --db data/patterns.db \
+  --json
 ```
 
 Valid critique metadata values are:

@@ -101,3 +101,51 @@ export declare function listLaws(): WhiteBoxSvsLaw[];
 export declare function listMonographs(): MonographSummary[];
 export declare function getScoreScopeUrls(): ScoreScopeUrls;
 export declare function getCatalogItem(idOrCode: string): Record<string, unknown>;
+
+export interface PatternRecord {
+  pattern_id: string;
+  title: string;
+  domain: string;
+  status: "PROVEN" | "FALSIFIED" | "CANDIDATE" | string;
+  wave: string;
+  summary: string;
+  evidence: string;
+  actionable_rule: string;
+  tags: string[];
+  applies_to_original_songs: boolean;
+}
+
+export interface PatternsCatalog {
+  schema_version: string;
+  description: string;
+  patterns: PatternRecord[];
+}
+
+export interface ReferenceStudy {
+  study_id: string;
+  title: string;
+  license: string;
+  meter: string;
+  mode: string;
+  recommended_key: string;
+  target_voices: string[];
+  teaching_focus: string[];
+  clean_source_archives: string[];
+}
+
+export interface ReferenceStudiesCatalog {
+  schema_version: string;
+  description: string;
+  studies: ReferenceStudy[];
+}
+
+export declare function loadPatternsCatalog(): PatternsCatalog;
+export declare function listPatterns(filters?: {
+  domain?: string;
+  status?: string;
+}): PatternRecord[];
+export declare function getPattern(patternId: string): PatternRecord;
+export declare function loadReferenceStudiesCatalog(): ReferenceStudiesCatalog;
+export declare function listReferenceStudies(): ReferenceStudy[];
+export declare function getReferenceStudy(idOrSlug: string): ReferenceStudy;
+
