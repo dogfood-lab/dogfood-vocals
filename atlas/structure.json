@@ -75,39 +75,39 @@
             {
               "in": "parseFlag",
               "kind": "throw",
-              "line": 90
+              "line": 91
             },
             {
               "in": "runPythonBridge",
               "kind": "throw",
-              "line": 130
+              "line": 131
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 158
+              "line": 159
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 290
+              "line": 296
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 305
+              "line": 311
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 326
+              "line": 332
             },
             {
               "kind": "catch",
-              "line": 338
+              "line": 344
             }
           ],
-          "hash": "ecbf8b1445c03dbaa87421d1048b01488220ca952dafb3fc5c18171ed1dab50e",
+          "hash": "93a7b8524043eb9bd31f14c59dc05ffab0606c7936d8823d1644befacd63e7da",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -116,7 +116,7 @@
             {
               "calls": [
                 {
-                  "line": 70,
+                  "line": 71,
                   "name": "toJSON",
                   "target": null
                 }
@@ -130,7 +130,7 @@
               "calls": [
                 {
                   "branch": "argv.includes(\"--version\") || argv.includes(\"-v\")",
-                  "line": 148,
+                  "line": 149,
                   "name": "getPackageVersion",
                   "target": {
                     "file": "src/index.mjs"
@@ -138,16 +138,8 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 168,
+                  "line": 169,
                   "name": "listDrills",
-                  "target": {
-                    "file": "src/index.mjs"
-                  }
-                },
-                {
-                  "branch": "cmd === \"list\"",
-                  "line": 170,
-                  "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
                   }
@@ -155,6 +147,14 @@
                 {
                   "branch": "cmd === \"list\"",
                   "line": 171,
+                  "name": "listStandards",
+                  "target": {
+                    "file": "src/index.mjs"
+                  }
+                },
+                {
+                  "branch": "cmd === \"list\"",
+                  "line": 172,
                   "name": "listAllBenchmarks",
                   "target": {
                     "file": "src/index.mjs"
@@ -162,7 +162,7 @@
                 },
                 {
                   "branch": "cmd === \"drills\"",
-                  "line": 183,
+                  "line": 184,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -170,7 +170,7 @@
                 },
                 {
                   "branch": "cmd === \"standards\"",
-                  "line": 195,
+                  "line": 196,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -178,7 +178,7 @@
                 },
                 {
                   "branch": "cmd === \"singers\"",
-                  "line": 207,
+                  "line": 208,
                   "name": "listSingers",
                   "target": {
                     "file": "src/index.mjs"
@@ -186,7 +186,7 @@
                 },
                 {
                   "branch": "cmd === \"laws\"",
-                  "line": 221,
+                  "line": 222,
                   "name": "listLaws",
                   "target": {
                     "file": "src/index.mjs"
@@ -194,7 +194,7 @@
                 },
                 {
                   "branch": "cmd === \"papers\"",
-                  "line": 233,
+                  "line": 234,
                   "name": "listMonographs",
                   "target": {
                     "file": "src/index.mjs"
@@ -202,7 +202,7 @@
                 },
                 {
                   "branch": "cmd === \"scorescope\"",
-                  "line": 245,
+                  "line": 246,
                   "name": "getScoreScopeUrls",
                   "target": {
                     "file": "src/index.mjs"
@@ -210,7 +210,7 @@
                 },
                 {
                   "branch": "cmd === \"show\"",
-                  "line": 257,
+                  "line": 258,
                   "name": "getCatalogItem",
                   "target": {
                     "file": "src/index.mjs"
@@ -1481,10 +1481,13 @@
           "exports": [
             "main"
           ],
-          "hash": "b93bc55b167f5d21a8c83f1f9c46b8a1d7cce5b2227e06f3e06a0dccb684d37a",
+          "hash": "d939b4ff839b9f745dcfe3c35151e276d1f68fd0f2de9ed0a4f05d0ccd1af0fc",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/drills.py",
             "src/dogfood_vocals/originals.py",
+            "src/dogfood_vocals/standards.py",
+            "src/dogfood_vocals/study_runner.py",
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/sheet_diff.py"
           ],
@@ -1494,7 +1497,7 @@
               "calls": [
                 {
                   "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
-                  "line": 63,
+                  "line": 81,
                   "name": "load_original_song_spec",
                   "target": {
                     "file": "src/dogfood_vocals/originals.py"
@@ -1532,29 +1535,132 @@
                       }
                     }
                   ],
-                  "line": 64,
+                  "line": 82,
                   "name": "compile_original_song_score",
                   "target": {
                     "file": "src/dogfood_vocals/originals.py"
                   }
                 },
                 {
+                  "branch": "args.cmd == \"studies\" and args.studies_cmd == \"analyze\"",
+                  "inner": [
+                    {
+                      "line": 280,
+                      "name": "RecordingContourSummary",
+                      "passed": true,
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 201,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 205,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 220,
+                      "name": "audit_vocal_vibrato",
+                      "target": {
+                        "file": "src/vocal_critic/vibrato.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 101,
+                      "name": "_rms_db",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      },
+                      "via": "_compute_dynamic_swell_db"
+                    },
+                    {
+                      "line": 232,
+                      "name": "PhraseContourSummary",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 247,
+                      "name": "RecordingContourSummary",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 300,
+                      "name": "extract_shape_patterns",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 307,
+                      "name": "render_comparison_report",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 331,
+                      "name": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    },
+                    {
+                      "line": 333,
+                      "name": "import_candidates",
+                      "receiver": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    },
+                    {
+                      "line": 338,
+                      "name": "close",
+                      "receiver": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    }
+                  ],
+                  "line": 121,
+                  "name": "run_reference_study",
+                  "target": {
+                    "file": "src/dogfood_vocals/study_runner.py"
+                  }
+                },
+                {
                   "branch": "args.cmd == \"list\"",
-                  "line": 95,
+                  "line": 148,
                   "name": "items",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 107,
+                  "line": 160,
                   "name": "keys",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 109,
+                  "line": 162,
                   "name": "ALL_CATALOG",
                   "passed": true,
                   "target": {
@@ -1562,28 +1668,28 @@
                   }
                 },
                 {
-                  "line": 118,
+                  "line": 171,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
                   }
                 },
                 {
-                  "line": 125,
+                  "line": 178,
                   "name": "build_diff_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "line": 132,
+                  "line": 185,
                   "name": "engrave_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "line": 139,
+                  "line": 192,
                   "name": "render_clean_vocal_guide",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
@@ -1823,6 +1929,209 @@
             "src/vocal_composer/__init__.py"
           ],
           "path": "src/dogfood_vocals/standards.py"
+        },
+        {
+          "entry": "run_reference_study",
+          "entryRule": 4,
+          "exports": [
+            "profile_wav_to_contour_summary",
+            "run_reference_study"
+          ],
+          "failurePaths": [
+            {
+              "in": "_segment_phrases",
+              "kind": "raise",
+              "line": 46
+            },
+            {
+              "in": "run_reference_study",
+              "kind": "raise",
+              "line": 273
+            },
+            {
+              "in": "run_reference_study",
+              "kind": "raise",
+              "line": 295
+            }
+          ],
+          "hash": "862412113a3b5f1b9a832a8541e37c67e75374b3d46fc5c1092ab928a40c1908",
+          "importsFiles": [
+            "src/vocal_critic/expression.py",
+            "src/vocal_critic/pattern_db.py",
+            "src/vocal_critic/physics.py",
+            "src/vocal_critic/shape_patterns.py",
+            "src/vocal_critic/vibrato.py"
+          ],
+          "path": "src/dogfood_vocals/study_runner.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 101,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_compute_dynamic_swell_db"
+            },
+            {
+              "calls": [
+                {
+                  "line": 201,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 205,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 220,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  }
+                },
+                {
+                  "line": 101,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  },
+                  "via": "_compute_dynamic_swell_db"
+                },
+                {
+                  "line": 232,
+                  "name": "PhraseContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 247,
+                  "name": "RecordingContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "profile_wav_to_contour_summary"
+            },
+            {
+              "calls": [
+                {
+                  "line": 280,
+                  "name": "RecordingContourSummary",
+                  "passed": true,
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 201,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 205,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 220,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 101,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  },
+                  "via": "_compute_dynamic_swell_db"
+                },
+                {
+                  "line": 232,
+                  "name": "PhraseContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 247,
+                  "name": "RecordingContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 300,
+                  "name": "extract_shape_patterns",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 307,
+                  "name": "render_comparison_report",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 331,
+                  "name": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "line": 333,
+                  "name": "import_candidates",
+                  "receiver": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "line": 338,
+                  "name": "close",
+                  "receiver": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "run_reference_study"
+            }
+          ]
         },
         {
           "exports": [
@@ -3101,21 +3410,21 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 19,
+          "reads": 20,
           "where": [
             "caller"
           ],
-          "writes": 20
+          "writes": 23
         }
       ],
-      "outsideReads": 19,
-      "outsideWrites": 20,
+      "outsideReads": 20,
+      "outsideWrites": 23,
       "role": "code",
       "testRunners": [
         "node --test",
         "pytest"
       ],
-      "testedBy": 13,
+      "testedBy": 14,
       "unresolvedNamed": [
         {
           "path": "src/dogfood_vocals/__init__.py",
@@ -3141,7 +3450,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "81452a80a93e0f0e389d75468981b694c55ef5256ac1dd4963e1d1e36bf7908b",
+          "hash": "fecf621757763cf3602455d2b7c0ad479bce8a93b4b77efd6a5d93c266e07046",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3328,6 +3637,22 @@
             "src/vocal_composer/__init__.py"
           ],
           "path": "tests/test_song_craft.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_cli_studies_analyze_and_originals_stays_zero_numpy",
+            "test_profile_wav_to_contour_summary_and_helpers",
+            "test_run_reference_study_two_and_three_wavs_with_db_import"
+          ],
+          "hash": "976ad948c55dc9cd75ebebe4e06890aa1ab4119f7fb70f7bf3e9f9fdf7d3fa0e",
+          "importsFiles": [
+            "src/dogfood_vocals/cli.py",
+            "src/dogfood_vocals/study_runner.py",
+            "src/vocal_critic/pattern_db.py"
+          ],
+          "path": "tests/test_study_runner.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3540,7 +3865,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 13
+          "files": 14
         },
         {
           "boundary": "src",
@@ -3549,7 +3874,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 30
+          "files": 31
         }
       ],
       "readers": [],
@@ -3622,7 +3947,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 13,
+          "files": 14,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4376,7 +4701,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 14
+          "files": 20
         }
       ],
       "readers": [],
@@ -4461,8 +4786,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "94bcf0b0cc1c818ad0fde862883aab8fae274d8d",
-    "tracked": 119
+    "commit": "d1570887adfb9fd336ebc8af7587562b312f79b6",
+    "tracked": 121
   },
   "landings": [
     {
@@ -4911,6 +5236,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 14,
+  "testFiles": 15,
   "unassigned": []
 }

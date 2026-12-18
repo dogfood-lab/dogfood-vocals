@@ -40,6 +40,7 @@ Usage:
   dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier tier1_full_physics|tier2_pitch_rubato|synthetic_render] [--style folk_hymn|gospel_soul|lyric_classical] [--melody-template new_britain|calibration_notes] [--title <title>] [--no-fcpe] [--no-png]
   dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates> [options]
   dogfood-vocals studies <list|show <study_id>> [--json]
+  dogfood-vocals studies analyze --study-id <REF-003> --manifest <manifest.json> --out-dir <dir> [--db <patterns.db>] [--json]
   dogfood-vocals originals compile <spec.json> [--out-score <score.json>] [--json]
   dogfood-vocals audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe]
   dogfood-vocals --version
@@ -266,9 +267,14 @@ function run(argv) {
   }
 
   if (cmd === "studies") {
+    const subCmd = rest[0] || "list";
+    if (subCmd === "analyze") {
+      const forward = argv.slice(1).filter((a) => a !== "--debug");
+      runPythonBridge("dogfood_vocals.cli", [cmd, ...forward]);
+      return;
+    }
     const studiesPath = join(PKG_ROOT, "catalog", "reference_studies.json");
     const studies = JSON.parse(readFileSync(studiesPath, "utf8")).studies;
-    const subCmd = rest[0] || "list";
     if (subCmd === "list") {
       if (asJson) {
         process.stdout.write(`${JSON.stringify(studies, null, 2)}\n`);
@@ -305,7 +311,7 @@ function run(argv) {
     throw new VocalsCliError(
       "INPUT_UNKNOWN_COMMAND",
       `Unknown studies subcommand '${subCmd}'.`,
-      "Use `dogfood-vocals studies list [--json]` or `dogfood-vocals studies show <study_id> [--json]`.",
+      "Use `dogfood-vocals studies list [--json]`, `dogfood-vocals studies show <study_id> [--json]`, or `dogfood-vocals studies analyze --study-id <id> --manifest <path> --out-dir <dir>`.",
       false,
       2,
     );
