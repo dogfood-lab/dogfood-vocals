@@ -31,7 +31,7 @@ When an AI-generated vocal performance sounds unnatural, out of tune, or harsh, 
 
 - **[Getting Started](/dogfood-vocals/handbook/getting-started/)** — Install the Node CLI/SDK and Python DSP suite, render your first `$0` piano guide and MusicXML score, and run a closed-loop vocal audit.
 - **[Drills & Public-Domain Standards](/dogfood-vocals/handbook/drills-and-standards/)** — Explore every drill (`M01–M07`), standard (`S01–S04`), and verified singer sweet-spot anchor (`solomon` and `celeste`).
-- **[Vocal-Critic & 5-ms Glitch Forensics](/dogfood-vocals/handbook/vocal-critic-and-glitch-scan/)** — Understand preflight rules, 3-staff sheet-music diffing, Empirical Shape Atlas gates, and the four `5 ms` glitch detectors.
+- **[Vocal-Critic & 5-ms Glitch Forensics](/dogfood-vocals/handbook/vocal-critic-and-glitch-scan/)** — Understand preflight rules, 3-staff sheet-music diffing, Empirical Shape Atlas gates, and the five `5 ms` glitch detectors.
 - **[ScoreScope 5-Lens Instrument](/dogfood-vocals/handbook/scorescope/)** — Learn how the rubato bijection and five electroacoustic lenses expose vocal physics visually.
 - **[Research Monographs & Laws I–VIII](/dogfood-vocals/handbook/monographs/)** — Read the empirical findings and eight falsifiable production laws for flow-matching SVS.
 - **[CLI & SDK Reference](/dogfood-vocals/handbook/reference/)** — Complete flags, exit codes, structured error shapes, and TypeScript/Python exports.

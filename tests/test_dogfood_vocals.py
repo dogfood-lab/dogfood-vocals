@@ -314,3 +314,75 @@ def test_s02_p4_legato_and_p2_descending_contour(singer: str) -> None:
     fail_issues = [i for i in pf.issues if i.severity == "FAIL"]
     assert not fail_issues, f"S02 ({singer}) preflight FAIL issues: {fail_issues}"
     assert pf.metrics["on_grid_pct"] == 100.0
+
+
+# Pre-existing composition-craft preflight FAIL codes on authentic traditional PD melodies
+# (documented in Sprint 7 audit; no new FAIL codes allowed without explicit review).
+_PREEXISTING_PREFLIGHT_FAIL_CODES: dict[str, frozenset[str]] = {
+    "S01_amazing_grace": frozenset(),
+    "S02_house_of_the_rising_sun": frozenset(),
+    "S03_danny_boy": frozenset({
+        "CRAMPED_SYLLABLE_DENSITY",
+        "CONSECUTIVE_LEAPS_SPAN",
+        "AWKWARD_MELODIC_INTERVAL",
+        "REPETITIVE_NO_CLIMAX_ARC",
+    }),
+    "S04_swing_low_sweet_chariot": frozenset({
+        "CONSECUTIVE_LEAPS_SPAN",
+        "AWKWARD_MELODIC_INTERVAL",
+    }),
+}
+
+
+@pytest.mark.parametrize("std_id", sorted(STANDARDS_CATALOG.keys()))
+@pytest.mark.parametrize("singer", ["solomon", "celeste"])
+def test_pd_standards_no_intraphrase_gaps_or_top_plateaus(std_id: str, singer: str) -> None:
+    """Sprint 7 regression guard across all 4 PD standards (S01-S04) x both singers:
+    1. on_grid_pct == 100.0 and no unexpected audit_score_preflight FAIL codes
+       (S01 & S02 strictly 0 FAILs; S03 & S04 locked to documented traditional-melody codes).
+    2. Zero intra-phrase dead beat gaps > 0.5 beats using each score's actual beats_per_bar.
+       (Note: S03 v1_p4 has one intentional 0.5-beat phrasing breath between 'must' and 'bide'.)
+    3. Zero flat top-pitch plateaus (3+ consecutive notes totaling >= 6.0 beats on max pitch).
+    """
+    ir = STANDARDS_CATALOG[std_id].builder(singer)
+    score = ir.compile_score()
+    bpb = float(ir.beats_per_bar)
+
+    pf = audit_score_preflight(score)
+    assert pf.metrics["on_grid_pct"] == 100.0, f"{std_id} ({singer}): on_grid_pct={pf.metrics['on_grid_pct']}"
+    fail_codes = {i.code for i in pf.issues if i.severity == "FAIL"}
+    expected_fails = _PREEXISTING_PREFLIGHT_FAIL_CODES[std_id]
+    assert fail_codes == expected_fails, (
+        f"{std_id} ({singer}): preflight FAIL codes {sorted(fail_codes)} != expected {sorted(expected_fails)}"
+    )
+
+    all_notes = [n for ph in ir.phrases for n in ph.notes]
+    max_pitch = max(n.pitch for n in all_notes)
+
+    for ph in ir.phrases:
+        notes = ph.notes
+        for i in range(len(notes) - 1):
+            a, b = notes[i], notes[i + 1]
+            a_end = (a.bar - 1) * bpb + (a.beat - 1.0) + a.duration_beats
+            b_start = (b.bar - 1) * bpb + (b.beat - 1.0)
+            gap = b_start - a_end
+            assert gap <= 0.5 + 1e-6, (
+                f"{std_id} ({singer}) {ph.pid}: intra-phrase gap {gap:.3f} beats "
+                f"between {a.syl_text!r} and {b.syl_text!r}"
+            )
+
+        i = 0
+        while i < len(notes):
+            if notes[i].pitch == max_pitch:
+                j = i
+                while j < len(notes) and notes[j].pitch == max_pitch:
+                    j += 1
+                run = notes[i:j]
+                dur_sum = sum(n.duration_beats for n in run)
+                assert not (len(run) >= 3 and dur_sum >= 6.0), (
+                    f"{std_id} ({singer}) {ph.pid}: top-pitch plateau of {len(run)} notes "
+                    f"({dur_sum:.2f} beats) on MIDI {max_pitch}"
+                )
+                i = j
+            else:
+                i += 1

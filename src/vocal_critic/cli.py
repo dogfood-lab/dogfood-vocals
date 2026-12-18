@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ex.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
     p_ex.add_argument("--json", action="store_true", help="Emit ExpressivenessReport JSON to stdout.")
 
-    p_gl = sub.add_parser("glitch-scan", help="Run 4-gate white-box hiccup, LPC-12 click, pre-chirp, and voicing-flicker forensics on a dry vocal WAV.")
+    p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
     p_gl.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
     p_gl.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (CPU-only mode).")
