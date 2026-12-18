@@ -775,7 +775,7 @@ def build_s04_swing_low_sweet_chariot(singer: str = "solomon", *, full: bool = T
                 _n(b + 3, 1.5, 0.5, t + 0, w2[3][0], "unstressed", "chord_tone", syl_text=w2[3][1], note_type=w2[3][2]),
                 _n(b + 3, 2.0, 0.5, t + 4, w2[4][0], "secondary",  "chord_tone", syl_text=w2[4][1], note_type=w2[4][2]),
                 _n(b + 3, 2.5, 0.5, t + 4, w2[5][0], "unstressed", "chord_tone", syl_text=w2[5][1], note_type=w2[5][2]),
-                _n(b + 3, 3.0, 1.0, t + 7, w2[6][0], "primary",    "chord_tone", syl_text=w2[6][1], note_type=w2[6][2]),
+                _n(b + 3, 3.0, 2.0, t + 7, w2[6][0], "primary",    "chord_tone", syl_text=w2[6][1], note_type=w2[6][2]),
                 _n(b + 4, 1.0, 2.0, t + 7, w2[7][0], "primary",    "chord_tone", syl_text=w2[7][1], note_type=w2[7][2]),
             ],
         ))
@@ -801,7 +801,7 @@ def build_s04_swing_low_sweet_chariot(singer: str = "solomon", *, full: bool = T
                 _n(b + 7, 1.5, 0.5, t + 0, w4[3][0], "unstressed", "chord_tone", syl_text=w4[3][1], note_type=w4[3][2]),
                 _n(b + 7, 2.0, 0.5, t + 4, w4[4][0], "secondary",  "chord_tone", syl_text=w4[4][1], note_type=w4[4][2]),
                 _n(b + 7, 2.5, 0.5, t + 4, w4[5][0], "unstressed", "chord_tone", syl_text=w4[5][1], note_type=w4[5][2]),
-                _n(b + 7, 3.0, 1.0, t + 2, w4[6][0], "primary",    "chord_tone", syl_text=w4[6][1], note_type=w4[6][2]),
+                _n(b + 7, 3.0, 2.0, t + 2, w4[6][0], "primary",    "chord_tone", syl_text=w4[6][1], note_type=w4[6][2]),
                 _n(b + 8, 1.0, 3.0, t + 0, w4[7][0], "primary",    "chord_tone", syl_text=w4[7][1], note_type=w4[7][2]),
             ],
         ))
