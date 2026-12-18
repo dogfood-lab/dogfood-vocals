@@ -165,6 +165,46 @@ class TestShapeMessaDiVocePhrase:
         assert np.all(np.isfinite(out))
         assert float(np.max(np.abs(out))) <= 0.95
 
+    def test_zero_imd_default_and_opt_in_second_harmonic_mix(self) -> None:
+        sr = 44100
+        # Two-tone multi-formant test signal (f1=440 Hz, f2=700 Hz -> IMD at 1140 Hz & 260 Hz)
+        t = np.arange(int(round(1.0 * sr)), dtype=np.float64) / float(sr)
+        dual = (0.25 * np.sin(2.0 * math.pi * 440.0 * t) + 0.25 * np.sin(2.0 * math.pi * 700.0 * t)).astype(
+            np.float32
+        )
+        spec = {"syllables": [{"text": "ah", "start_sec": 0.0, "end_sec": 1.0}]}
+
+        default_out = shape_messa_di_voce_phrase(dual, spec, phrase_index=1, sr=sr)
+        explicit_zero = shape_messa_di_voce_phrase(
+            dual, spec, phrase_index=1, sr=sr, second_harmonic_mix=0.0
+        )
+        opt_in_out = shape_messa_di_voce_phrase(
+            dual, spec, phrase_index=1, sr=sr, second_harmonic_mix=0.045
+        )
+
+        # Omitting second_harmonic_mix matches explicit 0.0 bit-for-bit.
+        assert np.array_equal(default_out, explicit_zero)
+
+        # Measure energy at the quadratic IMD sum frequency (f1 + f2 = 1140 Hz).
+        def _tone_power_db(sig: np.ndarray, freq_hz: float) -> float:
+            seg = np.asarray(sig, dtype=np.float64)[int(0.2 * sr) : int(0.8 * sr)]
+            win = seg * np.hanning(len(seg))
+            spec_mag = np.abs(np.fft.rfft(win))
+            freqs = np.fft.rfftfreq(len(win), d=1.0 / float(sr))
+            idx = int(np.argmin(np.abs(freqs - freq_hz)))
+            band = spec_mag[max(0, idx - 2) : idx + 3]
+            return 20.0 * math.log10(float(np.max(band)) + 1e-12)
+
+        imd_default_db = _tone_power_db(default_out, 1140.0)
+        imd_opt_in_db = _tone_power_db(opt_in_out, 1140.0)
+
+        # Default 0.0 introduces no quadratic IMD product; opt-in 0.045 creates measurable energy.
+        assert imd_opt_in_db > imd_default_db + 20.0, (
+            f"Expected measurable IMD increase with opt-in 0.045, got "
+            f"default={imd_default_db:.2f} dB vs opt_in={imd_opt_in_db:.2f} dB"
+        )
+        assert float(np.max(np.abs(opt_in_out - default_out))) > 1e-4
+
 
 class TestAuditVocalExpressiveness:
     def test_distinguishes_expressive_vs_flat_vs_metallic(self) -> None:

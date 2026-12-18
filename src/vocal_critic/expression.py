@@ -9,8 +9,8 @@ Bel Canto phrasing (*messa di voce*) and canonical whole-word slur placement:
   forbidding unstressed function words.
 - ``shape_messa_di_voce_phrase``: Applies sustained-vowel *messa di voce* dynamic
   bell arches, a gentle 220–3800 Hz spike guard, a 4-phrase emotional macro arch,
-  chest/anti-glare peaking EQ, zero-DC bandpass-filtered 2nd-order even-harmonic
-  warmth, and smooth onset/release tapers.
+  chest/anti-glare peaking EQ, optional zero-DC bandpass-filtered 2nd-order
+  even-harmonic warmth (default off to prevent IMD), and smooth onset/release tapers.
 - ``audit_vocal_expressiveness`` / ``ExpressivenessReport``: Evaluates dynamic
   phrase range, Phrase-3 climax lift, sustained-vowel bloom, upper-mid glare-to-warmth
   ratio, and frame-synchronous CPPS periodicity.
@@ -316,9 +316,15 @@ def shape_messa_di_voce_phrase(
     sr: int = 44100,
     macro_arch_db: tuple[float, float, float, float] = (-1.0, 0.3, 2.2, -0.4),
     verse_lift_db: float = 0.75,
-    second_harmonic_mix: float = 0.045,
+    second_harmonic_mix: float = 0.0,
 ) -> np.ndarray:
     """Shape a dry vocal phrase with *messa di voce* dynamics, warmth EQ, and tapers.
+
+    ``second_harmonic_mix`` defaults to ``0.0`` (zero-IMD clean vocal default) because
+    quadratic ``y * y`` waveshaping generates intermodulation distortion (IMD)
+    sum/difference products across every pair of vocal formants, creating upper-mid
+    harmonic buzz on real multi-formant singing. Values ``> 0.0`` remain supported as
+    an opt-in subtle even-harmonic warmth effect.
 
     Returns a finite ``float32`` array matching ``len(audio)`` clipped to ``[-0.95, 0.95]``.
     """
@@ -397,7 +403,9 @@ def shape_messa_di_voce_phrase(
         if sos_glare is not None:
             y = sosfiltfilt(sos_glare, y)
 
-    # 5. Bandpass-filtered (160–1800 Hz) subtle 2nd-order even-harmonic warmth (zero DC)
+    # 5. Optional bandpass-filtered (160–1800 Hz) 2nd-order even-harmonic warmth (zero DC).
+    #    Default is 0.0 because quadratic y * y waveshaping produces IMD sum/difference
+    #    products across every pair of vocal formants (upper-mid harmonic buzz).
     hi_harm = min(1800.0, 0.45 * sr)
     lo_harm = min(160.0, 0.5 * hi_harm)
     if second_harmonic_mix > 0.0 and n_samples >= 32 and hi_harm > lo_harm + 10.0:
