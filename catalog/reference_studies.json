@@ -1,0 +1,120 @@
+{
+  "schema_version": "reference-studies/v1",
+  "description": "Curated 100% commercial-safe Public Domain vocal standards for the recurring multi-version Common Vocal Shape -> Pattern DB Flywheel.",
+  "studies": [
+    {
+      "study_id": "REF-001",
+      "title": "Amazing Grace",
+      "license": "Public Domain",
+      "meter": "3/4",
+      "mode": "major_pentatonic",
+      "recommended_key": "F",
+      "target_voices": ["baritone", "warm_alto", "soprano"],
+      "teaching_focus": [
+        "delayed vibrato bloom on sustained cadences",
+        "V1->V4 dynamic pyramid phrasing",
+        "sibilant-to-vowel micro-rest separation ('grace appear')"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/collections/american-folklife-center/",
+        "https://commons.wikimedia.org/wiki/Category:Amazing_Grace_(audio)",
+        "https://archive.org/details/audio?query=%22Amazing+Grace%22+public+domain"
+      ]
+    },
+    {
+      "study_id": "REF-002",
+      "title": "The House of the Rising Sun",
+      "license": "Public Domain",
+      "meter": "6/8",
+      "mode": "natural_minor",
+      "recommended_key": "Am",
+      "target_voices": ["baritone", "tenor", "warm_alto"],
+      "teaching_focus": [
+        "rolling 6/8 arpeggio rubato and downbeat lean",
+        "chest-to-mix crescendo across repeated minor stanzas",
+        "clean coda consonants over sustained minor chords"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/item/lomaxbib000846/",
+        "https://www.loc.gov/collections/american-folklife-center/",
+        "https://archive.org/details/audio?query=%22House+of+the+Rising+Sun%22+Alan+Lomax"
+      ]
+    },
+    {
+      "study_id": "REF-003",
+      "title": "Wayfaring Stranger",
+      "license": "Public Domain",
+      "meter": "4/4",
+      "mode": "aeolian_minor",
+      "recommended_key": "Dm",
+      "target_voices": ["baritone", "bass_baritone", "warm_alto"],
+      "teaching_focus": [
+        "restrained intimate opening vibrato",
+        "dark vowel warmth and natural breath pacing",
+        "subtle flat-7th and modal cadence pitch accuracy"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/collections/american-folklife-center/",
+        "https://commons.wikimedia.org/wiki/Category:Wayfaring_Stranger",
+        "https://archive.org/details/audio?query=%22Wayfaring+Stranger%22+public+domain"
+      ]
+    },
+    {
+      "study_id": "REF-004",
+      "title": "Shenandoah",
+      "license": "Public Domain",
+      "meter": "4/4",
+      "mode": "major",
+      "recommended_key": "Eb",
+      "target_voices": ["baritone", "tenor", "warm_alto"],
+      "teaching_focus": [
+        "wide legato octave and sixth interval glides",
+        "messa di voce macro-dynamic swell on long sustains",
+        "unrushed rubato cadence deceleration"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/collections/american-folklife-center/",
+        "https://commons.wikimedia.org/wiki/Category:Shenandoah_(song)",
+        "https://archive.org/details/audio?query=%22Shenandoah%22+folk+public+domain"
+      ]
+    },
+    {
+      "study_id": "REF-005",
+      "title": "Scarborough Fair",
+      "license": "Public Domain",
+      "meter": "3/4",
+      "mode": "dorian",
+      "recommended_key": "Dm",
+      "target_voices": ["soprano", "warm_alto", "tenor"],
+      "teaching_focus": [
+        "pure straight-tone modal intonation (raised 6th Dorian color)",
+        "crisp consonant articulation in lyrical 3/4 meter",
+        "whisper-free pre-phrase breath placement"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/collections/american-folklife-center/",
+        "https://commons.wikimedia.org/wiki/Category:Scarborough_Fair",
+        "https://archive.org/details/audio?query=%22Scarborough+Fair%22+traditional"
+      ]
+    },
+    {
+      "study_id": "REF-006",
+      "title": "Swing Low, Sweet Chariot",
+      "license": "Public Domain",
+      "meter": "4/4",
+      "mode": "major_pentatonic",
+      "recommended_key": "G",
+      "target_voices": ["baritone", "warm_alto", "bass_baritone"],
+      "teaching_focus": [
+        "call-and-response phrase dynamic contrast",
+        "gospel scoop discipline without excessive wobble",
+        "sustained cadence pitch lock (<= 15c MAE)"
+      ],
+      "clean_source_archives": [
+        "https://www.loc.gov/item/jukebox-187860/",
+        "https://commons.wikimedia.org/wiki/Category:Swing_Low,_Sweet_Chariot",
+        "https://archive.org/details/audio?query=%22Swing+Low+Sweet+Chariot%22+Fisk+Jubilee"
+      ]
+    }
+  ]
+}

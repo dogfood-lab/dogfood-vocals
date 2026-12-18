@@ -245,6 +245,10 @@
         {
           "hash": "8f6a604a3be6e9702492a87b442c93c12d1491980f22f68624f0f75e4191c933",
           "path": "catalog/patterns.json"
+        },
+        {
+          "hash": "e87b3934f96cef816cff63054420a3c321fcc6701e2c3e4fdae076082c00da11",
+          "path": "catalog/reference_studies.json"
         }
       ],
       "globs": [
@@ -1416,10 +1420,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "f2b10a840316bd6ae4ecc33bbb4a31c5d65d50292065b7c075acf90ed6b810c5",
+          "hash": "2ecc0f9921c0487dae789f31aad2a4032373782dbdee13764c80f5a5aa5aef81",
           "importsFiles": [
             "src/dogfood_vocals/accompaniment.py",
             "src/dogfood_vocals/drills.py",
+            "src/dogfood_vocals/originals.py",
             "src/dogfood_vocals/standards.py"
           ],
           "path": "src/dogfood_vocals/__init__.py"
@@ -1717,6 +1722,123 @@
             "src/vocal_composer/__init__.py"
           ],
           "path": "src/dogfood_vocals/drills.py"
+        },
+        {
+          "exports": [
+            "compile_original_song_score"
+          ],
+          "failurePaths": [
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 110
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 112
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 114
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 116
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 120
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 122
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 127
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 129
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 131
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 142
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 145
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 151
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 155
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 163
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 165
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 169
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 175
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 177
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 182
+            },
+            {
+              "in": "_validate_spec",
+              "kind": "raise",
+              "line": 185
+            }
+          ],
+          "hash": "aef303db94a53522ce5ad5883227d58ffccbab8d2bf4702e50641a84804226b8",
+          "importsFiles": [
+            "src/vocal_composer/song_craft.py"
+          ],
+          "path": "src/dogfood_vocals/originals.py"
         },
         {
           "exports": [
@@ -3052,7 +3174,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 12,
+      "testedBy": 13,
       "unresolvedNamed": [
         {
           "path": "src/vocal_critic/__init__.py",
@@ -3170,6 +3292,22 @@
           ],
           "path": "tests/test_glitch_forensics.py",
           "pytestStyle": true
+        },
+        {
+          "exports": [
+            "test_compile_44_minor_out_of_scale_and_custom_scale",
+            "test_compile_original_song_score_pipeline_and_metadata",
+            "test_compile_original_song_validation_errors",
+            "test_reference_studies_catalog_schema"
+          ],
+          "hash": "9c5e82d59ea29a5f153f5c540ba724bad4c02543684281b562dbd8e0ac804ea7",
+          "importsFiles": [
+            "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/originals.py"
+          ],
+          "path": "tests/test_originals.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
@@ -3449,7 +3587,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 12
+          "files": 13
         },
         {
           "boundary": "src",
@@ -3458,7 +3596,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 29
+          "files": 30
         }
       ],
       "readers": [],
@@ -3531,7 +3669,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 12,
+          "files": 13,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4285,7 +4423,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 13
+          "files": 14
         }
       ],
       "readers": [],
@@ -4370,8 +4508,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "090d036840c5909dc51dde04b5cd06996bd3d81b",
-    "tracked": 116
+    "commit": "b9c4aaa13257e21434a67d9e328104cfd75efbd5",
+    "tracked": 119
   },
   "landings": [
     {
@@ -4809,6 +4947,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 13,
+  "testFiles": 14,
   "unassigned": []
 }

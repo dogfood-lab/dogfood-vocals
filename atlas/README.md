@@ -1,18 +1,18 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit 090d036 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit b9c4aaa by Atlas 1.29.0.
 
 ## What this is
 
-10 parts, mostly Python (41 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+10 parts, mostly Python (43 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (65eb587)
+## What changed since 2026-12-18 (090d036)
 
-Nothing structural changed since 2026-12-18; 7 files changed content.
+Nothing structural changed since 2026-12-18; 3 files added and 1 changed content.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 13 more; checks scorescope/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 14 more; checks scorescope/.
 2. **Release.** When a tag matching `v*.*.*` is pushed; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more; checks scorescope/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more; checks scorescope/.
 4. **dogfood-vocals** (a command people run, from package.json). Runs bin/dogfood-vocals.mjs.
@@ -23,7 +23,7 @@ Nothing structural changed since 2026-12-18; 7 files changed content.
 ## What happens through CI
 
 1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
-2. That reaches src (29 files).
+2. That reaches src (30 files).
 
 ## Who reads the results
 
@@ -51,10 +51,11 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 5 of 7 commits, though neither part imports the other.
+- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 6 of 8 commits, though neither part imports the other.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
-- **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 4 of 8 commits, and the bin part imports the src part.
-- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 4 of 8 commits, and the tests part imports the src part.
+- **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 5 of 9 commits, and the bin part imports the src part.
+- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 5 of 9 commits, and the tests part imports the src part.
+- **src/vocal_critic/__init__.py** and **src/vocal_critic/cli.py** changed together in 5 of 10 commits, inside the src part.
 
 1 file changed together with its own test, as expected.
 
