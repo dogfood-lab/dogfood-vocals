@@ -6,18 +6,9 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import uuid
 
-from .critic import audit_vocal_performance
-from .expression import audit_vocal_expressiveness
-from .glitch_forensics import audit_vocal_glitches
-from .physics import read_wav_mono
-from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
-from .preflight import audit_score_preflight
-from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
-from .shape_profiler import profile_vocal_recording
-from .sheet_diff import run_sheet_diff_audit
-from .scorecard import audit_vocal_scorecard, render_scorecard_markdown
-from .vibrato import audit_vocal_vibrato
+from .pattern_db import CritiqueRecord, PatternDatabase
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,6 +71,35 @@ def main(argv: list[str] | None = None) -> int:
     p_at.add_argument("--no-fcpe", action="store_true", help="Force pure-NumPy YIN pitch tracker (CPU-only mode).")
     p_at.add_argument("--no-png", action="store_true", help="Skip PNG rasterization.")
 
+    p_pat = sub.add_parser("patterns", help="Query, search, export briefs, and record critiques in the SQLite FTS5 pattern DB.")
+    pat_sub = p_pat.add_subparsers(dest="patterns_cmd", required=True)
+
+    p_pat_list = pat_sub.add_parser("list", help="List empirical patterns from the database.")
+    p_pat_list.add_argument("--db", type=Path, default=None, help="Optional SQLite DB path (defaults to in-memory seeded catalog).")
+    p_pat_list.add_argument("--domain", type=str, default=None, help="Filter by domain.")
+    p_pat_list.add_argument("--status", choices=["PROVEN", "FALSIFIED", "CANDIDATE"], default=None, help="Filter by status.")
+    p_pat_list.add_argument("--json", action="store_true", help="Emit JSON array to stdout.")
+
+    p_pat_search = pat_sub.add_parser("search", help="Full-text search empirical patterns via SQLite FTS5.")
+    p_pat_search.add_argument("query", type=str, help="Search query text.")
+    p_pat_search.add_argument("--db", type=Path, default=None, help="Optional SQLite DB path (defaults to in-memory seeded catalog).")
+    p_pat_search.add_argument("--json", action="store_true", help="Emit JSON array to stdout.")
+
+    p_pat_brief = pat_sub.add_parser("brief", help="Export a Markdown songwriting brief from the pattern DB.")
+    p_pat_brief.add_argument("--db", type=Path, default=None, help="Optional SQLite DB path (defaults to in-memory seeded catalog).")
+    p_pat_brief.add_argument("--genre", type=str, default="ballad", help="Target genre heading.")
+    p_pat_brief.add_argument("--out", type=Path, default=None, help="Optional output Markdown file path.")
+
+    p_pat_crit = pat_sub.add_parser("record-critique", help="Record a song critique linked to pattern IDs.")
+    p_pat_crit.add_argument("--db", type=Path, required=True, help="SQLite DB path.")
+    p_pat_crit.add_argument("--song-id", type=str, required=True, help="Song identifier.")
+    p_pat_crit.add_argument("--song-kind", choices=["original", "reference", "standard"], required=True, help="Kind of song.")
+    p_pat_crit.add_argument("--reviewer", choices=["director", "ai_studio", "gemini_agent", "white_box"], required=True, help="Reviewer source.")
+    p_pat_crit.add_argument("--summary", type=str, required=True, help="Concise critique summary.")
+    p_pat_crit.add_argument("--patterns", type=str, default="", help="Comma-separated linked pattern IDs (e.g. PAT-001,PAT-007).")
+    p_pat_crit.add_argument("--scores-json", type=str, default="{}", help="Optional JSON object of scores.")
+    p_pat_crit.add_argument("--json", action="store_true", help="Emit recorded critique JSON to stdout.")
+
     p_aud = sub.add_parser("audit", help="Run 5-pillar acoustic, visual-flow, and optional local Ear/Eye audit.")
     p_aud.add_argument("--vocal", type=Path, required=True, help="Isolated vocal WAV path.")
     p_aud.add_argument("--backing", type=Path, default=None, help="Backing/instrumental WAV path for CQT consonance.")
@@ -98,6 +118,65 @@ def main(argv: list[str] | None = None) -> int:
     p_aud.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON report.")
 
     args = parser.parse_args(argv)
+    if args.cmd == "patterns":
+        with PatternDatabase(args.db) as db:
+            if args.db is None or not Path(args.db).exists() or not db.list_patterns():
+                db.load_seed()
+            if args.patterns_cmd == "list":
+                rows = db.list_patterns(domain=args.domain, status=args.status)
+                if args.json:
+                    print(json.dumps([r.to_dict() for r in rows], indent=2))
+                else:
+                    for r in rows:
+                        print(f"{r.pattern_id} [{r.status}] ({r.domain}) {r.title}")
+                return 0
+            if args.patterns_cmd == "search":
+                rows = db.search(args.query)
+                if args.json:
+                    print(json.dumps([r.to_dict() for r in rows], indent=2))
+                else:
+                    for r in rows:
+                        print(f"{r.pattern_id} [{r.status}] ({r.domain}) {r.title} — {r.summary}")
+                return 0
+            if args.patterns_cmd == "brief":
+                brief = db.export_songwriting_brief(genre=args.genre)
+                if args.out:
+                    args.out.parent.mkdir(parents=True, exist_ok=True)
+                    args.out.write_text(brief, encoding="utf-8")
+                else:
+                    print(brief, end="")
+                return 0
+            if args.patterns_cmd == "record-critique":
+                linked = [p.strip() for p in args.patterns.split(",") if p.strip()]
+                scores = json.loads(args.scores_json) if args.scores_json else {}
+                crit = CritiqueRecord(
+                    critique_id=f"crit_{uuid.uuid4().hex[:12]}",
+                    song_id=args.song_id,
+                    song_kind=args.song_kind,
+                    reviewer=args.reviewer,
+                    scores=scores,
+                    summary=args.summary,
+                    linked_pattern_ids=linked,
+                )
+                db.record_critique(crit)
+                if args.json:
+                    print(json.dumps(crit.to_dict(), indent=2))
+                else:
+                    print(f"Recorded critique {crit.critique_id} for {crit.song_id} ({crit.reviewer})")
+                return 0
+
+    from .critic import audit_vocal_performance
+    from .expression import audit_vocal_expressiveness
+    from .glitch_forensics import audit_vocal_glitches
+    from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
+    from .physics import read_wav_mono
+    from .preflight import audit_score_preflight
+    from .scorecard import audit_vocal_scorecard, render_scorecard_markdown
+    from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
+    from .shape_profiler import profile_vocal_recording
+    from .sheet_diff import run_sheet_diff_audit
+    from .vibrato import audit_vocal_vibrato
+
     if args.cmd == "preflight":
         sc = json.loads(args.score.read_text(encoding="utf-8"))
         rep = audit_score_preflight(sc)

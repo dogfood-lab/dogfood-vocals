@@ -39,28 +39,51 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 3,
       "assigned": 0,
-      "changed": 3,
+      "changed": 4,
       "moved": 0,
-      "parts": 3,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "catalog/patterns.json is now read by src/vocal_critic/pattern_db.py.",
+        "subjects": [
+          "catalog/patterns.json",
+          "src/vocal_critic/pattern_db.py"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-18; 2 files added and 3 changed content.",
+        "sentence": "3 files added and 4 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "40250af8fef0e16c0c2acc0e74121f3ad735b476",
-      "generatedAt": "2026-12-18T20:38:35.870Z"
+      "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
+      "generatedAt": "2026-12-18T20:41:51.906Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
+    {
+      "a": "bin/dogfood-vocals.mjs",
+      "b": "tests/node-cli.test.mjs",
+      "either": 6,
+      "partLabels": [
+        "bin",
+        "tests"
+      ],
+      "parts": [
+        "bin",
+        "tests"
+      ],
+      "relation": "none",
+      "shared": 5
+    },
     {
       "a": "src/dogfood_vocals/standards.py",
       "b": "tests/test_dogfood_vocals.py",
@@ -75,6 +98,36 @@
       ],
       "relation": "b-imports-a",
       "shared": 4
+    },
+    {
+      "a": "src/vocal_critic/cli.py",
+      "b": "tests/node-cli.test.mjs",
+      "either": 7,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 4
+    },
+    {
+      "a": "bin/dogfood-vocals.mjs",
+      "b": "src/vocal_critic/cli.py",
+      "either": 8,
+      "partLabels": [
+        "bin",
+        "src"
+      ],
+      "parts": [
+        "bin",
+        "src"
+      ],
+      "relation": "a-imports-b",
+      "shared": 4
     }
   ],
   "changesTogetherNote": [
@@ -83,9 +136,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
+  "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (36 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "10 parts, mostly Python (38 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -107,12 +160,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         },
         {
           "boundary": "src",
           "depth": 1,
-          "files": 27
+          "files": 28
         }
       ],
       "runs": [
@@ -123,7 +176,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 10,
+      "runsMore": 11,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -320,7 +373,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "runs": [
@@ -345,11 +398,12 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-18T20:41:51.906Z",
+  "generatedAt": "2026-12-18T20:44:34.303Z",
   "limits": [
-    "2 reads use paths built at run time and are not named here.",
+    "1 import could not be resolved: `src/vocal_critic/__init__.py` imports a path built at run time.",
+    "1 write and 2 reads use paths built at run time and are not named here.",
     "3 writes go to places this repository does not track, so they are not listed as generated.",
-    "16 writes and 19 reads go to a path their caller passes, not to this repository.",
+    "17 writes and 21 reads go to a path their caller passes, not to this repository.",
     "9 commands are built at run time and not followed, 8 of them in tests.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
@@ -382,14 +436,14 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 10,
+  "testFiles": 11,
   "testedBy": {
     "bin": 1,
     "scorescope": 1,
-    "src": 9
+    "src": 10
   },
   "testedCodeParts": 3,
-  "unnamedWrites": 0,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],

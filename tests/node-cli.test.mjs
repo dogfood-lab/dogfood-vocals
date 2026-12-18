@@ -382,3 +382,26 @@ test("Sprint 13: scorecard appears in help/hints and runs cross-runtime when num
     }
   }
 });
+
+
+test("Sprint 19: patterns appears in help/hints and runs cross-runtime list/search JSON", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals patterns/);
+
+  const badCmd = runCli(["unknown-sprint19-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const errObj = JSON.parse(badCmd.stderr);
+  assert.match(errObj.hint, /patterns/);
+
+  const listRes = runCli(["patterns", "list", "--json"]);
+  assert.equal(listRes.status, 0, `stderr: ${listRes.stderr}`);
+  const listed = JSON.parse(listRes.stdout);
+  assert.equal(listed.length, 14);
+  assert.equal(listed[0].pattern_id, "PAT-001");
+
+  const searchRes = runCli(["patterns", "search", "vibrato", "--json"]);
+  assert.equal(searchRes.status, 0, `stderr: ${searchRes.stderr}`);
+  const found = JSON.parse(searchRes.stdout);
+  assert.ok(found.some((row) => row.pattern_id === "PAT-007"));
+});

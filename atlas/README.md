@@ -1,18 +1,19 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit 053e491 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit bb6ef90 by Atlas 1.29.0.
 
 ## What this is
 
-10 parts, mostly Python (36 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+10 parts, mostly Python (38 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (40250af)
+## What changed since 2026-12-18 (053e491)
 
-Nothing structural changed since 2026-12-18; 2 files added and 3 changed content.
+- catalog/patterns.json is now read by src/vocal_critic/pattern_db.py.
+- 3 files added and 4 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 10 more; checks scorescope/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 11 more; checks scorescope/.
 2. **Release.** When a tag matching `v*.*.*` is pushed; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more; checks scorescope/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more; checks scorescope/.
 4. **dogfood-vocals** (a command people run, from package.json). Runs bin/dogfood-vocals.mjs.
@@ -23,7 +24,7 @@ Nothing structural changed since 2026-12-18; 2 files added and 3 changed content
 ## What happens through CI
 
 1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
-2. That reaches src (27 files).
+2. That reaches src (28 files).
 
 ## Who reads the results
 
@@ -51,7 +52,10 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
+- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 5 of 6 commits, though neither part imports the other.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
+- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 4 of 7 commits, and the tests part imports the src part.
+- **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 4 of 8 commits, and the bin part imports the src part.
 
 1 file changed together with its own test, as expected.
 
@@ -79,7 +83,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, papers/, the repository root and site/. Nothing in this repository writes to them. The data in assets/ and catalog/ is written by no code this map names.
+People write .github/, papers/, the repository root and site/. The data in assets/ and catalog/ is written by no code this map names; 1 write with a path built at run time may land here.
 
 ## Where to start
 
@@ -89,9 +93,10 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 2 reads use paths built at run time and are not named here.
+- 1 import could not be resolved: `src/vocal_critic/__init__.py` imports a path built at run time.
+- 1 write and 2 reads use paths built at run time and are not named here.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
-- 16 writes and 19 reads go to a path their caller passes, not to this repository.
+- 17 writes and 21 reads go to a path their caller passes, not to this repository.
 - 9 commands are built at run time and not followed, 8 of them in tests.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
