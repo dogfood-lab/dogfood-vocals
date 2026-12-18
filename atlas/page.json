@@ -39,34 +39,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 2,
       "assigned": 0,
-      "changed": 4,
+      "changed": 0,
       "moved": 0,
-      "parts": 4,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "catalog/patterns.json is now read by src/vocal_critic/pattern_db.py.",
-        "subjects": [
-          "catalog/patterns.json",
-          "src/vocal_critic/pattern_db.py"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files added and 4 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-18; 2 files added.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
-      "generatedAt": "2026-12-18T20:41:51.906Z"
+      "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4",
+      "generatedAt": "2026-12-18T20:44:34.303Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -132,13 +124,13 @@
   ],
   "changesTogetherNote": [
     "1 file changed together with its own test, as expected.",
-    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4",
+  "commit": "5c806c9eac7549c97d5ba797ded5e64bca844e77",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (38 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "10 parts, mostly Python (40 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -160,12 +152,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 10
+          "files": 11
         },
         {
           "boundary": "src",
           "depth": 1,
-          "files": 28
+          "files": 29
         }
       ],
       "runs": [
@@ -176,7 +168,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 11,
+      "runsMore": 12,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -398,14 +390,14 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-18T20:44:34.303Z",
+  "generatedAt": "2026-12-18T20:47:50.549Z",
   "limits": [
     "1 import could not be resolved: `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
     "3 writes go to places this repository does not track, so they are not listed as generated.",
     "17 writes and 21 reads go to a path their caller passes, not to this repository.",
     "9 commands are built at run time and not followed, 8 of them in tests.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -436,11 +428,11 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 11,
+  "testFiles": 12,
   "testedBy": {
     "bin": 1,
     "scorescope": 1,
-    "src": 10
+    "src": 11
   },
   "testedCodeParts": 3,
   "unnamedWrites": 1,
