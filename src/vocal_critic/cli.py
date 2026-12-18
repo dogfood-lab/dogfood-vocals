@@ -112,6 +112,26 @@ def main(argv: list[str] | None = None) -> int:
     p_pat_imp.add_argument("--promote-proven", action="store_true", help="Promote imported records to PROVEN status.")
     p_pat_imp.add_argument("--json", action="store_true", help="Emit import summary JSON to stdout.")
 
+    p_pat_prom = pat_sub.add_parser("promote", help="Update a pattern's lifecycle status and refresh FTS5 index.")
+    p_pat_prom.add_argument("pattern_id", type=str, help="Pattern ID (e.g. PAT-020).")
+    p_pat_prom.add_argument("--status", choices=["PROVEN", "FALSIFIED", "CANDIDATE"], required=True, help="New status.")
+    p_pat_prom.add_argument("--evidence", type=str, default=None, help="Optional evidence note to append.")
+    p_pat_prom.add_argument("--rule", type=str, default=None, help="Optional replacement actionable_rule.")
+    p_pat_prom.add_argument("--db", type=Path, required=True, help="SQLite DB path.")
+    p_pat_prom.add_argument("--json", action="store_true", help="Emit updated pattern JSON to stdout.")
+
+    p_pat_crits = pat_sub.add_parser("critiques", help="List recorded song critiques newest-first.")
+    p_pat_crits.add_argument("--song-id", type=str, default=None, help="Filter by song ID.")
+    p_pat_crits.add_argument("--song-kind", choices=["original", "reference", "standard"], default=None, help="Filter by song kind.")
+    p_pat_crits.add_argument("--reviewer", choices=["director", "ai_studio", "gemini_agent", "white_box"], default=None, help="Filter by reviewer.")
+    p_pat_crits.add_argument("--limit", type=int, default=50, help="Maximum critiques to return (default: 50).")
+    p_pat_crits.add_argument("--db", type=Path, required=True, help="SQLite DB path.")
+    p_pat_crits.add_argument("--json", action="store_true", help="Emit critiques JSON array to stdout.")
+
+    p_pat_stats = pat_sub.add_parser("stats", help="Show aggregate pattern and critique counts.")
+    p_pat_stats.add_argument("--db", type=Path, default=None, help="Optional SQLite DB path (defaults to in-memory seeded catalog).")
+    p_pat_stats.add_argument("--json", action="store_true", help="Emit stats JSON object to stdout.")
+
     p_aud = sub.add_parser("audit", help="Run 5-pillar acoustic, visual-flow, and optional local Ear/Eye audit.")
     p_aud.add_argument("--vocal", type=Path, required=True, help="Isolated vocal WAV path.")
     p_aud.add_argument("--backing", type=Path, default=None, help="Backing/instrumental WAV path for CQT consonance.")
@@ -231,6 +251,47 @@ def main(argv: list[str] | None = None) -> int:
                     print(json.dumps(summary, indent=2))
                 else:
                     print(f"Imported {imported_count} pattern(s) into {args.db}")
+                return 0
+            if args.patterns_cmd == "promote":
+                try:
+                    updated = db.promote_pattern(
+                        args.pattern_id,
+                        args.status,
+                        evidence_note=args.evidence,
+                        actionable_rule=args.rule,
+                    )
+                except KeyError as exc:
+                    print(str(exc), file=sys.stderr)
+                    return 2
+                if args.json:
+                    print(json.dumps(updated.to_dict(), indent=2))
+                else:
+                    print(f"{updated.pattern_id} -> {updated.status} ({updated.domain}) {updated.title}")
+                return 0
+            if args.patterns_cmd == "critiques":
+                crits = db.list_critiques(
+                    song_id=args.song_id,
+                    song_kind=args.song_kind,
+                    reviewer=args.reviewer,
+                    limit=args.limit,
+                )
+                if args.json:
+                    print(json.dumps([c.to_dict() for c in crits], indent=2))
+                else:
+                    for c in crits:
+                        print(f"{c.critique_id} [{c.reviewer}] ({c.song_kind}) {c.song_id} — {c.summary}")
+                return 0
+            if args.patterns_cmd == "stats":
+                st = db.stats()
+                if args.json:
+                    print(json.dumps(st, indent=2))
+                else:
+                    bs = st["by_status"]
+                    print(
+                        f"Patterns: {st['total_patterns']} "
+                        f"(PROVEN={bs['PROVEN']}, FALSIFIED={bs['FALSIFIED']}, CANDIDATE={bs['CANDIDATE']}) | "
+                        f"Critiques: {st['total_critiques']} across {st['unique_songs_audited']} song(s)"
+                    )
                 return 0
 
     from .critic import audit_vocal_performance

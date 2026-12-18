@@ -453,3 +453,139 @@ def test_cli_extract_shape_and_import_candidates_end_to_end(
     with PatternDatabase(db_file) as db:
         assert len(db.list_patterns(status="PROVEN")) == 19
         assert len(db.list_patterns(status="CANDIDATE")) == 0
+
+
+def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    db_file = tmp_path / "lifecycle.sqlite"
+    with PatternDatabase(db_file) as db:
+        db.load_seed()
+        db.upsert_pattern(
+            PatternRecord(
+                pattern_id="PAT-950",
+                title="Open Voicing Bloom",
+                domain="harmony",
+                status="CANDIDATE",
+                wave="Wave 20",
+                summary="Open-voiced add9 chords reduce vocal masking.",
+                evidence="Initial pilot",
+                actionable_rule="Spread chord tones >= 3 semitones.",
+                tags=["harmony", "open-voicing"],
+                applies_to_original_songs=True,
+            )
+        )
+        promoted = db.promote_pattern(
+            "pat-950",
+            "PROVEN",
+            evidence_note="Verified on Porch Light Still On",
+            actionable_rule="Use open add9 voicings with zero minor-2nd rubs.",
+        )
+        assert promoted.pattern_id == "PAT-950"
+        assert promoted.status == "PROVEN"
+        assert "Initial pilot | Verified on Porch Light Still On" == promoted.evidence
+        assert promoted.actionable_rule == "Use open add9 voicings with zero minor-2nd rubs."
+        assert any(p.pattern_id == "PAT-950" for p in db.search("Porch Light"))
+
+        with pytest.raises(ValueError, match="Invalid pattern status"):
+            db.promote_pattern("PAT-950", "MAYBE")
+        with pytest.raises(KeyError, match="not found"):
+            db.promote_pattern("PAT-NOPE", "PROVEN")
+
+        db.record_critique(
+            CritiqueRecord(
+                critique_id="crit_a",
+                song_id="orig_001",
+                song_kind="original",
+                reviewer="director",
+                summary="Warm chorus lift",
+                linked_pattern_ids=["PAT-950"],
+                created_at="2026-12-18T10:00:00Z",
+            )
+        )
+        db.record_critique(
+            CritiqueRecord(
+                critique_id="crit_b",
+                song_id="orig_001",
+                song_kind="original",
+                reviewer="ai_studio",
+                summary="Clean cadence sustain",
+                linked_pattern_ids=["PAT-018"],
+                created_at="2026-12-18T11:00:00Z",
+            )
+        )
+        db.record_critique(
+            CritiqueRecord(
+                critique_id="crit_c",
+                song_id="S01_amazing_grace",
+                song_kind="standard",
+                reviewer="director",
+                summary="Tight diction",
+                created_at="2026-12-18T12:00:00Z",
+            )
+        )
+
+        by_song = db.list_critiques(song_id="orig_001")
+        assert [c.critique_id for c in by_song] == ["crit_b", "crit_a"]
+        by_rev = db.list_critiques(reviewer="director", limit=1)
+        assert [c.critique_id for c in by_rev] == ["crit_c"]
+        by_kind = db.list_critiques(song_kind="standard")
+        assert [c.critique_id for c in by_kind] == ["crit_c"]
+        with pytest.raises(ValueError, match="Invalid song_kind"):
+            db.list_critiques(song_kind="podcast")
+        with pytest.raises(ValueError, match="Invalid reviewer"):
+            db.list_critiques(reviewer="robot")
+
+        st = db.stats()
+        assert st["total_patterns"] == 21
+        assert st["by_status"] == {"PROVEN": 16, "FALSIFIED": 5, "CANDIDATE": 0}
+        assert st["total_critiques"] == 3
+        assert st["unique_songs_audited"] == 2
+        assert st["by_reviewer"] == {"ai_studio": 1, "director": 2}
+
+    # CLI promote (JSON + text + unknown ID exit 2)
+    assert vc_main([
+        "patterns", "promote", "PAT-950",
+        "--status", "CANDIDATE",
+        "--evidence", "Re-checking",
+        "--db", str(db_file),
+        "--json",
+    ]) == 0
+    p_json = json.loads(capsys.readouterr().out)
+    assert p_json["status"] == "CANDIDATE"
+    assert "Re-checking" in p_json["evidence"]
+
+    assert vc_main([
+        "patterns", "promote", "PAT-950",
+        "--status", "PROVEN",
+        "--db", str(db_file),
+    ]) == 0
+    assert "PAT-950 -> PROVEN" in capsys.readouterr().out
+
+    assert vc_main([
+        "patterns", "promote", "PAT-MISSING",
+        "--status", "PROVEN",
+        "--db", str(db_file),
+    ]) == 2
+    assert "not found" in capsys.readouterr().err
+
+    # CLI critiques (JSON + text)
+    assert vc_main([
+        "patterns", "critiques",
+        "--song-id", "orig_001",
+        "--reviewer", "ai_studio",
+        "--db", str(db_file),
+        "--json",
+    ]) == 0
+    c_json = json.loads(capsys.readouterr().out)
+    assert [c["critique_id"] for c in c_json] == ["crit_b"]
+
+    assert vc_main(["patterns", "critiques", "--db", str(db_file)]) == 0
+    assert "crit_c" in capsys.readouterr().out
+
+    # CLI stats (JSON + text)
+    assert vc_main(["patterns", "stats", "--db", str(db_file), "--json"]) == 0
+    s_json = json.loads(capsys.readouterr().out)
+    assert s_json["total_patterns"] == 21
+    assert s_json["total_critiques"] == 3
+
+    assert vc_main(["patterns", "stats"]) == 0
+    assert "Patterns: 20" in capsys.readouterr().out

@@ -437,18 +437,112 @@ class PatternDatabase:
         )
         self._conn.commit()
 
-    def list_critiques(self, song_id: str | None = None) -> list[CritiqueRecord]:
-        """Return recorded critiques, optionally filtered by ``song_id``."""
+    def promote_pattern(
+        self,
+        pattern_id: str,
+        new_status: str,
+        *,
+        evidence_note: str | None = None,
+        actionable_rule: str | None = None,
+    ) -> PatternRecord:
+        """Update a pattern's lifecycle status, refresh FTS5, and return the updated record."""
+        norm_status = str(new_status).upper()
+        if norm_status not in VALID_STATUSES:
+            raise ValueError(
+                f"Invalid pattern status '{new_status}'. Expected one of {sorted(VALID_STATUSES)}."
+            )
+        row = self._conn.execute(
+            "SELECT * FROM patterns WHERE LOWER(pattern_id) = LOWER(?)",
+            (pattern_id,),
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"Pattern '{pattern_id}' not found.")
+        current = self._row_to_pattern(row)
+        merged_evidence = current.evidence
+        if evidence_note:
+            note = evidence_note.strip()
+            if note:
+                merged_evidence = f"{merged_evidence} | {note}" if merged_evidence else note
+        next_rule = actionable_rule if actionable_rule is not None else current.actionable_rule
+        updated = PatternRecord(
+            pattern_id=current.pattern_id,
+            title=current.title,
+            domain=current.domain,
+            status=norm_status,
+            wave=current.wave,
+            summary=current.summary,
+            evidence=merged_evidence,
+            actionable_rule=next_rule,
+            tags=list(current.tags),
+            applies_to_original_songs=current.applies_to_original_songs,
+        )
+        self.upsert_pattern(updated)
+        return updated
+
+    def list_critiques(
+        self,
+        *,
+        song_id: str | None = None,
+        song_kind: str | None = None,
+        reviewer: str | None = None,
+        limit: int = 50,
+    ) -> list[CritiqueRecord]:
+        """Return recorded critiques newest-first, optionally filtered."""
+        clauses: list[str] = []
+        params: list[Any] = []
         if song_id:
-            rows = self._conn.execute(
-                "SELECT * FROM critiques WHERE song_id = ? ORDER BY created_at DESC, critique_id ASC",
-                (song_id,),
-            ).fetchall()
-        else:
-            rows = self._conn.execute(
-                "SELECT * FROM critiques ORDER BY created_at DESC, critique_id ASC"
-            ).fetchall()
+            clauses.append("song_id = ?")
+            params.append(song_id)
+        if song_kind:
+            if song_kind not in VALID_SONG_KINDS:
+                raise ValueError(
+                    f"Invalid song_kind '{song_kind}'. Expected one of {sorted(VALID_SONG_KINDS)}."
+                )
+            clauses.append("song_kind = ?")
+            params.append(song_kind)
+        if reviewer:
+            if reviewer not in VALID_REVIEWERS:
+                raise ValueError(
+                    f"Invalid reviewer '{reviewer}'. Expected one of {sorted(VALID_REVIEWERS)}."
+                )
+            clauses.append("reviewer = ?")
+            params.append(reviewer)
+        sql = "SELECT * FROM critiques"
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY created_at DESC, critique_id DESC LIMIT ?"
+        params.append(max(0, int(limit)))
+        rows = self._conn.execute(sql, params).fetchall()
         return [self._row_to_critique(r) for r in rows]
+
+    def stats(self) -> dict[str, Any]:
+        """Return aggregate pattern and critique counts for dashboard/CLI reporting."""
+        by_status = {st: 0 for st in ("PROVEN", "FALSIFIED", "CANDIDATE")}
+        for status, cnt in self._conn.execute(
+            "SELECT status, COUNT(*) FROM patterns GROUP BY status"
+        ).fetchall():
+            by_status[str(status)] = int(cnt)
+        by_domain: dict[str, int] = {}
+        for domain, cnt in self._conn.execute(
+            "SELECT domain, COUNT(*) FROM patterns GROUP BY domain ORDER BY domain ASC"
+        ).fetchall():
+            by_domain[str(domain)] = int(cnt)
+        by_reviewer: dict[str, int] = {}
+        for reviewer, cnt in self._conn.execute(
+            "SELECT reviewer, COUNT(*) FROM critiques GROUP BY reviewer ORDER BY reviewer ASC"
+        ).fetchall():
+            by_reviewer[str(reviewer)] = int(cnt)
+        total_critiques, unique_songs = self._conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT song_id) FROM critiques"
+        ).fetchone()
+        return {
+            "total_patterns": sum(by_status.values()),
+            "by_status": by_status,
+            "by_domain": by_domain,
+            "total_critiques": int(total_critiques or 0),
+            "unique_songs_audited": int(unique_songs or 0),
+            "by_reviewer": by_reviewer,
+        }
 
     def export_songwriting_brief(
         self,
