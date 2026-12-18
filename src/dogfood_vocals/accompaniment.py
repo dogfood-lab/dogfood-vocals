@@ -82,19 +82,57 @@ def _apply_piano_studio_eq(stereo: np.ndarray, sr: int = SAMPLE_RATE) -> np.ndar
     return out
 
 
+def _detect_stanza_spans(score: dict[str, Any], total_sec: float) -> list[tuple[int, float, float]]:
+    """Return sorted ``(stanza_idx, start_sec, end_sec)`` spans for multi-verse scores."""
+    import re
+
+    pid_re = re.compile(r"^[vs](\d+)_p\d+", re.IGNORECASE)
+    buckets: dict[int, list[tuple[float, float]]] = {}
+    for ph in score.get("phrases") or []:
+        if str(ph.get("role", "solo")) == "harmony_support":
+            continue
+        pid = str(ph.get("pid") or "")
+        m = pid_re.match(pid)
+        if m is None:
+            continue
+        s_num = int(m.group(1))
+        st = float(ph.get("start_sec", 0.0))
+        en = float(ph.get("end_sec", st))
+        buckets.setdefault(s_num, []).append((st, en))
+    if len(buckets) < 2:
+        return []
+    ordered_keys = sorted(buckets.keys())
+    spans: list[tuple[int, float, float]] = []
+    starts = [min(s for s, _ in buckets[k]) if i > 0 else 0.0 for i, k in enumerate(ordered_keys)]
+    for i in range(len(ordered_keys)):
+        st = starts[i]
+        en = starts[i + 1] if i + 1 < len(ordered_keys) else total_sec
+        spans.append((i, st, en))
+    return spans
+
+
+def _stanza_index_for_time(t: float, spans: list[tuple[int, float, float]]) -> int:
+    for idx, st, en in spans:
+        if t < en or idx == len(spans) - 1:
+            return idx
+    return 0
+
+
 def build_studio_piano_bass_events(
     score: dict[str, Any],
     *,
     seed: int = 2026,
+    stanza_pyramid: bool = True,
 ) -> tuple[list[PianoNote], list[BassNote]]:
     """Build Gospel/Soul Concert Grand + acoustic upright bass duo events (zero drums).
 
     Separates registers cleanly:
-      - Upright bass: roots strictly in MIDI 33..46, entering from bar 2 with beat-3
-        walking/approach tones from Verse 2 onward.
+      - Upright bass: roots strictly in MIDI 33..46, entering from bar 2 (or Verse 2
+        when ``stanza_pyramid=True`` on multi-verse scores) with beat-3 walking/approach tones.
       - Piano left hand: lifted into warm open-fifth tenor range (MIDI 43..55).
       - Piano right hand: rolled add9 voicings with flowing 3/4 or 4/4 beat-2 inner
-        pulses and tender 3-note cadence answer fills during phrase endings.
+        pulses, V3 lifted register/arpeggio movement, V4 climax chord roll, and tender
+        3-note cadence answer fills during phrase endings.
     """
     rng = np.random.default_rng(seed)
     bpm = float(score.get("bpm", 78.0))
@@ -105,6 +143,9 @@ def build_studio_piano_bass_events(
     total_sec = float(score.get("total_sec", 30.0))
 
     chords = list(score.get("chords") or [])
+    stanza_spans = _detect_stanza_spans(score, total_sec) if stanza_pyramid else []
+    use_pyramid = bool(stanza_spans)
+
     piano_notes: list[PianoNote] = []
     bass_notes: list[BassNote] = []
 
@@ -117,6 +158,7 @@ def build_studio_piano_bass_events(
         dur = max(0.25, en - st)
         t_norm = max(0.0, min(1.0, st / max(1e-6, total_sec)))
         arc = _velocity_arc_scale(t_norm)
+        stanza_idx = _stanza_index_for_time(st, stanza_spans) if use_pyramid else 1
 
         raw_bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
         bass_root = _fit_midi_range(raw_bm, 33, 46)
@@ -128,8 +170,9 @@ def build_studio_piano_bass_events(
             lh_voicing = sorted((lh_root, lh_root + 7))
         else:
             lh_voicing = sorted((lh_root - 5, lh_root))
-        lh_vel = _clamp_vel(48 * arc)
-        for im, lm in enumerate(lh_voicing):
+        lh_vel = _clamp_vel((44 if (use_pyramid and stanza_idx == 0) else 48) * arc)
+        lh_notes_this = lh_voicing[:1] if (use_pyramid and stanza_idx == 0) else lh_voicing
+        for im, lm in enumerate(lh_notes_this):
             piano_notes.append(PianoNote(_jitter(st + 0.012 * im), dur * 0.90, lm, lh_vel))
 
         # 2) Piano right hand: rolled add9 voicings above tenor left hand
@@ -154,13 +197,21 @@ def build_studio_piano_bass_events(
             rh_voicing.append(min(76, ninth_midi))
         rh_voicing = sorted(rh_voicing)[:4]
 
-        rh_base_vel = 50 * arc
-        for im, vm in enumerate(rh_voicing):
-            vel_v = _clamp_vel(rh_base_vel + (3 if im == len(rh_voicing) - 1 else 0))
-            piano_notes.append(PianoNote(_jitter(st + 0.022 * im), dur * 0.88, vm, vel_v))
+        # V1 sparse piano-only (3 voices max), V3 lifted register/arpeggio, V4 climax roll
+        if use_pyramid and stanza_idx == 0:
+            rh_voicing = rh_voicing[:3]
+        elif use_pyramid and stanza_idx == 2:
+            rh_voicing = [min(79, v + (12 if v < 64 else 0)) for v in rh_voicing]
+            rh_voicing = sorted(rh_voicing)
 
-        # 3) Flowing 3/4 or 4/4 beat-2 inner pulses for sustained chords
-        if beats_num >= 3 and dur >= 2.2 * beat_sec:
+        rh_base_vel = (46 if (use_pyramid and stanza_idx == 0) else 50) * arc
+        roll_step = 0.036 if (use_pyramid and stanza_idx >= 3) else 0.022
+        for im, vm in enumerate(rh_voicing):
+            vel_v = _clamp_vel(rh_base_vel + (4 if (use_pyramid and stanza_idx >= 3) else (3 if im == len(rh_voicing) - 1 else 0)))
+            piano_notes.append(PianoNote(_jitter(st + roll_step * im), dur * 0.88, vm, vel_v))
+
+        # 3) Flowing 3/4 or 4/4 beat-2 inner pulses (skip busy pulses in sparse V1)
+        if not (use_pyramid and stanza_idx == 0) and beats_num >= 3 and dur >= 2.2 * beat_sec:
             inner_voices = rh_voicing[:2] if len(rh_voicing) >= 2 else rh_voicing
             pulse_t = st + beat_sec
             if pulse_t < en - 0.18:
@@ -168,6 +219,14 @@ def build_studio_piano_bass_events(
                 pulse_vel = _clamp_vel(38 * arc)
                 for im, vm in enumerate(inner_voices):
                     piano_notes.append(PianoNote(_jitter(pulse_t + 0.010 * im), pulse_dur, vm, pulse_vel))
+            # V3 arpeggio lift: gentle broken upper note on beat 3
+            if use_pyramid and stanza_idx >= 2 and rh_voicing:
+                arp_t = st + 2.0 * beat_sec
+                if arp_t < en - 0.14:
+                    top_note = min(81, rh_voicing[-1])
+                    piano_notes.append(
+                        PianoNote(_jitter(arp_t), max(0.20, en - arp_t - 0.04), top_note, _clamp_vel(40 * arc))
+                    )
             # Gentle secondary shimmer on beat 4 for full 4/4 bars
             if beats_num == 4 and dur >= 3.6 * beat_sec:
                 p4_t = st + 3.0 * beat_sec
@@ -176,10 +235,13 @@ def build_studio_piano_bass_events(
                         PianoNote(_jitter(p4_t), max(0.20, en - p4_t - 0.04), inner_voices[-1], _clamp_vel(34 * arc))
                     )
 
-        # 4) Warm acoustic upright bass: enters gently from bar 2 (roots MIDI 33..46)
+        # 4) Warm acoustic upright bass:
+        #    - Multi-verse pyramid: silent in V1 (stanza_idx == 0), enters warmly in V2 (stanza_idx >= 1)
+        #    - Short/single-verse score: enters gently from bar 2 (roots MIDI 33..46)
         bar_num = ch.get("bar")
         in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
-        if not in_bar_one:
+        allow_bass = (stanza_idx >= 1) if use_pyramid else (not in_bar_one)
+        if allow_bass:
             bass_vel = _clamp_vel(74 * arc)
             # Smooth beat-3 walking/approach tones from Verse 2 onward
             do_walk = (t_norm >= 0.30) and (dur >= 2.6 * beat_sec) and (idx + 1 < len(chords))
@@ -373,10 +435,14 @@ def render_clean_vocal_guide(
     sr: int = SAMPLE_RATE,
     use_salamander: bool = True,
     bass_gain_db: float = 2.5,
+    stanza_pyramid: bool = True,
+    tail_sec: float = 4.5,
 ) -> dict[str, Any]:
     """Render a $0 genre-agnostic acoustic piano/drone/duo bare-melody guide (or backing-only track).
 
     Set `include_guide_melody=False` to produce a clean studio backing WAV for sung vocals.
+    Extends the output by `tail_sec` (default 4.5s) with a smooth final 1.5s exponential
+    fade-out so renders never chop mid-chord (PAT-018).
     """
     out_p = Path(out_wav)
     out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -384,7 +450,9 @@ def render_clean_vocal_guide(
     ts = str(score.get("time_signature", "4/4"))
     beats_num, beat_type = (int(ts.split("/")[0]), int(ts.split("/")[1])) if "/" in ts else (4, 4)
     beat_sec = (60.0 / bpm) * (4.0 / beat_type)
-    total_sec = float(score.get("total_sec", 30.0))
+    score_sec = float(score.get("total_sec", 30.0))
+    eff_tail_sec = max(0.0, float(tail_sec))
+    total_sec = score_sec + eff_tail_sec
     style = str(score.get("accompaniment_style", "piano_ballad")).lower()
 
     melody_notes: list[PianoNote] = []
@@ -413,7 +481,7 @@ def render_clean_vocal_guide(
 
     chords = score.get("chords") or []
     if style == "studio_piano_bass":
-        comp_notes, bass_notes = build_studio_piano_bass_events(score)
+        comp_notes, bass_notes = build_studio_piano_bass_events(score, stanza_pyramid=stanza_pyramid)
     else:
         for ch in chords:
             st = float(ch["start_sec"])
@@ -494,6 +562,13 @@ def render_clean_vocal_guide(
         mix *= ceiling / peak
         peak = ceiling
 
+    # Natural cadence fade-out: smooth final 1.5s exponential decay to exact zero (PAT-018)
+    fade_len = min(len(mix), int(round(1.5 * sr)))
+    if eff_tail_sec > 0.0 and fade_len > 1:
+        t_norm = np.linspace(0.0, 1.0, fade_len, dtype=np.float64)
+        exp_fade = (np.exp(-6.0 * t_norm) - np.exp(-6.0)) / (1.0 - np.exp(-6.0))
+        mix[-fade_len:, :] *= exp_fade[:, None]
+
     _write_wav_stereo(out_p, mix, sr=sr)
     final_rms_db = round(20.0 * math.log10(max(1e-9, float(np.sqrt(np.mean(mix * mix))))), 2)
     final_peak_db = round(20.0 * math.log10(max(1e-9, float(np.max(np.abs(mix))))), 2)
@@ -509,4 +584,6 @@ def render_clean_vocal_guide(
         "n_bass_notes": len(bass_notes),
         "n_chords": len(chords),
         "bass_gain_db": float(bass_gain_db),
+        "stanza_pyramid": bool(stanza_pyramid),
+        "tail_sec": float(eff_tail_sec),
     }

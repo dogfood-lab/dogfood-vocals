@@ -186,3 +186,58 @@ def test_render_clean_vocal_guide_bass_gain_db_scales_low_end(tmp_path: Path) ->
     assert ratio_0 < ratio_def < ratio_6
     assert ratio_def / max(1e-12, ratio_0) > 1.15
     assert ratio_6 / max(1e-12, ratio_def) > 1.25
+
+
+def test_build_studio_piano_bass_stanza_pyramid_v1_to_v4() -> None:
+    """Sprint 22 (PAT-015): multi-verse pyramid keeps V1 piano-only, V2 bass enters, V3 lifts register."""
+    score = ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score()
+    piano_notes, bass_notes = build_studio_piano_bass_events(score, seed=2026, stanza_pyramid=True)
+
+    # First phrase of V2 starts around 42.6s on S01_amazing_grace
+    v2_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v2_"))
+    v3_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v3_"))
+    v4_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v4_"))
+
+    # V1 is sparse piano-only (zero upright bass before V2)
+    assert all(n.start_sec >= v2_start - 0.05 for n in bass_notes)
+    # V2+ has upright bass
+    assert any(v2_start <= n.start_sec < v3_start for n in bass_notes)
+
+    # V3 lifts piano register above V1
+    v1_rh = [n.midi for n in piano_notes if n.start_sec < v2_start and n.midi >= 55]
+    v3_rh = [n.midi for n in piano_notes if v3_start <= n.start_sec < v4_start and n.midi >= 55]
+    assert v1_rh and v3_rh
+    assert float(np.mean(v3_rh)) > float(np.mean(v1_rh))
+
+    # Disabling stanza_pyramid re-enables bar-2 bass entry inside V1
+    _, bass_flat = build_studio_piano_bass_events(score, seed=2026, stanza_pyramid=False)
+    assert any(n.start_sec < v2_start - 5.0 for n in bass_flat)
+
+
+def test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout(tmp_path: Path) -> None:
+    """Sprint 22 (PAT-018): default tail_sec=4.5 fades smoothly so final 0.1s RMS < -55 dBFS."""
+    score = dict(ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score())
+    score["accompaniment_style"] = "studio_piano_bass"
+    score["total_sec"] = 18.0
+    score["chords"] = [c for c in score["chords"] if float(c["start_sec"]) < 17.5]
+    score["phrases"] = [p for p in score["phrases"] if float(p["start_sec"]) < 16.5]
+
+    wav_p = tmp_path / "tail_fade.wav"
+    res = render_clean_vocal_guide(
+        score,
+        wav_p,
+        include_guide_melody=False,
+        use_salamander=False,
+    )
+    assert res["tail_sec"] == 4.5
+    assert res["stanza_pyramid"] is True
+    assert abs(res["duration_sec"] - 22.5) < 0.05
+
+    with wave.open(str(wav_p), "rb") as wf:
+        sr = wf.getframerate()
+        raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+        stereo = raw.reshape(-1, 2)
+    tail_win = stereo[-int(round(0.1 * sr)) :]
+    tail_rms = float(np.sqrt(np.mean(tail_win * tail_win) + 1e-18))
+    tail_rms_db = 20.0 * np.log10(max(1e-12, tail_rms))
+    assert tail_rms_db < -55.0, f"Expected final 0.1s RMS < -55 dBFS, got {tail_rms_db:.1f} dBFS"

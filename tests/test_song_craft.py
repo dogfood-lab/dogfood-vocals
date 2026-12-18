@@ -237,3 +237,58 @@ def test_cli_preview_style_studio_piano_bass_smoke(tmp_path: Path, capsys: pytes
     assert row["accompaniment_style"] == "studio_piano_bass"
     assert Path(row["wav_path"]).exists()
     assert Path(row["score_path"]).exists()
+
+
+def test_insert_sibilant_vowel_micro_rests_prevents_liaison() -> None:
+    from vocal_composer import insert_sibilant_vowel_micro_rests
+
+    notes = [
+        {"text": "grace", "pitch": 60, "duration": 0.6, "note_type": 2, "start_sec": 1.0},
+        {"text": "appear", "pitch": 62, "duration": 0.7, "note_type": 2, "start_sec": 1.6},
+        {"text": "sweet", "pitch": 64, "duration": 0.5, "note_type": 2, "start_sec": 2.3},
+        {"text": "sound", "pitch": 65, "duration": 0.5, "note_type": 2, "start_sec": 2.8},
+        {"text": "is", "pitch": 60, "duration": 0.4, "note_type": 2, "start_sec": 3.3},
+        {"text": "ours", "pitch": 62, "duration": 0.8, "note_type": 2, "start_sec": 3.7},
+    ]
+    snapshot = copy.deepcopy(notes)
+    out = insert_sibilant_vowel_micro_rests(notes, gap_sec=0.055)
+
+    assert notes == snapshot  # pure non-mutating
+    texts = [n["text"] for n in out]
+    assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "is", "<SP>", "ours"]
+    assert out[1]["duration"] == pytest.approx(0.055)
+    assert out[1]["pitch"] == 0
+    assert out[1]["start_sec"] == pytest.approx(1.6)
+
+
+def test_apply_coda_safe_release_taper_preserves_trailing_fricative() -> None:
+    import numpy as np
+    from vocal_composer import apply_coda_safe_release_taper
+
+    sr = 16_000
+    n = int(0.8 * sr)
+    t = np.arange(n, dtype=np.float64) / sr
+    sig = np.zeros(n, dtype=np.float64)
+    # Voiced vowel 0.0-0.35s, quiet gap, then trailing /s/ fricative burst (3.5 kHz) 0.42-0.52s
+    sig[(t >= 0.0) & (t < 0.35)] = 0.4 * np.sin(2.0 * np.pi * 220.0 * t[(t >= 0.0) & (t < 0.35)])
+    coda_mask = (t >= 0.42) & (t < 0.52)
+    sig[coda_mask] = 0.12 * np.sin(2.0 * np.pi * 3500.0 * t[coda_mask])
+
+    tapered = apply_coda_safe_release_taper(sig, sr, fade_sec=0.14)
+    assert tapered.shape == sig.shape
+    # Coda fricative energy at 0.42-0.52s must be preserved untouched
+    assert np.allclose(tapered[coda_mask], sig[coda_mask], atol=1e-9)
+    # Final samples after taper reach exact silence
+    assert np.allclose(tapered[-int(0.05 * sr) :], 0.0)
+
+
+def test_passes_cadence_pitch_gate_pat019() -> None:
+    from vocal_composer import passes_cadence_pitch_gate
+
+    assert passes_cadence_pitch_gate(12.0, 10.5) is True
+    assert passes_cadence_pitch_gate(18.0, 15.0) is True
+    # Rejects v45_sirwill_full4v_master sustained "me" (25.2c MAE on v1_p2)
+    assert passes_cadence_pitch_gate(11.0, 25.2) is False
+    assert passes_cadence_pitch_gate(19.5, 9.0) is False
+    assert passes_cadence_pitch_gate(float("nan"), 8.0) is False
+    assert passes_cadence_pitch_gate(-1.0, 8.0) is False

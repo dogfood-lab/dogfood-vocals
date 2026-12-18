@@ -169,6 +169,66 @@
       "actionable_rule": "Before composing, export the pattern songwriting brief; after rendering, record scorecard + Blind AI Studio + Director critiques into PatternDatabase to evolve future runs.",
       "tags": ["workflow", "flywheel", "glitch-scan", "vibrato-scan", "scorecard", "shape-atlas", "critique"],
       "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-015",
+      "title": "V1->V4 Stanza Arrangement & Dynamic Pyramid",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Build multi-verse arrangements progressively instead of repeating static V1-V4 backing density: V1 sparse piano-only, V2 warm upright bass enters, V3 lifted piano register with arpeggio movement, and V4 emotional climax with gentle chord roll.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits of v45_sirwill_full4v_master flagged stagnant V1-V4 accompaniment density.",
+      "actionable_rule": "Enable stanza_pyramid=True on multi-verse studio_piano_bass renders (V1 piano-only, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll).",
+      "tags": ["accompaniment", "stanza-pyramid", "arrangement", "dynamics", "multi-verse", "v45"],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-016",
+      "title": "Woody Upright Double Bass <= 650 Hz Thumb Excitation & 90 Hz Body Resonance",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Soften Karplus-Strong upright bass excitation with a <= 650 Hz thumb LPF, add warm 90 Hz hollow wooden body resonance, and low-pass output at <= 1.8 kHz so upper-band (> 2.0 kHz) pluck glare stays strictly low.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits flagged metallic acoustic-guitar-like bass pluck transients at 1:26-1:29 in v45_sirwill_full4v_master.",
+      "actionable_rule": "Low-pass Karplus-Strong excitation <= 650 Hz, boost hollow wooden body resonance at 90 Hz, and low-pass upright bass output <= 1.8 kHz.",
+      "tags": ["accompaniment", "upright-bass", "karplus-strong", "650hz", "90hz", "woody", "v45"],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-017",
+      "title": "Coda Consonant Preservation & 55 ms Sibilant-to-Vowel Micro-Rest",
+      "domain": "diction",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Preserve trailing phrase-final coda consonants (-s, -d, -r, -v, -m) by applying release tapers only after coda closure, and insert a 50-55 ms <SP> glottal micro-rest between sibilant word endings (-s, -ce, -sh, -z, -x) and vowel-initial next words.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits caught clipped final consonants (\"snares\", \"believed\", \"fear\", \"sound\", \"found\") and \"grace appear\" liaison (\"grace-yuh-pear\" at 1:12).",
+      "actionable_rule": "Run insert_sibilant_vowel_micro_rests(notes, gap_sec=0.055) before synthesis and apply_coda_safe_release_taper(audio, sr, fade_sec=0.14) after rendering.",
+      "tags": ["diction", "coda", "consonants", "sibilant", "micro-rest", "liaison", "v45"],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-018",
+      "title": "Natural +4.5s Cadence Chord Decay & Gentle Final Fade-Out",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Extend backing and master renders with a +4.5s natural cadence chord decay tail and a smooth final 1.5s exponential fade-out (final 0.1s RMS < -55 dBFS) so songs never chop mid-chord.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits flagged the abrupt mid-chord cutoff at 2:58 on v45_sirwill_full4v_master.",
+      "actionable_rule": "Set tail_sec=4.5 with a smooth 1.5s final exponential fade-out and verify final 0.1s RMS < -55 dBFS.",
+      "tags": ["mixing", "tail", "fade-out", "cadence", "ending", "v45"],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-019",
+      "title": "Strict <= 15c Sustained Cadence-Note Pitch Gate",
+      "domain": "evaluation",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Enforce strict seed-selection pitch thresholds rejecting any candidate phrase above 18.0c overall MAE or any sustained cadence hold above 15.0c MAE.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits caught sustained \"me\" drifting out of tune at 25.2c MAE on v1_p2 of v45_sirwill_full4v_master.",
+      "actionable_rule": "Gate Best-of-K candidate selection with passes_cadence_pitch_gate(phrase_mae_c, final_hold_mae_c, max_phrase_c=18.0, max_cadence_c=15.0).",
+      "tags": ["evaluation", "pitch-gate", "cadence", "mae", "tuning", "best-of-k", "v45"],
+      "applies_to_original_songs": true
     }
   ]
 }

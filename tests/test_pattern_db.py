@@ -16,24 +16,24 @@ from vocal_critic import (
 from vocal_critic.cli import main as vc_main
 
 
-def test_seed_loading_all_14_and_idempotency(tmp_path: Path) -> None:
+def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
     seed_path = default_patterns_seed_path()
     assert seed_path.exists()
     raw = json.loads(seed_path.read_text(encoding="utf-8"))
     assert raw["schema_version"] == "vocal-patterns/v1"
-    assert len(raw["patterns"]) == 14
+    assert len(raw["patterns"]) == 19
 
     db_file = tmp_path / "patterns.sqlite"
     with PatternDatabase(db_file) as db:
         first_count = db.load_seed()
         second_count = db.load_seed()
-        assert first_count == 14
-        assert second_count == 14
+        assert first_count == 19
+        assert second_count == 19
 
         rows = db.list_patterns()
-        assert len(rows) == 14
+        assert len(rows) == 19
         ids = {r.pattern_id for r in rows}
-        assert ids == {f"PAT-{i:03d}" for i in range(1, 15)}
+        assert ids == {f"PAT-{i:03d}" for i in range(1, 20)}
         assert isinstance(rows[0], PatternRecord)
         assert rows[0].to_dict()["pattern_id"] == "PAT-001"
 
@@ -70,7 +70,7 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
 
         proven = db.list_patterns(status="PROVEN")
         falsified = db.list_patterns(status="FALSIFIED")
-        assert len(proven) == 9
+        assert len(proven) == 14
         assert len(falsified) == 5
 
         breaths = db.list_patterns(domain="breaths")
@@ -191,7 +191,7 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # list --json (in-memory default seed)
     assert vc_main(["patterns", "list", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 14
+    assert len(listed) == 19
 
     # list plain text + filter
     assert vc_main(["patterns", "list", "--domain", "vibrato", "--status", "PROVEN"]) == 0
