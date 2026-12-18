@@ -557,3 +557,17 @@ test("Sprint 25: studies list/show run pure-Node and originals compile roundtrip
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+
+test("Sprint 26: studies analyze appears in help/hints and validates unknown studies subcommand", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals studies analyze/);
+
+  const badSub = runCli(["studies", "bogus-sub", "--json"]);
+  assert.equal(badSub.status, 2);
+  const badSubErr = JSON.parse(badSub.stderr);
+  assert.equal(badSubErr.code, "INPUT_UNKNOWN_COMMAND");
+  assert.match(badSubErr.hint, /studies analyze/);
+});
+

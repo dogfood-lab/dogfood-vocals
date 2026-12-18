@@ -43,6 +43,19 @@ def main(argv: list[str] | None = None) -> int:
     p_orig_c.add_argument("--vibrato-style", default="ballad", choices=["ballad", "intimate", "gospel_climax"])
     p_orig_c.add_argument("--json", action="store_true", help="Emit compiled score JSON to stdout.")
 
+    p_stud = sub.add_parser("studies", help="Run multi-recording reference study analysis.")
+    stud_sub = p_stud.add_subparsers(dest="studies_cmd", required=True)
+    p_stud_a = stud_sub.add_parser(
+        "analyze",
+        help="Profile >=2 WAVs from a manifest, extract consensus candidates, write report, and optionally import to Pattern DB.",
+    )
+    p_stud_a.add_argument("--study-id", required=True, help="Reference study ID (e.g. REF-003).")
+    p_stud_a.add_argument("--manifest", type=Path, required=True, help="JSON manifest containing recordings list.")
+    p_stud_a.add_argument("--out-dir", type=Path, required=True, help="Output directory for contours.json, candidates.json, and comparison_report.md.")
+    p_stud_a.add_argument("--db", type=Path, default=None, help="Optional SQLite patterns.db path for candidate import.")
+    p_stud_a.add_argument("--promote-proven", action="store_true", help="Promote imported candidates to PROVEN status.")
+    p_stud_a.add_argument("--json", action="store_true", help="Emit study summary JSON to stdout.")
+
     p_prev = sub.add_parser("preview", help="Compile score, run vocal-critic v3 preflight, engrave sheet, and render $0 bare WAV.")
     p_prev.add_argument("item_id", help="Catalog ID (e.g. M01_vowel_sustain, S01_amazing_grace) or 'all'.")
     p_prev.add_argument(
@@ -89,6 +102,41 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  Vibrato Arc:     {len(cp['vibrato_plan'])} phrase(s)")
             if args.out_score:
                 print(f"  Output Score:    {args.out_score}")
+        return 0
+
+    if args.cmd == "studies" and args.studies_cmd == "analyze":
+        from .study_runner import run_reference_study
+
+        manifest_raw = json.loads(args.manifest.read_text(encoding="utf-8"))
+        if isinstance(manifest_raw, list):
+            recordings = manifest_raw
+            song_title = None
+            license_class = "Public Domain"
+        elif isinstance(manifest_raw, dict):
+            recordings = manifest_raw.get("recordings", [])
+            song_title = manifest_raw.get("song_title") or manifest_raw.get("title")
+            license_class = str(manifest_raw.get("license_class", "Public Domain"))
+        else:
+            parser.error("Manifest JSON must be an object with 'recordings' or a list of recording entries.")
+        result = run_reference_study(
+            args.study_id,
+            recordings,
+            args.out_dir,
+            db_path=args.db,
+            promote_proven=args.promote_proven,
+            song_title=song_title,
+            license_class=license_class,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"Reference Study: {result['study_id']} ({result['song_title']})")
+            print(f"  Recordings:      {result['n_recordings']}")
+            print(f"  Candidates:      {result['n_candidates']}")
+            print(f"  Imported to DB:  {result['imported_count']}")
+            print(f"  Contours JSON:   {result['contours_path']}")
+            print(f"  Candidates JSON: {result['candidates_path']}")
+            print(f"  Report MD:       {result['report_path']}")
         return 0
 
     from . import ALL_CATALOG, DRILL_CATALOG, STANDARDS_CATALOG, render_clean_vocal_guide
