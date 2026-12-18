@@ -10,7 +10,12 @@ import sys
 from .originals import compile_original_song_score, load_original_song_spec
 
 
-def _resolve_item_id(raw_id: str, catalog: dict) -> str | None:
+def _resolve_item_id(raw_id: str, catalog: dict | None = None) -> str | None:
+    if catalog is None:
+        from .drills import DRILL_CATALOG
+        from .standards import STANDARDS_CATALOG
+
+        catalog = {**DRILL_CATALOG, **STANDARDS_CATALOG}
     q = raw_id.strip().lower()
     for key in catalog:
         if key.lower() == q or key.split("_", 1)[0].lower() == q:
