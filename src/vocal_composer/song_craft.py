@@ -435,3 +435,159 @@ def match_reference_tessitura(
         verdict=verdict,
         summary=summary,
     )
+
+
+_SIBILANT_SUFFIXES = ("sh", "ce", "s", "z", "x")
+_VOWEL_CHARS = frozenset("aeiou")
+
+
+def insert_sibilant_vowel_micro_rests(
+    notes: list[dict[str, Any]],
+    gap_sec: float = 0.055,
+) -> list[dict[str, Any]]:
+    """Insert a clean ``<SP>`` micro-rest between sibilant endings and vowel-initial next words.
+
+    Non-mutating helper preventing liaisons such as ``"grace appear"`` -> ``"grace-yuh-pear"``
+    (PAT-017). Supports both SemBridge note dicts (``"text"`` / ``"duration"``) and compiled
+    syllable dicts (``"word"`` / ``"duration_sec"``).
+    """
+    gap = max(0.0, float(gap_sec))
+    out: list[dict[str, Any]] = []
+    n_notes = len(notes)
+
+    for idx, raw_note in enumerate(notes):
+        note = dict(raw_note)
+        out.append(note)
+        if gap <= 0.0 or idx + 1 >= n_notes:
+            continue
+
+        key_text = "text" if "text" in note else ("word" if "word" in note else "text")
+        key_dur = "duration" if "duration" in note else ("duration_sec" if "duration_sec" in note else "duration")
+        cur_raw = str(note.get(key_text, ""))
+        if cur_raw == "<SP>" or int(note.get("pitch", 1)) <= 0:
+            continue
+
+        nxt = notes[idx + 1]
+        nxt_key_text = "text" if "text" in nxt else ("word" if "word" in nxt else "text")
+        nxt_raw = str(nxt.get(nxt_key_text, ""))
+        if nxt_raw == "<SP>" or int(nxt.get("pitch", 1)) <= 0:
+            continue
+
+        _, cur_core, _ = _split_word_punctuation(cur_raw)
+        _, nxt_core, _ = _split_word_punctuation(nxt_raw)
+        cur_low = cur_core.lower()
+        nxt_low = nxt_core.lower()
+        if not cur_low or not nxt_low:
+            continue
+
+        ends_sibilant = cur_low.endswith(_SIBILANT_SUFFIXES)
+        starts_vowel = nxt_low[0] in _VOWEL_CHARS
+        if not (ends_sibilant and starts_vowel):
+            continue
+
+        rest: dict[str, Any] = {
+            key_text: "<SP>",
+            "pitch": 0,
+            key_dur: round(gap, 6),
+            "note_type": 1,
+        }
+        cur_start = note.get("start_sec")
+        if cur_start is not None:
+            rest["start_sec"] = round(float(cur_start) + float(note.get(key_dur, 0.0)), 4)
+        out.append(rest)
+
+    return out
+
+
+def apply_coda_safe_release_taper(
+    audio: Any,
+    sr: int,
+    fade_sec: float = 0.14,
+) -> Any:
+    """Apply a smooth exponential release taper strictly AFTER trailing coda consonant closure.
+
+    Scans backward from the end of ``audio`` using frame RMS and high-band (> 2.5 kHz) energy
+    so phrase-final consonants (``-s``, ``-d``, ``-r``, ``-v``, ``-m``) are never clipped (PAT-017).
+    Returns a new NumPy array with the same shape and float64 precision.
+    """
+    import numpy as np
+
+    arr = np.asarray(audio, dtype=np.float64)
+    if arr.size == 0 or fade_sec <= 0.0 or sr <= 0:
+        return arr.copy()
+
+    out = arr.copy()
+    is_stereo = out.ndim == 2
+    mono = np.mean(out, axis=1) if is_stereo else out
+    n_samples = mono.shape[0]
+    if n_samples < 32:
+        return out
+
+    win = max(16, min(n_samples, int(round(0.010 * sr))))  # 10 ms frame
+    hop = max(8, win // 2)
+    peak_rms = 0.0
+    frames: list[tuple[int, int, float, float]] = []
+    for start in range(0, n_samples, hop):
+        end = min(n_samples, start + win)
+        seg = mono[start:end]
+        if seg.size == 0:
+            continue
+        rms = float(np.sqrt(np.mean(seg * seg) + 1e-18))
+        if rms > peak_rms:
+            peak_rms = rms
+        if seg.size >= 8:
+            spec = np.fft.rfft(seg)
+            freqs = np.fft.rfftfreq(seg.size, d=1.0 / sr)
+            hf_mask = freqs >= 2500.0
+            hf_rms = float(np.sqrt(np.mean(np.abs(spec[hf_mask]) ** 2) / max(1, seg.size))) if np.any(hf_mask) else 0.0
+        else:
+            hf_rms = 0.0
+        frames.append((start, end, rms, hf_rms))
+
+    if peak_rms < 1e-7 or not frames:
+        return out
+
+    rms_thresh = peak_rms * (10.0 ** (-38.0 / 20.0))
+    hf_thresh = peak_rms * 0.03
+    coda_end = n_samples
+    for start, end, rms, hf_rms in reversed(frames):
+        if rms >= rms_thresh or hf_rms >= hf_thresh:
+            coda_end = end
+            break
+
+    # Leave a small 10 ms safety pad after detected coda closure before tapering.
+    safety_pad = int(round(0.010 * sr))
+    fade_start = min(n_samples, coda_end + safety_pad)
+    if fade_start >= n_samples:
+        return out
+
+    fade_len = min(n_samples - fade_start, max(1, int(round(fade_sec * sr))))
+    fade_end = fade_start + fade_len
+    t_norm = np.linspace(0.0, 1.0, fade_len, dtype=np.float64)
+    # Smooth exponential curve reaching exact 0.0 at the end of the taper window.
+    curve = (np.exp(-5.0 * t_norm) - np.exp(-5.0)) / (1.0 - np.exp(-5.0))
+    if is_stereo:
+        out[fade_start:fade_end, :] *= curve[:, None]
+        if fade_end < n_samples:
+            out[fade_end:, :] = 0.0
+    else:
+        out[fade_start:fade_end] *= curve
+        if fade_end < n_samples:
+            out[fade_end:] = 0.0
+    return out
+
+
+def passes_cadence_pitch_gate(
+    phrase_mae_c: float,
+    final_hold_mae_c: float,
+    max_phrase_c: float = 18.0,
+    max_cadence_c: float = 15.0,
+) -> bool:
+    """Return True iff overall phrase MAE and sustained cadence-hold MAE clear PAT-019 bounds."""
+    import math
+
+    p_val = float(phrase_mae_c)
+    c_val = float(final_hold_mae_c)
+    if not (math.isfinite(p_val) and math.isfinite(c_val)):
+        return False
+    return 0.0 <= p_val <= float(max_phrase_c) and 0.0 <= c_val <= float(max_cadence_c)

@@ -67,7 +67,7 @@ def _karplus_strong_pluck(
     p_int = int(math.floor(period_f))
     frac = period_f - p_int
 
-    # Warm fleshy-finger pluck excitation: low-passed noise blended with soft triangular wave
+    # Warm fleshy-finger pluck excitation: <= 650 Hz thumb LPF blended with soft triangular wave
     noise = rng.standard_normal(p_int)
     # 3-pass moving average softens harsh high-frequency plectrum energy
     for _ in range(3):
@@ -77,13 +77,20 @@ def _karplus_strong_pluck(
     tri = np.where(x < 0.32, x / 0.32, (1.0 - x) / 0.68)
     tri = (tri - np.mean(tri)) * 2.0
 
-    brightness = 0.28 + 0.42 * vel_norm
+    brightness = 0.18 + 0.24 * vel_norm
     buf = (1.0 - brightness) * tri + brightness * (noise / max(1e-6, float(np.std(noise))))
     buf -= np.mean(buf)
+    # Periodic thumb-flesh low-pass (<= 650 Hz) to eliminate metallic guitar-like pluck transients
+    if p_int >= 12:
+        freqs = np.fft.rfftfreq(p_int, d=1.0 / sr)
+        fc_thumb = min(0.42 * sr, 650.0)
+        lpf_mag = 1.0 / (1.0 + (freqs / max(1.0, fc_thumb)) ** 4)
+        buf = np.fft.irfft(np.fft.rfft(buf) * lpf_mag, n=p_int)
+        buf -= np.mean(buf)
 
     # First-order loop damping scaled to bass register so low strings ring warmly
     damp = min(0.9965, 0.985 + 0.0085 * (55.0 / max(32.0, f0)))
-    avg_mix = 0.52 - 0.14 * vel_norm  # higher velocity = slightly brighter attack
+    avg_mix = 0.56 - 0.08 * vel_norm  # gentle fleshy release, minimal upper fizz
 
     out = np.empty(n_samples, dtype=np.float64)
     pos = 0
@@ -186,17 +193,18 @@ def render_upright_bass(
         ib = min(n_tot, ia + len(rendered))
         mono[ia:ib] += rendered[: ib - ia]
 
-    # Spruce/Helmholtz body EQ: 68 Hz air mode, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box
+    # Spruce/Helmholtz body EQ: 68 Hz air mode, 90 Hz hollow wooden body, 195 Hz wood chest, -2.8 dB @ 340 Hz de-box
     eq_sections = [
-        peaking_eq_sos(68.0, 3.5, 1.4, sr),
-        peaking_eq_sos(195.0, 2.4, 1.6, sr),
+        peaking_eq_sos(68.0, 3.0, 1.4, sr),
+        peaking_eq_sos(90.0, 4.2, 2.2, sr),
+        peaking_eq_sos(195.0, 2.2, 1.6, sr),
         peaking_eq_sos(340.0, -2.8, 1.8, sr),
     ]
     for sos in eq_sections:
         mono = sosfilt(sos, mono)
 
-    # Gentle low-pass to keep the upper edge woody and free of metallic fizz
-    sos_lp = butter(2, min(0.45 * sr, 2200.0) / (0.5 * sr), btype="low", output="sos")
+    # Steep <= 1.8 kHz low-pass keeps upper-band (> 2.0 kHz) pluck glare strictly low
+    sos_lp = butter(4, min(0.45 * sr, 1800.0) / (0.5 * sr), btype="low", output="sos")
     mono = sosfilt(sos_lp, mono)
 
     # Soft safety limiting + mono-centered < 130 Hz sub crossover
