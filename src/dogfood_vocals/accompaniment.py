@@ -171,12 +171,17 @@ def build_studio_piano_bass_events(
         bass_root = _fit_midi_range(raw_bm, 33, 46)
         root_pc = raw_bm % 12
 
-        # 1) Piano left hand: warm open-fifth tenor range (strictly MIDI 43..55)
-        lh_root = _fit_midi_range(raw_bm, 43, 54)
-        if lh_root + 7 <= 55:
+        bar_num = ch.get("bar")
+        in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
+        allow_bass = (stanza_idx >= 1) if use_pyramid else (not in_bar_one)
+
+        # 1) Piano left hand: lift cleanly into MIDI 48..58 (C3..Bb3) when upright bass is active
+        lh_lo, lh_hi = (48, 58) if allow_bass else (43, 54)
+        lh_root = _fit_midi_range(raw_bm, lh_lo, lh_hi)
+        if lh_root + 7 <= lh_hi + 2:
             lh_voicing = sorted((lh_root, lh_root + 7))
         else:
-            lh_voicing = sorted((lh_root - 5, lh_root))
+            lh_voicing = sorted((max(lh_lo, lh_root - 5), lh_root))
         lh_vel = _clamp_vel((44 if (use_pyramid and stanza_idx == 0) else 48) * arc)
         lh_notes_this = lh_voicing[:1] if (use_pyramid and stanza_idx == 0) else lh_voicing
         for im, lm in enumerate(lh_notes_this):
@@ -217,17 +222,35 @@ def build_studio_piano_bass_events(
             vel_v = _clamp_vel(rh_base_vel + (4 if (use_pyramid and stanza_idx >= 3) else (3 if im == len(rh_voicing) - 1 else 0)))
             piano_notes.append(PianoNote(_jitter(st + roll_step * im), dur * 0.88, vm, vel_v))
 
-        # 3) Flowing 3/4 or 4/4 beat-2 inner pulses (skip busy pulses in sparse V1)
+        # 3) Living waltz/ballad momentum (skip busy pulses in sparse V1)
         if not (use_pyramid and stanza_idx == 0) and beats_num >= 3 and dur >= 2.2 * beat_sec:
             inner_voices = rh_voicing[:2] if len(rh_voicing) >= 2 else rh_voicing
             pulse_t = st + beat_sec
             if pulse_t < en - 0.18:
-                pulse_dur = max(0.24, min(beat_sec * 1.4, en - pulse_t - 0.04))
+                pulse_dur = max(0.24, min(beat_sec * 1.35, en - pulse_t - 0.04))
                 pulse_vel = _clamp_vel(38 * arc)
                 for im, vm in enumerate(inner_voices):
                     piano_notes.append(PianoNote(_jitter(pulse_t + 0.010 * im), pulse_dur, vm, pulse_vel))
-            # V3 arpeggio lift: gentle broken upper note on beat 3
-            if use_pyramid and stanza_idx >= 2 and rh_voicing:
+            # Verse 2 (stanza_idx == 1): soft beat-3 tenor/inner glue note in 3/4 for continuous pulse
+            if use_pyramid and stanza_idx == 1 and beats_num == 3 and rh_voicing:
+                b3_t = st + 2.0 * beat_sec
+                if b3_t < en - 0.14:
+                    glue_note = inner_voices[-1] if inner_voices else rh_voicing[0]
+                    piano_notes.append(
+                        PianoNote(_jitter(b3_t), max(0.22, en - b3_t - 0.04), glue_note, _clamp_vel(34 * arc))
+                    )
+            # Verse 3 (stanza_idx == 2): lush rolling 8th-note broken piano arpeggio across 1.5, 2.0, 2.5, 3.0
+            if use_pyramid and stanza_idx == 2 and rh_voicing:
+                arp_pattern = (
+                    [rh_voicing[0], rh_voicing[min(1, len(rh_voicing) - 1)], rh_voicing[-1], rh_voicing[min(1, len(rh_voicing) - 1)]]
+                )
+                for step_i, beat_off in enumerate((0.5, 1.0, 1.5, 2.0)):
+                    arp_t = st + beat_off * beat_sec
+                    if arp_t < en - 0.10:
+                        arp_dur = max(0.18, min(0.85 * beat_sec, en - arp_t - 0.03))
+                        arp_vel = _clamp_vel((36 + (3 if step_i in (1, 2) else 0)) * arc)
+                        piano_notes.append(PianoNote(_jitter(arp_t), arp_dur, min(81, arp_pattern[step_i]), arp_vel))
+            elif use_pyramid and stanza_idx >= 3 and rh_voicing:
                 arp_t = st + 2.0 * beat_sec
                 if arp_t < en - 0.14:
                     top_note = min(81, rh_voicing[-1])
@@ -242,21 +265,24 @@ def build_studio_piano_bass_events(
                         PianoNote(_jitter(p4_t), max(0.20, en - p4_t - 0.04), inner_voices[-1], _clamp_vel(34 * arc))
                     )
 
-        # 4) Warm acoustic upright bass:
-        #    - Multi-verse pyramid: silent in V1 (stanza_idx == 0), enters warmly in V2 (stanza_idx >= 1)
-        #    - Short/single-verse score: enters gently from bar 2 (roots MIDI 33..46)
-        bar_num = ch.get("bar")
-        in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
-        allow_bass = (stanza_idx >= 1) if use_pyramid else (not in_bar_one)
+        # 4) Warm acoustic upright bass with walking counter-motion from Verse 2 onward
         if allow_bass:
             bass_vel = _clamp_vel(74 * arc)
-            # Smooth beat-3 walking/approach tones from Verse 2 onward
-            do_walk = (t_norm >= 0.30) and (dur >= 2.6 * beat_sec) and (idx + 1 < len(chords))
+            do_walk = (dur >= 2.2 * beat_sec) and (idx + 1 < len(chords))
             if do_walk:
                 walk_t = st + 2.0 * beat_sec
-                if walk_t < en - 0.22:
-                    root_dur = max(0.25, (walk_t - st) * 0.92)
-                    bass_notes.append(BassNote(_jitter(st), root_dur, bass_root, bass_vel))
+                pass_t = st + beat_sec
+                do_v3_passing = use_pyramid and stanza_idx == 2 and dur >= 2.8 * beat_sec and pass_t < walk_t - 0.16
+                if walk_t < en - 0.20:
+                    if do_v3_passing:
+                        r_dur = max(0.22, (pass_t - st) * 0.92)
+                        bass_notes.append(BassNote(_jitter(st), r_dur, bass_root, bass_vel))
+                        fifth = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
+                        p_dur = max(0.20, (walk_t - pass_t) * 0.92)
+                        bass_notes.append(BassNote(_jitter(pass_t), p_dur, fifth, _clamp_vel(60 * arc)))
+                    else:
+                        root_dur = max(0.25, (walk_t - st) * 0.92)
+                        bass_notes.append(BassNote(_jitter(st), root_dur, bass_root, bass_vel))
 
                     next_raw = int(chords[idx + 1].get("bass_midi", bass_root))
                     next_root = _fit_midi_range(next_raw, 33, 46)
@@ -264,8 +290,7 @@ def build_studio_piano_bass_events(
                         step = -1 if next_root > bass_root else 1
                         approach = _fit_midi_range(next_root + step, 33, 46)
                     else:
-                        # Subtle chromatic neighbor returning to the same root
-                        approach = _fit_midi_range(bass_root + 2 if bass_root + 2 <= 46 else bass_root - 2, 33, 46)
+                        approach = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
                     walk_dur = max(0.22, (en - walk_t) * 0.90)
                     bass_notes.append(BassNote(_jitter(walk_t), walk_dur, approach, _clamp_vel(62 * arc)))
                 else:

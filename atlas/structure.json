@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "b56b1e872e0ae04e98244364014da2cfaa07900639995e649c13fadd5430c6a1",
+          "hash": "2dcb858c8bce8f7a0e85670b150d687152a4d05200485bd5647ad5df26e286c1",
           "path": "catalog/patterns.json"
         },
         {
@@ -1468,7 +1468,7 @@
             "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
           ],
-          "hash": "39a1e528626ba752599a5bdb3d0773505d94f3e36553891470c0d11966e6f51d",
+          "hash": "0722cb3e5d8bdfc0caf61cd9bed41ddbf119ac233fb16faa0bdcf6919b46ef33",
           "importsFiles": [
             "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
@@ -2158,7 +2158,7 @@
             "peaking_eq_sos",
             "render_upright_bass"
           ],
-          "hash": "251433769e65ce6b8c2753edcd135ec482c7a12f6dd84d557812933c3696edbf",
+          "hash": "f27c2f299733649a2f321b333b72f3ad80cfac7b9af2ef2c486a78eb99d57102",
           "path": "src/dogfood_vocals/upright_bass.py"
         },
         {
@@ -2277,20 +2277,20 @@
             {
               "in": "plan_progressive_vibrato_arc",
               "kind": "raise",
-              "line": 236
+              "line": 266
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 380
+              "line": 410
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 383
+              "line": 413
             }
           ],
-          "hash": "36de8330dcd03ac73495b3eb3572e9e5e11a4d805a6e12740c14102c260e82e5",
+          "hash": "6e5debdc84f5bf10d2473198abb68513cbde65974aee63fa4a85f8f847be19f4",
           "path": "src/vocal_composer/song_craft.py"
         },
         {
@@ -3531,7 +3531,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "4aa728c96db5cd9b0b973145015df28601654aceeceb77eaffd5aa848812b2a8",
+          "hash": "89355201a7f0a79a0259a978df9e1f3521f5a09a5883d312426d4f26e9bdbdb5",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3549,9 +3549,10 @@
             "test_render_clean_vocal_guide_bass_gain_db_scales_low_end",
             "test_render_clean_vocal_guide_studio_piano_bass_wav",
             "test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout",
-            "test_render_upright_bass_low_end_finite_stereo_and_fast"
+            "test_render_upright_bass_low_end_finite_stereo_and_fast",
+            "test_sprint32_lh_lift_v3_arpeggio_and_walking_bass"
           ],
-          "hash": "a6fe49f8282d76905c6838952bf8b9c24480ac68a494604029925e0546a2099c",
+          "hash": "63bc208fbf5e480590b21b1d5ece3b53de4cdd01b989c87b93fcb23e5f2dc5b3",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
@@ -3667,7 +3668,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "1bebf318fc1e021bdb23bb708785825f99ee1f622698f55f850431bf2ac5f02d",
+          "hash": "287ec2ec88b4b40263f01b485f11f2a6fa5387424c52fc141d1c14825bbaaf6a",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3709,6 +3710,7 @@
           "exports": [
             "test_apply_coda_safe_release_taper_preserves_trailing_fricative",
             "test_cli_preview_style_studio_piano_bass_smoke",
+            "test_ing_slur_split_and_plosive_comma_micro_rests",
             "test_insert_sibilant_vowel_micro_rests_prevents_liaison",
             "test_match_reference_tessitura_michelle_noel_and_marcus",
             "test_passes_cadence_pitch_gate_pat019",
@@ -3716,7 +3718,7 @@
             "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
             "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
           ],
-          "hash": "58f500c8d4bf9139cc8dfbd410f539053908edfaa3bafe81edc739ae8b79fc1a",
+          "hash": "d7ffc439fd7fff5020b2d0d74d88a00d2020b04d97fe67349bdda69a6d8ddb35",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/vocal_composer/__init__.py"
@@ -3746,9 +3748,10 @@
         },
         {
           "exports": [
+            "test_upright_bass_fingerboard_presence_700_1150_hz",
             "test_woody_upright_bass_low_glare_and_body_resonance"
           ],
-          "hash": "d13ae696fd1ab6821cf585b41862c10be0297e852c0db884c253ffe4c2094dbf",
+          "hash": "b88e53d5aa669e67fd34f01bf9a7c7a23f635c3500adc4f158fece2ff4ab2cf8",
           "importsFiles": [
             "src/dogfood_vocals/upright_bass.py"
           ],
@@ -4874,7 +4877,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "d1eef184efbfaef6d517bf3cd816d6520dfceb54",
+    "commit": "0e1873e605a5f20f021a385a19a2176f118ddb22",
     "tracked": 121
   },
   "landings": [
