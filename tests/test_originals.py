@@ -71,14 +71,16 @@ def test_compile_original_song_score_pipeline_and_metadata() -> None:
     assert score["chords"][0]["start_sec"] == 0.0
     assert score["chords"][0]["end_sec"] == 3.0
 
-    # Phrase 0: "Grace" + sanitized "appear" -> ["uh", "peer"], plus 55 ms micro-rest between "Grace" and "uh"!
+    # Phrase 0: "Grace" + sanitized "appear" -> ["uh", "peer"], plus 130 ms micro-rest between "Grace" and "uh"!
     p0 = score["phrases"][0]
     tokens = [n["text"] for n in p0["sembridge_notes"]]
     assert tokens == ["Grace", "<SP>", "uh", "peer"]
-    assert p0["sembridge_notes"][1]["duration"] == pytest.approx(0.055)
+    assert p0["sembridge_notes"][1]["duration"] == pytest.approx(0.130)
     assert p0["lyrics"] == "Grace uh peer"
     assert p0["vibrato_plan"]["prompt_mode"] == "straight"
     assert len(p0["syllables"]) == len(p0["sembridge_notes"])
+    assert score["time_signature"] == "3/4"
+    assert score["t0_sec"] == 0.0
 
     # Phrase 1: "hour" respelled -> "our"
     p1 = score["phrases"][1]
@@ -88,10 +90,11 @@ def test_compile_original_song_score_pipeline_and_metadata() -> None:
     # Craft preflight metadata
     cp = score["craft_preflight"]
     assert cp["tessitura"]["verdict"] == "OPTIMAL"
-    # Both "Grace" + "uh" (from "appear") and "This" + "our" (from "hour") receive 55 ms micro-rests.
+    # Both "Grace" + "uh" (from "appear") and "This" + "our" (from "hour") receive 130 ms micro-rests.
     assert cp["micro_rests_inserted"] == 2
     assert cp["diction_hazards_sanitized"] >= 2
     assert cp["out_of_scale_count"] == 0
+    assert "harmony_preflight" in cp
     assert len(cp["vibrato_plan"]) == 2
     assert score["total_sec"] >= p1["end_sec"]
 
@@ -323,3 +326,45 @@ def test_load_original_song_spec_and_cli_zero_numpy(
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+
+def test_preflight_dadd9_excludes_flat_seventh_and_slur_dedup() -> None:
+    from vocal_critic.preflight import parse_chord_pitch_classes
+
+    _, pcs = parse_chord_pitch_classes("Dadd9")
+    assert pcs == {2, 4, 6, 9}, f"Unexpected Dadd9 pitch classes: {pcs}"
+    assert 0 not in pcs  # no flat-7th (C)
+
+    spec = OriginalSongSpec(
+        song_id="slur_dedup_demo",
+        title="Slur Test",
+        key="D",
+        mode="major",
+        bpm=60.0,
+        meter="4/4",
+        phrases=(
+            PhraseSpec(
+                pid="v0_p0",
+                verse=0,
+                start_beat=0.0,
+                cadence=True,
+                syllables=(
+                    SyllableNoteSpec(text="Home", midi=50, beats=1.0, note_type=2),
+                    SyllableNoteSpec(text="Home", midi=52, beats=1.0, note_type=3),
+                    SyllableNoteSpec(text="Home", midi=54, beats=1.0, note_type=3),
+                ),
+            ),
+        ),
+        chords=(
+            ChordSpanSpec(
+                symbol="Dadd9",
+                start_beat=0.0,
+                beats=4.0,
+                bass_midi=38,
+                voicing_midis=(50, 54, 57, 64),
+            ),
+        ),
+    )
+    score = compile_original_song_score(spec, prompt_low_midi=48, prompt_high_midi=64)
+    assert score["phrases"][0]["lyrics"] == "Home"
+    assert score["craft_preflight"]["harmony_preflight"]["chord_clashes"] == 0

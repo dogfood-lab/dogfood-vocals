@@ -171,21 +171,21 @@ def test_render_clean_vocal_guide_bass_gain_db_scales_low_end(tmp_path: Path) ->
 
     res_def, ratio_def, stereo_def = _render_and_measure("default", None)
     res_0, ratio_0, _ = _render_and_measure("0db", 0.0)
-    res_25, ratio_25, stereo_25 = _render_and_measure("2p5db", 2.5)
+    res_40, ratio_40, stereo_40 = _render_and_measure("4db", 4.0)
     res_6, ratio_6, _ = _render_and_measure("6db", 6.0)
 
-    assert res_def["bass_gain_db"] == 2.5
+    assert res_def["bass_gain_db"] == 4.0
     assert res_0["bass_gain_db"] == 0.0
-    assert res_25["bass_gain_db"] == 2.5
+    assert res_40["bass_gain_db"] == 4.0
     assert res_6["bass_gain_db"] == 6.0
 
-    # Default matches explicit bass_gain_db=2.5 exactly
-    assert np.array_equal(stereo_def, stereo_25)
+    # Default matches explicit bass_gain_db=4.0 exactly
+    assert np.array_equal(stereo_def, stereo_40)
 
     # Low-end bass-to-mid RMS ratio scales strictly monotonically with bass_gain_db
     assert ratio_0 < ratio_def < ratio_6
-    assert ratio_def / max(1e-12, ratio_0) > 1.15
-    assert ratio_6 / max(1e-12, ratio_def) > 1.25
+    assert ratio_def / max(1e-12, ratio_0) > 1.25
+    assert ratio_6 / max(1e-12, ratio_def) > 1.12
 
 
 def test_build_studio_piano_bass_stanza_pyramid_v1_to_v4() -> None:
@@ -208,6 +208,30 @@ def test_build_studio_piano_bass_stanza_pyramid_v1_to_v4() -> None:
     v3_rh = [n.midi for n in piano_notes if v3_start <= n.start_sec < v4_start and n.midi >= 55]
     assert v1_rh and v3_rh
     assert float(np.mean(v3_rh)) > float(np.mean(v1_rh))
+
+    # V1 velocity < V3/V4 pyramid velocity growth (Sprint 29)
+    v1_vels = [n.velocity for n in piano_notes if n.start_sec < v2_start]
+    v3_vels = [n.velocity for n in piano_notes if v3_start <= n.start_sec < v4_start]
+    v4_vels = [n.velocity for n in piano_notes if n.start_sec >= v4_start]
+    assert float(np.mean(v1_vels)) < float(np.mean(v3_vels)) <= float(np.mean(v4_vels)) + 1.0
+
+    # Zero cadence answer fill notes after the final solo phrase end_sec (Sprint 29)
+    last_ph_end = max(
+        float(p["end_sec"])
+        for p in score["phrases"]
+        if str(p.get("role", "solo")) != "harmony_support" and p.get("end_sec") is not None
+    )
+    last_ch = max(score["chords"], key=lambda c: float(c["end_sec"]))
+    # Any note starting strictly after the final chord ends (or a cadence fill trio at last_ph_end+0.06) is forbidden
+    post_chord_notes = [n for n in piano_notes if n.start_sec > float(last_ch["end_sec"]) + 0.05]
+    assert post_chord_notes == [], f"Unexpected post-chord notes: {post_chord_notes}"
+    near_fill_notes = [n for n in piano_notes if abs(n.start_sec - (last_ph_end + 0.06)) < 0.03 and n.midi >= 60]
+    assert near_fill_notes == [], f"Unexpected final cadence fill note: {near_fill_notes}"
+
+    # Final chord sustains into the tail_sec window (Sprint 29)
+    final_ch_notes = [n for n in piano_notes if abs(n.start_sec - float(last_ch["start_sec"])) < 0.15]
+    assert final_ch_notes
+    assert max(n.start_sec + n.duration_sec for n in final_ch_notes) > float(last_ch["end_sec"]) + 1.5
 
     # Disabling stanza_pyramid re-enables bar-2 bass entry inside V1
     _, bass_flat = build_studio_piano_bass_events(score, seed=2026, stanza_pyramid=False)

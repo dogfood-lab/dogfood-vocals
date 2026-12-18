@@ -21,19 +21,20 @@ def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
     assert seed_path.exists()
     raw = json.loads(seed_path.read_text(encoding="utf-8"))
     assert raw["schema_version"] == "vocal-patterns/v1"
-    assert len(raw["patterns"]) == 19
+    assert len(raw["patterns"]) == 20
 
     db_file = tmp_path / "patterns.sqlite"
     with PatternDatabase(db_file) as db:
         first_count = db.load_seed()
         second_count = db.load_seed()
-        assert first_count == 19
-        assert second_count == 19
+        assert first_count == 20
+        assert second_count == 20
 
         rows = db.list_patterns()
-        assert len(rows) == 19
+        assert len(rows) == 20
         ids = {r.pattern_id for r in rows}
-        assert ids == {f"PAT-{i:03d}" for i in range(1, 20)}
+        assert ids == {f"PAT-{i:03d}" for i in range(1, 21)}
+        assert "PAT-020" in ids
         assert isinstance(rows[0], PatternRecord)
         assert rows[0].to_dict()["pattern_id"] == "PAT-001"
 
@@ -70,7 +71,7 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
 
         proven = db.list_patterns(status="PROVEN")
         falsified = db.list_patterns(status="FALSIFIED")
-        assert len(proven) == 14
+        assert len(proven) == 15
         assert len(falsified) == 5
 
         breaths = db.list_patterns(domain="breaths")
@@ -191,7 +192,7 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # list --json (in-memory default seed)
     assert vc_main(["patterns", "list", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 19
+    assert len(listed) == 20
 
     # list plain text + filter
     assert vc_main(["patterns", "list", "--domain", "vibrato", "--status", "PROVEN"]) == 0
@@ -450,5 +451,5 @@ def test_cli_extract_shape_and_import_candidates_end_to_end(
     ]) == 0
     assert "Imported 4 pattern(s)" in capsys.readouterr().out
     with PatternDatabase(db_file) as db:
-        assert len(db.list_patterns(status="PROVEN")) == 18
+        assert len(db.list_patterns(status="PROVEN")) == 19
         assert len(db.list_patterns(status="CANDIDATE")) == 0

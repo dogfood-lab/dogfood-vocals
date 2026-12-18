@@ -22,10 +22,9 @@ SemBridge limits AND classical/jazz composition laws (Cameron 2021, McCormick 20
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import math
 import re
 from typing import Any
-
-import numpy as np
 
 _ROOT_TO_PC: dict[str, int] = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "Fb": 4,
@@ -56,13 +55,15 @@ def parse_chord_pitch_classes(chord: dict[str, Any] | str) -> tuple[str, set[int
     q = m.group(2).strip()
     ql = q.lower()
 
+    ql_no_add = re.sub(r"add\s*(?:2|9|11|13)", "", ql)
+    has_dom_ext = any(t in ql_no_add for t in ("7", "9", "11", "13"))
     if "dim7" in ql or "o7" in ql:
         ivs = {0, 3, 6, 9}
     elif "dim" in ql or "m7b5" in ql or "ø" in ql:
         ivs = {0, 3, 6, 10} if ("7" in ql or "ø" in ql) else {0, 3, 6}
     elif "sus4" in ql or "sus" in ql:
         ivs = {0, 5, 7}
-        if any(t in ql for t in ("7", "9", "11", "13")):
+        if has_dom_ext:
             ivs.add(10)
     elif "maj" in ql:
         ivs = {0, 4, 7, 11}
@@ -70,13 +71,13 @@ def parse_chord_pitch_classes(chord: dict[str, Any] | str) -> tuple[str, set[int
         ivs = {0, 3, 7}
         if "6" in ql:
             ivs.add(9)
-        if any(t in ql for t in ("7", "9", "11", "13")):
+        if has_dom_ext:
             ivs.add(10)
     else:
         ivs = {0, 4, 7}
         if "6" in ql and "13" not in ql:
             ivs.add(9)
-        if any(t in ql for t in ("7", "9", "11", "13")):
+        if has_dom_ext:
             ivs.add(10)
 
     has_nat13 = ("13" in ql) and ("b13" not in ql)
@@ -559,7 +560,7 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
 
                 # Check simple up-then-down mini-arch
                 if len(ps) >= 5:
-                    pk_i = int(np.argmax(ps))
+                    pk_i = max(range(len(ps)), key=ps.__getitem__)
                     if 1 <= pk_i <= len(ps) - 2 and ps[0] < ps[pk_i] and ps[-1] < ps[pk_i]:
                         arch_phrase_count += 1
 
@@ -570,9 +571,14 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             if min(ph_ps) < lo or max(ph_ps) > hi:
                 range_violations.append(f"{pid}({singer}:{min(ph_ps)}..{max(ph_ps)} vs {lo}..{hi})")
 
-    mean_syl = float(np.mean(syl_counts)) if syl_counts else 0.0
+    mean_syl = (sum(syl_counts) / len(syl_counts)) if syl_counts else 0.0
     max_syl = max(syl_counts) if syl_counts else 0
-    dur_cv = float(np.std(all_durs) / max(1e-6, float(np.mean(all_durs)))) if all_durs else 0.0
+    if all_durs:
+        mean_dur = sum(all_durs) / len(all_durs)
+        var_dur = sum((d - mean_dur) ** 2 for d in all_durs) / len(all_durs)
+        dur_cv = math.sqrt(var_dur) / max(1e-6, mean_dur)
+    else:
+        dur_cv = 0.0
     dur_ratio = float(max(all_durs) / max(1e-6, min(all_durs))) if all_durs else 1.0
     stepwise_pct = (100.0 * sum(1 for iv in all_ivs if iv <= 2) / max(1, len(all_ivs))) if all_ivs else 100.0
     leap_pct = (100.0 * sum(1 for iv in all_ivs if iv >= 3) / max(1, len(all_ivs))) if all_ivs else 0.0

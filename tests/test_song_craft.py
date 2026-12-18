@@ -251,12 +251,12 @@ def test_insert_sibilant_vowel_micro_rests_prevents_liaison() -> None:
         {"text": "ours", "pitch": 62, "duration": 0.8, "note_type": 2, "start_sec": 3.7},
     ]
     snapshot = copy.deepcopy(notes)
-    out = insert_sibilant_vowel_micro_rests(notes, gap_sec=0.055)
+    out = insert_sibilant_vowel_micro_rests(notes)
 
     assert notes == snapshot  # pure non-mutating
     texts = [n["text"] for n in out]
     assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "is", "<SP>", "ours"]
-    assert out[1]["duration"] == pytest.approx(0.055)
+    assert out[1]["duration"] == pytest.approx(0.130)
     assert out[1]["pitch"] == 0
     assert out[1]["start_sec"] == pytest.approx(1.6)
 

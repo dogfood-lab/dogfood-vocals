@@ -45,14 +45,14 @@ def _fit_midi_range(midi: int, lo: int, hi: int) -> int:
 
 
 def _velocity_arc_scale(t_norm: float) -> float:
-    """Dynamic verse/climax velocity arc: intimate V1 -> warmer V2 -> Phrase 3 climax -> settle."""
-    if t_norm < 0.33:
-        return 0.86
-    if t_norm < 0.62:
-        return 0.98
-    if t_norm < 0.86:
-        return 1.16
-    return 0.92
+    """Dynamic verse/climax velocity arc: sparse V1 (0.74) -> V2 bass entry (0.94) -> V3 lift (1.14) -> V4 climax (1.24)."""
+    if t_norm < 0.28:
+        return 0.74
+    if t_norm < 0.54:
+        return 0.94
+    if t_norm < 0.78:
+        return 1.14
+    return 1.24
 
 
 def _clamp_vel(vel: float) -> int:
@@ -123,6 +123,7 @@ def build_studio_piano_bass_events(
     *,
     seed: int = 2026,
     stanza_pyramid: bool = True,
+    tail_sec: float = 4.5,
 ) -> tuple[list[PianoNote], list[BassNote]]:
     """Build Gospel/Soul Concert Grand + acoustic upright bass duo events (zero drums).
 
@@ -141,6 +142,7 @@ def build_studio_piano_bass_events(
     beat_sec = (60.0 / bpm) * (4.0 / beat_type)
     bar_sec = beats_num * beat_sec
     total_sec = float(score.get("total_sec", 30.0))
+    eff_tail_sec = max(0.0, float(tail_sec))
 
     chords = list(score.get("chords") or [])
     stanza_spans = _detect_stanza_spans(score, total_sec) if stanza_pyramid else []
@@ -155,7 +157,12 @@ def build_studio_piano_bass_events(
     for idx, ch in enumerate(chords):
         st = float(ch["start_sec"])
         en = float(ch["end_sec"])
-        dur = max(0.25, en - st)
+        raw_dur = max(0.25, en - st)
+        dur = (
+            raw_dur + min(eff_tail_sec * 0.75, 3.0)
+            if (idx == len(chords) - 1 and eff_tail_sec > 0.0)
+            else raw_dur
+        )
         t_norm = max(0.0, min(1.0, st / max(1e-6, total_sec)))
         arc = _velocity_arc_scale(t_norm)
         stanza_idx = _stanza_index_for_time(st, stanza_spans) if use_pyramid else 1
@@ -274,8 +281,10 @@ def build_studio_piano_bass_events(
     ]
     solo_phrases.sort(key=lambda p: float(p["end_sec"]))
     for pi, ph in enumerate(solo_phrases):
+        if pi + 1 >= len(solo_phrases):
+            continue
         ph_end = float(ph["end_sec"])
-        next_start = float(solo_phrases[pi + 1]["start_sec"]) if (pi + 1 < len(solo_phrases)) else total_sec
+        next_start = float(solo_phrases[pi + 1]["start_sec"])
         gap = next_start - ph_end
         if gap < 0.45:
             continue
@@ -434,7 +443,7 @@ def render_clean_vocal_guide(
     include_guide_melody: bool = True,
     sr: int = SAMPLE_RATE,
     use_salamander: bool = True,
-    bass_gain_db: float = 2.5,
+    bass_gain_db: float = 4.0,
     stanza_pyramid: bool = True,
     tail_sec: float = 4.5,
 ) -> dict[str, Any]:
@@ -481,7 +490,11 @@ def render_clean_vocal_guide(
 
     chords = score.get("chords") or []
     if style == "studio_piano_bass":
-        comp_notes, bass_notes = build_studio_piano_bass_events(score, stanza_pyramid=stanza_pyramid)
+        comp_notes, bass_notes = build_studio_piano_bass_events(
+            score,
+            stanza_pyramid=stanza_pyramid,
+            tail_sec=eff_tail_sec,
+        )
     else:
         for ch in chords:
             st = float(ch["start_sec"])

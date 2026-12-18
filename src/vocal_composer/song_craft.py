@@ -443,7 +443,7 @@ _VOWEL_CHARS = frozenset("aeiou")
 
 def insert_sibilant_vowel_micro_rests(
     notes: list[dict[str, Any]],
-    gap_sec: float = 0.055,
+    gap_sec: float = 0.130,
 ) -> list[dict[str, Any]]:
     """Insert a clean ``<SP>`` micro-rest between sibilant endings and vowel-initial next words.
 
