@@ -63,9 +63,22 @@ vocal-critic glitch-scan \
 
 For white-box phrasing polish without black-box neural re-synthesis, `vocal_critic.expression` provides pure NumPy/SciPy utilities exported directly from `vocal_critic`:
 
-- **`add_expressive_melodic_ornaments(notes, phrase_index=0)`** — Inserts at most one canonical GTSinger whole-word slur continuation (`note_type=3`) per phrase on an interior strong content syllable (`duration >= 1.05 s`), strictly excluding weak function words and preserving exact total duration without mutating input notes.
+- **`add_expressive_melodic_ornaments(notes, phrase_index=0, *, scale_pitch_classes=None, skip_diphthongs=True)`** — Inserts at most one canonical GTSinger whole-word slur continuation (`note_type=3`) per phrase on an interior strong content syllable (`duration >= 1.05 s`), strictly excluding weak function words and (when `skip_diphthongs=True`) diphthong hazard words (`DIPHTHONG_HAZARD_WORDS`: `"now"`, `"how"`, `"our"`, `"hour"`), skipping notes already followed by `note_type=3`, and locking slur pitches to `scale_pitch_classes` when provided (zero chromatic out-of-scale tones).
 - **`shape_messa_di_voce_phrase(...)`** — Applies sustained-vowel *messa di voce* bell arches (`-1.1 dB` onset → `+1.1 dB` peak at `55%` → `-1.5 dB` taper on holds `>= 0.75 s`), a gentle `1.5:1` `220–3800 Hz` spike safety guard, a 4-phrase emotional macro arch with verse lift, chest resonance (`310 Hz`) / upper-mid anti-glare (`3250 Hz`, `Q=1.3`) peaking EQ, zero-DC bandpass-filtered (`160–1800 Hz`) 2nd-order even-harmonic warmth, and `16 ms` / `280 ms` half-cosine edge tapers.
 - **`audit_vocal_expressiveness(audio, sr=44100, score=None)` / `ExpressivenessReport`** — Reports `phrase_rms_db`, `phrase_rms_range_db`, `climax_lift_db`, `mean_swell_db`, `glare_to_warmth_db`, `cpps_median_db`, and a structured verdict (`"EXPRESSIVE"`, `"MODERATE"`, or `"FLAT_OR_METALLIC"`).
+
+### Running `expression-scan` CLI (Python & Node)
+
+```bash
+# Python CLI
+vocal-critic expression-scan dry_vocal.wav --score score.json --json
+
+# Node cross-runtime bridge
+dogfood-vocals expression-scan dry_vocal.wav --score score.json --json
+```
+
+- Omit `--json` for a readable human summary (verdict, phrase dynamic range, Phrase-3 climax lift, mean vowel swell, glare-to-warmth ratio, and median CPPS).
+- Exits with code `0` for `EXPRESSIVE` or `MODERATE`, and code `1` for `FLAT_OR_METALLIC`.
 
 ### Verified Open-Source Full-Chain License Stack
 

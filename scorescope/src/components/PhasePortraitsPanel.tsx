@@ -237,6 +237,42 @@ sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 {sum.cpps_p95_db !== null ? `${sum.cpps_p95_db.toFixed(1)} dB` : '—'}
 </dd>
 </div>
+<div>
+<dt className="text-[11px] text-slate-500">Glare / Warmth</dt>
+<dd
+className={`mt-0.5 whitespace-nowrap font-semibold ${
+sum.glareToWarmthDb === null
+? 'text-slate-400'
+: sum.glareToWarmthDb <= -6
+? 'text-emerald-400'
+: sum.glareToWarmthDb <= -2
+? 'text-amber-400'
+: 'text-rose-400'
+}`}
+>
+{sum.glareToWarmthDb !== null
+? `${sum.glareToWarmthDb >= 0 ? '+' : ''}${sum.glareToWarmthDb.toFixed(1)} dB`
+: '—'}
+</dd>
+</div>
+<div>
+<dt className="text-[11px] text-slate-500">Phrase Dyn Range</dt>
+<dd
+className={`mt-0.5 whitespace-nowrap font-semibold ${
+sum.phraseDynamicRangeDb === null
+? 'text-slate-400'
+: sum.phraseDynamicRangeDb >= 2.0
+? 'text-emerald-400'
+: sum.phraseDynamicRangeDb >= 0.8
+? 'text-amber-400'
+: 'text-rose-400'
+}`}
+>
+{sum.phraseDynamicRangeDb !== null
+? `${sum.phraseDynamicRangeDb.toFixed(1)} dB`
+: '—'}
+</dd>
+</div>
 </dl>
 </div>
 );

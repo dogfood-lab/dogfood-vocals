@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-from typing import Any
+from typing import Any, Iterable
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
@@ -51,6 +51,15 @@ WEAK_FUNCTION_WORDS: frozenset[str] = frozenset(
         "for",
         "on",
         "at",
+    }
+)
+
+DIPHTHONG_HAZARD_WORDS: frozenset[str] = frozenset(
+    {
+        "now",
+        "how",
+        "our",
+        "hour",
     }
 )
 
@@ -91,31 +100,80 @@ def _get_note_span(note: dict[str, Any]) -> tuple[float, float] | None:
     return None
 
 
+def _choose_scale_locked_pitch(
+    cur_pitch: float,
+    nxt_pitch: float | None,
+    allowed_pcs: set[int],
+    phrase_index: int,
+) -> int:
+    """Choose a slur pitch whose pitch class (mod 12) is guaranteed to be in ``allowed_pcs``."""
+    cur_int = int(round(cur_pitch))
+    if nxt_pitch is not None:
+        nxt_int = int(round(nxt_pitch))
+        diff = nxt_int - cur_int
+        if diff != 0:
+            # 1. Prefer nxt_p if in scale and within 1..4 semitones of cur_pitch.
+            if (nxt_int % 12) in allowed_pcs and 1 <= abs(diff) <= 4:
+                return nxt_int
+            # 2. Else pick the nearest in-scale tone moving toward nxt_p.
+            sgn = 1 if diff > 0 else -1
+            for d in range(1, 12):
+                cand = cur_int + sgn * d
+                if (cand % 12) in allowed_pcs:
+                    return cand
+    # 3. Else pick the nearest in-scale neighbor (when nxt_p is absent or equal to cur_pitch).
+    dirs = (1, -1) if phrase_index % 2 == 0 else (-1, 1)
+    for d in range(1, 12):
+        for sgn in dirs:
+            cand = cur_int + sgn * d
+            if (cand % 12) in allowed_pcs:
+                return cand
+    return cur_int
+
+
 def add_expressive_melodic_ornaments(
     notes: list[dict[str, Any]],
     phrase_index: int = 0,
+    *,
+    scale_pitch_classes: Iterable[int] | None = None,
+    skip_diphthongs: bool = True,
 ) -> list[dict[str, Any]]:
     """Return a new note list with at most one whole-word slur continuation.
 
     Only interior strong content syllables (``1 <= idx < len(notes) - 1``,
     ``duration >= 1.05``, ``note_type == 2``) are eligible. Weak function words
-    listed in :data:`WEAK_FUNCTION_WORDS` are strictly excluded. Total duration
-    is preserved to floating-point precision and the input list is never mutated.
+    listed in :data:`WEAK_FUNCTION_WORDS` are strictly excluded. When
+    ``skip_diphthongs=True``, words in :data:`DIPHTHONG_HAZARD_WORDS` are also
+    skipped. Notes immediately followed by an existing slur (``note_type == 3``)
+    are skipped. When ``scale_pitch_classes`` is provided, the inserted slur
+    pitch is locked to ``{int(pc) % 12 for pc in scale_pitch_classes}``.
+    Total duration is preserved to floating-point precision and the input list
+    is never mutated.
     """
     copied: list[dict[str, Any]] = [dict(n) for n in notes]
     if len(copied) < 3:
         return copied
+
+    allowed_pcs: set[int] | None = None
+    if scale_pitch_classes is not None:
+        normalized = {int(pc) % 12 for pc in scale_pitch_classes}
+        if normalized:
+            allowed_pcs = normalized
 
     candidates: list[tuple[float, int]] = []
     for idx in range(1, len(copied) - 1):
         note = copied[idx]
         if int(note.get("note_type", 2)) != 2:
             continue
+        if int(copied[idx + 1].get("note_type", 2)) == 3:
+            continue
         dur = _get_note_duration(note)
         if dur < 1.05:
             continue
         word = _clean_word(note)
         if not word or word in WEAK_FUNCTION_WORDS:
+            continue
+        if skip_diphthongs and word in DIPHTHONG_HAZARD_WORDS:
             continue
         candidates.append((dur, idx))
 
@@ -159,13 +217,18 @@ def add_expressive_melodic_ornaments(
         if pitch_key in orig and isinstance(orig[pitch_key], (int, float)):
             cur_pitch = float(orig[pitch_key])
             nxt = copied[chosen_idx + 1].get(pitch_key)
-            if isinstance(nxt, (int, float)) and float(nxt) != cur_pitch:
-                step = 1.0 if float(nxt) > cur_pitch else -1.0
+            nxt_pitch = float(nxt) if isinstance(nxt, (int, float)) else None
+            if allowed_pcs is not None:
+                target_int = _choose_scale_locked_pitch(cur_pitch, nxt_pitch, allowed_pcs, phrase_index)
+                slur_note[pitch_key] = target_int if isinstance(orig[pitch_key], int) else float(target_int)
             else:
-                step = 2.0 if phrase_index % 2 == 0 else -1.0
-            slur_note[pitch_key] = (
-                int(round(cur_pitch + step)) if isinstance(orig[pitch_key], int) else cur_pitch + step
-            )
+                if nxt_pitch is not None and nxt_pitch != cur_pitch:
+                    step = 1.0 if nxt_pitch > cur_pitch else -1.0
+                else:
+                    step = 2.0 if phrase_index % 2 == 0 else -1.0
+                slur_note[pitch_key] = (
+                    int(round(cur_pitch + step)) if isinstance(orig[pitch_key], int) else cur_pitch + step
+                )
             break
 
     result = copied[:chosen_idx] + [main_note, slur_note] + copied[chosen_idx + 1 :]

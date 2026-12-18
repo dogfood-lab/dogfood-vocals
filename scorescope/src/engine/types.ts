@@ -210,6 +210,8 @@ export interface StemSummary {
   cppsOverPeriodicCount: number;
   cppsPeriodicityDropCount: number;
   octaveJumpCount: number;
+  glareToWarmthDb: number | null;
+  phraseDynamicRangeDb: number | null;
 }
 export interface StemAnalysis {
   stemId: string;

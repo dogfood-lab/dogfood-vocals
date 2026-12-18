@@ -8,7 +8,9 @@ from pathlib import Path
 import sys
 
 from .critic import audit_vocal_performance
+from .expression import audit_vocal_expressiveness
 from .glitch_forensics import audit_vocal_glitches
+from .physics import read_wav_mono
 from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
 from .preflight import audit_score_preflight
 from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
@@ -25,6 +27,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pre = sub.add_parser("preflight", help="Run Pre-GPU melodic singability, composition craft & harmony check on a score JSON.")
     p_pre.add_argument("--score", type=Path, required=True, help="Path to score JSON file.")
+
+    p_ex = sub.add_parser("expression-scan", help="Audit vocal expressiveness (phrase dynamic range, swell, glare-to-warmth, CPPS) on a dry vocal WAV.")
+    p_ex.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
+    p_ex.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
+    p_ex.add_argument("--json", action="store_true", help="Emit ExpressivenessReport JSON to stdout.")
 
     p_gl = sub.add_parser("glitch-scan", help="Run 4-gate white-box hiccup, LPC-12 click, pre-chirp, and voicing-flicker forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -79,6 +86,27 @@ def main(argv: list[str] | None = None) -> int:
         rep = audit_score_preflight(sc)
         print(json.dumps(rep.to_dict(), indent=2))
         return 0 if rep.verdict != "FAIL" else 1
+
+    if args.cmd == "expression-scan":
+        audio, sr = read_wav_mono(args.wav)
+        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        rep = audit_vocal_expressiveness(audio, sr=sr, score=sc)
+        if args.json:
+            print(json.dumps(rep.to_dict(), indent=2))
+        else:
+            climax = f"{rep.climax_lift_db:+.2f} dB" if rep.climax_lift_db is not None else "n/a"
+            swell = f"{rep.mean_swell_db:+.2f} dB" if rep.mean_swell_db is not None else "n/a"
+            cpps = f"{rep.cpps_median_db:.2f} dB" if rep.cpps_median_db is not None else "n/a"
+            print(f"Expression Scan: {args.wav}")
+            print(f"  Verdict:           {rep.verdict}")
+            print(f"  Phrase Range:      {rep.phrase_rms_range_db:.2f} dB")
+            print(f"  Climax Lift (P3):  {climax}")
+            print(f"  Mean Vowel Swell:  {swell}")
+            print(f"  Glare / Warmth:    {rep.glare_to_warmth_db:+.2f} dB")
+            print(f"  CPPS Median:       {cpps}")
+            for note in rep.notes:
+                print(f"  Note: {note}")
+        return 0 if rep.verdict in ("EXPRESSIVE", "MODERATE") else 1
 
     if args.cmd == "glitch-scan":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
