@@ -97,7 +97,7 @@
               "line": 284
             }
           ],
-          "hash": "c46ddff1408334dd233d116dfb25e5988b58051d7c0803e7b88bfa5b2467a81e",
+          "hash": "f5c7e8e0c941d1f5bf5e0285bdad4031e754c6be650d0eafa4fe42282558abc0",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -1231,7 +1231,7 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "7a26e56bdf9347922f7ed5b504ae13e19a2a7c1f8fd995414b9dc480d64fe1ba",
+          "hash": "bfe4e76b72d116accecfce2bd9f6c4b0a3aee1fc94851c78f157736f1e41ac9f",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
@@ -1870,10 +1870,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 81
+              "line": 89
             }
           ],
-          "hash": "1f541c23d0678f48f1b61075ada42ae2b7ea295aa147c34c4d1274de5745e6e6",
+          "hash": "03cd225acbb8b98df6412a3b80d0497e8e06e817197abb56836bc5fe67bbb32d",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -1916,19 +1916,19 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 325
+              "line": 393
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 380
+              "line": 448
             },
             {
               "kind": "raise",
-              "line": 410
+              "line": 478
             }
           ],
-          "hash": "4355e3cca7ad584d86fd1bf9e54a9aa45923f23f5937f0b18a8a4b4729b6eba6",
+          "hash": "b2c87b75fceeafe46c2450c50a1b72e2f1adf337fc926e819d18bbbcb086f68c",
           "importsFiles": [
             "src/vocal_critic/critic.py",
             "src/vocal_critic/expression.py",
@@ -1939,6 +1939,7 @@
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/scorecard.py",
             "src/vocal_critic/shape_atlas_viz.py",
+            "src/vocal_critic/shape_patterns.py",
             "src/vocal_critic/shape_profiler.py",
             "src/vocal_critic/sheet_diff.py",
             "src/vocal_critic/vibrato.py"
@@ -1948,7 +1949,31 @@
             {
               "calls": [
                 {
-                  "line": 122,
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 154,
+                  "name": "from_dict",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 155,
+                  "name": "extract_shape_patterns",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 166,
+                  "name": "render_comparison_report",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 174,
                   "name": "PatternDatabase",
                   "target": {
                     "file": "src/vocal_critic/pattern_db.py"
@@ -1956,7 +1981,7 @@
                 },
                 {
                   "branch": "args.patterns_cmd == \"record-critique\"",
-                  "line": 152,
+                  "line": 204,
                   "name": "CritiqueRecord",
                   "target": {
                     "file": "src/vocal_critic/pattern_db.py"
@@ -1964,7 +1989,7 @@
                 },
                 {
                   "branch": "args.patterns_cmd == \"record-critique\"",
-                  "line": 163,
+                  "line": 215,
                   "name": "to_dict",
                   "receiver": "CritiqueRecord",
                   "target": {
@@ -1973,7 +1998,7 @@
                 },
                 {
                   "branch": "args.cmd == \"preflight\"",
-                  "line": 182,
+                  "line": 250,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
@@ -1981,7 +2006,7 @@
                 },
                 {
                   "branch": "args.cmd == \"expression-scan\"",
-                  "line": 187,
+                  "line": 255,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -1998,7 +2023,7 @@
                       }
                     }
                   ],
-                  "line": 189,
+                  "line": 257,
                   "name": "audit_vocal_expressiveness",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
@@ -2006,7 +2031,7 @@
                 },
                 {
                   "branch": "args.cmd == \"vibrato-scan\"",
-                  "line": 208,
+                  "line": 276,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2023,7 +2048,7 @@
                       }
                     }
                   ],
-                  "line": 210,
+                  "line": 278,
                   "name": "audit_vocal_vibrato",
                   "target": {
                     "file": "src/vocal_critic/vibrato.py"
@@ -2061,7 +2086,7 @@
                       }
                     }
                   ],
-                  "line": 231,
+                  "line": 299,
                   "name": "audit_vocal_scorecard",
                   "target": {
                     "file": "src/vocal_critic/scorecard.py"
@@ -2069,7 +2094,7 @@
                 },
                 {
                   "branch": "args.cmd == \"scorecard\"",
-                  "line": 239,
+                  "line": 307,
                   "name": "render_scorecard_markdown",
                   "target": {
                     "file": "src/vocal_critic/scorecard.py"
@@ -2100,7 +2125,7 @@
                       }
                     }
                   ],
-                  "line": 253,
+                  "line": 321,
                   "name": "audit_vocal_glitches",
                   "target": {
                     "file": "src/vocal_critic/glitch_forensics.py"
@@ -2131,7 +2156,7 @@
                       "via": "extract_10_variable_frames"
                     }
                   ],
-                  "line": 287,
+                  "line": 355,
                   "name": "profile_vocal_recording",
                   "target": {
                     "file": "src/vocal_critic/shape_profiler.py"
@@ -2139,7 +2164,7 @@
                 },
                 {
                   "branch": "args.cmd == \"shape-atlas\"",
-                  "line": 302,
+                  "line": 370,
                   "name": "render_shape_atlas_svg",
                   "target": {
                     "file": "src/vocal_critic/shape_atlas_viz.py"
@@ -2147,7 +2172,7 @@
                 },
                 {
                   "branch": "args.cmd == \"shape-atlas\"",
-                  "line": 310,
+                  "line": 378,
                   "name": "render_interactive_atlas_html",
                   "target": {
                     "file": "src/vocal_critic/shape_atlas_viz.py"
@@ -2173,7 +2198,7 @@
                       "via": "transcribe_vocal_stem"
                     }
                   ],
-                  "line": 351,
+                  "line": 419,
                   "name": "run_sheet_diff_audit",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
@@ -2181,7 +2206,7 @@
                 },
                 {
                   "branch": "args.cmd == \"sheet-diff\"",
-                  "line": 362,
+                  "line": 430,
                   "name": "append_sheet_diff_to_ledger",
                   "target": {
                     "file": "src/vocal_critic/lever_ledger.py"
@@ -2189,7 +2214,7 @@
                 },
                 {
                   "branch": "args.cmd == \"sheet-diff\"",
-                  "line": 365,
+                  "line": 433,
                   "name": "summarize_lever_ledger",
                   "target": {
                     "file": "src/vocal_critic/lever_ledger.py"
@@ -2283,7 +2308,7 @@
                     }
                   ],
                   "innerTruncated": true,
-                  "line": 385,
+                  "line": 453,
                   "name": "audit_vocal_performance",
                   "target": {
                     "file": "src/vocal_critic/critic.py"
@@ -2550,27 +2575,42 @@
               "line": 186
             },
             {
+              "in": "import_candidates",
+              "kind": "raise",
+              "line": 282
+            },
+            {
+              "in": "import_candidates",
+              "kind": "raise",
+              "line": 290
+            },
+            {
+              "in": "import_candidates",
+              "kind": "raise",
+              "line": 294
+            },
+            {
               "in": "list_patterns",
               "kind": "raise",
-              "line": 281
+              "line": 341
             },
             {
               "in": "search",
               "kind": "except",
-              "line": 316
+              "line": 376
             },
             {
               "in": "record_critique",
               "kind": "raise",
-              "line": 343
+              "line": 403
             },
             {
               "in": "record_critique",
               "kind": "raise",
-              "line": 347
+              "line": 407
             }
           ],
-          "hash": "a8301410151fce1ae4581d5810f4468eb25d206192b02dacc525cfb754646b8a",
+          "hash": "b4540f129a0357ed33a40e9ea1ec349d62c2ca06dd38ed8da520ba133fe78c31",
           "path": "src/vocal_critic/pattern_db.py"
         },
         {
@@ -2998,15 +3038,15 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 15,
+          "reads": 17,
           "where": [
             "caller"
           ],
-          "writes": 17
+          "writes": 19
         }
       ],
-      "outsideReads": 15,
-      "outsideWrites": 17,
+      "outsideReads": 17,
+      "outsideWrites": 19,
       "role": "code",
       "testRunners": [
         "node --test",
@@ -3024,8 +3064,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 8,
-      "dynamicSpawnsInTests": 8,
+      "dynamicSpawns": 9,
+      "dynamicSpawnsInTests": 9,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -3033,7 +3073,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "d32f890ce04e3655cfd5e1f622b6ddf7a452627ead4947630bb01469d302b64a",
+          "hash": "99dde0c88f7bae1f115528fe50ea487377184f2bd6c3ea0bdf55545a4fce4a42",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3133,14 +3173,16 @@
         },
         {
           "exports": [
+            "test_cli_extract_shape_and_import_candidates_end_to_end",
             "test_cli_patterns_end_to_end",
             "test_domain_status_filtering_and_upsert_validation",
             "test_export_songwriting_brief_structure",
             "test_fts5_search_and_special_char_safety",
+            "test_lazy_shape_patterns_exports_and_import_candidates_zero_numpy",
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "2a0e9bc85cbf412447ef93b6cda66bc910c0ea447314aeab0718b035e267f873",
+          "hash": "3ca2daacfaec12742b994ec8faa297586472bd0208c54f3fe241a2c89655de02",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -4285,7 +4327,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 15
+          "files": 16
         }
       ],
       "readers": [],
@@ -4328,7 +4370,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "65eb5871b181cfa28602bb8ef2c494b972f5cb7a",
+    "commit": "090d036840c5909dc51dde04b5cd06996bd3d81b",
     "tracked": 116
   },
   "landings": [

@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit 65eb587 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 090d036 by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (41 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (5c806c9)
+## What changed since 2026-12-18 (65eb587)
 
-Nothing structural changed since 2026-12-18; 1 file added and 9 changed content.
+Nothing structural changed since 2026-12-18; 7 files changed content.
 
 ## What comes in
 
@@ -51,10 +51,10 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 5 of 6 commits, though neither part imports the other.
+- **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 5 of 7 commits, though neither part imports the other.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
-- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 4 of 7 commits, and the tests part imports the src part.
 - **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 4 of 8 commits, and the bin part imports the src part.
+- **src/vocal_critic/cli.py** and **tests/node-cli.test.mjs** changed together in 4 of 8 commits, and the tests part imports the src part.
 
 1 file changed together with its own test, as expected.
 
@@ -95,8 +95,8 @@ Read those in order to follow one pull request end to end.
 - 1 import could not be resolved: `src/vocal_critic/__init__.py` imports a path built at run time.
 - 1 write and 2 reads use paths built at run time and are not named here.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
-- 17 writes and 21 reads go to a path their caller passes, not to this repository.
-- 9 commands are built at run time and not followed, 8 of them in tests.
+- 19 writes and 23 reads go to a path their caller passes, not to this repository.
+- 10 commands are built at run time and not followed, 9 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

@@ -151,7 +151,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 23,
+      "qualifyingSourceCommits": 24,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 21,
+      "qualifyingSourceCommits": 22,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 13,
-        "lines": 250,
+        "commits": 14,
+        "lines": 260,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 13,
-        "lines": 779,
+        "commits": 14,
+        "lines": 805,
         "path": "atlas/page.json"
       },
       {
-        "commits": 13,
-        "lines": 1838,
+        "commits": 14,
+        "lines": 1890,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 13,
-        "lines": 5495,
+        "commits": 14,
+        "lines": 5572,
         "path": "atlas/structure.json"
       },
       {
@@ -313,8 +313,8 @@
         "path": "catalog/catalog.json"
       },
       {
-        "commits": 1,
-        "lines": 174,
+        "commits": 2,
+        "lines": 234,
         "path": "catalog/patterns.json"
       },
       {
@@ -573,8 +573,8 @@
         "path": "src/dogfood_vocals/__main__.py"
       },
       {
-        "commits": 3,
-        "lines": 604,
+        "commits": 4,
+        "lines": 709,
         "path": "src/dogfood_vocals/accompaniment.py"
       },
       {
@@ -598,8 +598,8 @@
         "path": "src/dogfood_vocals/standards.py"
       },
       {
-        "commits": 1,
-        "lines": 221,
+        "commits": 2,
+        "lines": 245,
         "path": "src/dogfood_vocals/upright_bass.py"
       },
       {
@@ -613,8 +613,8 @@
         "path": "src/index.mjs"
       },
       {
-        "commits": 2,
-        "lines": 33,
+        "commits": 3,
+        "lines": 39,
         "path": "src/vocal_composer/__init__.py"
       },
       {
@@ -623,8 +623,8 @@
         "path": "src/vocal_composer/score_ir.py"
       },
       {
-        "commits": 1,
-        "lines": 437,
+        "commits": 2,
+        "lines": 593,
         "path": "src/vocal_composer/song_craft.py"
       },
       {
@@ -723,13 +723,13 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 6,
-        "lines": 409,
+        "commits": 7,
+        "lines": 411,
         "path": "tests/node-cli.test.mjs"
       },
       {
-        "commits": 2,
-        "lines": 188,
+        "commits": 3,
+        "lines": 243,
         "path": "tests/test_accompaniment_duo.py"
       },
       {
@@ -748,8 +748,8 @@
         "path": "tests/test_glitch_forensics.py"
       },
       {
-        "commits": 1,
-        "lines": 242,
+        "commits": 2,
+        "lines": 258,
         "path": "tests/test_pattern_db.py"
       },
       {
@@ -763,9 +763,14 @@
         "path": "tests/test_shape_patterns.py"
       },
       {
-        "commits": 1,
-        "lines": 239,
+        "commits": 2,
+        "lines": 294,
         "path": "tests/test_song_craft.py"
+      },
+      {
+        "commits": 1,
+        "lines": 47,
+        "path": "tests/test_upright_bass.py"
       },
       {
         "commits": 1,
@@ -788,9 +793,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T21:11:17.762Z",
+  "generatedAt": "2026-12-18T21:18:38.135Z",
   "generatedFrom": {
-    "commit": "65eb5871b181cfa28602bb8ef2c494b972f5cb7a"
+    "commit": "090d036840c5909dc51dde04b5cd06996bd3d81b"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -804,43 +809,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
@@ -853,9 +858,9 @@
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 6,
+      "either": 7,
       "shared": 5,
-      "strength": 0.833333
+      "strength": 0.714286
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -867,9 +872,9 @@
     {
       "a": "src/vocal_critic/cli.py",
       "b": "tests/node-cli.test.mjs",
-      "either": 7,
+      "either": 8,
       "shared": 4,
-      "strength": 0.571429
+      "strength": 0.5
     },
     {
       "a": "src/vocal_critic/expression.py",
@@ -889,16 +894,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T15:50:27-05:00",
+    "headDate": "2026-12-18T16:13:39-05:00",
     "inScopeFiles": 121,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 30,
+    "qualifyingCommits": 31,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T20:50:27.000Z",
+    "since": "2026-06-21T21:13:39.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

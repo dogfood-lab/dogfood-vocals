@@ -240,3 +240,215 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
         "--summary", "Zero breath hiss.",
     ]) == 0
     assert "Recorded critique" in capsys.readouterr().out
+
+
+def test_lazy_shape_patterns_exports_and_import_candidates_zero_numpy(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    # Confirm importing vocal_critic and PatternDatabase does not load numpy.
+    code = (
+        "import sys, vocal_critic; "
+        "assert 'numpy' not in sys.modules; "
+        "db = vocal_critic.PatternDatabase(':memory:'); "
+        "db.load_seed(); "
+        "assert db.import_candidates([{'pattern_id': 'PAT-001', 'title': 'Override', 'domain': 'x', "
+        "'status': 'CANDIDATE', 'summary': 's', 'actionable_rule': 'r'}]) == 0; "
+        "assert 'numpy' not in sys.modules"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+    # Verify all 8 PEP 562 lazy exports resolve via vocal_critic.
+    import vocal_critic
+
+    for sym in (
+        "extract_shape_patterns",
+        "compute_cross_version_consensus",
+        "synthesize_pattern_candidates",
+        "render_comparison_report",
+        "PhraseContourSummary",
+        "RecordingContourSummary",
+        "CrossVersionConsensus",
+        "PatternCandidateBundle",
+    ):
+        assert sym in vocal_critic.__all__
+        assert getattr(vocal_critic, sym) is not None
+
+    with PatternDatabase(tmp_path / "cand.sqlite") as db:
+        db.load_seed()
+        bundle = {
+            "schema_version": "vocal-patterns/v1",
+            "patterns": [
+                {
+                    "pattern_id": "PAT-001",
+                    "title": "Should Not Clobber Proven",
+                    "domain": "melody",
+                    "status": "CANDIDATE",
+                    "summary": "Attempted downgrade.",
+                    "actionable_rule": "Ignored.",
+                },
+                {
+                    "pattern_id": "PAT-CAND-TEST-VIB",
+                    "title": "Candidate Vibrato Arc",
+                    "domain": "vibrato",
+                    "status": "CANDIDATE",
+                    "wave": "Wave 20",
+                    "summary": "Extracted consensus vibrato arc.",
+                    "evidence": "2 recordings agreed.",
+                    "actionable_rule": "Bloom 1.4-1.8x.",
+                    "tags": ["candidate", "vibrato"],
+                },
+            ],
+        }
+        assert db.import_candidates(bundle) == 1
+        pat001 = [p for p in db.list_patterns() if p.pattern_id == "PAT-001"][0]
+        assert pat001.status == "PROVEN"
+        assert pat001.title != "Should Not Clobber Proven"
+        cand = [p for p in db.list_patterns(status="CANDIDATE") if p.pattern_id == "PAT-CAND-TEST-VIB"][0]
+        assert cand.status == "CANDIDATE"
+        assert any(p.pattern_id == "PAT-CAND-TEST-VIB" for p in db.search("consensus vibrato"))
+
+        # Explicit promote_status="PROVEN" promotes the candidate and allows updating.
+        assert db.import_candidates([bundle["patterns"][1]], promote_status="PROVEN") == 1
+        promoted = [p for p in db.list_patterns() if p.pattern_id == "PAT-CAND-TEST-VIB"][0]
+        assert promoted.status == "PROVEN"
+
+        with pytest.raises(ValueError, match="Invalid promote_status"):
+            db.import_candidates([], promote_status="BOGUS")
+        with pytest.raises(ValueError, match="must be a list"):
+            db.import_candidates({"patterns": "not-a-list"})
+        with pytest.raises(ValueError, match="vocal-patterns/v1 dict or a list"):
+            db.import_candidates("bad-payload")  # type: ignore[arg-type]
+
+
+def test_cli_extract_shape_and_import_candidates_end_to_end(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    contours = {
+        "song_title": "Amazing Grace",
+        "license_class": "public-domain",
+        "wave": "Wave 20 Study",
+        "min_agreement": 0.45,
+        "recordings": [
+            {
+                "recording_id": "rec_a",
+                "performer": "Singer A",
+                "phrases": [
+                    {
+                        "phrase_index": 0,
+                        "label": "P1",
+                        "vibrato_extent_cents": 22.0,
+                        "vibrato_rate_hz": 5.2,
+                        "vibrato_bloom_ratio": 1.5,
+                        "rms_swell_db": 4.2,
+                        "rubato_stretch_ratio": 1.02,
+                        "pitch_scoop_cents": 12.0,
+                        "pitch_mae_cents": 9.0,
+                        "breath_count": 1,
+                        "breath_timings_norm": [0.1],
+                    },
+                    {
+                        "phrase_index": 1,
+                        "label": "P2",
+                        "vibrato_extent_cents": 38.0,
+                        "vibrato_rate_hz": 5.4,
+                        "vibrato_bloom_ratio": 1.7,
+                        "rms_swell_db": 6.5,
+                        "rubato_stretch_ratio": 1.18,
+                        "pitch_scoop_cents": 16.0,
+                        "pitch_mae_cents": 10.5,
+                        "breath_count": 1,
+                        "breath_timings_norm": [0.15],
+                    },
+                ],
+            },
+            {
+                "recording_id": "rec_b",
+                "performer": "Singer B",
+                "phrases": [
+                    {
+                        "phrase_index": 0,
+                        "label": "P1",
+                        "vibrato_extent_cents": 24.0,
+                        "vibrato_rate_hz": 5.1,
+                        "vibrato_bloom_ratio": 1.6,
+                        "rms_swell_db": 4.5,
+                        "rubato_stretch_ratio": 1.0,
+                        "pitch_scoop_cents": 14.0,
+                        "pitch_mae_cents": 8.5,
+                        "breath_count": 1,
+                        "breath_timings_norm": [0.12],
+                    },
+                    {
+                        "phrase_index": 1,
+                        "label": "P2",
+                        "vibrato_extent_cents": 40.0,
+                        "vibrato_rate_hz": 5.5,
+                        "vibrato_bloom_ratio": 1.8,
+                        "rms_swell_db": 6.8,
+                        "rubato_stretch_ratio": 1.22,
+                        "pitch_scoop_cents": 18.0,
+                        "pitch_mae_cents": 11.0,
+                        "breath_count": 1,
+                        "breath_timings_norm": [0.18],
+                    },
+                ],
+            },
+        ],
+    }
+    in_json = tmp_path / "contours.json"
+    in_list_json = tmp_path / "contours_list.json"
+    out_json = tmp_path / "candidates.json"
+    out_list_json = tmp_path / "candidates_list.json"
+    report_md = tmp_path / "report.md"
+    db_file = tmp_path / "shape_patterns.sqlite"
+
+    in_json.write_text(json.dumps(contours), encoding="utf-8")
+    in_list_json.write_text(json.dumps(contours["recordings"]), encoding="utf-8")
+
+    # extract-shape with --report-md and --json
+    assert vc_main([
+        "patterns", "extract-shape",
+        "--in-json", str(in_json),
+        "--out-json", str(out_json),
+        "--report-md", str(report_md),
+        "--json",
+    ]) == 0
+    bundle = json.loads(capsys.readouterr().out)
+    assert bundle["schema_version"] == "vocal-patterns/v1"
+    assert len(bundle["patterns"]) == 4
+    assert out_json.exists()
+    assert report_md.exists()
+    assert "Reference Shape Comparison Report" in report_md.read_text(encoding="utf-8")
+
+    # extract-shape with raw list input and plain text output
+    assert vc_main([
+        "patterns", "extract-shape",
+        "--in-json", str(in_list_json),
+        "--out-json", str(out_list_json),
+    ]) == 0
+    assert "Extracted 4 candidates" in capsys.readouterr().out
+
+    # import-candidates --json (as CANDIDATE)
+    assert vc_main([
+        "patterns", "import-candidates",
+        "--db", str(db_file),
+        "--in-json", str(out_json),
+        "--json",
+    ]) == 0
+    imp_res = json.loads(capsys.readouterr().out)
+    assert imp_res["imported"] == 4
+    assert imp_res["promote_status"] is None
+
+    # import-candidates --promote-proven (plain text output)
+    assert vc_main([
+        "patterns", "import-candidates",
+        "--db", str(db_file),
+        "--in-json", str(out_json),
+        "--promote-proven",
+    ]) == 0
+    assert "Imported 4 pattern(s)" in capsys.readouterr().out
+    with PatternDatabase(db_file) as db:
+        assert len(db.list_patterns(status="PROVEN")) == 18
+        assert len(db.list_patterns(status="CANDIDATE")) == 0
