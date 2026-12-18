@@ -77,15 +77,16 @@ Valid critique metadata values are:
 - **`song_kind`**: `original`, `reference`, `standard`
 - **`reviewer`**: `director`, `ai_studio`, `gemini_agent`, `white_box`
 
-## 3. Wave 19–20 Proven Studio Patterns (`PAT-015`–`PAT-019`)
+## 3. Wave 19–20 Proven Studio Patterns (`PAT-015`–`PAT-020`)
 
-Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_full4v_master` promoted five additional `PROVEN` rules (bringing the bundled seed to 19 patterns: 14 `PROVEN`, 5 `FALSIFIED`):
+Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_full4v_master`, `v46`, and Original Song #1 (*Porch Light Still On*) promoted six additional `PROVEN` rules (bringing the bundled seed to **20 patterns: 15 `PROVEN`, 5 `FALSIFIED`**):
 
-- **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas (V1 sparse solo piano, V2 enters bass/arpeggios, V3 full peak voicing, V4 intimate resolution) with aligned stanza end boundaries.
-- **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation (`<= 650 Hz` thumb LPF), add `90 Hz` hollow wood body resonance, and roll off output with a `<= 1.8 kHz` 4th-order LPF to eliminate metallic guitar-like transients.
-- **`PAT-017` — Coda-Safe Release Taper & 55 ms Micro-Rests (`diction`)**: Insert 50–55 ms glottal `<SP>` micro-rests between sibilant endings and vowel-initial next words (`insert_sibilant_vowel_micro_rests`) and apply release tapers only after final coda closure (`apply_coda_safe_release_taper`) so `-s/-d/-r/-v/-m` endings stay intact.
-- **`PAT-018` — Natural `+4.5s` Chord Decay Tail (`mixing`)**: Extend backing and master renders with `tail_sec=4.5` and a smooth final `1.5s` exponential fade-out (final `0.1s` RMS `< -55 dBFS`) instead of cutting off mid-chord.
+- **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas with the steeper Wave 20 arc (`0.74` -> `0.94` -> `1.14` -> `1.24`: V1 sparse solo piano, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll) and aligned stanza end boundaries.
+- **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation (`<= 650 Hz` thumb LPF), add `90 Hz` hollow wood body resonance, boost `+2.2 dB @ 420 Hz` (`Q=1.6`) fingerboard articulation, default `bass_gain_db=4.0`, and roll off output with a `<= 1.8 kHz` 4th-order LPF.
+- **`PAT-017` — Coda-Safe Release Taper & 130 ms Micro-Rests (`diction`)**: Upgraded in Wave 20 to `130 ms` glottal `<SP>` micro-rests between sibilant endings and vowel-initial next words (`insert_sibilant_vowel_micro_rests`, clearing a full `80 ms` codec frame), paired with `-54 dB + 260 ms` coda-safe release tapers (`apply_coda_safe_release_taper`) so `-s/-d/-r/-v/-m` endings stay intact.
+- **`PAT-018` — Natural `+4.5s` Chord Decay Tail (`mixing`)**: Extend backing and master renders with `tail_sec=4.5`, suppress cadence answer fills after the final solo phrase, sustain the final tonic chord into the tail (`min(tail_sec * 0.75, 3.0)`), and apply a smooth final `1.5s` exponential fade-out (final `0.1s` RMS `< -55 dBFS`).
 - **`PAT-019` — Strict `<= 15c` Cadence Pitch Gate (`evaluation`)**: Reject candidate takes above `18.0c` overall phrase MAE or above `15.0c` sustained cadence-hold MAE via `passes_cadence_pitch_gate`.
+- **`PAT-020` — Zero-Clash Harmony, Open Voicings & Bar-Aligned Preflight Gate (`harmony`)**: Run pure-stdlib `audit_score_preflight` automatically inside `compile_original_song_score` (emitting `time_signature` and `t0_sec=0.0`, with fixed `add2`/`add9`/`add11`/`add13` chord parsing) to catch minor-2nd chord clashes, close-position voicing rubs, and bar-grid offsets before GPU synthesis.
 
 ## 4. The Empirical Flywheel
 

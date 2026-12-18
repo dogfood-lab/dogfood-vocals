@@ -41,22 +41,22 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 11,
+      "changed": 3,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-18; 11 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-18; 3 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "3b948338cd8a087b25669891f97e16b3e40e87ad",
-      "generatedAt": "2026-12-18T22:01:24.553Z"
+      "commit": "828710214409f1db311911693b135d22ce627471",
+      "generatedAt": "2026-12-18T22:36:11.279Z"
     },
     "unchanged": true
   },
@@ -64,7 +64,7 @@
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 11,
+      "either": 12,
       "partLabels": [
         "bin",
         "tests"
@@ -113,7 +113,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "828710214409f1db311911693b135d22ce627471",
+  "commit": "b9bdad8560b62d297d3402d2665bf22a4f1a224e",
   "defaultBranch": "main",
   "derived": "10 parts, mostly Python (45 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
@@ -375,7 +375,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-18T22:36:11.279Z",
+  "generatedAt": "2026-12-18T22:52:17.820Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",

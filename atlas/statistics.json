@@ -151,7 +151,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 30,
+      "qualifyingSourceCommits": 31,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 28,
+      "qualifyingSourceCommits": 29,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 20,
-        "lines": 350,
+        "commits": 21,
+        "lines": 357,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 20,
-        "lines": 1108,
+        "commits": 21,
+        "lines": 1132,
         "path": "atlas/page.json"
       },
       {
-        "commits": 20,
-        "lines": 2467,
+        "commits": 21,
+        "lines": 2531,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 20,
-        "lines": 6870,
+        "commits": 21,
+        "lines": 6926,
         "path": "atlas/structure.json"
       },
       {
@@ -313,8 +313,8 @@
         "path": "catalog/catalog.json"
       },
       {
-        "commits": 2,
-        "lines": 234,
+        "commits": 3,
+        "lines": 436,
         "path": "catalog/patterns.json"
       },
       {
@@ -578,8 +578,8 @@
         "path": "src/dogfood_vocals/__main__.py"
       },
       {
-        "commits": 4,
-        "lines": 709,
+        "commits": 5,
+        "lines": 746,
         "path": "src/dogfood_vocals/accompaniment.py"
       },
       {
@@ -593,8 +593,8 @@
         "path": "src/dogfood_vocals/drills.py"
       },
       {
-        "commits": 2,
-        "lines": 430,
+        "commits": 3,
+        "lines": 455,
         "path": "src/dogfood_vocals/originals.py"
       },
       {
@@ -613,8 +613,8 @@
         "path": "src/dogfood_vocals/study_runner.py"
       },
       {
-        "commits": 2,
-        "lines": 245,
+        "commits": 3,
+        "lines": 248,
         "path": "src/dogfood_vocals/upright_bass.py"
       },
       {
@@ -638,8 +638,8 @@
         "path": "src/vocal_composer/score_ir.py"
       },
       {
-        "commits": 2,
-        "lines": 593,
+        "commits": 3,
+        "lines": 595,
         "path": "src/vocal_composer/song_craft.py"
       },
       {
@@ -698,8 +698,8 @@
         "path": "src/vocal_critic/physics.py"
       },
       {
-        "commits": 3,
-        "lines": 1077,
+        "commits": 4,
+        "lines": 1099,
         "path": "src/vocal_critic/preflight.py"
       },
       {
@@ -738,13 +738,13 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 11,
-        "lines": 632,
+        "commits": 12,
+        "lines": 634,
         "path": "tests/node-cli.test.mjs"
       },
       {
-        "commits": 3,
-        "lines": 243,
+        "commits": 4,
+        "lines": 281,
         "path": "tests/test_accompaniment_duo.py"
       },
       {
@@ -763,13 +763,13 @@
         "path": "tests/test_glitch_forensics.py"
       },
       {
-        "commits": 2,
-        "lines": 325,
+        "commits": 3,
+        "lines": 376,
         "path": "tests/test_originals.py"
       },
       {
-        "commits": 3,
-        "lines": 470,
+        "commits": 4,
+        "lines": 487,
         "path": "tests/test_pattern_db.py"
       },
       {
@@ -783,8 +783,8 @@
         "path": "tests/test_shape_patterns.py"
       },
       {
-        "commits": 2,
-        "lines": 294,
+        "commits": 3,
+        "lines": 298,
         "path": "tests/test_song_craft.py"
       },
       {
@@ -818,9 +818,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T22:36:11.279Z",
+  "generatedAt": "2026-12-18T22:52:17.820Z",
   "generatedFrom": {
-    "commit": "828710214409f1db311911693b135d22ce627471"
+    "commit": "b9bdad8560b62d297d3402d2665bf22a4f1a224e"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -834,51 +834,51 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 19,
-      "shared": 19,
+      "either": 20,
+      "shared": 20,
       "strength": 1
     },
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 11,
+      "either": 12,
       "shared": 8,
-      "strength": 0.727273
+      "strength": 0.666667
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -912,16 +912,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T17:03:59-05:00",
+    "headDate": "2026-12-18T17:38:35-05:00",
     "inScopeFiles": 126,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 37,
+    "qualifyingCommits": 38,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T22:03:59.000Z",
+    "since": "2026-06-21T22:38:35.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
