@@ -151,7 +151,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 28,
+      "qualifyingSourceCommits": 29,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 26,
+      "qualifyingSourceCommits": 27,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 18,
-        "lines": 325,
+        "commits": 19,
+        "lines": 337,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 18,
-        "lines": 1012,
+        "commits": 19,
+        "lines": 1078,
         "path": "atlas/page.json"
       },
       {
-        "commits": 18,
-        "lines": 2281,
+        "commits": 19,
+        "lines": 2387,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 18,
-        "lines": 6713,
+        "commits": 19,
+        "lines": 6783,
         "path": "atlas/structure.json"
       },
       {
@@ -518,13 +518,13 @@
         "path": "site/src/content/docs/handbook/monographs.md"
       },
       {
-        "commits": 2,
-        "lines": 92,
+        "commits": 3,
+        "lines": 100,
         "path": "site/src/content/docs/handbook/pattern-database.md"
       },
       {
-        "commits": 1,
-        "lines": 111,
+        "commits": 2,
+        "lines": 147,
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
@@ -618,13 +618,13 @@
         "path": "src/dogfood_vocals/upright_bass.py"
       },
       {
-        "commits": 1,
-        "lines": 103,
+        "commits": 2,
+        "lines": 151,
         "path": "src/index.d.ts"
       },
       {
-        "commits": 2,
-        "lines": 178,
+        "commits": 3,
+        "lines": 286,
         "path": "src/index.mjs"
       },
       {
@@ -738,8 +738,8 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 10,
-        "lines": 577,
+        "commits": 11,
+        "lines": 632,
         "path": "tests/node-cli.test.mjs"
       },
       {
@@ -818,9 +818,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T21:53:47.936Z",
+  "generatedAt": "2026-12-18T22:01:24.553Z",
   "generatedFrom": {
-    "commit": "46e5d9650216fc4d45c5abcce033e9533061ab73"
+    "commit": "3b948338cd8a087b25669891f97e16b3e40e87ad"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -834,51 +834,51 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 17,
-      "shared": 17,
+      "either": 18,
+      "shared": 18,
       "strength": 1
     },
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 10,
+      "either": 11,
       "shared": 8,
-      "strength": 0.8
+      "strength": 0.727273
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -912,16 +912,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T16:49:55-05:00",
+    "headDate": "2026-12-18T16:56:21-05:00",
     "inScopeFiles": 126,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 35,
+    "qualifyingCommits": 36,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T21:49:55.000Z",
+    "since": "2026-06-21T21:56:21.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -937,7 +937,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 0,
+    "sourceFilesReachingStrongFloor": 1,
     "strength": 0.5,
     "windowDays": 180
   },

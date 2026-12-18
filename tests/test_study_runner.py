@@ -273,3 +273,69 @@ def test_cli_studies_analyze_and_originals_stays_zero_numpy(
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+
+def test_sprint28_adaptive_phrase_clustering_and_rubato(tmp_path: Path) -> None:
+    sr = 16000
+    # 6 uneven voiced spans separated by 3 large phrase gaps (0.60s) and 2 small breath gaps (0.10s).
+    # Last phrase is intentionally elongated to trigger rubato_stretch_ratio > 1.15x.
+    seg_durs = [0.6, 0.5, 0.5, 0.6, 0.5, 2.6]
+    gap_durs = [0.10, 0.60, 0.10, 0.60, 0.60]
+    parts: list[np.ndarray] = []
+    for i, dur in enumerate(seg_durs):
+        t = np.arange(int(round(dur * sr)), dtype=np.float64) / float(sr)
+        parts.append(0.45 * np.sin(2.0 * np.pi * 220.0 * t))
+        if i < len(gap_durs):
+            parts.append(np.zeros(int(round(gap_durs[i] * sr)), dtype=np.float64))
+    mono = np.concatenate(parts)
+
+    spans = _segment_phrases(mono, sr, n_phrases=4)
+    assert len(spans) == 4
+    durs = [(s1 - s0) / float(sr) for s0, s1 in spans]
+    mean_dur = len(mono) / float(sr) / 4.0
+    final_rubato = durs[-1] / mean_dur
+    assert final_rubato > 1.15, f"expected final cadence rubato > 1.15x, got {final_rubato:.2f}x"
+
+
+def test_sprint28_plateau_relative_pitch_stability_and_scoop() -> None:
+    # Multi-note melody jumping 220 -> 330 -> 440 Hz, each note starting with a -25c scoop.
+    def _note_with_scoop(target_hz: float, n_frames: int = 25, scoop_cents: float = -25.0) -> np.ndarray:
+        out = np.full(n_frames, target_hz, dtype=np.float64)
+        out[:5] = target_hz * (2.0 ** (scoop_cents / 1200.0))
+        return out
+
+    f0_melody = np.concatenate(
+        [
+            _note_with_scoop(220.0),
+            np.zeros(6, dtype=np.float64),  # 60ms unvoiced gap
+            _note_with_scoop(330.0),
+            _note_with_scoop(440.0),
+        ]
+    )
+    scoop_cents, mae_cents = _compute_pitch_stability_and_scoop(f0_melody)
+    assert mae_cents < 25.0, f"expected within-note MAE < 25c, got {mae_cents:.2f}c"
+    assert -60.0 <= scoop_cents < -10.0, f"expected negative onset scoop near -25c, got {scoop_cents:.2f}c"
+
+
+def test_sprint28_auto_resolve_catalog_study_title(tmp_path: Path) -> None:
+    from dogfood_vocals.study_runner import _resolve_catalog_study_title
+
+    assert _resolve_catalog_study_title("REF-004") == "Shenandoah"
+    assert _resolve_catalog_study_title("ref-004") == "Shenandoah"
+    assert _resolve_catalog_study_title("REF-999") is None
+
+    w1 = _write_synth_vocal_wav(tmp_path / "s1.wav", base_hz=220.0, vib_cents=28.0)
+    w2 = _write_synth_vocal_wav(tmp_path / "s2.wav", base_hz=233.0, vib_cents=34.0)
+    res = run_reference_study(
+        "REF-004",
+        [
+            {"wav_path": str(w1), "recording_id": "s1", "title": "Singer A"},
+            {"wav_path": str(w2), "recording_id": "s2", "title": "Singer B"},
+        ],
+        tmp_path / "out_ref004",
+        song_title=None,
+    )
+    assert res["song_title"] == "Shenandoah"
+    assert res["n_candidates"] >= 1
+    assert all(c["title"].startswith("Shenandoah —") for c in res["candidates"])
+
