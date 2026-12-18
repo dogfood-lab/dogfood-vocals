@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Unvoiced Physiological Breath Synthesis & Pre-Phrase Placement (`vocal_critic.expression`):** Added `synthesize_natural_breath_intake` and `place_pre_phrase_breaths` for strictly unvoiced, zero-F0 Gate 3-safe inhalation intakes placed ahead of phrase onsets without mutating input audio or overlapping sung syllables.
 - **`expression-scan` CLI Command (Python & Node):** Added `vocal-critic expression-scan` and `dogfood-vocals expression-scan` for auditing phrase dynamic range, swell, glare-to-warmth balance, and CPPS on dry vocal stems.
 - **`ScoreScope` Clarity & Expressiveness Readout:** Wired `glareToWarmthDb`, `phraseDynamicRangeDb`, and Gate 5 glitch & CPPS metrics into `PhasePortraitsPanel`.
+- **`ScoreScope` Vibrato Mastery Readout (`scorescope/`):** Added `vibratoMedianRateHz`, `vibratoMedianExtentCents`, `vibratoDelayedOnsetRatio`, and `vibratoVerdict` (`CONTROLLED_BLOOM`, `TOO_WIDE_WOBBLE`, `STRAIGHT_FLAT`, `IRREGULAR`) computed across sustained holds `>= 0.70 s`, displayed as a color-coded **Vibrato Mastery** card in `PhasePortraitsPanel`.
+- **`vibrato-scan` Documentation Sync:** Documented `vocal_critic.vibrato` and the `vibrato-scan` CLI (Python & Node) across the handbook (`vocal-critic-and-glitch-scan.md`, `scorescope.md`), `README.md`, and `site-config.ts`.
 - **Verified Open-Source License Manifest:** Added a full-chain `Apache-2.0`/`MIT` open-source license manifest table to the handbook docs.
 
 ### Fixed

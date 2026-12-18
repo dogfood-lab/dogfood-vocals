@@ -351,6 +351,189 @@ return { r, slope, intercept };
 }
 
 // ============================================================================
+// Pass 8 Helper: Vibrato Mastery (matching vocal_critic.vibrato thresholds)
+// ============================================================================
+
+function computeMedian(vals: number[]): number | null {
+  if (vals.length === 0) return null;
+  const sorted = [...vals].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid] : 0.5 * (sorted[mid - 1] + sorted[mid]);
+}
+
+function sliceRms(arr: Float32Array, a: number, b: number): number {
+  const i0 = Math.max(0, a);
+  const i1 = Math.min(arr.length, b);
+  if (i1 <= i0) return 0;
+  let sq = 0;
+  for (let i = i0; i < i1; i++) sq += arr[i] * arr[i];
+  return Math.sqrt(sq / (i1 - i0));
+}
+
+function computeVibratoMastery(
+  frames: FrameAnalysis[],
+  syllables: ScoreData['syllables'],
+  hopSec: number
+): {
+  vibratoMedianRateHz: number | null;
+  vibratoMedianExtentCents: number | null;
+  vibratoDelayedOnsetRatio: number | null;
+  vibratoVerdict: StemSummary['vibratoVerdict'];
+} {
+  const minHoldSec = 0.7;
+  const minFrames = Math.ceil(minHoldSec / hopSec);
+  const holdSpans: Array<{ startIdx: number; endIdx: number }> = [];
+
+  for (const syl of syllables) {
+    if (syl.duration_sec < minHoldSec) continue;
+    const i0 = Math.max(0, Math.floor(syl.start_sec / hopSec));
+    const i1 = Math.min(frames.length, Math.ceil((syl.start_sec + syl.duration_sec) / hopSec));
+    if (i1 - i0 >= minFrames) {
+      holdSpans.push({ startIdx: i0, endIdx: i1 });
+    }
+  }
+
+  // Fallback for unscored stems: contiguous voiced spans >= 0.70 s
+  if (holdSpans.length === 0) {
+    let sIdx = -1;
+    for (let i = 0; i < frames.length; i++) {
+      const ok = frames[i].isVoiced && frames[i].f0Hz > 0;
+      if (ok && sIdx === -1) {
+        sIdx = i;
+      } else if (!ok && sIdx !== -1) {
+        if (i - sIdx >= minFrames) holdSpans.push({ startIdx: sIdx, endIdx: i });
+        sIdx = -1;
+      }
+    }
+    if (sIdx !== -1 && frames.length - sIdx >= minFrames) {
+      holdSpans.push({ startIdx: sIdx, endIdx: frames.length });
+    }
+  }
+
+  const holdRates: number[] = [];
+  const holdExtents: number[] = [];
+  const holdBloomRatios: number[] = [];
+
+  const hpHalf = 24; // ~4.0 Hz high-pass at 200 Hz frame rate
+  const lpHalf = 4;  // ~8.0 Hz low-pass at 200 Hz frame rate
+
+  for (const { startIdx, endIdx } of holdSpans) {
+    const f0s: number[] = [];
+    for (let i = startIdx; i < endIdx; i++) {
+      if (frames[i].isVoiced && frames[i].f0Hz > 0) {
+        f0s.push(frames[i].f0Hz);
+      }
+    }
+    if (f0s.length < minFrames * 0.6) continue;
+    const medF0 = computeMedian(f0s);
+    if (!medF0 || medF0 <= 0) continue;
+
+    const len = f0s.length;
+    const cents = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const c = 1200 * Math.log2(f0s[i] / medF0);
+      cents[i] = Math.abs(c) > 220 ? 0 : c;
+    }
+
+    // Zero-phase high-pass (~4.0 Hz)
+    const hp = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const lo = Math.max(0, i - hpHalf);
+      const hi = Math.min(len - 1, i + hpHalf);
+      let sum = 0;
+      for (let k = lo; k <= hi; k++) sum += cents[k];
+      hp[i] = cents[i] - sum / (hi - lo + 1);
+    }
+
+    // Two-pass zero-phase low-pass (~7.5 Hz) to reject noise zero-crossings
+    const lp1 = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const lo = Math.max(0, i - lpHalf);
+      const hi = Math.min(len - 1, i + lpHalf);
+      let sum = 0;
+      for (let k = lo; k <= hi; k++) sum += hp[k];
+      lp1[i] = sum / (hi - lo + 1);
+    }
+    const bp = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const lo = Math.max(0, i - lpHalf);
+      const hi = Math.min(len - 1, i + lpHalf);
+      let sum = 0;
+      for (let k = lo; k <= hi; k++) sum += lp1[k];
+      bp[i] = sum / (hi - lo + 1);
+    }
+
+    const attackStart = Math.floor(len * 0.05);
+    const attackEnd = Math.max(attackStart + 1, Math.floor(len * 0.30));
+    const bloomStart = Math.floor(len * 0.40);
+    const bloomEnd = Math.max(bloomStart + 1, Math.floor(len * 0.85));
+
+    const attackRms = sliceRms(bp, attackStart, attackEnd);
+    const bloomRms = sliceRms(bp, bloomStart, bloomEnd);
+    const extentCents = Math.SQRT2 * bloomRms;
+    holdExtents.push(extentCents);
+
+    if (attackRms > 0.25) {
+      holdBloomRatios.push(bloomRms / attackRms);
+    }
+
+    if (extentCents >= 5.0) {
+      const zcIndices: number[] = [];
+      for (let i = Math.max(1, bloomStart); i < bloomEnd; i++) {
+        const v0 = bp[i - 1];
+        const v1 = bp[i];
+        if ((v0 <= 0 && v1 > 0) || (v0 >= 0 && v1 < 0)) {
+          zcIndices.push(i);
+        }
+      }
+      if (zcIndices.length >= 2) {
+        const spanSec = (zcIndices[zcIndices.length - 1] - zcIndices[0]) * hopSec;
+        if (spanSec > 0.1) {
+          const rateHz = (zcIndices.length - 1) / (2 * spanSec);
+          if (rateHz >= 2.0 && rateHz <= 12.0) {
+            holdRates.push(rateHz);
+          }
+        }
+      }
+    }
+  }
+
+  const medRateRaw = computeMedian(holdRates);
+  const medExtentRaw = computeMedian(holdExtents);
+  const medBloomRaw = computeMedian(holdBloomRatios);
+
+  const vibratoMedianRateHz = medRateRaw !== null ? Math.round(medRateRaw * 100) / 100 : null;
+  const vibratoMedianExtentCents = medExtentRaw !== null ? Math.round(medExtentRaw * 10) / 10 : null;
+  const vibratoDelayedOnsetRatio = medBloomRaw !== null ? Math.round(medBloomRaw * 100) / 100 : null;
+
+  let vibratoVerdict: StemSummary['vibratoVerdict'] = 'IRREGULAR';
+  if (medExtentRaw !== null) {
+    if (medExtentRaw < 8) {
+      vibratoVerdict = 'STRAIGHT_FLAT';
+    } else if (medExtentRaw > 48) {
+      vibratoVerdict = 'TOO_WIDE_WOBBLE';
+    } else if (
+      medRateRaw !== null &&
+      medRateRaw >= 4.8 &&
+      medRateRaw <= 6.2 &&
+      medExtentRaw >= 16 &&
+      medExtentRaw <= 38
+    ) {
+      vibratoVerdict = 'CONTROLLED_BLOOM';
+    } else {
+      vibratoVerdict = 'IRREGULAR';
+    }
+  }
+
+  return {
+    vibratoMedianRateHz,
+    vibratoMedianExtentCents,
+    vibratoDelayedOnsetRatio,
+    vibratoVerdict,
+  };
+}
+
+// ============================================================================
 // Complete Client-Side Stem DSP Pipeline (5 ms hop, 2048-pt Hann FFT, MPM)
 // ============================================================================
 
@@ -1303,6 +1486,7 @@ cppsPeriodicityDropCount,
 octaveJumpCount,
 glareToWarmthDb,
 phraseDynamicRangeDb,
+...computeVibratoMastery(frames, score.syllables, hopSec),
 };
 
 return {

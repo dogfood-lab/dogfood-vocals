@@ -273,6 +273,24 @@ sum.phraseDynamicRangeDb === null
 : '—'}
 </dd>
 </div>
+<div className="col-span-2">
+<dt className="text-[11px] text-slate-500">Vibrato Mastery</dt>
+<dd
+className={`mt-0.5 whitespace-nowrap font-semibold ${
+sum.vibratoVerdict === 'CONTROLLED_BLOOM'
+? 'text-emerald-400'
+: sum.vibratoVerdict === 'TOO_WIDE_WOBBLE'
+? 'text-rose-400'
+: sum.vibratoVerdict === 'STRAIGHT_FLAT'
+? 'text-amber-400'
+: 'text-slate-300'
+}`}
+>
+{sum.vibratoMedianRateHz !== null ? `${sum.vibratoMedianRateHz.toFixed(2)} Hz` : '—'} · ±
+{sum.vibratoMedianExtentCents !== null ? `${sum.vibratoMedianExtentCents.toFixed(1)}c` : '—'} ·{' '}
+{sum.vibratoVerdict}
+</dd>
+</div>
 </dl>
 </div>
 );

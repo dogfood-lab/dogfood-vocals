@@ -55,6 +55,7 @@ Four universally recognized pre-1900 / life+70-expired melodies and lyrics autho
 - **`vocal-critic shape-atlas`** — Extracts 10-variable P-center Vocal Shape Profiles (`Gate A` & `Gate B`) benchmarked against a 12-recording Clean-Room Empirical Human A Cappella Atlas.
 - **`vocal-critic glitch-scan`** — Five `5 ms`-hop white-box acoustic gates (outer-wing plosive-VOT-aware mid-vowel V-notch detector, homoscedastic punctured-quantile LPC-12 click detector, pre-onset orphan-chirp detector, sub-30 ms voicing-flicker gate, and Gate 5 CPPS periodicity & octave-jump glitch forensics) that catch sub-50 ms flow-matching SVS/SVC defects missed by macro `Audiobox MixPQ` and ~32 ms/token multimodal audio LLMs.
 - **`vocal-critic expression-scan`** — Audits phrase dynamic range, *messa di voce* swell, glare-to-warmth balance, and CPPS periodicity on a dry vocal WAV (also available as `dogfood-vocals expression-scan`).
+- **`vocal-critic vibrato-scan`** — Audits vibrato rate, extent, delayed bloom ratio, and wobble/flat defects on sustained vocal holds `>= 0.70 s` (also available as `dogfood-vocals vibrato-scan`).
 - **`vocal-critic audit`** — Unified 5-pillar vocal craft report with optional local `Apache-2.0` Ear/Eye cross-checks.
 
 ### 4. `ScoreScope` (`scorescope/`) — 5-Lens Client-Side Scientific Instrument
@@ -105,6 +106,9 @@ vocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_solom
 
 # Audit vocal expressiveness (phrase dynamic range, swell, glare-to-warmth, CPPS)
 vocal-critic expression-scan dry.wav --score out/s01/S01_amazing_grace_solomon/score.json
+
+# Audit vibrato mastery (rate, extent, delayed bloom, wobble/flat verdict)
+vocal-critic vibrato-scan dry.wav --score out/s01/S01_amazing_grace_solomon/score.json
 ```
 
 ---
