@@ -1802,14 +1802,14 @@
                   "branch": "args.cmd == \"glitch-scan\"",
                   "inner": [
                     {
-                      "line": 205,
+                      "line": 257,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 216,
+                      "line": 268,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -2167,7 +2167,7 @@
           "exports": [
             "audit_vocal_glitches"
           ],
-          "hash": "8acb597f0197964ba409821f8cb8504120904cf0d5f88d9e4a9fde05bc008e80",
+          "hash": "f6c166e7a44ce02390931a4b56c8eeefb914f8264e59eec66c099bd7e83db625",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -2176,14 +2176,14 @@
             {
               "calls": [
                 {
-                  "line": 205,
+                  "line": 257,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 216,
+                  "line": 268,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2508,6 +2508,8 @@
             "test_cli_preflight_and_audit_real_entrypoint",
             "test_five_pillar_scoring_catches_metallic_and_robotic_ears",
             "test_five_pillar_v2_catches_cancelled_major_mae_derailed_siren_and_chord_clash",
+            "test_gate5_cpps_clean_vibrato_and_octave_jump_glitch",
+            "test_gate5_cpps_over_periodic_and_periodicity_drop",
             "test_glitch_forensics_and_cli_catches_hiccups_clicks_and_pre_chirps",
             "test_key_mode_detection",
             "test_preflight_catches_cramped_major_and_harmony_clash",
@@ -2522,7 +2524,7 @@
             "test_vowel_onset_alignment_and_mid_note_step_break_detector",
             "test_zero_bias_subtraction_catches_75c_flat_major_singing"
           ],
-          "hash": "834a97d01163ce11e07909a737d9ba2bc8b69c3e9ffab754103a8215ceab5f3a",
+          "hash": "e052be7893f64fb9127c50579aaa1d8224e6e56a52dc88760b5d5436613f4bc1",
           "importOrder": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/lever_ledger.py",
@@ -3610,7 +3612,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "f6956da467df9f33cbfe1fef4dc440d2d8f7f8df",
+    "commit": "119406fc98e3bb379e3bf5d1ade76b446f2773b2",
     "tracked": 98
   },
   "landings": [

@@ -1,4 +1,4 @@
-"""4-Gate White-Box Acoustic Hiccup & Glitch Forensics (`vocal-critic glitch-scan`).
+"""5-Gate White-Box Acoustic Hiccup & Glitch Forensics (`vocal-critic glitch-scan`).
 
 Detects and pinpoints stochastic neural singing synthesis & voice-conversion artifacts
 to the exact millisecond and syllable before human audition:
@@ -15,6 +15,9 @@ to the exact millisecond and syllable before human audition:
   4. Gate 4 (`voicing_flicker` / `f0_accel_spike`): Unintended 1–3 frame (10–30 ms) voiced ->
      unvoiced -> voiced dropouts inside sustained notes (RMS > -34 dBFS) and 10 ms second-difference
      pitch spikes |Δ²F0| > 110 cents.
+  5. Gate 5 (`cpps_over_periodic` / `cpps_periodicity_drop` / `octave_jump_glitch`): Wave 19
+     pure NumPy/SciPy frame-synchronous CPPS periodicity checks on active voiced holds (> -34 dBFS,
+     excluding ±45 ms around syllable edges) plus 10–50 ms octave-jump / sub-harmonic halving glitches.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, sosfiltfilt
 
 from .physics import extract_f0_10ms, read_wav_mono
@@ -34,7 +38,7 @@ VOICELESS_ONSET_PREFIXES = ("through", "thous", "s", "sh", "ch", "h", "p", "k", 
 
 @dataclass
 class GlitchEvent:
-    kind: str  # "v_notch_hiccup" | "lpc_click" | "orphan_chirp" | "voicing_flicker" | "f0_accel_spike"
+    kind: str  # "v_notch_hiccup" | "lpc_click" | "orphan_chirp" | "voicing_flicker" | "f0_accel_spike" | "cpps_over_periodic" | "cpps_periodicity_drop" | "octave_jump_glitch"
     severity: str  # "FAIL" | "WARN"
     time_sec: float
     duration_ms: float
@@ -52,12 +56,16 @@ class GlitchForensicsReport:
     counts: dict[str, int]
     events: list[GlitchEvent] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
+    cpps_median_db: float | None = None
+    cpps_p95_db: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema_version": "vocal-critic-glitch-forensics/v1",
             "verdict": self.verdict,
             "clean_score_0_100": self.clean_score_0_100,
+            "cpps_median_db": self.cpps_median_db,
+            "cpps_p95_db": self.cpps_p95_db,
             "counts": self.counts,
             "flags": self.flags,
             "events": [asdict(e) for e in self.events],
@@ -188,6 +196,50 @@ def _vectorized_lpc12_clicks(y: np.ndarray, sr: int) -> list[tuple[float, float,
                 out.append((round(t_s, 4), round(ratio_d2, 2), f"Second-difference Δ²y click/splice spike ratio={ratio_d2:.2f}x (|Δ²y|={d2[idx]:.3f})"))
 
     out.sort(key=lambda item: item[0])
+    return out
+
+
+
+def _compute_cpps_10ms(y: np.ndarray, sr: int) -> np.ndarray:
+    """Compute frame-synchronous CPPS (dB) on a 10 ms hop using pure NumPy/SciPy power cepstrum."""
+    win_len = max(64, int(round(0.040 * sr)))
+    hop_len = max(1, int(round(0.010 * sr)))
+    if len(y) < win_len:
+        return np.empty(0, dtype=np.float64)
+    n_fft = 1 << (win_len - 1).bit_length()
+    w = np.hamming(win_len)
+    n_frames = (len(y) - win_len) // hop_len + 1
+    q_min = max(1, int(sr / 1000.0))
+    q_max = min(n_fft // 2 - 1, int(sr / 60.0))
+    if q_max <= q_min:
+        return np.empty(0, dtype=np.float64)
+
+    q_idx = np.arange(q_min, q_max + 1, dtype=np.float64)
+    cep_mat = np.zeros((n_frames, len(q_idx)), dtype=np.float64)
+    for i in range(n_frames):
+        seg = y[i * hop_len : i * hop_len + win_len] * w
+        spec_pow = np.abs(np.fft.rfft(seg, n=n_fft)) ** 2
+        log_spec = np.log(spec_pow + 1e-12)
+        cep_pow = np.abs(np.fft.rfft(log_spec, n=n_fft)) ** 2
+        cep_db = 10.0 * np.log10(cep_pow + 1e-12)
+        cep_mat[i] = cep_db[q_min : q_max + 1]
+
+    if n_frames >= 5:
+        cep_mat = uniform_filter1d(cep_mat, size=5, axis=0, mode="nearest")
+    q_smooth = min(len(q_idx), max(3, int(round(0.00034 * sr)) | 1))  # ~15 bins @ 44.1 kHz
+    cep_mat = uniform_filter1d(cep_mat, size=q_smooth, axis=1, mode="nearest")
+
+    qm = float(np.mean(q_idx))
+    q_var = float(np.sum((q_idx - qm) ** 2)) + 1e-12
+    cm = np.mean(cep_mat, axis=1, keepdims=True)
+    slopes = np.sum((q_idx[None, :] - qm) * (cep_mat - cm), axis=1, keepdims=True) / q_var
+    baseline = cm + slopes * (q_idx[None, :] - qm)
+    cpps_raw = np.max(cep_mat - baseline, axis=1)
+
+    # Align frame centers onto the 10 ms grid
+    pad_left = max(0, int(round(0.5 * (win_len - hop_len) / hop_len)))
+    out = np.full(pad_left + n_frames, np.nan, dtype=np.float64)
+    out[pad_left : pad_left + n_frames] = cpps_raw
     return out
 
 
@@ -430,6 +482,118 @@ def audit_vocal_glitches(
                 )
                 last_f0_t = t_s
 
+    # ------------------------------------------------------------------
+    # GATE 5 (Wave 19): CPPS Periodicity & Octave-Jump Glitch Detection
+    # ------------------------------------------------------------------
+    cpps_10ms = _compute_cpps_10ms(y, sr)
+    cpps_median_db: float | None = None
+    cpps_p95_db: float | None = None
+
+    g5_len = min(n_10ms, len(cpps_10ms))
+    active_cpps_vals: list[float] = []
+    high_run: list[int] = []
+    low_run: list[int] = []
+
+    def _flush_cpps_run(run: list[int], kind: str, min_frames: int, detail_prefix: str) -> None:
+        if len(run) < min_frames:
+            return
+        vals = np.array([cpps_10ms[k] for k in run], dtype=np.float64)
+        t_start = run[0] * 0.010
+        pid, syl_txt = _lookup_syl(t_start)
+        mag = float(np.max(vals)) if kind == "cpps_over_periodic" else float(np.min(vals))
+        events.append(
+            GlitchEvent(
+                kind=kind,
+                severity="WARN",
+                time_sec=round(t_start, 3),
+                duration_ms=round(len(run) * 10.0, 1),
+                magnitude=round(mag, 2),
+                unit="dB",
+                phrase_id=pid,
+                syllable_text=syl_txt,
+                detail=f"{detail_prefix} ({mag:.1f} dB over {len(run) * 10} ms)",
+            )
+        )
+
+    for i in range(g5_len):
+        val = cpps_10ms[i]
+        t_s = i * 0.010
+        near_edge = bool(boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.045)
+        pid, _ = _lookup_syl(t_s)
+        in_syl = (not syllables) or (pid is not None)
+        is_active = np.isfinite(val) and db_10ms[i] > -34.0 and (not near_edge) and in_syl
+        if is_active:
+            active_cpps_vals.append(float(val))
+            if val > 16.5:
+                high_run.append(i)
+            else:
+                _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
+                high_run = []
+            if val < 3.5:
+                low_run.append(i)
+            else:
+                _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
+                low_run = []
+        else:
+            _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
+            high_run = []
+            _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
+            low_run = []
+
+    _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
+    _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
+
+    if active_cpps_vals:
+        arr_c = np.asarray(active_cpps_vals, dtype=np.float64)
+        cpps_median_db = round(float(np.median(arr_c)), 2)
+        cpps_p95_db = round(float(np.percentile(arr_c, 95)), 2)
+
+    # Gate 5B: 10–50 ms unintended octave-jump / sub-harmonic halving glitches returning within 60 ms
+    last_oct_t = -1.0
+    for i in range(1, m_len - 2):
+        t_s = i * 0.010
+        if t_s - last_oct_t < 0.080:
+            continue
+        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.045:
+            continue
+        pid, syl_txt = _lookup_syl(t_s)
+        if syllables and pid is None:
+            continue
+        f_base = f0_10ms[i - 1]
+        if f_base <= 75.0 or f0_10ms[i] <= 75.0 or db_10ms[i] <= -34.0:
+            continue
+        dc0 = 1200.0 * math.log2(f0_10ms[i] / f_base)
+        if not (1050.0 <= abs(dc0) <= 1350.0):
+            continue
+        # Require 1..5 consecutive octave-shifted frames that return within 150c of f_base within 60 ms
+        j = i
+        peak_dc = dc0
+        while j < m_len and (j - i) < 5 and f0_10ms[j] > 75.0:
+            dc_j = 1200.0 * math.log2(f0_10ms[j] / f_base)
+            if 1050.0 <= abs(dc_j) <= 1350.0 and (dc_j * dc0 > 0.0):
+                if abs(dc_j) > abs(peak_dc):
+                    peak_dc = dc_j
+                j += 1
+            else:
+                break
+        if 1 <= (j - i) <= 5 and j < m_len and (j - i) <= 6 and f0_10ms[j] > 75.0:
+            ret_dc = abs(1200.0 * math.log2(f0_10ms[j] / f_base))
+            if ret_dc <= 150.0:
+                events.append(
+                    GlitchEvent(
+                        kind="octave_jump_glitch",
+                        severity="FAIL",
+                        time_sec=round(t_s, 3),
+                        duration_ms=round((j - i) * 10.0, 1),
+                        magnitude=round(abs(peak_dc), 1),
+                        unit="cents",
+                        phrase_id=pid,
+                        syllable_text=syl_txt,
+                        detail=f"Transient octave-jump glitch ({peak_dc:+.0f}c for {(j - i) * 10} ms, returned to baseline)",
+                    )
+                )
+                last_oct_t = t_s
+
     events.sort(key=lambda e: e.time_sec)
     counts = {
         "total": len(events),
@@ -440,6 +604,9 @@ def audit_vocal_glitches(
         "orphan_chirp": sum(1 for e in events if e.kind == "orphan_chirp"),
         "voicing_flicker": sum(1 for e in events if e.kind == "voicing_flicker"),
         "f0_accel_spike": sum(1 for e in events if e.kind == "f0_accel_spike"),
+        "cpps_over_periodic": sum(1 for e in events if e.kind == "cpps_over_periodic"),
+        "cpps_periodicity_drop": sum(1 for e in events if e.kind == "cpps_periodicity_drop"),
+        "octave_jump_glitch": sum(1 for e in events if e.kind == "octave_jump_glitch"),
     }
     flags: list[str] = []
     if counts["v_notch_hiccup"] > 0:
@@ -452,6 +619,12 @@ def audit_vocal_glitches(
         flags.append("MID_NOTE_VOICING_FLICKER")
     if counts["f0_accel_spike"] > 0:
         flags.append("F0_STEP_ACCELERATION_SPIKE")
+    if counts["cpps_over_periodic"] > 0:
+        flags.append("CPPS_OVER_PERIODIC_ROBOTIC")
+    if counts["cpps_periodicity_drop"] > 0:
+        flags.append("CPPS_PERIODICITY_DROP")
+    if counts["octave_jump_glitch"] > 0:
+        flags.append("OCTAVE_JUMP_GLITCH")
 
     penalty = counts["fail_events"] * 14.0 + counts["warn_events"] * 4.5
     clean_score = round(float(np.clip(100.0 - penalty, 0.0, 100.0)), 1)
@@ -468,4 +641,6 @@ def audit_vocal_glitches(
         counts=counts,
         events=events,
         flags=flags,
+        cpps_median_db=cpps_median_db,
+        cpps_p95_db=cpps_p95_db,
     )

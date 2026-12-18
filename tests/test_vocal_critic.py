@@ -921,3 +921,93 @@ def test_glitch_forensics_and_cli_catches_hiccups_clicks_and_pre_chirps(tmp_path
     rep_vot = audit_vocal_glitches(plosive_vot_wav, sr, score=score, use_fcpe=False)
     assert rep_vot.verdict == "PASS", f"Plosive burst + 20ms VOT triggered false hiccup: {rep_vot.to_dict()}"
     assert rep_vot.counts["v_notch_hiccup"] == 0
+
+
+def test_gate5_cpps_clean_vibrato_and_octave_jump_glitch() -> None:
+    """Verifies Wave 19 Gate 5: clean vibrato passes with 0 Gate 5 events; 30ms +1200c & -1200c octave jumps FAIL."""
+    from vocal_critic.glitch_forensics import audit_vocal_glitches
+
+    sr = 44_100
+    notes = [(0.50, 1.50, 61)]  # C#4 (~277.18 Hz)
+    score = {
+        "title": "Wave 19 Gate 5 Clean + Octave Jump",
+        "key": "Db Major",
+        "total_sec": 2.4,
+        "phrases": [
+            {
+                "pid": "p1",
+                "start_sec": 0.50,
+                "end_sec": 2.00,
+                "syllables": [{"word": "grace", "syl_text": "grace", "pitch": 61, "start_sec": 0.50, "duration_sec": 1.50}],
+            }
+        ],
+    }
+
+    clean_wav = _synth_sung_wav(notes, 2.4, detune_cents=0.0, vib_cents=22.0, noise_level=0.004)
+    rep_clean = audit_vocal_glitches(clean_wav, sr, score=score, use_fcpe=False)
+    assert rep_clean.verdict == "PASS", f"Clean vibrato failed Gate 5: {rep_clean.to_dict()}"
+    assert rep_clean.cpps_median_db is not None and math.isfinite(rep_clean.cpps_median_db)
+    assert rep_clean.cpps_p95_db is not None and math.isfinite(rep_clean.cpps_p95_db)
+    assert rep_clean.counts["cpps_over_periodic"] == 0
+    assert rep_clean.counts["cpps_periodicity_drop"] == 0
+    assert rep_clean.counts["octave_jump_glitch"] == 0
+
+    # Synthetic 30 ms +1200c octave-jump glitch (and -1200c sub-harmonic halving) inside sustained voiced hold
+    n_10ms = int(2.4 * 100)
+    f0_up = np.zeros(n_10ms, dtype=np.float64)
+    f0_up[50:200] = 277.18
+    f0_up[120:123] = 277.18 * 2.0  # 30 ms +1200c spike
+    rep_up = audit_vocal_glitches(clean_wav, sr, score=score, f0_10ms=f0_up, use_fcpe=False)
+    assert rep_up.verdict == "FAIL"
+    assert rep_up.counts["octave_jump_glitch"] == 1
+    assert "OCTAVE_JUMP_GLITCH" in rep_up.flags
+
+    f0_dn = np.zeros(n_10ms, dtype=np.float64)
+    f0_dn[50:200] = 277.18
+    f0_dn[120:124] = 277.18 * 0.5  # 40 ms -1200c sub-harmonic halving
+    rep_dn = audit_vocal_glitches(clean_wav, sr, score=score, f0_10ms=f0_dn, use_fcpe=False)
+    assert rep_dn.verdict == "FAIL"
+    assert rep_dn.counts["octave_jump_glitch"] == 1
+
+    # Short unvoiced/empty signal keeps backward-compatible None CPPS summaries
+    rep_short = audit_vocal_glitches(np.zeros(256, dtype=np.float32), sr, f0_10ms=np.zeros(2, dtype=np.float64))
+    assert rep_short.cpps_median_db is None
+    assert rep_short.cpps_p95_db is None
+
+
+def test_gate5_cpps_over_periodic_and_periodicity_drop() -> None:
+    """Verifies Wave 19 Gate 5A flags sustained metallic/robotic buzz (>16.5 dB) and noise dropout (<3.5 dB)."""
+    from vocal_critic.glitch_forensics import audit_vocal_glitches
+
+    sr = 44_100
+    dur = 1.6
+    t = np.arange(int(round(dur * sr)), dtype=np.float64) / sr
+    score = {
+        "title": "Wave 19 Gate 5A CPPS",
+        "key": "Db Major",
+        "total_sec": dur,
+        "phrases": [
+            {
+                "pid": "p1",
+                "start_sec": 0.10,
+                "end_sec": 1.50,
+                "syllables": [{"word": "hold", "syl_text": "hold", "pitch": 61, "start_sec": 0.10, "duration_sec": 1.40}],
+            }
+        ],
+    }
+    f0_flat = np.full(int(dur * 100), 277.18, dtype=np.float64)
+
+    # Pure unmodulated metallic harmonic sawtooth buzz (no vibrato, no breath noise)
+    saw_buzz = 0.25 * (2.0 * ((t * 220.0) % 1.0) - 1.0)
+    rep_buzz = audit_vocal_glitches(saw_buzz, sr, score=score, f0_10ms=f0_flat, use_fcpe=False)
+    assert rep_buzz.cpps_median_db is not None and rep_buzz.cpps_median_db > 16.5
+    assert rep_buzz.counts["cpps_over_periodic"] >= 1
+    assert "CPPS_OVER_PERIODIC_ROBOTIC" in rep_buzz.flags
+
+    # Heavy broadband noise dropout during active voiced hold (> -34 dBFS)
+    rng = np.random.default_rng(123)
+    noise_drop = 0.18 * rng.standard_normal(len(t))
+    rep_noise = audit_vocal_glitches(noise_drop, sr, score=score, f0_10ms=f0_flat, use_fcpe=False)
+    assert rep_noise.cpps_median_db is not None and rep_noise.cpps_median_db < 3.5
+    assert rep_noise.counts["cpps_periodicity_drop"] >= 1
+    assert "CPPS_PERIODICITY_DROP" in rep_noise.flags
