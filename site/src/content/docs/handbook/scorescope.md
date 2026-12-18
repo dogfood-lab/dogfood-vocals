@@ -39,6 +39,7 @@ Clicking, scrubbing, or hovering anywhere on the musical staff lands on the exac
 ### Lens 5 — Vibrato Bloom & `RMS ↔ Spectral Tilt` Phase Portraits
 - Plots `(RMS dBFS, Spectral Tilt dB/oct)` trajectories across each phrase alongside bandpass-isolated (`4.5–7.5 Hz`) vibrato extent (in cents) versus note progression `%`.
 - Natural human singing traces a positively sloped hysteretic loop ($r > +0.35$: louder subglottal drive brightens glottal closure tilt); dead synthetic renders collapse onto a horizontal line or negative phase-comb notch.
+- Displays **Clarity + Expressiveness** side by side in the summary strip: `Gate 1–5 Glitches` and `CPPS (med / p95)` alongside **`Glare / Warmth`** (`2.5–5.5 kHz` vs. `200–800 Hz` power ratio in dB across voiced frames) and **`Phrase Dyn Range`** (dynamic range across score phrases, falling back to active-frame `p90–p10` RMS spread when no phrases are present). For standalone CLI auditing, run `vocal-critic expression-scan <wav> [--score <score.json>] [--json]` (or `dogfood-vocals expression-scan`).
 
 ## Running & Extending ScoreScope Locally
 

@@ -32,6 +32,7 @@ Usage:
   dogfood-vocals show <id-or-code> [--json]
   dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--backing-only] [--no-png] [--no-salamander]
   dogfood-vocals preflight --score <score.json>
+  dogfood-vocals expression-scan <wav> [--score <score.json>] [--json]
   dogfood-vocals glitch-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--out-json <report.json>]
   dogfood-vocals sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--no-basic-pitch] [--no-fcpe] [--no-png]
   dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier tier1_full_physics|tier2_pitch_rubato|synthetic_render] [--style folk_hymn|gospel_soul|lyric_classical] [--melody-template new_britain|calibration_notes] [--title <title>] [--no-fcpe] [--no-png]
@@ -259,7 +260,7 @@ function run(argv) {
     return;
   }
 
-  if (["preflight", "glitch-scan", "sheet-diff", "shape-atlas", "audit"].includes(cmd)) {
+  if (["preflight", "expression-scan", "glitch-scan", "sheet-diff", "shape-atlas", "audit"].includes(cmd)) {
     const forward = argv.slice(1).filter((a) => a !== "--debug");
     runPythonBridge("vocal_critic", [cmd, ...forward]);
     return;
@@ -268,7 +269,7 @@ function run(argv) {
   throw new VocalsCliError(
     "INPUT_UNKNOWN_COMMAND",
     `Unknown command '${cmd}'.`,
-    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, glitch-scan, sheet-diff, shape-atlas, audit. Run `dogfood-vocals --help`.",
+    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, expression-scan, glitch-scan, sheet-diff, shape-atlas, audit. Run `dogfood-vocals --help`.",
     false,
     2,
   );

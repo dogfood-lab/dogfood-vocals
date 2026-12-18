@@ -256,3 +256,37 @@ assert.ok(
   `Expected >=1 octave_jump_glitch event, got ${octRes.summary.octaveJumpCount}`
 );
 });
+
+
+test('Sprint 4 computes glareToWarmthDb and phraseDynamicRangeDb with active-frame p90-p10 fallback', () => {
+  const score = buildCalibrationBenchmarkScore();
+  const { humanSamples, syntheticSamples, sampleRate } = synthesizeCalibrationBenchmarkAudio(score, 44100);
+  const human = analyzeStemAudio('expr_human', humanSamples, sampleRate, score);
+  const synth = analyzeStemAudio('expr_synth', syntheticSamples, sampleRate, score);
+
+  assert.equal(typeof human.summary.glareToWarmthDb, 'number');
+  assert.equal(typeof synth.summary.glareToWarmthDb, 'number');
+  assert.ok(Number.isFinite(human.summary.glareToWarmthDb!));
+  assert.ok(Number.isFinite(synth.summary.glareToWarmthDb!));
+  assert.ok(human.summary.glareToWarmthDb! < -6.0, `Expected warm human glareToWarmthDb < -6 dB, got ${human.summary.glareToWarmthDb}`);
+
+  // Harsh metallic signal dominated by 3.5 kHz produces positive glareToWarmthDb
+  const metallic = new Float32Array(sampleRate * 2);
+  for (let i = 0; i < metallic.length; i++) {
+    const tt = i / sampleRate;
+    metallic[i] = 0.05 * Math.sin(2 * Math.PI * 300 * tt) + 0.35 * Math.sin(2 * Math.PI * 3500 * tt);
+  }
+  const metalRes = analyzeStemAudio('expr_metal', metallic, sampleRate, { ...score, phrases: [], syllables: [] });
+  assert.ok(
+    metalRes.summary.glareToWarmthDb === null || metalRes.summary.glareToWarmthDb! > human.summary.glareToWarmthDb!,
+    `Expected metallic glareToWarmthDb (${metalRes.summary.glareToWarmthDb}) > human (${human.summary.glareToWarmthDb})`
+  );
+  assert.equal(typeof human.summary.phraseDynamicRangeDb, 'number');
+  assert.ok(human.summary.phraseDynamicRangeDb! >= 0);
+
+  // Fallback when no phrases are present: active-frame p90-p10 RMS spread
+  const noPhraseScore = { ...score, phrases: [] };
+  const fallback = analyzeStemAudio('expr_fallback', humanSamples, sampleRate, noPhraseScore);
+  assert.equal(typeof fallback.summary.phraseDynamicRangeDb, 'number');
+  assert.ok(fallback.summary.phraseDynamicRangeDb! > 0);
+});

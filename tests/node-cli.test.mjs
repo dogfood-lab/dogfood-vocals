@@ -218,3 +218,56 @@ test("Fix A/D: cross-runtime preview resolves POSIX python3 fallback and emits W
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+
+test("Sprint 4: expression-scan appears in help/hints and runs cross-runtime when numpy+scipy are installed", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals expression-scan/);
+
+  const badCmd = runCli(["unknown-sprint4-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const errObj = JSON.parse(badCmd.stderr);
+  assert.match(errObj.hint, /expression-scan/);
+
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.PYTHON;
+  const pyCandidate =
+    process.platform === "win32"
+      ? existsSync(join(ROOT, ".venv", "Scripts", "python.exe"))
+        ? join(ROOT, ".venv", "Scripts", "python.exe")
+        : "python"
+      : existsSync(join(ROOT, ".venv", "bin", "python"))
+        ? join(ROOT, ".venv", "bin", "python")
+        : "python3";
+  const depProbe = spawnSync(pyCandidate, ["-c", "import numpy, scipy"], {
+    stdio: "ignore",
+    shell: false,
+  });
+  if (depProbe.status === 0) {
+    const outDir = mkdtempSync(join(tmpdir(), "dv-expr-scan-"));
+    try {
+      const wavPath = join(outDir, "flat.wav");
+      const gen = spawnSync(
+        pyCandidate,
+        [
+          "-c",
+          `import wave, numpy as np; sr=16000; t=np.arange(sr)/sr; y=(0.2*np.sin(2*np.pi*261.63*t)*32767).astype(np.int16); w=wave.open(${JSON.stringify(wavPath)},'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes()); w.close()`,
+        ],
+        { encoding: "utf8", shell: false },
+      );
+      assert.equal(gen.status, 0, `stderr: ${gen.stderr}`);
+      const res = spawnSync(
+        process.execPath,
+        [CLI, "expression-scan", wavPath, "--json"],
+        { cwd: ROOT, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.ok(res.status === 0 || res.status === 1, `unexpected exit ${res.status}: ${res.stderr}`);
+      const payload = JSON.parse(res.stdout);
+      assert.equal(typeof payload.verdict, "string");
+      assert.equal(typeof payload.glare_to_warmth_db, "number");
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }
+});

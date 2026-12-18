@@ -278,6 +278,21 @@ sum += magSq[b];
 return powerToDb(sum * normFactor);
 }
 
+function bandPowerSum(
+magSq: Float32Array,
+binHz: number,
+fLow: number,
+fHigh: number
+): number {
+const b0 = Math.max(1, Math.floor(fLow / binHz));
+const b1 = Math.min(magSq.length - 1, Math.ceil(fHigh / binHz));
+let sum = 0;
+for (let b = b0; b <= b1; b++) {
+sum += magSq[b];
+}
+return sum;
+}
+
 function extractHarmonicPeakDb(
 magSq: Float32Array,
 binHz: number,
@@ -367,6 +382,9 @@ const hannPowerSum = SPEC_FFT_SIZE * 0.375;
 const normFactor = 2 / (SPEC_FFT_SIZE * hannPowerSum);
 
 const frames: FrameAnalysis[] = new Array(numFrames);
+let exprWarmthPowerSum = 0;
+let exprGlarePowerSum = 0;
+let exprVoicedCount = 0;
 
 // Fast chord/syllable lookup cursors
 const syllables = score.syllables;
@@ -433,6 +451,9 @@ if (isVoiced) {
 const h1Db = extractHarmonicPeakDb(magSq, binHz, f0Hz, normFactor);
 const h2Db = extractHarmonicPeakDb(magSq, binHz, 2 * f0Hz, normFactor);
 h1MinusH2Db = h1Db - h2Db;
+exprWarmthPowerSum += bandPowerSum(magSq, binHz, 200, 800);
+exprGlarePowerSum += bandPowerSum(magSq, binHz, 2500, 5500);
+exprVoicedCount++;
 }
 
 // Active syllable & chord lookup
@@ -1198,6 +1219,60 @@ const cppsOverPeriodicCount = glitches.filter((g) => g.kind === 'cpps_over_perio
 const cppsPeriodicityDropCount = glitches.filter((g) => g.kind === 'cpps_periodicity_drop').length;
 const octaveJumpCount = glitches.filter((g) => g.kind === 'octave_jump_glitch').length;
 
+const glareToWarmthDb: number | null =
+  exprVoicedCount > 0
+    ? Math.round(10 * Math.log10((exprGlarePowerSum + 1e-18) / (exprWarmthPowerSum + 1e-18)) * 100) / 100
+    : null;
+
+const phraseRmsDbs: number[] = [];
+if (score.phrases && score.phrases.length >= 2) {
+  for (const p of score.phrases) {
+    if (!p.syllables || p.syllables.length === 0) continue;
+    let pStart = Infinity;
+    let pEnd = -Infinity;
+    for (const s of p.syllables) {
+      if (s.start_sec < pStart) pStart = s.start_sec;
+      const se = s.start_sec + s.duration_sec;
+      if (se > pEnd) pEnd = se;
+    }
+    if (!Number.isFinite(pStart) || pEnd <= pStart) continue;
+    const i0 = Math.max(0, Math.floor(pStart / hopSec));
+    const i1 = Math.min(frames.length - 1, Math.ceil(pEnd / hopSec));
+    let sqAcc = 0;
+    let cnt = 0;
+    for (let fi = i0; fi <= i1; fi++) {
+      const lin = Math.pow(10, frames[fi].rmsDb / 10);
+      sqAcc += lin;
+      cnt++;
+    }
+    if (cnt > 0) {
+      phraseRmsDbs.push(10 * Math.log10(sqAcc / cnt + 1e-18));
+    }
+  }
+}
+
+let phraseDynamicRangeDb: number | null = null;
+if (phraseRmsDbs.length >= 2) {
+  let minP = Infinity;
+  let maxP = -Infinity;
+  for (const v of phraseRmsDbs) {
+    if (v < minP) minP = v;
+    if (v > maxP) maxP = v;
+  }
+  phraseDynamicRangeDb = Math.round((maxP - minP) * 100) / 100;
+} else {
+  const activeRms: number[] = [];
+  for (let fi = 0; fi < frames.length; fi++) {
+    if (frames[fi].rmsDb > -52) activeRms.push(frames[fi].rmsDb);
+  }
+  if (activeRms.length >= 2) {
+    activeRms.sort((a, b) => a - b);
+    const p10 = activeRms[Math.floor(0.10 * (activeRms.length - 1))];
+    const p90 = activeRms[Math.floor(0.90 * (activeRms.length - 1))];
+    phraseDynamicRangeDb = Math.round((p90 - p10) * 100) / 100;
+  }
+}
+
 const summary: StemSummary = {
 meanAbsCentError: Math.round(meanAbsCentError * 10) / 10,
 pctWithin25c: Math.round(pctWithin25c * 10) / 10,
@@ -1226,6 +1301,8 @@ cpps_p95_db: cppsP95Db,
 cppsOverPeriodicCount,
 cppsPeriodicityDropCount,
 octaveJumpCount,
+glareToWarmthDb,
+phraseDynamicRangeDb,
 };
 
 return {
