@@ -50,16 +50,39 @@ vocal-critic patterns record-critique \
   --patterns PAT-001,PAT-005 \
   --scores-json '{"naturalness": 4.5, "diction": 5.0}' \
   --summary "Tight ballad onsets with clean scale-locked ornament on phrase 3."
+
+# Extract cross-version vocal shape candidates from 2+ recording contour JSONs
+dogfood-vocals patterns extract-shape \
+  --in-json contours/amazing-grace.json \
+  --out-json candidates/amazing-grace-candidates.json \
+  --report-md reports/amazing-grace-shape-comparison.md \
+  --json
+
+# Import extracted candidates into patterns.db (preserves existing PROVEN patterns unless --promote-proven)
+dogfood-vocals patterns import-candidates \
+  --db data/patterns.db \
+  --in-json candidates/amazing-grace-candidates.json \
+  --json
 ```
 
 Valid critique metadata values are:
 - **`song_kind`**: `original`, `reference`, `standard`
 - **`reviewer`**: `director`, `ai_studio`, `gemini_agent`, `white_box`
 
-## 3. The Empirical Flywheel
+## 3. Wave 19–20 Proven Studio Patterns (`PAT-015`–`PAT-019`)
+
+Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_full4v_master` promoted five additional `PROVEN` rules (bringing the bundled seed to 19 patterns: 14 `PROVEN`, 5 `FALSIFIED`):
+
+- **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas (V1 sparse solo piano, V2 enters bass/arpeggios, V3 full peak voicing, V4 intimate resolution) with aligned stanza end boundaries.
+- **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation (`<= 650 Hz` thumb LPF), add `90 Hz` hollow wood body resonance, and roll off output with a `<= 1.8 kHz` 4th-order LPF to eliminate metallic guitar-like transients.
+- **`PAT-017` — Coda-Safe Release Taper & 55 ms Micro-Rests (`diction`)**: Insert 50–55 ms glottal `<SP>` micro-rests between sibilant endings and vowel-initial next words (`insert_sibilant_vowel_micro_rests`) and apply release tapers only after final coda closure (`apply_coda_safe_release_taper`) so `-s/-d/-r/-v/-m` endings stay intact.
+- **`PAT-018` — Natural `+4.5s` Chord Decay Tail (`mixing`)**: Extend backing and master renders with `tail_sec=4.5` and a smooth final `1.5s` exponential fade-out (final `0.1s` RMS `< -55 dBFS`) instead of cutting off mid-chord.
+- **`PAT-019` — Strict `<= 15c` Cadence Pitch Gate (`evaluation`)**: Reject candidate takes above `18.0c` overall phrase MAE or above `15.0c` sustained cadence-hold MAE via `passes_cadence_pitch_gate`.
+
+## 4. The Empirical Flywheel
 
 Every production cycle closes a three-stage feedback loop:
 
 1. **Original Song** — Export a songwriting brief (`patterns brief`) that pulls `PROVEN` levers forward and explicitly warns against `FALSIFIED` traps (such as Whisper-only WER checks or synthetic self-bootstrap prompting).
 2. **Honest Critique** — Run white-box acoustics (`glitch-scan`, `sheet-diff`, `expression-scan`) alongside blind human or multimodal ear audits, then persist linked findings with `patterns record-critique`.
-3. **Reference Shape Atlas** — Distill recurring measured traits and failure modes back into `catalog/patterns.json` (`PROVEN`, `FALSIFIED`, or `CANDIDATE`) and the human vocal shape atlas so future originals start from verified craft baselines rather than guesswork.
+3. **Reference Shape Atlas** — Extract cross-version candidate rules (`patterns extract-shape`), review the Markdown comparison report, import them into `patterns.db` (`patterns import-candidates`), and promote verified winners to `PROVEN` in `catalog/patterns.json` so future originals start from verified craft baselines rather than guesswork.

@@ -38,7 +38,7 @@ Usage:
   dogfood-vocals glitch-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--out-json <report.json>]
   dogfood-vocals sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--no-basic-pitch] [--no-fcpe] [--no-png]
   dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier tier1_full_physics|tier2_pitch_rubato|synthetic_render] [--style folk_hymn|gospel_soul|lyric_classical] [--melody-template new_britain|calibration_notes] [--title <title>] [--no-fcpe] [--no-png]
-  dogfood-vocals patterns <list|search|brief|record-critique> [options]
+  dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates> [options]
   dogfood-vocals audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe]
   dogfood-vocals --version
   dogfood-vocals --help

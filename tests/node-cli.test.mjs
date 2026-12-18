@@ -405,3 +405,81 @@ test("Sprint 19: patterns appears in help/hints and runs cross-runtime list/sear
   const found = JSON.parse(searchRes.stdout);
   assert.ok(found.some((row) => row.pattern_id === "PAT-007"));
 });
+
+
+test("Sprint 23: patterns extract-shape and import-candidates appear in help and work cross-runtime", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /extract-shape/);
+  assert.match(help.stdout, /import-candidates/);
+
+  const badCmd = runCli(["unknown-sprint23-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const errObj = JSON.parse(badCmd.stderr);
+  assert.match(errObj.hint, /patterns/);
+
+  const outDir = mkdtempSync(join(tmpdir(), "dv-s23-patterns-"));
+  try {
+    const contoursPath = join(outDir, "contours.json");
+    const candPath = join(outDir, "candidates.json");
+    const reportPath = join(outDir, "report.md");
+    const dbPath = join(outDir, "patterns.sqlite");
+    writeFileSync(
+      contoursPath,
+      JSON.stringify({
+        song_title: "Amazing Grace",
+        recordings: [
+          {
+            recording_id: "r1",
+            performer: "A",
+            phrases: [{ phrase_index: 0, label: "P1", vibrato_extent_cents: 22, vibrato_bloom_ratio: 1.5, rms_swell_db: 4.0, rubato_stretch_ratio: 1.05, breath_count: 1, breath_timings_norm: [0.1] }],
+          },
+          {
+            recording_id: "r2",
+            performer: "B",
+            phrases: [{ phrase_index: 0, label: "P1", vibrato_extent_cents: 24, vibrato_bloom_ratio: 1.6, rms_swell_db: 4.4, rubato_stretch_ratio: 1.08, breath_count: 1, breath_timings_norm: [0.12] }],
+          },
+        ],
+      }),
+      "utf8",
+    );
+
+    const pyCandidate =
+      process.platform === "win32"
+        ? existsSync(join(ROOT, ".venv", "Scripts", "python.exe"))
+          ? join(ROOT, ".venv", "Scripts", "python.exe")
+          : "python"
+        : existsSync(join(ROOT, ".venv", "bin", "python"))
+          ? join(ROOT, ".venv", "bin", "python")
+          : "python3";
+    const depProbe = spawnSync(pyCandidate, ["-c", "import numpy"], { stdio: "ignore", shell: false });
+    if (depProbe.status === 0) {
+      const extRes = runCli([
+        "patterns", "extract-shape",
+        "--in-json", contoursPath,
+        "--out-json", candPath,
+        "--report-md", reportPath,
+        "--json",
+      ]);
+      assert.equal(extRes.status, 0, `stderr: ${extRes.stderr}`);
+      const extPayload = JSON.parse(extRes.stdout);
+      assert.equal(extPayload.schema_version, "vocal-patterns/v1");
+      assert.equal(extPayload.patterns.length, 4);
+      assert.ok(existsSync(candPath));
+      assert.ok(existsSync(reportPath));
+
+      const impRes = runCli([
+        "patterns", "import-candidates",
+        "--db", dbPath,
+        "--in-json", candPath,
+        "--json",
+      ]);
+      assert.equal(impRes.status, 0, `stderr: ${impRes.stderr}`);
+      const impPayload = JSON.parse(impRes.stdout);
+      assert.equal(impPayload.imported, 4);
+      assert.equal(impPayload.promote_status, null);
+    }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});

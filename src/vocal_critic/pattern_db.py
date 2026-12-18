@@ -262,6 +262,66 @@ class PatternDatabase:
             count += 1
         return count
 
+    def import_candidates(
+        self,
+        candidates_payload: dict[str, Any] | list[dict[str, Any]],
+        *,
+        promote_status: str | None = None,
+    ) -> int:
+        """Upsert extracted candidate patterns without clobbering existing ``PROVEN`` records.
+
+        Accepts either a ``vocal-patterns/v1`` mapping with a ``"patterns"`` key or a
+        plain list of pattern record dicts. When ``promote_status`` is provided, all
+        imported records are assigned that status and may overwrite existing ``PROVEN``
+        entries.
+        """
+        norm_promote: str | None = None
+        if promote_status is not None:
+            norm_promote = promote_status.upper()
+            if norm_promote not in VALID_STATUSES:
+                raise ValueError(
+                    f"Invalid promote_status '{promote_status}'. "
+                    f"Expected one of {sorted(VALID_STATUSES)}."
+                )
+
+        if isinstance(candidates_payload, dict):
+            items = candidates_payload.get("patterns", [])
+            if not isinstance(items, list):
+                raise ValueError("Candidate bundle 'patterns' field must be a list.")
+        elif isinstance(candidates_payload, list):
+            items = candidates_payload
+        else:
+            raise ValueError(
+                "candidates_payload must be a vocal-patterns/v1 dict or a list of pattern dicts."
+            )
+
+        imported = 0
+        for item in items:
+            pattern_id = str(item["pattern_id"])
+            if norm_promote is None:
+                existing = self._conn.execute(
+                    "SELECT status FROM patterns WHERE pattern_id = ?",
+                    (pattern_id,),
+                ).fetchone()
+                if existing is not None and str(existing["status"]) == "PROVEN":
+                    continue
+            status = norm_promote if norm_promote is not None else str(item.get("status", "CANDIDATE"))
+            rec = PatternRecord(
+                pattern_id=pattern_id,
+                title=str(item["title"]),
+                domain=str(item["domain"]),
+                status=status,
+                wave=str(item.get("wave", "")),
+                summary=str(item["summary"]),
+                evidence=str(item.get("evidence", "")),
+                actionable_rule=str(item["actionable_rule"]),
+                tags=[str(t) for t in item.get("tags", [])],
+                applies_to_original_songs=bool(item.get("applies_to_original_songs", True)),
+            )
+            self.upsert_pattern(rec)
+            imported += 1
+        return imported
+
     def list_patterns(
         self,
         *,
