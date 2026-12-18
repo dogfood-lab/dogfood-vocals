@@ -148,6 +148,75 @@ Cross-variable vocal physics coupling and full note-by-note acoustic metrology a
 </div>
 </div>
 
+{/* Unified Studio Readiness Scorecard (active stem) */}
+{activeStem && (() => {
+  const sc = activeStem.analysis.summary.studioScorecard;
+  const verdictBadge =
+    sc.overallVerdict === 'STUDIO_READY'
+      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+      : sc.overallVerdict === 'FAIL'
+      ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+      : 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+  const scoreColor =
+    sc.overallVerdict === 'STUDIO_READY'
+      ? 'text-emerald-400'
+      : sc.overallVerdict === 'FAIL'
+      ? 'text-rose-400'
+      : 'text-amber-400';
+  return (
+    <div className="p-4 bg-[#0f172a] border border-slate-700/80 rounded flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex items-center gap-4 min-w-0">
+        <div className="shrink-0 text-center px-3 py-1.5 bg-[#0b1120] border border-slate-800 rounded">
+          <div className={`text-2xl font-mono font-bold tabular-nums leading-none ${scoreColor}`}>
+            {sc.compositeScore0To100}
+          </div>
+          <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wide mt-1">
+            / 100
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-100">
+              Studio Readiness Scorecard
+            </h3>
+            <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded border ${verdictBadge}`}>
+              {sc.overallVerdict}
+            </span>
+            <span className="text-[11px] font-mono text-slate-400 truncate">
+              {activeStem.name}
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 mt-1 truncate">
+            {sc.actionItems[0]}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
+        <div className="text-right">
+          <div className="text-[10px] text-slate-500 uppercase">Glitch (45%)</div>
+          <div className={sc.glitchHealth0To100 === 100 ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>
+            {sc.glitchHealth0To100}
+          </div>
+        </div>
+        <div className="text-slate-700">·</div>
+        <div className="text-right">
+          <div className="text-[10px] text-slate-500 uppercase">Vibrato (30%)</div>
+          <div className={sc.vibratoScore0To100 >= 75 ? 'text-emerald-400 font-semibold' : sc.vibratoScore0To100 >= 45 ? 'text-amber-400 font-semibold' : 'text-rose-400 font-semibold'}>
+            {sc.vibratoScore0To100}
+          </div>
+        </div>
+        <div className="text-slate-700">·</div>
+        <div className="text-right">
+          <div className="text-[10px] text-slate-500 uppercase">Expression (25%)</div>
+          <div className={sc.expressionScore0To100 >= 70 ? 'text-emerald-400 font-semibold' : sc.expressionScore0To100 >= 45 ? 'text-amber-400 font-semibold' : 'text-rose-400 font-semibold'}>
+            {sc.expressionScore0To100}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+})()}
+
 {/* Multi-Stem Comparison Summary Strip */}
 <div
 className={`grid gap-3 ${

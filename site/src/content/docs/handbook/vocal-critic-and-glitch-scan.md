@@ -105,6 +105,29 @@ dogfood-vocals vibrato-scan dry_vocal.wav --score score.json --json
 - Omit `--json` for a readable human summary (verdict, 0–100 score, holds analyzed, median rate, median/p90 extent, delayed bloom ratio, and wobble/flat counts).
 - Exits with code `0` for `CONTROLLED_BLOOM`, and code `1` for `TOO_WIDE_WOBBLE`, `STRAIGHT_FLAT`, or `IRREGULAR`.
 
+## 7. Unified Studio Readiness Scorecard (`vocal-critic scorecard`)
+
+Combines all three deterministic white-box audits into a single `0–100` readiness verdict (`STUDIO_READY`, `NEEDS_POLISH`, or `FAIL`) with Wave 19 remediation action items:
+
+| Pillar | Weight | Inputs | Policy |
+| :--- | :--- | :--- | :--- |
+| **Glitch Health** | `45%` | Gate 1–5 FAIL events (`hiccup`, `click`, `cpps_over_periodic`, `cpps_periodicity_drop`, `octave_jump_glitch`) | Any FAIL event hard-caps `composite <= 49` and forces `FAIL`. |
+| **Vibrato Mastery** | `30%` | `vibrato_score_0_100` (`4.8–6.2 Hz`, `±16–38c`, delayed onset bloom) | `CONTROLLED_BLOOM` required for `STUDIO_READY`. |
+| **Expression** | `25%` | `glare_to_warmth_db`, `phrase_dynamic_range_db`, `cpps_median_db` | Rewards warm tilt (`<= -6 dB`), expressive dynamics (`>= 3 dB`), and natural CPPS (`6–15 dB`). |
+
+- **`STUDIO_READY`** — `composite >= 75`, `0` Gate 1–5 FAILs, and `CONTROLLED_BLOOM` vibrato.
+- **`NEEDS_POLISH`** — `composite >= 50` with `0` glitch FAILs, but missing `STUDIO_READY` criteria.
+- **`FAIL`** — `composite < 50` or `>= 1` Gate 1–5 glitch FAIL event.
+
+```bash
+# Python CLI (supports --score, --json, --markdown, --out-json)
+vocal-critic scorecard dry_vocal.wav --score score.json --markdown
+vocal-critic scorecard dry_vocal.wav --score score.json --json --out-json out/scorecard.json
+
+# Node cross-runtime bridge
+dogfood-vocals scorecard dry_vocal.wav --score score.json --json
+```
+
 ### Verified Open-Source Full-Chain License Stack
 
 All upstream synthesis and vocoder dependencies audited directly from their upstream `LICENSE` manifests (`raw.githubusercontent.com`):

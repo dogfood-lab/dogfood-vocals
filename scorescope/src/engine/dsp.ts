@@ -9,6 +9,7 @@ ScatterPoint,
 ScoreData,
 StemAnalysis,
 StemSummary,
+StudioScorecard,
 SyllableMetrics,
 } from './types';
 import {
@@ -530,6 +531,149 @@ function computeVibratoMastery(
     vibratoMedianExtentCents,
     vibratoDelayedOnsetRatio,
     vibratoVerdict,
+  };
+}
+
+
+// ============================================================================
+// Pass 9 Helper: Unified Studio Readiness Scorecard (Sprint 13 parity formula)
+// ============================================================================
+
+export function computeStudioScorecard(params: {
+  hiccupCount: number;
+  clickCount: number;
+  cppsOverPeriodicCount: number;
+  cppsPeriodicityDropCount: number;
+  octaveJumpCount: number;
+  vibratoMedianRateHz: number | null;
+  vibratoMedianExtentCents: number | null;
+  vibratoDelayedOnsetRatio: number | null;
+  vibratoVerdict: StemSummary['vibratoVerdict'];
+  glareToWarmthDb: number | null;
+  phraseDynamicRangeDb: number | null;
+  cppsMedianDb: number | null;
+}): StudioScorecard {
+  // 1. Glitch Health (45% weight; any Gate 1-5 FAIL hard-caps composite <= 49 & FAIL)
+  const totalGlitches =
+    params.hiccupCount +
+    params.clickCount +
+    params.cppsOverPeriodicCount +
+    params.cppsPeriodicityDropCount +
+    params.octaveJumpCount;
+  const glitchHealth0To100 = Math.max(0, Math.min(100, 100 - totalGlitches * 25));
+
+  // 2. Vibrato Mastery (30% weight, matching vocal_critic.vibrato._score_vibrato)
+  const rLo = 4.8;
+  const rHi = 6.2;
+  let ratePts = 0;
+  if (params.vibratoMedianRateHz !== null) {
+    if (params.vibratoMedianRateHz >= rLo && params.vibratoMedianRateHz <= rHi) {
+      ratePts = 35;
+    } else {
+      const dist =
+        params.vibratoMedianRateHz < rLo
+          ? rLo - params.vibratoMedianRateHz
+          : params.vibratoMedianRateHz - rHi;
+      ratePts = Math.max(0, 35 * (1 - dist / 2.0));
+    }
+  }
+  const extLo = 18.0;
+  const extHi = 35.0;
+  let extPts = 0;
+  if (params.vibratoMedianExtentCents !== null) {
+    const ext = params.vibratoMedianExtentCents;
+    if (ext >= extLo && ext <= extHi) {
+      extPts = 40;
+    } else if (ext < extLo) {
+      extPts = ext <= 8.0 ? 0 : 40 * ((ext - 8.0) / (extLo - 8.0));
+    } else {
+      extPts = Math.max(0, 40 * (1 - (ext - extHi) / 33.0));
+    }
+  }
+  let onsetPts = 0;
+  if (params.vibratoDelayedOnsetRatio !== null) {
+    onsetPts =
+      params.vibratoDelayedOnsetRatio >= 1.15
+        ? 25
+        : Math.max(0, 25 * (params.vibratoDelayedOnsetRatio / 1.15));
+  }
+  let vibRaw = ratePts + extPts + onsetPts;
+  if (params.vibratoVerdict === 'STRAIGHT_FLAT') vibRaw -= 35;
+  else if (params.vibratoVerdict === 'TOO_WIDE_WOBBLE') vibRaw -= 30;
+  const vibratoScore0To100 = Math.round(Math.max(0, Math.min(100, vibRaw)));
+
+  // 3. Expression Score (25% weight: glareToWarmthDb + phraseDynamicRangeDb + cppsMedianDb)
+  let glarePts = 20;
+  if (params.glareToWarmthDb !== null) {
+    if (params.glareToWarmthDb <= -6.0) glarePts = 40;
+    else if (params.glareToWarmthDb >= 6.0) glarePts = 0;
+    else glarePts = 40 * ((6.0 - params.glareToWarmthDb) / 12.0);
+  }
+  let dynPts = 15;
+  if (params.phraseDynamicRangeDb !== null) {
+    if (params.phraseDynamicRangeDb >= 3.0) dynPts = 35;
+    else if (params.phraseDynamicRangeDb <= 0) dynPts = 0;
+    else dynPts = 35 * (params.phraseDynamicRangeDb / 3.0);
+  }
+  let cppsPts = 12;
+  if (params.cppsMedianDb !== null) {
+    const c = params.cppsMedianDb;
+    if (c >= 6.0 && c <= 15.0) cppsPts = 25;
+    else if (c < 6.0) cppsPts = c <= 2.0 ? 0 : 25 * ((c - 2.0) / 4.0);
+    else cppsPts = c >= 20.0 ? 0 : 25 * ((20.0 - c) / 5.0);
+  }
+  const expressionScore0To100 = Math.round(Math.max(0, Math.min(100, glarePts + dynPts + cppsPts)));
+
+  const rawComposite = Math.round(
+    0.45 * glitchHealth0To100 + 0.30 * vibratoScore0To100 + 0.25 * expressionScore0To100
+  );
+  const compositeScore0To100 =
+    totalGlitches > 0 ? Math.min(49, rawComposite) : Math.max(0, Math.min(100, rawComposite));
+
+  let overallVerdict: StudioScorecard['overallVerdict'];
+  if (totalGlitches > 0 || compositeScore0To100 < 50) {
+    overallVerdict = 'FAIL';
+  } else if (compositeScore0To100 >= 75 && params.vibratoVerdict === 'CONTROLLED_BLOOM') {
+    overallVerdict = 'STUDIO_READY';
+  } else {
+    overallVerdict = 'NEEDS_POLISH';
+  }
+
+  const actionItems: string[] = [];
+  if (totalGlitches > 0) {
+    actionItems.push(
+      `Fix ${totalGlitches} Gate 1–5 glitch event${totalGlitches === 1 ? '' : 's'} (Law II/III float32 RK2 + spherical pitch injection) before mastering.`
+    );
+  }
+  if (params.vibratoVerdict === 'STRAIGHT_FLAT') {
+    actionItems.push('Add delayed 4.8–6.2 Hz vibrato bloom (±16–38c) on sustained holds ≥ 0.70 s.');
+  } else if (params.vibratoVerdict === 'TOO_WIDE_WOBBLE') {
+    actionItems.push('Tame vibrato extent below ±48c and keep rate within 4.8–6.2 Hz.');
+  } else if (params.vibratoVerdict === 'IRREGULAR') {
+    actionItems.push('Stabilize vibrato rate (4.8–6.2 Hz) and extent (±16–38c) across sustained holds.');
+  }
+  if (params.glareToWarmthDb !== null && params.glareToWarmthDb > -6.0) {
+    actionItems.push('Attenuate 2.5–5.5 kHz upper-mid glare (Law V zero-phase sosfiltfilt tilt).');
+  }
+  if (params.phraseDynamicRangeDb !== null && params.phraseDynamicRangeDb < 2.0) {
+    actionItems.push('Widen phrase dynamic arch with messa di voce swells (≥ 2.0 dB range).');
+  }
+  if (params.cppsMedianDb !== null && params.cppsMedianDb > 16.5) {
+    actionItems.push('Break robotic over-periodicity (CPPS > 16.5 dB) with subtle human micro-perturbation.');
+  } else if (params.cppsMedianDb !== null && params.cppsMedianDb < 3.5) {
+    actionItems.push('Increase harmonic periodicity (CPPS < 3.5 dB) on sustained voiced nuclei.');
+  }
+  if (actionItems.length === 0) {
+    actionItems.push('All three studio pillars pass — ready for final mix.');
+  }
+
+  return {
+    glitchHealth0To100,
+    vibratoScore0To100,
+    expressionScore0To100,
+    compositeScore0To100,
+    overallVerdict,
+    actionItems,
   };
 }
 
@@ -1456,6 +1600,7 @@ if (phraseRmsDbs.length >= 2) {
   }
 }
 
+const vibratoMastery = computeVibratoMastery(frames, score.syllables, hopSec);
 const summary: StemSummary = {
 meanAbsCentError: Math.round(meanAbsCentError * 10) / 10,
 pctWithin25c: Math.round(pctWithin25c * 10) / 10,
@@ -1486,7 +1631,21 @@ cppsPeriodicityDropCount,
 octaveJumpCount,
 glareToWarmthDb,
 phraseDynamicRangeDb,
-...computeVibratoMastery(frames, score.syllables, hopSec),
+...vibratoMastery,
+studioScorecard: computeStudioScorecard({
+  hiccupCount,
+  clickCount,
+  cppsOverPeriodicCount,
+  cppsPeriodicityDropCount,
+  octaveJumpCount,
+  vibratoMedianRateHz: vibratoMastery.vibratoMedianRateHz,
+  vibratoMedianExtentCents: vibratoMastery.vibratoMedianExtentCents,
+  vibratoDelayedOnsetRatio: vibratoMastery.vibratoDelayedOnsetRatio,
+  vibratoVerdict: vibratoMastery.vibratoVerdict,
+  glareToWarmthDb,
+  phraseDynamicRangeDb,
+  cppsMedianDb,
+}),
 };
 
 return {
