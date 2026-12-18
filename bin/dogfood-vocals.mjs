@@ -30,7 +30,7 @@ Usage:
   dogfood-vocals papers [--json]
   dogfood-vocals scorescope [--json]
   dogfood-vocals show <id-or-code> [--json]
-  dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--backing-only] [--no-png] [--no-salamander]
+  dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--style studio_piano_bass|piano_ballad|arpeggio_68|drone_and_guide] [--backing-only] [--no-png] [--no-salamander]
   dogfood-vocals preflight --score <score.json>
   dogfood-vocals expression-scan <wav> [--score <score.json>] [--json]
   dogfood-vocals vibrato-scan <wav> [--score <score.json>] [--json]
