@@ -13,7 +13,9 @@ from vocal_critic import (
     add_expressive_melodic_ornaments,
     audit_vocal_expressiveness,
     audit_vocal_glitches,
+    place_pre_phrase_breaths,
     shape_messa_di_voce_phrase,
+    synthesize_natural_breath_intake,
 )
 import json
 import wave
@@ -372,3 +374,160 @@ class TestExpressionScanCli:
         assert rc_flat == 1
         flat_payload = json.loads(captured_flat.out)
         assert flat_payload["verdict"] == "FLAT_OR_METALLIC"
+
+
+class TestSynthesizeNaturalBreathIntake:
+    def test_length_dtype_rms_and_clipping_bounds(self) -> None:
+        sr = 44100
+        dur = 0.28
+        target_db = -33.0
+        breath = synthesize_natural_breath_intake(dur, sr=sr, target_rms_db=target_db, breath_intensity=1.0, seed=42)
+
+        assert breath.dtype == np.float32
+        assert len(breath) == int(round(dur * sr))
+        assert np.all(np.isfinite(breath))
+        assert float(np.max(np.abs(breath))) <= 0.95
+        measured_db = _rms_db(breath)
+        assert abs(measured_db - target_db) <= 1.0, f"Expected {target_db} dB ±1.0, got {measured_db:.2f} dB"
+
+        # Half intensity scales linearly (~ -6.02 dB)
+        half = synthesize_natural_breath_intake(dur, sr=sr, target_rms_db=target_db, breath_intensity=0.5, seed=42)
+        assert abs((_rms_db(half) - measured_db) - (-6.02)) <= 0.2
+
+    def test_low_frequency_rumble_suppressed_and_zero_edges(self) -> None:
+        sr = 44100
+        breath = synthesize_natural_breath_intake(0.28, sr=sr, target_rms_db=-33.0, seed=7)
+
+        # Zero edge clicks
+        assert breath[0] == 0.0
+        assert breath[-1] == 0.0
+        assert abs(float(breath[1])) < 1e-4
+        assert abs(float(breath[-2])) < 1e-4
+
+        # Sub-200 Hz power must be <= -25 dB below total power
+        y = np.asarray(breath, dtype=np.float64)
+        spec_pow = np.abs(np.fft.rfft(y * np.hanning(len(y)))) ** 2
+        freqs = np.fft.rfftfreq(len(y), d=1.0 / float(sr))
+        total_pow = float(np.sum(spec_pow)) + 1e-18
+        lf_pow = float(np.sum(spec_pow[freqs < 200.0]))
+        lf_rel_db = 10.0 * math.log10((lf_pow + 1e-18) / total_pow)
+        assert lf_rel_db <= -25.0, f"Expected <200 Hz energy <= -25 dB, got {lf_rel_db:.2f} dB"
+
+    def test_determinism_and_edge_cases(self) -> None:
+        b1 = synthesize_natural_breath_intake(0.25, sr=44100, seed=123)
+        b2 = synthesize_natural_breath_intake(0.25, sr=44100, seed=123)
+        b3 = synthesize_natural_breath_intake(0.25, sr=44100, seed=456)
+        assert np.array_equal(b1, b2)
+        assert not np.array_equal(b1, b3)
+
+        # Zero/negative duration or intensity or sr
+        assert len(synthesize_natural_breath_intake(0.0, sr=44100)) == 0
+        assert len(synthesize_natural_breath_intake(-0.1, sr=44100)) == 0
+        assert len(synthesize_natural_breath_intake(0.25, sr=0)) == 0
+        zeros = synthesize_natural_breath_intake(0.25, sr=44100, breath_intensity=0.0)
+        assert zeros.dtype == np.float32
+        assert len(zeros) == int(round(0.25 * 44100))
+        assert np.all(zeros == 0.0)
+
+    def test_zero_glitch_forensics_fails_before_vocal_phrases(self) -> None:
+        sr = 44100
+        lead_silence = np.zeros(int(round(0.30 * sr)), dtype=np.float32)
+        gap_silence = np.zeros(int(round(0.60 * sr)), dtype=np.float32)
+        tone = _synth_vocal_tone(duration_sec=1.2, sr=sr, f0=261.63, amp=0.22)
+        spec = {"syllables": [{"text": "grace", "start_sec": 0.0, "end_sec": 1.2}]}
+        p1 = shape_messa_di_voce_phrase(tone, spec, phrase_index=0, sr=sr)
+        p2 = shape_messa_di_voce_phrase(tone, spec, phrase_index=1, sr=sr)
+
+        raw = np.concatenate([lead_silence, p1, gap_silence, p2])
+        score = {
+            "phrases": [
+                {"id": "P1", "start_sec": 0.30, "end_sec": 1.50},
+                {"id": "P2", "start_sec": 2.10, "end_sec": 3.30},
+            ]
+        }
+        with_breaths = place_pre_phrase_breaths(raw, score, sr=sr, target_rms_db=-33.0, min_gap_sec=0.45)
+
+        report = audit_vocal_glitches(with_breaths, sr=sr, score=score, use_fcpe=False)
+        orphan_fails = [e for e in report.events if e.gate == "orphan_chirp" and e.severity == "FAIL"]
+        all_fails = [e for e in report.events if e.severity == "FAIL"]
+        assert len(orphan_fails) == 0, f"Unexpected orphan_chirp FAILs: {orphan_fails}"
+        assert len(all_fails) == 0, f"Unexpected FAILs overall: {all_fails}"
+
+
+class TestPlacePrePhraseBreaths:
+    def test_skips_tight_gaps_preserves_sung_regions_and_no_mutation(self) -> None:
+        sr = 44100
+        # 4 phrases:
+        # P1 starts at 0.55 (wide gap >= 0.45 -> breath placed)
+        # P2 starts at 1.75 (gap 0.20 < 0.45 -> skipped)
+        # P3 (idx=2 climax) starts at 3.35 (gap 0.60 >= 0.45 -> climax +2 dB breath placed)
+        # P4 starts at 4.95 (gap 0.60 >= 0.45 -> normal breath placed)
+        total_sec = 6.0
+        audio = np.zeros(int(round(total_sec * sr)), dtype=np.float32)
+        score = {
+            "phrases": [
+                {"id": "P1", "start_sec": 0.55, "end_sec": 1.55},
+                {"id": "P2", "start_sec": 1.75, "end_sec": 2.75},
+                {"id": "P3", "start_sec": 3.35, "end_sec": 4.35},
+                {"id": "P4", "start_sec": 4.95, "end_sec": 5.95},
+            ]
+        }
+        tone = _synth_vocal_tone(duration_sec=1.0, sr=sr, f0=261.63, amp=0.25)
+        for p in score["phrases"]:
+            i0 = int(round(p["start_sec"] * sr))
+            audio[i0 : i0 + len(tone)] = tone
+
+        snapshot = audio.copy()
+        out = place_pre_phrase_breaths(
+            audio,
+            score,
+            sr=sr,
+            target_rms_db=-33.0,
+            min_gap_sec=0.45,
+            lead_offset_sec=0.055,
+            seed=2026,
+        )
+
+        # Input never mutated
+        assert np.array_equal(audio, snapshot)
+        assert out.dtype == np.float32
+        assert len(out) == len(audio)
+        assert np.all(np.isfinite(out))
+        assert float(np.max(np.abs(out))) <= 0.95
+
+        # Sung phrase regions are completely unaltered
+        for p in score["phrases"]:
+            i0 = int(round(p["start_sec"] * sr))
+            i1 = int(round(p["end_sec"] * sr))
+            assert np.allclose(out[i0:i1], audio[i0:i1], atol=1e-7)
+
+        # Tight gap between P1 and P2 remains exact zero
+        g12_0 = int(round(1.55 * sr))
+        g12_1 = int(round(1.75 * sr))
+        assert np.all(out[g12_0:g12_1] == 0.0)
+
+        # Wide gaps contain placed breaths; climax P3 breath is ~+2 dB louder than P1 and P4 breaths
+        def _active_gap_rms_db(start_s: float, end_s: float) -> float:
+            seg = out[int(round(start_s * sr)) : int(round(end_s * sr))]
+            nz = seg[np.abs(seg) > 1e-7]
+            assert len(nz) > 0, f"Expected breath audio in gap [{start_s}, {end_s}]"
+            return _rms_db(nz)
+
+        p1_breath_db = _active_gap_rms_db(0.0, 0.55)
+        p3_breath_db = _active_gap_rms_db(2.75, 3.35)
+        p4_breath_db = _active_gap_rms_db(4.35, 4.95)
+        assert 1.3 <= (p3_breath_db - p1_breath_db) <= 2.7, (
+            f"Expected climax P3 lift ~+2 dB over P1, got {p3_breath_db - p1_breath_db:.2f} dB"
+        )
+        assert 1.3 <= (p3_breath_db - p4_breath_db) <= 2.7, (
+            f"Expected climax P3 lift ~+2 dB over P4, got {p3_breath_db - p4_breath_db:.2f} dB"
+        )
+
+    def test_empty_audio_and_missing_phrases(self) -> None:
+        empty = place_pre_phrase_breaths(np.array([], dtype=np.float32), {"phrases": []}, sr=44100)
+        assert empty.dtype == np.float32
+        assert len(empty) == 0
+
+        audio = np.zeros(4410, dtype=np.float32)
+        out = place_pre_phrase_breaths(audio, {}, sr=44100)
+        assert np.array_equal(out, audio)
