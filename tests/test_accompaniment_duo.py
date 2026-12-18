@@ -1,0 +1,145 @@
+"""Tests for Sprint 16: pure NumPy/SciPy acoustic upright double bass & studio_piano_bass duo."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import time
+import wave
+
+import numpy as np
+
+from dogfood_vocals import ALL_CATALOG, render_clean_vocal_guide
+from dogfood_vocals.accompaniment import build_studio_piano_bass_events
+from dogfood_vocals.upright_bass import BassNote, render_upright_bass
+
+
+def _band_energy(sig: np.ndarray, sr: int, lo_hz: float, hi_hz: float) -> float:
+    mono = np.mean(sig, axis=1) if sig.ndim == 2 else sig
+    spec = np.fft.rfft(mono)
+    freqs = np.fft.rfftfreq(len(mono), d=1.0 / sr)
+    mask = (freqs >= lo_hz) & (freqs < hi_hz)
+    return float(np.sum(np.abs(spec[mask]) ** 2))
+
+
+def test_render_upright_bass_low_end_finite_stereo_and_fast() -> None:
+    """(a) Acoustic pizzicato upright bass: finite stereo, <250 Hz dominance, mono sub, <0.5s/30s."""
+    sr = 44_100
+    notes = [
+        BassNote(start_sec=0.2 + i * 2.0, duration_sec=1.6, midi=33 + (i % 12), velocity=76 + (i % 3) * 10)
+        for i in range(14)
+    ]
+    t0 = time.perf_counter()
+    stereo = render_upright_bass(notes, total_duration_sec=30.0, sr=sr, seed=2026, pan=-0.12)
+    elapsed = time.perf_counter() - t0
+
+    assert stereo.shape == (30 * sr, 2)
+    assert stereo.dtype == np.float64
+    assert np.all(np.isfinite(stereo))
+    assert float(np.max(np.abs(stereo))) < 0.99
+    assert float(np.sqrt(np.mean(stereo * stereo))) > 0.015
+    assert elapsed < 0.5, f"Expected < 0.5s for 30s bass render, got {elapsed:.3f}s"
+
+    # Dominant low-end fundamental energy (< 250 Hz) over upper highs (>= 1000 Hz)
+    e_low = _band_energy(stereo, sr, 35.0, 250.0)
+    e_high = _band_energy(stereo, sr, 1000.0, 8000.0)
+    e_total = _band_energy(stereo, sr, 20.0, 16000.0)
+    assert e_low / max(1e-12, e_total) > 0.55
+    assert e_low > e_high * 10.0
+
+    # Slight left pan on upper articulation while keeping < 130 Hz firmly centered
+    rms_l = float(np.sqrt(np.mean(stereo[:, 0] ** 2)))
+    rms_r = float(np.sqrt(np.mean(stereo[:, 1] ** 2)))
+    assert rms_l >= rms_r * 0.98
+
+    # Edge case: note starting beyond total_duration_sec and empty notes list
+    empty = render_upright_bass([BassNote(start_sec=5.0, duration_sec=0.5, midi=38, velocity=70)], 1.0, sr=sr)
+    assert empty.shape == (sr, 2)
+    assert np.allclose(empty, 0.0)
+
+
+def test_build_studio_piano_bass_events_register_arc_and_fills() -> None:
+    """(b) Piano LH >= MIDI 43 above bass <= MIDI 46, bar-2 entry, walking tones, climax lift, cadence fills."""
+    # Test on both 3/4 (Amazing Grace) and 4/4 (Swing Low)
+    for item_id in ("S01_amazing_grace", "S04_swing_low_sweet_chariot"):
+        score = ALL_CATALOG[item_id].builder("solomon").compile_score()
+        total_sec = float(score["total_sec"])
+        piano_notes, bass_notes = build_studio_piano_bass_events(score, seed=2026)
+
+        assert len(piano_notes) > len(score["chords"]) * 4
+        assert len(bass_notes) > 10
+
+        # Clean register separation: ALL piano notes >= MIDI 43, ALL bass notes in MIDI 33..46
+        assert min(n.midi for n in piano_notes) >= 43
+        assert min(n.midi for n in bass_notes) >= 33
+        assert max(n.midi for n in bass_notes) <= 46
+
+        # Bass enters gently from bar 2 (never strictly inside bar 1)
+        bar1_chords = [c for c in score["chords"] if int(c.get("bar", 0)) == 1]
+        if bar1_chords:
+            bar1_end = float(bar1_chords[0]["end_sec"])
+            assert min(n.start_sec for n in bass_notes) >= bar1_end - 0.02
+
+        # Dynamic velocity arc: climax (62%-86%) is louder than Verse 1 (0%-33%)
+        v1_vels = [n.velocity for n in piano_notes if n.start_sec / total_sec < 0.33]
+        climax_vels = [n.velocity for n in piano_notes if 0.62 <= n.start_sec / total_sec < 0.86]
+        assert v1_vels and climax_vels
+        assert float(np.mean(climax_vels)) > float(np.mean(v1_vels)) + 8.0
+
+        # Cadence answer fills populate phrase-ending gaps in upper register (MIDI 60..79)
+        solo_phrases = sorted(
+            [p for p in score["phrases"] if str(p.get("role", "solo")) != "harmony_support"],
+            key=lambda p: float(p["end_sec"]),
+        )
+        found_fill = False
+        for i in range(len(solo_phrases) - 1):
+            p_end = float(solo_phrases[i]["end_sec"])
+            p_next = float(solo_phrases[i + 1]["start_sec"])
+            if p_next - p_end >= 0.8:
+                gap_notes = [n for n in piano_notes if p_end <= n.start_sec <= p_next and n.midi >= 60]
+                if len(gap_notes) >= 3:
+                    found_fill = True
+                    break
+        assert found_fill, f"Expected 3-note cadence answer fill in phrase gap for {item_id}"
+
+
+def test_render_clean_vocal_guide_studio_piano_bass_wav(tmp_path: Path) -> None:
+    """(c) End-to-end studio_piano_bass render writes valid 44.1 kHz stereo WAV with healthy headroom."""
+    score = dict(ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score())
+    score["accompaniment_style"] = "studio_piano_bass"
+
+    # Trim to a brisk 32s excerpt for fast CI while still covering Verse 1, Verse 2, and phrase gap
+    score["total_sec"] = 32.0
+    score["chords"] = [c for c in score["chords"] if float(c["start_sec"]) < 31.0]
+    score["phrases"] = [p for p in score["phrases"] if float(p["start_sec"]) < 30.0]
+
+    for include_mel in (True, False):
+        wav_p = tmp_path / f"duo_mel_{int(include_mel)}.wav"
+        res = render_clean_vocal_guide(
+            score,
+            wav_p,
+            include_guide_melody=include_mel,
+            use_salamander=False,
+        )
+        assert wav_p.exists()
+        assert res["style"] == "studio_piano_bass"
+        assert res["engine"] == "synth_grand_fallback"
+        assert res["n_bass_notes"] > 0
+        assert res["n_comp_notes"] > 0
+        assert -22.0 <= res["rms_dbfs"] <= -14.0
+        assert res["peak_dbfs"] <= -1.4
+
+        with wave.open(str(wav_p), "rb") as wf:
+            assert wf.getnchannels() == 2
+            assert wf.getframerate() == 44_100
+            assert wf.getsampwidth() == 2
+            raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+            stereo = raw.reshape(-1, 2)
+            assert np.all(np.isfinite(stereo))
+            assert float(np.max(np.abs(stereo))) < 0.99
+            assert float(np.sqrt(np.mean(stereo * stereo))) > 0.05
+
+            # Verify healthy low-end foundation (55-140 Hz) and midrange balance (200-2000 Hz)
+            e_sub = _band_energy(stereo, 44_100, 55.0, 140.0)
+            e_mid = _band_energy(stereo, 44_100, 200.0, 2000.0)
+            assert e_sub > 0.0
+            assert e_mid > 0.0

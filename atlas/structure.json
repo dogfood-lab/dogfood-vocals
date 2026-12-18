@@ -297,7 +297,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "f590e43c59c0240dcc2b6b7e4444f7fe5fef785ed71f049e2cb22ce174225ac7",
+          "hash": "d163d45e59923a905ac243bce960f7f9b7d5bec30ac23fbf33609bcb8a49b48f",
           "path": "CHANGELOG.md"
         },
         {
@@ -325,7 +325,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "2a930a93846d346f1de683ef622310eca9565f2a5bf2f071979701e07d130322",
+          "hash": "af6bf7d3caca49b91879dd1a9a95b96fa83f45f01b0c0d129559ede9f1f346c5",
           "path": "README.md"
         },
         {
@@ -632,7 +632,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "48fc3cf01876bf19918d697ac8004c0e341f78c49fd381f2ee7155eae9b0092a",
+          "hash": "dd796331dc83fa61f721d73e43373167f5dee27f170d709fd9073ae65348d1ee",
           "importNames": [
             {
               "form": "import",
@@ -860,10 +860,11 @@
           "exports": [
             "analyzeStemAudio",
             "computePearsonLinear",
+            "computeStudioScorecard",
             "estimatePitchMPM",
             "fftInPlace"
           ],
-          "hash": "34cb6b44d59609ced6834a58ce6d0b1934487f64f0cbbce0799044da7913e167",
+          "hash": "ad3d09cb9fed68af8a8e6ab99ff570f138c04151bea28f68d01fc25f589ff2ed",
           "importOrder": [
             "scorescope/src/engine/types.ts",
             "scorescope/src/engine/musicTheory.ts"
@@ -875,7 +876,7 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "hash": "c6d5f8a342e0893ba8a039eff2d88350f88b0787d04e973a59029034337f7176",
+          "hash": "d1275bd6dc134a018b9c096b79e4b9da25ba743c0de95909e18c8c92dd2636ea",
           "importOrder": [
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
@@ -976,7 +977,7 @@
           "path": "scorescope/src/engine/parsers.ts"
         },
         {
-          "hash": "372252794fecdb7ea4d8c2622c4fb2f5f5f572d08317e5c0c46359830f0241d7",
+          "hash": "9edff600168fe0d15c2aa694583a4086bd86f592d5bf48cd6532ab72ff095cc8",
           "path": "scorescope/src/engine/types.ts"
         },
         {
@@ -1230,7 +1231,7 @@
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "882718b1cd163bd48296cb7e70d2ae361b114b423b0eda2bbecb2cf70d7a64d9",
+          "hash": "b2bf66c35b2c41a1d63b5ba0e5a797300adb2f820ee043d276d37aa92ccc1197",
           "path": "site/src/content/docs/handbook/scorescope.md"
         },
         {
@@ -1238,7 +1239,7 @@
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
-          "hash": "6e9e271810d6199b8292271c769d75b022808e80df9bfd9e1a6c2f3ee612690a",
+          "hash": "0ad60ef9d4a3901e70eea02db8ce35dafd0b033564647cf2675ff1348bb77ec9",
           "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
         },
         {
@@ -1347,7 +1348,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "cb65930e6bd7c896713a66801f5218edcb26e6e117017093ed12074c0fb9eb54",
+          "hash": "df71d7d04ae27f44da504bf964d39889521ecc6a22d30e01361f57b60a6e6b20",
           "importNames": [
             {
               "form": "import",
@@ -1432,18 +1433,20 @@
           "entry": "render_clean_vocal_guide",
           "entryRule": 4,
           "exports": [
+            "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
           ],
-          "hash": "6af58004ea56d528906ba233abb221ff926c2374369fe8ad6df0e27627161232",
+          "hash": "2f2b34954b8521be602fc0789383451ae90fe2bdb16d36a6cf6b10728388d044",
           "importsFiles": [
-            "src/dogfood_vocals/salamander_piano.py"
+            "src/dogfood_vocals/salamander_piano.py",
+            "src/dogfood_vocals/upright_bass.py"
           ],
           "path": "src/dogfood_vocals/accompaniment.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 28,
+                  "line": 30,
                   "name": "SalamanderGrandSampler",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
@@ -1458,26 +1461,101 @@
             {
               "calls": [
                 {
-                  "line": 189,
+                  "line": 74,
+                  "name": "peaking_eq_sos",
+                  "target": {
+                    "file": "src/dogfood_vocals/upright_bass.py"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_apply_piano_studio_eq"
+            },
+            {
+              "calls": [
+                {
+                  "line": 133,
                   "name": "PianoNote",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
                   }
                 },
                 {
-                  "line": 231,
+                  "line": 190,
+                  "name": "BassNote",
+                  "target": {
+                    "file": "src/dogfood_vocals/upright_bass.py"
+                  }
+                },
+                {
+                  "line": 252,
+                  "name": "PianoNote",
+                  "target": {
+                    "file": "src/dogfood_vocals/salamander_piano.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "build_studio_piano_bass_events"
+            },
+            {
+              "calls": [
+                {
+                  "line": 411,
+                  "name": "PianoNote",
+                  "target": {
+                    "file": "src/dogfood_vocals/salamander_piano.py"
+                  }
+                },
+                {
+                  "line": 190,
+                  "name": "BassNote",
+                  "target": {
+                    "file": "src/dogfood_vocals/upright_bass.py"
+                  },
+                  "via": "build_studio_piano_bass_events"
+                },
+                {
+                  "line": 252,
+                  "name": "PianoNote",
+                  "target": {
+                    "file": "src/dogfood_vocals/salamander_piano.py"
+                  },
+                  "via": "build_studio_piano_bass_events"
+                },
+                {
+                  "line": 456,
                   "name": "default_salamander_dir",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
                   }
                 },
                 {
-                  "line": 28,
+                  "line": 30,
                   "name": "SalamanderGrandSampler",
                   "target": {
                     "file": "src/dogfood_vocals/salamander_piano.py"
                   },
                   "via": "_get_salamander"
+                },
+                {
+                  "line": 74,
+                  "name": "peaking_eq_sos",
+                  "target": {
+                    "file": "src/dogfood_vocals/upright_bass.py"
+                  },
+                  "via": "_apply_piano_studio_eq"
+                },
+                {
+                  "line": 474,
+                  "name": "render_upright_bass",
+                  "target": {
+                    "file": "src/dogfood_vocals/upright_bass.py"
+                  }
                 }
               ],
               "exported": true,
@@ -1549,26 +1627,57 @@
                 {
                   "inner": [
                     {
-                      "line": 189,
+                      "line": 411,
                       "name": "PianoNote",
                       "target": {
                         "file": "src/dogfood_vocals/salamander_piano.py"
                       }
                     },
                     {
-                      "line": 231,
+                      "line": 190,
+                      "name": "BassNote",
+                      "target": {
+                        "file": "src/dogfood_vocals/upright_bass.py"
+                      },
+                      "via": "build_studio_piano_bass_events"
+                    },
+                    {
+                      "line": 252,
+                      "name": "PianoNote",
+                      "target": {
+                        "file": "src/dogfood_vocals/salamander_piano.py"
+                      },
+                      "via": "build_studio_piano_bass_events"
+                    },
+                    {
+                      "line": 456,
                       "name": "default_salamander_dir",
                       "target": {
                         "file": "src/dogfood_vocals/salamander_piano.py"
                       }
                     },
                     {
-                      "line": 28,
+                      "line": 30,
                       "name": "SalamanderGrandSampler",
                       "target": {
                         "file": "src/dogfood_vocals/salamander_piano.py"
                       },
                       "via": "_get_salamander"
+                    },
+                    {
+                      "line": 74,
+                      "name": "peaking_eq_sos",
+                      "target": {
+                        "file": "src/dogfood_vocals/upright_bass.py"
+                      },
+                      "via": "_apply_piano_studio_eq"
+                    },
+                    {
+                      "line": 474,
+                      "name": "render_upright_bass",
+                      "target": {
+                        "file": "src/dogfood_vocals/upright_bass.py"
+                      }
                     }
                   ],
                   "line": 92,
@@ -1643,6 +1752,14 @@
             "src/vocal_composer/__init__.py"
           ],
           "path": "src/dogfood_vocals/standards.py"
+        },
+        {
+          "exports": [
+            "peaking_eq_sos",
+            "render_upright_bass"
+          ],
+          "hash": "11bb228bdee8bbfbb69cf96383450e4d4cd6d56bfdeed7cc8cf73b7716d39a35",
+          "path": "src/dogfood_vocals/upright_bass.py"
         },
         {
           "hash": "651303d35eddd74b93144fb19ad3a791bbb7440e671180bd2bec2a9627618f77",
@@ -2731,7 +2848,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 7,
+      "testedBy": 8,
       "unresolvedSites": 0
     },
     {
@@ -2755,6 +2872,21 @@
             "bin/dogfood-vocals.mjs"
           ],
           "testFramework": "node --test"
+        },
+        {
+          "exports": [
+            "test_build_studio_piano_bass_events_register_arc_and_fills",
+            "test_render_clean_vocal_guide_studio_piano_bass_wav",
+            "test_render_upright_bass_low_end_finite_stereo_and_fast"
+          ],
+          "hash": "d8c8126c7d2263e3b6b848dbb282cbfad3fe8a387ac83417ac482addf16c956d",
+          "importsFiles": [
+            "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/accompaniment.py",
+            "src/dogfood_vocals/upright_bass.py"
+          ],
+          "path": "tests/test_accompaniment_duo.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -3024,7 +3156,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         },
         {
           "boundary": "src",
@@ -3033,7 +3165,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 25
+          "files": 26
         }
       ],
       "readers": [],
@@ -3106,7 +3238,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 7,
+          "files": 8,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -3860,7 +3992,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 11
+          "files": 12
         }
       ],
       "readers": [],
@@ -3945,8 +4077,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "ce9a43b5893f707387317242dae89fe041ed4a32",
-    "tracked": 105
+    "commit": "4783ca3be6cfc2a368b5c0a8ac81732ec3764fc4",
+    "tracked": 107
   },
   "landings": [
     {
@@ -4384,6 +4516,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 8,
+  "testFiles": 9,
   "unassigned": []
 }
