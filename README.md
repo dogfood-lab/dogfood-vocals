@@ -53,7 +53,8 @@ Four universally recognized pre-1900 / life+70-expired melodies and lyrics autho
 - **`vocal-critic preflight`** — Pre-GPU symbolic singability, prosodic stress, register sweet-spot, and chord-melody clash verification.
 - **`vocal-critic sheet-diff`** — Transcribes dry vocal audio (`Basic Pitch` ONNX + `torchfcpe` / YIN) and engraves 3-staff `Intended vs. Performed` MusicXML 4.0 + Verovio SVG/PNG diagnostic sheets.
 - **`vocal-critic shape-atlas`** — Extracts 10-variable P-center Vocal Shape Profiles (`Gate A` & `Gate B`) benchmarked against a 12-recording Clean-Room Empirical Human A Cappella Atlas.
-- **`vocal-critic glitch-scan`** — Four `5 ms`-hop white-box acoustic gates (outer-wing plosive-VOT-aware mid-vowel V-notch detector, homoscedastic punctured-quantile LPC-12 click detector, pre-onset orphan-chirp detector, and sub-30 ms voicing-flicker gate) that catch sub-50 ms flow-matching SVS/SVC defects missed by macro `Audiobox MixPQ` and ~32 ms/token multimodal audio LLMs.
+- **`vocal-critic glitch-scan`** — Five `5 ms`-hop white-box acoustic gates (outer-wing plosive-VOT-aware mid-vowel V-notch detector, homoscedastic punctured-quantile LPC-12 click detector, pre-onset orphan-chirp detector, sub-30 ms voicing-flicker gate, and Gate 5 CPPS periodicity & octave-jump glitch forensics) that catch sub-50 ms flow-matching SVS/SVC defects missed by macro `Audiobox MixPQ` and ~32 ms/token multimodal audio LLMs.
+- **`vocal-critic expression-scan`** — Audits phrase dynamic range, *messa di voce* swell, glare-to-warmth balance, and CPPS periodicity on a dry vocal WAV (also available as `dogfood-vocals expression-scan`).
 - **`vocal-critic audit`** — Unified 5-pillar vocal craft report with optional local `Apache-2.0` Ear/Eye cross-checks.
 
 ### 4. `ScoreScope` (`scorescope/`) — 5-Lens Client-Side Scientific Instrument
@@ -99,8 +100,11 @@ dogfood-vocals preview S01_amazing_grace --singer solomon --out-dir out/s01
 # Audit a dry vocal stem with 3-staff Intended-vs-Performed sheet-music diff
 vocal-critic sheet-diff --vocal dry.wav --score out/s01/S01_amazing_grace_solomon/score.json --out-dir out/audit
 
-# Run 4-gate 5-ms white-box acoustic glitch & hiccup forensics (exit 0 PASS, exit 1 FAIL)
+# Run 5-gate 5-ms white-box acoustic glitch & hiccup forensics (exit 0 PASS, exit 1 FAIL)
 vocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_solomon/score.json
+
+# Audit vocal expressiveness (phrase dynamic range, swell, glare-to-warmth, CPPS)
+vocal-critic expression-scan dry.wav --score out/s01/S01_amazing_grace_solomon/score.json
 ```
 
 ---
@@ -131,7 +135,7 @@ npm run verify
 # ScoreScope 5-lens TypeScript engine tests & production Vite build
 cd scorescope && npm run verify
 
-# Python 41-test suite covering M01-M07, S01-S04, 3-staff MusicXML, and 4-gate glitch forensics
+# Python 41-test suite covering M01-M07, S01-S04, 3-staff MusicXML, and 5-gate glitch forensics
 pytest -v
 ```
 
