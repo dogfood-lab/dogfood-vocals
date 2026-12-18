@@ -305,7 +305,7 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
             ("She sewed my new blue jeans",
              [("she", "She", 2), ("sewed", "sewed", 2), ("my", "my", 2),
               ("new", "new", 2), ("blue", "blue", 2), ("jeans", "jeans", 2)]),
-            ("My father was a gambling man down in old",
+            ("My father was a gambling man down in old town",
              [("my", "My", 2), ("father", "fa-", 2), ("father", "-ther", 3), ("was", "was", 2),
               ("a", "a", 2), ("gambling", "gam-", 2), ("gambling", "-bling", 3),
               ("man", "man", 2), ("down", "down", 2), ("in", "in", 2), ("old", "old", 2), ("town", "town", 2)]),
@@ -320,7 +320,7 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
             ("The other on the track",
              [("the", "The", 2), ("other", "oth-", 2), ("other", "-er", 3),
               ("on", "on", 2), ("the", "the", 2), ("track", "track", 2)]),
-            ("I'm going back to New Orleans to wear that",
+            ("I'm going back to New Orleans to wear that chain",
              [("i'm", "I'm", 2), ("going", "go-", 2), ("going", "-ing", 3), ("back", "back", 2),
               ("to", "to", 2), ("new", "New", 2), ("orleans", "Or-", 2),
               ("orleans", "-leans", 3), ("to", "to", 2), ("wear", "wear", 2), ("that", "that", 2), ("chain", "chain", 2)]),
@@ -529,7 +529,7 @@ def build_s03_danny_boy(singer: str = "solomon", *, full: bool = True) -> VocalS
               ("or", "or", 2), ("in", "in", 2), ("shadow", "sha-", 2), ("shadow", "-dow", 3)]),
             ("Oh Danny boy, oh Danny boy I love you so",
              [("oh", "Oh", 2), ("danny", "Dan-", 2), ("danny", "-ny", 3), ("boy", "boy", 2),
-              ("oh", "oh", 2), ("danny", "Dan-", 2), ("danny", "-ny", 3), ("i", "I", 2), ("love", "love", 2), ("so", "so", 2)]),
+              ("oh", "oh", 2), ("danny", "Dan-", 2), ("danny", "-ny", 3), ("boy", "boy", 2), ("i", "I", 2), ("love", "love", 2), ("you", "you", 2), ("so", "so", 2)]),
         ),
     ]
 
@@ -614,9 +614,23 @@ def build_s03_danny_boy(singer: str = "solomon", *, full: bool = True) -> VocalS
             ],
         ))
         w4 = l4[1]
-        phrases.append(PhraseSpec(
-            f"v{vi + 1}_p4", sec, singer, "A2_cadence", anacrusis_beats=3.0, cadence="perfect", lyrics=l4[0],
-            notes=[
+        if len(w4) == 12:
+            p4_notes = [
+                _n(b + 9,  2.0, 1.0, t + 7,  w4[0][0],  "unstressed", "chord_tone", syl_text=w4[0][1],  note_type=w4[0][2]),
+                _n(b + 9,  3.0, 1.0, t + 9,  w4[1][0],  "primary",    "passing",    syl_text=w4[1][1],  note_type=w4[1][2]),
+                _n(b + 9,  4.0, 1.0, t + 11, w4[2][0],  "unstressed", "passing",    syl_text=w4[2][1],  note_type=w4[2][2]),
+                _n(b + 10, 1.0, 1.5, t + 12, w4[3][0],  "primary",    "chord_tone", syl_text=w4[3][1],  note_type=w4[3][2]),
+                _n(b + 10, 2.5, 0.5, t + 9,  w4[4][0],  "unstressed", "chord_tone", syl_text=w4[4][1],  note_type=w4[4][2]),
+                _n(b + 10, 3.0, 1.0, t + 7,  w4[5][0],  "primary",    "chord_tone", syl_text=w4[5][1],  note_type=w4[5][2]),
+                _n(b + 10, 4.0, 1.0, t + 7,  w4[6][0],  "unstressed", "chord_tone", syl_text=w4[6][1],  note_type=w4[6][2]),
+                _n(b + 11, 1.0, 1.5, t + 2,  w4[7][0],  "primary",    "chord_tone", syl_text=w4[7][1],  note_type=w4[7][2]),
+                _n(b + 11, 2.5, 0.5, t + 0,  w4[8][0],  "unstressed", "chord_tone", syl_text=w4[8][1],  note_type=w4[8][2]),
+                _n(b + 11, 3.0, 1.0, t + 2,  w4[9][0],  "primary",    "chord_tone", syl_text=w4[9][1],  note_type=w4[9][2]),
+                _n(b + 11, 4.0, 1.0, t + 2,  w4[10][0], "unstressed", "chord_tone", syl_text=w4[10][1], note_type=w4[10][2]),
+                _n(b + 12, 1.0, 3.0, t + 0,  w4[11][0], "primary",    "chord_tone", syl_text=w4[11][1], note_type=w4[11][2]),
+            ]
+        else:
+            p4_notes = [
                 _n(b + 9,  2.0, 1.0, t + 7,  w4[0][0], "unstressed", "chord_tone", syl_text=w4[0][1], note_type=w4[0][2]),
                 _n(b + 9,  3.0, 1.0, t + 9,  w4[1][0], "primary",    "passing",    syl_text=w4[1][1], note_type=w4[1][2]),
                 _n(b + 9,  4.0, 1.0, t + 11, w4[2][0], "unstressed", "passing",    syl_text=w4[2][1], note_type=w4[2][2]),
@@ -627,7 +641,10 @@ def build_s03_danny_boy(singer: str = "solomon", *, full: bool = True) -> VocalS
                 _n(b + 11, 2.5, 0.5, t + 0,  w4[7][0], "unstressed", "chord_tone", syl_text=w4[7][1], note_type=w4[7][2]),
                 _n(b + 11, 3.0, 1.5, t + 2,  w4[8][0], "primary",    "chord_tone", syl_text=w4[8][1], note_type=w4[8][2]),
                 _n(b + 12, 1.0, 3.0, t + 0,  w4[9][0], "primary",    "chord_tone", syl_text=w4[9][1], note_type=w4[9][2]),
-            ],
+            ]
+        phrases.append(PhraseSpec(
+            f"v{vi + 1}_p4", sec, singer, "A2_cadence", anacrusis_beats=3.0, cadence="perfect", lyrics=l4[0],
+            notes=p4_notes,
         ))
 
         if vi + 1 < len(active_verses):

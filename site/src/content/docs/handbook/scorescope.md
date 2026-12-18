@@ -28,7 +28,7 @@ Clicking, scrubbing, or hovering anywhere on the musical staff lands on the exac
 
 ### Lens 2 — Sub-Syllabic Vowel / Coda / Glitch Anatomy
 - Segments every sung note into onset consonant pre-roll (P-center), primary open vowel nucleus, diphthong off-glide / coda consonant, and inter-phrase breath window.
-- Overlays live **4-gate white-box glitch markers** (`v_notch_hiccup` with outer-wing plosive-VOT discrimination, `sample_click`, `pre_onset_chirp`, and `voicing_flicker`) directly onto the culpable syllable so micro-dropouts are visible at a glance.
+- Overlays live **5-gate white-box glitch markers** (`v_notch_hiccup` with outer-wing plosive-VOT discrimination, `sample_click`, `pre_onset_chirp`, and `voicing_flicker`, plus Wave 19 Gate 5 `cpps_over_periodic`, `cpps_periodicity_drop`, and `octave_jump_glitch`) directly onto the culpable syllable so micro-dropouts are visible at a glance.
 
 ### Lens 3 — Harmonic Consonance Radar
 - Computes real-time harmonic alignment between the singer's instantaneous $F_0$ partials (`2048-pt` Hann FFT) and the active chord voicing (`I`, `IV`, `V7`, `vi`), highlighting non-chord passing tensions versus unresolved semitone clashes.

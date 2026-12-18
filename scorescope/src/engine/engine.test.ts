@@ -231,3 +231,28 @@ const glitchAnalysis = analyzeStemAudio('corrupted_ref', corrupted, sampleRate, 
 assert.ok(glitchAnalysis.summary.hiccupCount >= 1, `Expected >=1 hiccup, got ${glitchAnalysis.summary.hiccupCount}`);
 assert.ok(glitchAnalysis.summary.clickCount >= 1, `Expected >=1 click, got ${glitchAnalysis.summary.clickCount}`);
 });
+
+test('Wave 19 Gate 5 computes CPPS summary fields and detects transient octave-jump glitches', () => {
+const score = buildCalibrationBenchmarkScore();
+const { humanSamples, sampleRate } = synthesizeCalibrationBenchmarkAudio(score, 44100);
+const clean = analyzeStemAudio('clean_g5', humanSamples, sampleRate, score);
+assert.equal(typeof clean.summary.cpps_median_db, 'number');
+assert.equal(typeof clean.summary.cpps_p95_db, 'number');
+assert.ok(clean.summary.cpps_p95_db! >= clean.summary.cpps_median_db!);
+assert.equal(clean.summary.octaveJumpCount, 0);
+
+// Inject a 25ms octave-up (+1200c) pure tone inside the sustained 'grace' vowel (~3.90s)
+const octCorrupted = new Float32Array(humanSamples);
+const o0 = Math.floor(3.88 * sampleRate);
+const o1 = Math.floor(3.915 * sampleRate);
+const graceHz = 346.5 * 2; // F5 (+1 octave above sustained F4 'grace,')
+for (let i = o0; i < o1 && i < octCorrupted.length; i++) {
+  const t = i / sampleRate;
+  octCorrupted[i] = 0.55 * Math.sin(2 * Math.PI * graceHz * t);
+}
+const octRes = analyzeStemAudio('oct_glitch', octCorrupted, sampleRate, score);
+assert.ok(
+  octRes.summary.octaveJumpCount >= 1 || octRes.glitches.some((g) => g.kind === 'octave_jump_glitch'),
+  `Expected >=1 octave_jump_glitch event, got ${octRes.summary.octaveJumpCount}`
+);
+});

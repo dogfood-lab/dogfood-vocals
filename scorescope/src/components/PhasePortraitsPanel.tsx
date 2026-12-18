@@ -223,11 +223,18 @@ sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Hiccups / Clicks</dt>
+<dt className="text-[11px] text-slate-500">Gate 1–5 Glitches</dt>
 <dd className="mt-0.5 whitespace-nowrap">
-<span className={sum.hiccupCount + sum.clickCount > 0 ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-semibold'}>
-{sum.hiccupCount}H · {sum.clickCount}K
+<span className={sum.hiccupCount + sum.clickCount + sum.octaveJumpCount > 0 ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-semibold'}>
+{sum.hiccupCount}H · {sum.clickCount}K · {sum.octaveJumpCount}O
 </span>
+</dd>
+</div>
+<div>
+<dt className="text-[11px] text-slate-500">CPPS (med / p95)</dt>
+<dd className="text-slate-200 mt-0.5 whitespace-nowrap">
+{sum.cpps_median_db !== null ? `${sum.cpps_median_db.toFixed(1)}` : '—'} /{' '}
+{sum.cpps_p95_db !== null ? `${sum.cpps_p95_db.toFixed(1)} dB` : '—'}
 </dd>
 </div>
 </dl>

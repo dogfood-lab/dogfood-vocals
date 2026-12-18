@@ -24,7 +24,7 @@ When an AI-generated vocal performance sounds unnatural, out of tune, or harsh, 
 | :--- | :--- | :--- |
 | **Bel Canto Mechanics Drills (`M01–M07`)** | `dogfood_vocals.drills` / `catalog/catalog.json` | Single-lever isolation drills for vowel purity, stepwise tuning, semitone leap cliffs, rhythmic duration floors, G2P diction, and register sweet spots. |
 | **Worldwide Public-Domain Standards (`S01–S04`)** | `dogfood_vocals.standards` / `catalog/catalog.json` | Full-length multi-verse lead sheets (*Amazing Grace*, *The House of the Rising Sun*, *Danny Boy*, *Swing Low, Sweet Chariot*) in verified baritone and alto keys. |
-| **Closed-Loop `vocal-critic` v4** | `vocal_critic` CLI & Python API | Pre-GPU `preflight`, 3-staff `sheet-diff` (MusicXML 4.0 + Verovio SVG/PNG), 12-recording Empirical Human `shape-atlas`, and 4-gate `5 ms` `glitch-scan`. |
+| **Closed-Loop `vocal-critic` v4** | `vocal_critic` CLI & Python API | Pre-GPU `preflight`, 3-staff `sheet-diff` (MusicXML 4.0 + Verovio SVG/PNG), 12-recording Empirical Human `shape-atlas`, and 5-gate `5 ms` `glitch-scan`. |
 | **`ScoreScope` 5-Lens Scientific Instrument** | [`/dogfood-vocals/scorescope/`](/dogfood-vocals/scorescope/) (`scorescope/`) | Browser-native React 19 + WebAudio diagnostic microscope with `< 1e-6 px` rubato time-to-staff bijection. |
 
 ## Where to Go Next
