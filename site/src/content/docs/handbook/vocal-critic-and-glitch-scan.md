@@ -82,6 +82,29 @@ dogfood-vocals expression-scan dry_vocal.wav --score score.json --json
 - Omit `--json` for a readable human summary (verdict, phrase dynamic range, Phrase-3 climax lift, mean vowel swell, glare-to-warmth ratio, and median CPPS).
 - Exits with code `0` for `EXPRESSIVE` or `MODERATE`, and code `1` for `FLAT_OR_METALLIC`.
 
+## 6. Vibrato Mastery Auditing (`vocal_critic.vibrato`)
+
+`vocal_critic.vibrato` evaluates sustained vocal holds (`>= 0.70 s`) from a `10 ms` $F_0$ contour (provided directly or extracted via `extract_f0_yin_10ms`) using a 3rd-order zero-phase Butterworth bandpass filter (`4.2–7.2 Hz`) on cents deviation around each hold's median pitch (clamping `> 220c` tracker flips):
+
+- **`audit_vocal_vibrato(audio, sr=44100, score=None)` / `VibratoReport`** — Reports `hold_count`, `median_rate_hz`, `median_extent_cents`, `p90_extent_cents`, `delayed_onset_ratio` (`rms(40–85%) / rms(5–30%)`), `excessive_wobble_count` (extent `> 48c` or rate outside `4.4–7.0 Hz`), `dead_flat_count` (extent `< 8c`), `vibrato_score_0_100`, and a structured verdict:
+  - **`CONTROLLED_BLOOM`** — `4.8–6.2 Hz` and `16–38c` extent.
+  - **`STRAIGHT_FLAT`** — `< 8c` median extent.
+  - **`TOO_WIDE_WOBBLE`** — `> 48c` median extent.
+  - **`IRREGULAR`** — Outside the controlled bloom window without triggering flat or wide-wobble thresholds.
+
+### Running `vibrato-scan` CLI (Python & Node)
+
+```bash
+# Python CLI
+vocal-critic vibrato-scan dry_vocal.wav --score score.json --json
+
+# Node cross-runtime bridge
+dogfood-vocals vibrato-scan dry_vocal.wav --score score.json --json
+```
+
+- Omit `--json` for a readable human summary (verdict, 0–100 score, holds analyzed, median rate, median/p90 extent, delayed bloom ratio, and wobble/flat counts).
+- Exits with code `0` for `CONTROLLED_BLOOM`, and code `1` for `TOO_WIDE_WOBBLE`, `STRAIGHT_FLAT`, or `IRREGULAR`.
+
 ### Verified Open-Source Full-Chain License Stack
 
 All upstream synthesis and vocoder dependencies audited directly from their upstream `LICENSE` manifests (`raw.githubusercontent.com`):

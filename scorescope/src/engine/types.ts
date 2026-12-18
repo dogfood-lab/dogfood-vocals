@@ -212,6 +212,10 @@ export interface StemSummary {
   octaveJumpCount: number;
   glareToWarmthDb: number | null;
   phraseDynamicRangeDb: number | null;
+  vibratoMedianRateHz: number | null;
+  vibratoMedianExtentCents: number | null;
+  vibratoDelayedOnsetRatio: number | null;
+  vibratoVerdict: 'CONTROLLED_BLOOM' | 'TOO_WIDE_WOBBLE' | 'STRAIGHT_FLAT' | 'IRREGULAR';
 }
 export interface StemAnalysis {
   stemId: string;
