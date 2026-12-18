@@ -310,7 +310,7 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
               ("a", "a", 2), ("gambling", "gam-", 2), ("gambling", "-bling", 3),
               ("man", "man", 2), ("down", "down", 2), ("in", "in", 2), ("old", "old", 2), ("town", "town", 2)]),
             ("Way down in New Orleans",
-             [("way", "Way", 2), ("down", "down", 2), ("in", "in", 2), ("new", "New", 2), ("orleans", "Or-", 2), ("orleans", "-leans", 3)]),
+             [("way", "Way", 2), ("down", "down", 2), ("in", "in", 2), ("new", "New", 2), ("orleans", "Or-", 2), ("orleans", "-leans", 2)]),
         ),
         (
             "Verse3",
@@ -403,8 +403,8 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
                 _n(b + 3, 6.0, 1.0, t + 9,  w2[1][0], "secondary",  "chord_tone", syl_text=w2[1][1], note_type=w2[1][2]),
                 _n(b + 4, 1.0, 1.0, t + 8,  w2[2][0], "unstressed", "chord_tone", syl_text=w2[2][1], note_type=w2[2][2]),
                 _n(b + 4, 2.0, 2.0, t + 12, w2[3][0], "primary",    "chord_tone", syl_text=w2[3][1], note_type=w2[3][2]),
-                _n(b + 4, 4.0, 3.0, t + 12, w2[4][0], "primary",    "chord_tone", syl_text=w2[4][1], note_type=w2[4][2]),
-                _n(b + 5, 1.0, 4.0, t + 12, w2[5][0], "primary",    "chord_tone", syl_text=w2[5][1], note_type=w2[5][2]),
+                _n(b + 4, 4.0, 3.0, t + 10, w2[4][0], "primary",    "passing",    syl_text=w2[4][1], note_type=w2[4][2]),
+                _n(b + 5, 1.0, 4.0, t + 7,  w2[5][0], "primary",    "chord_tone", syl_text=w2[5][1], note_type=w2[5][2]),
             ],
         ))
         w3 = l3[1]
@@ -433,7 +433,7 @@ def build_s02_house_of_the_rising_sun(singer: str = "solomon", *, full: bool = T
                 _n(b + 12, 6.0, 1.0, t + 3, w4[1][0], "secondary",  "chord_tone", syl_text=w4[1][1], note_type=w4[1][2]),
                 _n(b + 13, 1.0, 3.0, t + 3, w4[2][0], "primary",    "chord_tone", syl_text=w4[2][1], note_type=w4[2][2]),
                 _n(b + 13, 4.0, 3.0, t + 0, w4[3][0], "primary",    "chord_tone", syl_text=w4[3][1], note_type=w4[3][2]),
-                _n(b + 14, 1.0, 4.0, t + 2, w4[4][0], "primary",    "chord_tone", syl_text=w4[4][1], note_type=w4[4][2]),
+                _n(b + 14, 1.0, 6.0, t + 2, w4[4][0], "primary",    "chord_tone", syl_text=w4[4][1], note_type=w4[4][2]),
                 _n(b + 15, 1.0, 6.0, t + 0, w4[5][0], "primary",    "chord_tone", syl_text=w4[5][1], note_type=w4[5][2]),
             ],
         ))
