@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-17 from commit 0a38fe4 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit f6956da by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, in Python (25 files), TypeScript (21 files), JavaScript (4 files), CSS (3 files), Astro (1 file) and HTML (1 file). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-17 (c772ddb)
+## What changed since 2026-12-17 (0a38fe4)
 
-Nothing structural changed since 2026-12-17; 1 file removed and 3 changed content.
+Nothing structural changed since 2026-12-17; 5 files changed content.
 
 ## What comes in
 
@@ -23,7 +23,7 @@ Nothing structural changed since 2026-12-17; 1 file removed and 3 changed conten
 ## What happens through CI
 
 1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
-2. That reaches src (20 files).
+2. That reaches src (21 files).
 
 ## Who reads the results
 
@@ -88,7 +88,7 @@ Read those in order to follow one pull request end to end.
 - 2 reads use paths built at run time and are not named here.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
 - 15 writes and 16 reads go to a path their caller passes, not to this repository.
-- 1 command is built at run time and not followed.
+- 3 commands are built at run time and not followed, 2 of them in tests.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

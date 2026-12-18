@@ -75,29 +75,29 @@
             {
               "in": "parseFlag",
               "kind": "throw",
-              "line": 83
+              "line": 84
             },
             {
               "in": "runPythonBridge",
               "kind": "throw",
-              "line": 118
+              "line": 124
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 146
+              "line": 152
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 262
+              "line": 268
             },
             {
               "kind": "catch",
-              "line": 274
+              "line": 280
             }
           ],
-          "hash": "f878ec4a131941e8da4c83cd55c41e1a93bf22c45a77e9ce30b0d1863b90b91a",
+          "hash": "f416a197d71f653cd32d5e492992c10a82435b02a909d6f9b10c0a0b08970715",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -106,7 +106,7 @@
             {
               "calls": [
                 {
-                  "line": 63,
+                  "line": 64,
                   "name": "toJSON",
                   "target": null
                 }
@@ -120,7 +120,7 @@
               "calls": [
                 {
                   "branch": "argv.includes(\"--version\") || argv.includes(\"-v\")",
-                  "line": 136,
+                  "line": 142,
                   "name": "getPackageVersion",
                   "target": {
                     "file": "src/index.mjs"
@@ -128,7 +128,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 156,
+                  "line": 162,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -136,7 +136,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 158,
+                  "line": 164,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -144,7 +144,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 159,
+                  "line": 165,
                   "name": "listAllBenchmarks",
                   "target": {
                     "file": "src/index.mjs"
@@ -152,7 +152,7 @@
                 },
                 {
                   "branch": "cmd === \"drills\"",
-                  "line": 171,
+                  "line": 177,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -160,7 +160,7 @@
                 },
                 {
                   "branch": "cmd === \"standards\"",
-                  "line": 183,
+                  "line": 189,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -168,7 +168,7 @@
                 },
                 {
                   "branch": "cmd === \"singers\"",
-                  "line": 195,
+                  "line": 201,
                   "name": "listSingers",
                   "target": {
                     "file": "src/index.mjs"
@@ -176,7 +176,7 @@
                 },
                 {
                   "branch": "cmd === \"laws\"",
-                  "line": 209,
+                  "line": 215,
                   "name": "listLaws",
                   "target": {
                     "file": "src/index.mjs"
@@ -184,7 +184,7 @@
                 },
                 {
                   "branch": "cmd === \"papers\"",
-                  "line": 221,
+                  "line": 227,
                   "name": "listMonographs",
                   "target": {
                     "file": "src/index.mjs"
@@ -192,7 +192,7 @@
                 },
                 {
                   "branch": "cmd === \"scorescope\"",
-                  "line": 233,
+                  "line": 239,
                   "name": "getScoreScopeUrls",
                   "target": {
                     "file": "src/index.mjs"
@@ -200,7 +200,7 @@
                 },
                 {
                   "branch": "cmd === \"show\"",
-                  "line": 245,
+                  "line": 251,
                   "name": "getCatalogItem",
                   "target": {
                     "file": "src/index.mjs"
@@ -1493,7 +1493,7 @@
           "exports": [
             "main"
           ],
-          "hash": "ead4ecc60bc86914be4356f0975f0470e61013278fc0bc2d032d657e88a8f868",
+          "hash": "454e0e7c7e1b6cf1b57c28c88264e9a31a51ff276b566e73f5a43d609621172f",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/vocal_critic/preflight.py",
@@ -1504,36 +1504,43 @@
             {
               "calls": [
                 {
+                  "line": 38,
+                  "name": "keys",
+                  "target": {
+                    "file": "src/vocal_critic/preflight.py"
+                  }
+                },
+                {
                   "branch": "args.cmd == \"list\"",
-                  "line": 36,
+                  "line": 50,
                   "name": "items",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 47,
+                  "line": 62,
                   "name": "keys",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 55,
+                  "line": 73,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
                   }
                 },
                 {
-                  "line": 62,
+                  "line": 80,
                   "name": "build_diff_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "line": 69,
+                  "line": 87,
                   "name": "engrave_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
@@ -1564,7 +1571,7 @@
                       "via": "_get_salamander"
                     }
                   ],
-                  "line": 74,
+                  "line": 92,
                   "name": "render_clean_vocal_guide",
                   "target": {
                     "file": "src/dogfood_vocals/accompaniment.py"
@@ -1679,10 +1686,10 @@
             {
               "in": "getCatalogItem",
               "kind": "throw",
-              "line": 166
+              "line": 169
             }
           ],
-          "hash": "2c9cd17e899c48892712fccb0d5584c21d45bc7568cb8d7d8d180c2a4e7c4888",
+          "hash": "cae3fc7a52a761b30bcd1e499b7cb62e8aa6dc8335bed8ee9981b028ab7f5f3d",
           "path": "src/index.mjs"
         },
         {
@@ -2444,8 +2451,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 0,
-      "dynamicSpawnsInTests": 0,
+      "dynamicSpawns": 2,
+      "dynamicSpawnsInTests": 2,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -2453,7 +2460,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "5b6caefff18a8205a8b40c0e2342bdc27a164a0d2ccfc65878a9d98eeb2fe318",
+          "hash": "3156b2fdf8632a88f2b15538af5fd78adeb70724a40b6b686b6aa8c926912d2f",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -2469,18 +2476,22 @@
             "test_all_four_worldwide_pd_standards_clean_sweet_spot_and_meter",
             "test_all_seven_drills_compile_inside_sweet_spot_and_emit_musicxml",
             "test_catalog_json_matches_python_drills_standards_and_singers",
+            "test_dogfood_vocals_cli_inprocess_coverage",
             "test_dogfood_vocals_cli_real_entrypoint",
+            "test_dogfood_vocals_cli_short_code_case_insensitive_and_singer_validation",
             "test_standalone_acoustic_preview_renderer_all_styles"
           ],
-          "hash": "501caee4172c30e6e645ad7667ce98b2214c7773d42aba8f0dd9aa4f08b2e4d0",
+          "hash": "43f6e7baedcba0c111d6730cc820fb8e2fb8715f1ff92aafb200bcbae8b0c519",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/sheet_diff.py",
-            "src/dogfood_vocals/drills.py"
+            "src/dogfood_vocals/drills.py",
+            "src/dogfood_vocals/cli.py"
           ],
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/cli.py",
             "src/dogfood_vocals/drills.py",
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/sheet_diff.py"
@@ -2687,7 +2698,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 20
+          "files": 21
         }
       ],
       "readers": [],
@@ -3599,7 +3610,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "0a38fe4d30debe325add9a38b01f8df1784e4771",
+    "commit": "f6956da467df9f33cbfe1fef4dc440d2d8f7f8df",
     "tracked": 98
   },
   "landings": [

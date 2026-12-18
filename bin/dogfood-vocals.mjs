@@ -34,6 +34,7 @@ Usage:
   dogfood-vocals preflight --score <score.json>
   dogfood-vocals glitch-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--out-json <report.json>]
   dogfood-vocals sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--no-basic-pitch] [--no-fcpe] [--no-png]
+  dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier tier1_full_physics|tier2_pitch_rubato|synthetic_render] [--style folk_hymn|gospel_soul|lyric_classical] [--melody-template new_britain|calibration_notes] [--title <title>] [--no-fcpe] [--no-png]
   dogfood-vocals audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe]
   dogfood-vocals --version
   dogfood-vocals --help
@@ -96,7 +97,12 @@ function resolvePythonBin() {
   const nixPy = join(PKG_ROOT, ".venv", "bin", "python");
   if (existsSync(winPy)) return winPy;
   if (existsSync(nixPy)) return nixPy;
-  return process.env.PYTHON || "python";
+  if (process.env.PYTHON) return process.env.PYTHON;
+  if (process.platform !== "win32") {
+    const probe = spawnSync("python3", ["--version"], { stdio: "ignore", shell: false });
+    if (probe.status === 0) return "python3";
+  }
+  return "python";
 }
 
 function runPythonBridge(pyModule, pyArgs) {
@@ -262,7 +268,7 @@ function run(argv) {
   throw new VocalsCliError(
     "INPUT_UNKNOWN_COMMAND",
     `Unknown command '${cmd}'.`,
-    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, glitch-scan, sheet-diff, audit. Run `dogfood-vocals --help`.",
+    "Valid commands: list, drills, standards, singers, laws, papers, scorescope, show, preview, preflight, glitch-scan, sheet-diff, shape-atlas, audit. Run `dogfood-vocals --help`.",
     false,
     2,
   );

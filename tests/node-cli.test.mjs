@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -105,4 +106,115 @@ test("shipped CLI binary satisfies --version, --help, JSON commands, and structu
     () => getSinger("nonexistent-voice"),
     (err) => err instanceof VocalsCliError && err.code === "INPUT_UNKNOWN_SINGER" && err.exitCode === 2,
   );
+});
+
+test("Fix B/C: shape-atlas appears in help and unknown-command hint, getCatalogItem matches voice_type and hints all entity IDs", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals shape-atlas/);
+  assert.match(help.stdout, /--manifest/);
+  assert.match(help.stdout, /--melody-template/);
+
+  const badCmd = runCli(["nonexistent-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const badCmdErr = JSON.parse(badCmd.stderr);
+  assert.match(badCmdErr.hint, /shape-atlas/);
+
+  const baritone = getCatalogItem("BARITONE");
+  assert.equal(baritone.kind, "singer");
+  assert.equal(baritone.id, "solomon");
+
+  const warmAlto = getCatalogItem("warm_alto");
+  assert.equal(warmAlto.kind, "singer");
+  assert.equal(warmAlto.id, "celeste");
+
+  assert.throws(
+    () => getCatalogItem("does-not-exist"),
+    (err) => {
+      assert.ok(err instanceof VocalsCliError);
+      assert.equal(err.code, "INPUT_UNKNOWN_ITEM");
+      assert.equal(err.exitCode, 2);
+      assert.match(err.hint, /solomon/);
+      assert.match(err.hint, /celeste/);
+      assert.match(err.hint, /LAW-I/);
+      assert.match(err.hint, /monograph|M01_vowel_sustain/);
+      return true;
+    },
+  );
+});
+
+test("Fix A/D: cross-runtime preview resolves POSIX python3 fallback and emits WAV/MusicXML when numpy+scipy are installed", () => {
+  const outDir = mkdtempSync(join(tmpdir(), "dv-cross-runtime-"));
+  try {
+    if (process.platform !== "win32" && !existsSync(join(ROOT, ".venv"))) {
+      const fakeBin = join(outDir, "fake-bin");
+      mkdtempSync(join(outDir, "sub-"));
+      spawnSync("mkdir", ["-p", fakeBin]);
+      const shim = join(fakeBin, "python3");
+      writeFileSync(
+        shim,
+        '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "Python 3.11.0"; exit 0; fi\necho "FORWARDED:$*"\nexit 0\n',
+        "utf8",
+      );
+      chmodSync(shim, 0o755);
+      const shimEnv = { ...process.env, PATH: `${fakeBin}:${process.env.PATH || ""}` };
+      delete shimEnv.PYTHON;
+      const shimRes = spawnSync(
+        process.execPath,
+        [CLI, "preview", "S01", "--out-dir", outDir],
+        { cwd: ROOT, env: shimEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.equal(shimRes.status, 0, `stderr: ${shimRes.stderr}`);
+      assert.match(shimRes.stdout, /FORWARDED:-m dogfood_vocals preview S01/);
+    }
+
+    const cleanEnv = { ...process.env };
+    delete cleanEnv.PYTHON;
+    const pyCandidate =
+      process.platform === "win32"
+        ? existsSync(join(ROOT, ".venv", "Scripts", "python.exe"))
+          ? join(ROOT, ".venv", "Scripts", "python.exe")
+          : "python"
+        : existsSync(join(ROOT, ".venv", "bin", "python"))
+          ? join(ROOT, ".venv", "bin", "python")
+          : "python3";
+    const depProbe = spawnSync(pyCandidate, ["-c", "import numpy, scipy"], {
+      stdio: "ignore",
+      shell: false,
+    });
+    if (depProbe.status === 0) {
+      const res = spawnSync(
+        process.execPath,
+        [CLI, "preview", "S01", "--singer", "celeste", "--out-dir", outDir, "--no-salamander", "--no-png"],
+        {
+          cwd: ROOT,
+          env: cleanEnv,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      assert.equal(res.status, 0, `stderr: ${res.stderr}`);
+      const payload = JSON.parse(res.stdout);
+      assert.equal(payload.length, 1);
+      assert.equal(payload[0].id, "S01_amazing_grace");
+      assert.equal(payload[0].singer, "celeste");
+      assert.ok(existsSync(payload[0].score_path));
+      assert.ok(existsSync(payload[0].musicxml_path));
+      assert.ok(existsSync(payload[0].wav_path));
+
+      const badSinger = spawnSync(
+        process.execPath,
+        [CLI, "preview", "S01", "--singer", "baritone-invalid", "--out-dir", outDir, "--no-salamander", "--no-png"],
+        {
+          cwd: ROOT,
+          env: cleanEnv,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      assert.equal(badSinger.status, 2);
+    }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
 });

@@ -145,7 +145,7 @@ export function getCatalogItem(idOrCode) {
     }
   }
   for (const singer of cat.singers) {
-    if (singer.id.toLowerCase() === q) {
+    if (singer.id.toLowerCase() === q || singer.voice_type.toLowerCase() === q) {
       return { kind: "singer", ...singer };
     }
   }
@@ -162,6 +162,9 @@ export function getCatalogItem(idOrCode) {
   const validIds = [
     ...cat.drills.map((d) => d.id),
     ...cat.standards.map((s) => s.id),
+    ...cat.singers.map((s) => s.id),
+    ...cat.laws.map((l) => l.id),
+    ...cat.monographs.map((m) => m.id),
   ].join(", ");
   throw new VocalsCliError(
     "INPUT_UNKNOWN_ITEM",
