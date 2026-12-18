@@ -626,3 +626,58 @@ test("Sprint 27: Node SDK exposes patterns and reference studies catalog helpers
 });
 
 
+
+test("Sprint 31: patterns promote, critiques, and stats work cross-runtime zero-NumPy", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /promote\|critiques\|stats/);
+
+  const outDir = mkdtempSync(join(tmpdir(), "dv-s31-patterns-"));
+  try {
+    const dbPath = join(outDir, "patterns.sqlite");
+    const rec = runCli([
+      "patterns", "record-critique",
+      "--db", dbPath,
+      "--song-id", "orig_s31",
+      "--song-kind", "original",
+      "--reviewer", "director",
+      "--patterns", "PAT-020",
+      "--summary", "Clean harmony gate pass.",
+      "--json",
+    ]);
+    assert.equal(rec.status, 0, `stderr: ${rec.stderr}`);
+
+    const prom = runCli([
+      "patterns", "promote", "PAT-020",
+      "--status", "PROVEN",
+      "--evidence", "Confirmed in Sprint 31",
+      "--db", dbPath,
+      "--json",
+    ]);
+    assert.equal(prom.status, 0, `stderr: ${prom.stderr}`);
+    const promObj = JSON.parse(prom.stdout);
+    assert.equal(promObj.pattern_id, "PAT-020");
+    assert.equal(promObj.status, "PROVEN");
+    assert.match(promObj.evidence, /Confirmed in Sprint 31/);
+
+    const crits = runCli([
+      "patterns", "critiques",
+      "--song-id", "orig_s31",
+      "--db", dbPath,
+      "--json",
+    ]);
+    assert.equal(crits.status, 0, `stderr: ${crits.stderr}`);
+    const critList = JSON.parse(crits.stdout);
+    assert.equal(critList.length, 1);
+    assert.equal(critList[0].song_id, "orig_s31");
+
+    const stats = runCli(["patterns", "stats", "--db", dbPath, "--json"]);
+    assert.equal(stats.status, 0, `stderr: ${stats.stderr}`);
+    const statsObj = JSON.parse(stats.stdout);
+    assert.equal(statsObj.total_patterns, 20);
+    assert.equal(statsObj.total_critiques, 1);
+    assert.equal(statsObj.unique_songs_audited, 1);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
