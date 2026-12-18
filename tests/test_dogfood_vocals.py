@@ -271,3 +271,46 @@ def test_pd_standards_lyrics_match_sung_syllables(std_id: str) -> None:
         assert actual == expected, (
             f"{std_id} {pid}: sung syllables {actual!r} != lyrics {expected!r}"
         )
+
+
+@pytest.mark.parametrize("singer", ["solomon", "celeste"])
+def test_s02_p4_legato_and_p2_descending_contour(singer: str) -> None:
+    """Regression guard for S02 score bugs:
+    1. v*_p4 w4[4] holds 6.0 beats into w4[5] with zero empty beat gap (> 0.01 beats).
+    2. v*_p2 w2[3..5] descends strictly (t+12 -> t+10 -> t+7; diffs -2, -3 semitones)
+       and passes audit_score_preflight with zero FAIL issues.
+    """
+    ir = STANDARDS_CATALOG["S02_house_of_the_rising_sun"].builder(singer)
+    score = ir.compile_score()
+    beats_per_bar = 6.0
+
+    p2_phrases = [ph for ph in score["phrases"] if ph["pid"].endswith("_p2")]
+    p4_phrases = [ph for ph in score["phrases"] if ph["pid"].endswith("_p4")]
+    assert p2_phrases and p4_phrases
+
+    for ph in p4_phrases:
+        syls = ph["syllables"]
+        assert len(syls) == 6, f"{ph['pid']}: expected 6 syllables, got {len(syls)}"
+        s4, s5 = syls[4], syls[5]
+        s4_end = (int(s4["bar"]) - 1) * beats_per_bar + (float(s4["beat"]) - 1.0) + float(s4["duration_beats"])
+        s5_start = (int(s5["bar"]) - 1) * beats_per_bar + (float(s5["beat"]) - 1.0)
+        gap = s5_start - s4_end
+        assert abs(gap) <= 0.01, (
+            f"{ph['pid']} ({singer}): beat gap {gap:.3f} between w4[4] and w4[5]"
+        )
+
+    for ph in p2_phrases:
+        syls = ph["syllables"]
+        assert len(syls) == 6, f"{ph['pid']}: expected 6 syllables, got {len(syls)}"
+        p3, p4, p5 = int(syls[3]["pitch"]), int(syls[4]["pitch"]), int(syls[5]["pitch"])
+        assert p3 > p4 > p5, (
+            f"{ph['pid']} ({singer}): expected strictly descending w2[3..5], got {p3} -> {p4} -> {p5}"
+        )
+        assert p4 - p3 == -2 and p5 - p4 == -3, (
+            f"{ph['pid']} ({singer}): expected diffs (-2, -3), got ({p4 - p3}, {p5 - p4})"
+        )
+
+    pf = audit_score_preflight(score)
+    fail_issues = [i for i in pf.issues if i.severity == "FAIL"]
+    assert not fail_issues, f"S02 ({singer}) preflight FAIL issues: {fail_issues}"
+    assert pf.metrics["on_grid_pct"] == 100.0
