@@ -488,7 +488,7 @@ class TestSynthesizeNaturalBreathIntake:
         with_breaths = place_pre_phrase_breaths(raw, score, sr=sr, target_rms_db=-33.0, min_gap_sec=0.45)
 
         report = audit_vocal_glitches(with_breaths, sr=sr, score=score, use_fcpe=False)
-        orphan_fails = [e for e in report.events if e.gate == "orphan_chirp" and e.severity == "FAIL"]
+        orphan_fails = [e for e in report.events if e.kind == "orphan_chirp" and e.severity == "FAIL"]
         all_fails = [e for e in report.events if e.severity == "FAIL"]
         assert len(orphan_fails) == 0, f"Unexpected orphan_chirp FAILs: {orphan_fails}"
         assert len(all_fails) == 0, f"Unexpected FAILs overall: {all_fails}"
@@ -498,10 +498,10 @@ class TestPlacePrePhraseBreaths:
     def test_skips_tight_gaps_preserves_sung_regions_and_no_mutation(self) -> None:
         sr = 44100
         # 4 phrases:
-        # P1 starts at 0.55 (wide gap >= 0.45 -> breath placed)
+        # P1 starts at 0.55 (wide gap >= 0.45 -> breath placed, softly attenuated by -4 dB)
         # P2 starts at 1.75 (gap 0.20 < 0.45 -> skipped)
-        # P3 (idx=2 climax) starts at 3.35 (gap 0.60 >= 0.45 -> climax +2 dB breath placed)
-        # P4 starts at 4.95 (gap 0.60 >= 0.45 -> normal breath placed)
+        # P3 (idx=2 climax) starts at 3.35 (gap 0.60 >= 0.45 -> climax +1.5 dB lift + jitter)
+        # P4 starts at 4.95 (gap 0.60 >= 0.45 -> normal breath + jitter)
         total_sec = 6.0
         audio = np.zeros(int(round(total_sec * sr)), dtype=np.float32)
         score = {
@@ -522,9 +522,7 @@ class TestPlacePrePhraseBreaths:
             audio,
             score,
             sr=sr,
-            target_rms_db=-33.0,
             min_gap_sec=0.45,
-            lead_offset_sec=0.055,
             seed=2026,
         )
 
@@ -546,7 +544,7 @@ class TestPlacePrePhraseBreaths:
         g12_1 = int(round(1.75 * sr))
         assert np.all(out[g12_0:g12_1] == 0.0)
 
-        # Wide gaps contain placed breaths; climax P3 breath is ~+2 dB louder than P1 and P4 breaths
+        # Wide gaps contain placed breaths anchored within [-52, -38] dBFS
         def _active_gap_rms_db(start_s: float, end_s: float) -> float:
             seg = out[int(round(start_s * sr)) : int(round(end_s * sr))]
             nz = seg[np.abs(seg) > 1e-7]
@@ -556,12 +554,27 @@ class TestPlacePrePhraseBreaths:
         p1_breath_db = _active_gap_rms_db(0.0, 0.55)
         p3_breath_db = _active_gap_rms_db(2.75, 3.35)
         p4_breath_db = _active_gap_rms_db(4.35, 4.95)
-        assert 1.3 <= (p3_breath_db - p1_breath_db) <= 2.7, (
-            f"Expected climax P3 lift ~+2 dB over P1, got {p3_breath_db - p1_breath_db:.2f} dB"
+        for db_val in (p1_breath_db, p3_breath_db, p4_breath_db):
+            assert -53.0 <= db_val <= -37.0, f"Breath RMS {db_val:.2f} dB outside [-52, -38] ±1 dB band"
+        assert p3_breath_db > p1_breath_db, (
+            f"Expected climax P3 ({p3_breath_db:.2f} dB) louder than attenuated opening P1 ({p1_breath_db:.2f} dB)"
         )
-        assert 1.3 <= (p3_breath_db - p4_breath_db) <= 2.7, (
-            f"Expected climax P3 lift ~+2 dB over P4, got {p3_breath_db - p4_breath_db:.2f} dB"
+
+        # skip_first_phrase=True leaves opening gap completely silent
+        skipped = place_pre_phrase_breaths(
+            audio,
+            score,
+            sr=sr,
+            min_gap_sec=0.45,
+            skip_first_phrase=True,
+            seed=2026,
         )
+        assert np.all(skipped[: int(round(0.55 * sr))] == 0.0)
+
+        # Zero Gate 3 orphan_chirp FAILs
+        report = audit_vocal_glitches(out, sr=sr, score=score, use_fcpe=False)
+        orphan_fails = [e for e in report.events if e.kind == "orphan_chirp" and e.severity == "FAIL"]
+        assert len(orphan_fails) == 0, f"Unexpected orphan_chirp FAILs: {orphan_fails}"
 
     def test_empty_audio_and_missing_phrases(self) -> None:
         empty = place_pre_phrase_breaths(np.array([], dtype=np.float32), {"phrases": []}, sr=44100)
@@ -571,3 +584,55 @@ class TestPlacePrePhraseBreaths:
         audio = np.zeros(4410, dtype=np.float32)
         out = place_pre_phrase_breaths(audio, {}, sr=44100)
         assert np.array_equal(out, audio)
+
+
+class TestLawXIWarmVariedBreaths:
+    def test_default_target_rms_and_high_frequency_suppression(self) -> None:
+        sr = 44100
+        breath = synthesize_natural_breath_intake(0.28, sr=sr, seed=101)
+        measured_db = _rms_db(breath)
+        assert abs(measured_db - (-44.0)) <= 1.0, f"Expected default -44.0 dB ±1.0, got {measured_db:.2f} dB"
+
+        # Strictly < 10% power above 3.2 kHz (4th-order Butterworth LPF at 2800 Hz, no 4600 Hz hiss)
+        y = np.asarray(breath, dtype=np.float64)
+        spec_pow = np.abs(np.fft.rfft(y * np.hanning(len(y)))) ** 2
+        freqs = np.fft.rfftfreq(len(y), d=1.0 / float(sr))
+        total_pow = float(np.sum(spec_pow)) + 1e-18
+        hf_pow = float(np.sum(spec_pow[freqs > 3200.0]))
+        hf_ratio = hf_pow / total_pow
+        assert hf_ratio < 0.10, f"Expected <10% power >3.2 kHz, got {hf_ratio * 100.0:.2f}%"
+
+    def test_pairwise_dissimilarity_across_seeds(self) -> None:
+        sr = 44100
+        breaths = [synthesize_natural_breath_intake(0.28, sr=sr, seed=s) for s in (11, 22, 33, 44, 55)]
+        for i in range(len(breaths)):
+            for j in range(i + 1, len(breaths)):
+                a = np.asarray(breaths[i], dtype=np.float64)
+                b = np.asarray(breaths[j], dtype=np.float64)
+                corr = abs(float(np.corrcoef(a, b)[0, 1]))
+                assert corr < 0.5, f"Expected pairwise |corr| < 0.5 between seeds {i} and {j}, got {corr:.3f}"
+
+    def test_place_breaths_zero_gate3_chirps_and_relative_clamping(self) -> None:
+        sr = 44100
+        lead = np.zeros(int(round(0.60 * sr)), dtype=np.float32)
+        gap = np.zeros(int(round(0.65 * sr)), dtype=np.float32)
+        loud_tone = _synth_vocal_tone(duration_sec=1.2, sr=sr, f0=261.63, amp=0.55)
+        quiet_tone = _synth_vocal_tone(duration_sec=1.2, sr=sr, f0=261.63, amp=0.02)
+
+        raw = np.concatenate([lead, loud_tone, gap, quiet_tone])
+        score = {
+            "phrases": [
+                {"id": "P1", "start_sec": 0.60, "end_sec": 1.80, "syllables": [{"syl_text": "'Twas", "start_sec": 0.60, "duration_sec": 1.20}]},
+                {"id": "P2", "start_sec": 2.45, "end_sec": 3.65, "syllables": [{"syl_text": "That", "start_sec": 2.45, "duration_sec": 1.20}]},
+            ]
+        }
+        out = place_pre_phrase_breaths(raw, score, sr=sr, relative_to_phrase_db=-24.0, seed=77)
+        report = audit_vocal_glitches(out, sr=sr, score=score, use_fcpe=False)
+        orphan_fails = [e for e in report.events if e.kind == "orphan_chirp" and e.severity == "FAIL"]
+        assert len(orphan_fails) == 0, f"Unexpected Gate 3 orphan_chirp FAILs: {orphan_fails}"
+
+        # Confirm quiet phrase breath is clamped above -52 dBFS (within ±1 dB window)
+        p2_gap = out[int(round(1.80 * sr)) : int(round(2.45 * sr))]
+        nz2 = p2_gap[np.abs(p2_gap) > 1e-7]
+        assert len(nz2) > 0
+        assert -53.0 <= _rms_db(nz2) <= -37.0
