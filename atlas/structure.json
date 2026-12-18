@@ -97,7 +97,7 @@
               "line": 283
             }
           ],
-          "hash": "8d20f13aa4c18e7926ff45d834be59ee08ab19ade11e73ae52d4153cd9b882d1",
+          "hash": "e84d8e73c9e5793c7e35741be4168d470ec232204e8d944896d1cde4350cef0f",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -1575,7 +1575,7 @@
           "exports": [
             "main"
           ],
-          "hash": "454e0e7c7e1b6cf1b57c28c88264e9a31a51ff276b566e73f5a43d609621172f",
+          "hash": "73b9918d8feb5e9dc42068828383e9c28f34edba6a7083ae8d686646dc03871f",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/vocal_critic/preflight.py",
@@ -1594,35 +1594,35 @@
                 },
                 {
                   "branch": "args.cmd == \"list\"",
-                  "line": 50,
+                  "line": 56,
                   "name": "items",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 62,
+                  "line": 68,
                   "name": "keys",
                   "target": {
                     "file": "src/dogfood_vocals/__init__.py"
                   }
                 },
                 {
-                  "line": 73,
+                  "line": 79,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
                   }
                 },
                 {
-                  "line": 80,
+                  "line": 86,
                   "name": "build_diff_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
                   }
                 },
                 {
-                  "line": 87,
+                  "line": 93,
                   "name": "engrave_musicxml",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
@@ -1684,7 +1684,7 @@
                       }
                     }
                   ],
-                  "line": 92,
+                  "line": 100,
                   "name": "render_clean_vocal_guide",
                   "target": {
                     "file": "src/dogfood_vocals/accompaniment.py"
@@ -1814,9 +1814,10 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "da535107e8afbc838caec849d3b16de525350bd385eafb97771480edf19555ea",
+          "hash": "195aa4caa331b6d17c1d6c46ce77f6bb74b5668077db92072050c8e551c2fd49",
           "importsFiles": [
-            "src/vocal_composer/score_ir.py"
+            "src/vocal_composer/score_ir.py",
+            "src/vocal_composer/song_craft.py"
           ],
           "path": "src/vocal_composer/__init__.py"
         },
@@ -1830,6 +1831,32 @@
             "src/dogfood_vocals/accompaniment.py"
           ],
           "path": "src/vocal_composer/score_ir.py"
+        },
+        {
+          "exports": [
+            "match_reference_tessitura",
+            "plan_progressive_vibrato_arc",
+            "sanitize_svs_diction_hazards"
+          ],
+          "failurePaths": [
+            {
+              "in": "plan_progressive_vibrato_arc",
+              "kind": "raise",
+              "line": 236
+            },
+            {
+              "in": "match_reference_tessitura",
+              "kind": "raise",
+              "line": 380
+            },
+            {
+              "in": "match_reference_tessitura",
+              "kind": "raise",
+              "line": 383
+            }
+          ],
+          "hash": "29ecaebdc740aba584ed486517ab0b4b8efa3b50250be208b233e109588e3d14",
+          "path": "src/vocal_composer/song_craft.py"
         },
         {
           "hash": "c594512adf61e8d86f7a7583dcc89569f5c4c1e78ebd875994a157d159c514a2",
@@ -2873,7 +2900,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 8,
+      "testedBy": 9,
       "unresolvedSites": 0
     },
     {
@@ -2991,6 +3018,23 @@
             "src/vocal_critic/scorecard.py"
           ],
           "path": "tests/test_scorecard.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_cli_preview_style_studio_piano_bass_smoke",
+            "test_match_reference_tessitura_michelle_noel_and_marcus",
+            "test_plan_progressive_vibrato_arc_8_and_16_phrase_ballad",
+            "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
+            "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
+          ],
+          "hash": "4642d3d7acadbfa75cfc84e116ecf9af8021350c407f684744f7632ffdbefc74",
+          "importsFiles": [
+            "src/dogfood_vocals/cli.py",
+            "src/vocal_composer/__init__.py"
+          ],
+          "path": "tests/test_song_craft.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3192,7 +3236,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 8
+          "files": 9
         },
         {
           "boundary": "src",
@@ -3201,7 +3245,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 26
+          "files": 27
         }
       ],
       "readers": [],
@@ -3274,7 +3318,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 8,
+          "files": 9,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4028,7 +4072,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "readers": [],
@@ -4113,8 +4157,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "40250af8fef0e16c0c2acc0e74121f3ad735b476",
-    "tracked": 108
+    "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
+    "tracked": 110
   },
   "landings": [
     {
@@ -4541,6 +4585,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 9,
+  "testFiles": 10,
   "unassigned": []
 }

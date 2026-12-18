@@ -43,6 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     p_prev.add_argument("--backing-only", action="store_true", help="Omit guide piano melody (clean backing track only).")
     p_prev.add_argument("--no-png", action="store_true", help="Skip PNG rasterization.")
     p_prev.add_argument("--no-salamander", action="store_true", help="Force pure-NumPy piano fallback (fast CI mode).")
+    p_prev.add_argument(
+        "--style",
+        choices=["default", "piano_ballad", "arpeggio_68", "drone_and_guide", "studio_piano_bass"],
+        default="default",
+        help="Override score accompaniment_style before rendering audio.",
+    )
 
     args = parser.parse_args(argv)
     if args.cmd == "list":
@@ -88,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
             mxml, sub_dir, stem=f"{iid}_{args.singer}",
             title=compiled["title"], subtitle=subtitle, render_png=not args.no_png,
         )
+        if args.style != "default":
+            compiled["accompaniment_style"] = args.style
         wav_p = sub_dir / ("backing.wav" if args.backing_only else "bare_preview.wav")
         aud = render_clean_vocal_guide(
             compiled, wav_p,
@@ -106,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
             "png_paths": eng["png_paths"],
             "timemap_path": eng["timemap_path"],
             "wav_path": aud["wav_path"],
+            "accompaniment_style": compiled.get("accompaniment_style", "piano_ballad"),
             "engine": aud["engine"],
             "duration_sec": aud["duration_sec"],
             "rms_dbfs": aud["rms_dbfs"],

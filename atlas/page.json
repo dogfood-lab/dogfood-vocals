@@ -39,24 +39,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 2,
       "assigned": 0,
-      "changed": 7,
+      "changed": 3,
       "moved": 0,
-      "parts": 4,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-18; 1 file added and 7 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-18; 2 files added and 3 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4783ca3be6cfc2a368b5c0a8ac81732ec3764fc4",
-      "generatedAt": "2026-12-18T19:38:23.953Z"
+      "commit": "40250af8fef0e16c0c2acc0e74121f3ad735b476",
+      "generatedAt": "2026-12-18T20:38:35.870Z"
     },
     "unchanged": true
   },
@@ -83,9 +83,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "40250af8fef0e16c0c2acc0e74121f3ad735b476",
+  "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (34 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "10 parts, mostly Python (36 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -107,12 +107,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 8
+          "files": 9
         },
         {
           "boundary": "src",
           "depth": 1,
-          "files": 26
+          "files": 27
         }
       ],
       "runs": [
@@ -123,7 +123,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 9,
+      "runsMore": 10,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -294,7 +294,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "runs": [
@@ -345,7 +345,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-18T20:38:35.870Z",
+  "generatedAt": "2026-12-18T20:41:51.906Z",
   "limits": [
     "2 reads use paths built at run time and are not named here.",
     "3 writes go to places this repository does not track, so they are not listed as generated.",
@@ -382,11 +382,11 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 9,
+  "testFiles": 10,
   "testedBy": {
     "bin": 1,
     "scorescope": 1,
-    "src": 8
+    "src": 9
   },
   "testedCodeParts": 3,
   "unnamedWrites": 0,
