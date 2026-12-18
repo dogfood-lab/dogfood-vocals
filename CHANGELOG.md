@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Multi-Frame Baritone YIN Octave-Continuity Guard (`vocal_critic.glitch_forensics`):** Extended `_despike_yin_octave_flips` with a ~250 ms (`25`-frame) local voiced-median pass (active strictly during `use_fcpe=False` YIN extraction) that unwraps short `<= 6`-frame `~0.5x`/`~2.0x` octave flips (`1200 ± 180 cents`) when no simultaneous `>= 3.0 dB` RMS or CPPS drop occurs, preserving real non-octave jumps and transient-coupled glitches.
+- **Wave 19 Laws XI & XII Handbook Codification (`site/src/content/docs/handbook/monographs.md`):** Added **Law XI (Warm Varied Physiological Breaths)** and **Law XII ("Less Is More" Progressive Vibrato Arc, Reference Tessitura Matching & Zero-Mud Studio Master Duo)** without mutating `catalog/catalog.json`.
 - **Wave 19 Gate 5 `CPPS` Periodicity & `octave_jump_glitch` Forensics (`vocal_critic.glitch_forensics`):** Added cepstral peak prominence smoothed (CPPS) periodicity metrics (`cpps_median_db`, `cpps_p95_db`, `cpps_over_periodic`, `cpps_periodicity_drop`) and `octave_jump_glitch` detection to the white-box `5 ms` acoustic glitch gate.
 - **`vocal_critic.expression` Module:** Added *messa di voce* dynamic shaping, duration-preserving GTSinger whole-word slur ornaments with scale-lock and diphthong safety, and `audit_vocal_expressiveness`.
 - **Unvoiced Physiological Breath Synthesis & Pre-Phrase Placement (`vocal_critic.expression`):** Added `synthesize_natural_breath_intake` and `place_pre_phrase_breaths` for strictly unvoiced, zero-F0 Gate 3-safe inhalation intakes placed ahead of phrase onsets without mutating input audio or overlapping sung syllables.

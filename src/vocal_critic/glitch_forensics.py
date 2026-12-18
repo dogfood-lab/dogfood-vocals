@@ -251,11 +251,21 @@ def _despike_yin_octave_flips(
     neighbor_tol_cents: float = 150.0,
     max_rms_step_db: float = 3.0,
     max_cpps_step_db: float = 2.5,
+    multi_frame: bool = True,
+    median_window_frames: int = 25,
+    max_flip_run_frames: int = 6,
+    octave_tol_cents: float = 180.0,
+    max_rms_drop_db: float = 3.0,
+    max_cpps_drop_db: float = 3.0,
 ) -> np.ndarray:
-    """Replace isolated single-frame ~0.5x/~2.0x YIN octave flips with geometric neighbor mean.
+    """Replace isolated and short-run ~0.5x/~2.0x YIN octave flips.
 
-    Strictly preserves real >= 20 ms (2+ consecutive frame) octave-jump defects,
-    clicks, and any frame coinciding with an RMS or CPPS transient discontinuity.
+    Pass 1 replaces isolated single-frame octave flips with the geometric neighbor mean
+    when RMS and CPPS are continuous.
+    Pass 2 (when ``multi_frame=True``) applies a local voiced-median octave-continuity
+    guard (~250 ms = 25-frame window): short runs (<= 6 frames) within 1200 ± 180 cents
+    of the local voiced median with no simultaneous >= 3.0 dB RMS drop or >= 3.0 dB CPPS
+    drop are unwrapped by ±1200 cents.
     """
     out = np.asarray(f0_10ms, dtype=np.float64).copy()
     m_len = min(len(out), len(db_10ms))
@@ -264,13 +274,14 @@ def _despike_yin_octave_flips(
     orig = out.copy()
     has_cpps = cpps_10ms is not None and len(cpps_10ms) >= m_len
 
+    # Pass 1: isolated single-frame despiker
     for i in range(1, m_len - 1):
         f_prev = orig[i - 1]
         f_cur = orig[i]
         f_next = orig[i + 1]
         if f_prev <= 75.0 or f_next <= 75.0 or f_cur <= 30.0:
             continue
-        # Neighbors must agree within ±150 cents (strictly preserves >= 2-frame flips)
+        # Neighbors must agree within ±150 cents
         if abs(1200.0 * math.log2(f_next / f_prev)) > neighbor_tol_cents:
             continue
         f_ref = math.sqrt(f_prev * f_next)
@@ -291,6 +302,61 @@ def _despike_yin_octave_flips(
                 if abs(c_cur - 0.5 * (c_prev + c_next)) > max_cpps_step_db:
                     continue
         out[i] = f_ref
+
+    if not multi_frame:
+        return out
+
+    # Pass 2: local voiced-median octave-continuity guard (~250 ms = 25 frames)
+    work = out.copy()
+    half_w = max(1, median_window_frames // 2)
+    f_med = np.zeros(m_len, dtype=np.float64)
+    for i in range(m_len):
+        win = work[max(0, i - half_w) : min(m_len, i + half_w + 1)]
+        voiced = win[win > 40.0]
+        if len(voiced) >= 5:
+            f_med[i] = float(np.median(voiced))
+
+    lo_cents = 1200.0 - octave_tol_cents
+    hi_cents = 1200.0 + octave_tol_cents
+    i = 0
+    while i < m_len:
+        if work[i] <= 40.0 or f_med[i] <= 75.0:
+            i += 1
+            continue
+        dc0 = 1200.0 * math.log2(work[i] / f_med[i])
+        if not (lo_cents <= abs(dc0) <= hi_cents):
+            i += 1
+            continue
+        sign0 = 1.0 if dc0 > 0.0 else -1.0
+        j = i + 1
+        while j < m_len and work[j] > 40.0 and f_med[j] > 75.0:
+            dc_j = 1200.0 * math.log2(work[j] / f_med[j])
+            if lo_cents <= abs(dc_j) <= hi_cents and (dc_j * sign0 > 0.0):
+                j += 1
+            else:
+                break
+        run_len = j - i
+        if 2 <= run_len <= max_flip_run_frames:
+            flank_idx: list[int] = []
+            flank_idx.extend(range(max(0, i - 3), i))
+            flank_idx.extend(range(j, min(m_len, j + 3)))
+            if flank_idx:
+                ref_db = float(np.median([float(db_10ms[k]) for k in flank_idx]))
+                rms_delta = float(np.max(np.abs(db_10ms[i:j] - ref_db)))
+            else:
+                rms_delta = 0.0
+
+            cpps_drop = 0.0
+            if has_cpps and flank_idx:
+                ref_c_vals = [float(cpps_10ms[k]) for k in flank_idx if np.isfinite(cpps_10ms[k])]
+                run_c_vals = [float(cpps_10ms[k]) for k in range(i, j) if np.isfinite(cpps_10ms[k])]
+                if ref_c_vals and run_c_vals:
+                    cpps_drop = float(np.median(ref_c_vals)) - float(np.min(run_c_vals))
+
+            if rms_delta < max_rms_drop_db and cpps_drop < max_cpps_drop_db:
+                factor = 0.5 if sign0 > 0.0 else 2.0
+                out[i:j] = work[i:j] * factor
+        i = j
 
     return out
 
@@ -316,7 +382,8 @@ def audit_vocal_glitches(
     dur_sec = len(y) / float(max(1, sr))
     events: list[GlitchEvent] = []
 
-    if f0_10ms is None:
+    extracted_f0 = f0_10ms is None
+    if extracted_f0:
         f0_10ms = extract_f0_10ms(y.astype(np.float32), sr, use_fcpe=use_fcpe)
     f0_10ms = np.asarray(f0_10ms, dtype=np.float64)
 
@@ -327,7 +394,7 @@ def audit_vocal_glitches(
     cpps_10ms = _compute_cpps_10ms(y, sr)
 
     if not use_fcpe:
-        f0_10ms = _despike_yin_octave_flips(f0_10ms, db_10ms, cpps_10ms)
+        f0_10ms = _despike_yin_octave_flips(f0_10ms, db_10ms, cpps_10ms, multi_frame=extracted_f0)
 
     # Index score syllables & phrase spans if provided
     syllables: list[dict[str, Any]] = []

@@ -118,3 +118,84 @@ def test_despiker_respects_rms_and_cpps_transients_and_fcpe_flag() -> None:
     f0_fcpe[50] = 300.0
     rep_fcpe = audit_vocal_glitches(wav, sr=sr, f0_10ms=f0_fcpe, use_fcpe=True)
     assert any(e.kind == "octave_jump_glitch" for e in rep_fcpe.events)
+
+
+def test_multiframe_30ms_yin_subharmonic_unwrap_vs_real_glitches(monkeypatch) -> None:
+    sr = 44100
+    f0_hz = 165.0  # E3 baritone (0.5x = 82.5 Hz > 75 Hz gate floor)
+    wav = _synth_baritone_tone(duration_sec=1.6, sr=sr, f0_hz=f0_hz, amp=0.25)
+    n_frames = len(wav) // int(round(0.010 * sr))
+    score = {
+        "phrases": [
+            {
+                "pid": "P1",
+                "syllables": [{"syl_text": "ah", "start_sec": 0.0, "duration_sec": 1.6}],
+            }
+        ]
+    }
+
+    # (a) Clean baritone vocal with a 3-frame (30 ms) smooth-amplitude YIN subharmonic flip (0.5x)
+    #     via real use_fcpe=False extraction path -> cleanly unwrapped, 0 pitch FAILs.
+    f0_sub = np.full(n_frames, f0_hz, dtype=np.float64)
+    f0_sub[60:63] = f0_hz * 0.5
+    monkeypatch.setattr(
+        "vocal_critic.glitch_forensics.extract_f0_10ms",
+        lambda _y, _sr, use_fcpe=False: f0_sub.copy(),
+    )
+    rep_clean = audit_vocal_glitches(wav, sr=sr, score=score, f0_10ms=None, use_fcpe=False)
+    pitch_fails = [
+        e for e in rep_clean.events
+        if e.severity == "FAIL" and e.kind in ("octave_jump_glitch", "f0_accel_spike")
+    ]
+    assert len(pitch_fails) == 0, f"Expected 0 false pitch FAILs after unwrap, got {pitch_fails}"
+
+    # Verify direct _despike_yin_octave_flips unwraps both 0.5x and 2.0x 3-frame smooth runs
+    db_flat = np.full(n_frames, -20.0, dtype=np.float64)
+    cpps_flat = np.full(n_frames, 12.0, dtype=np.float64)
+    cleaned_sub = _despike_yin_octave_flips(f0_sub, db_flat, cpps_flat)
+    assert np.allclose(cleaned_sub[60:63], f0_hz, atol=1e-6)
+
+    f0_oct_up = np.full(n_frames, f0_hz, dtype=np.float64)
+    f0_oct_up[60:63] = f0_hz * 2.0
+    cleaned_up = _despike_yin_octave_flips(f0_oct_up, db_flat, cpps_flat)
+    assert np.allclose(cleaned_up[60:63], f0_hz, atol=1e-6)
+
+    # Runs > 6 frames (70 ms) are preserved
+    f0_long = np.full(n_frames, f0_hz, dtype=np.float64)
+    f0_long[60:67] = f0_hz * 0.5
+    assert np.allclose(_despike_yin_octave_flips(f0_long, db_flat, cpps_flat)[60:67], f0_hz * 0.5)
+
+    # (b) Concurrent >= 3.0 dB RMS drop or >= 3.0 dB CPPS drop -> preserved (NOT unwrapped)
+    db_dip = db_flat.copy()
+    db_dip[60:63] = -24.5  # -4.5 dB drop
+    assert np.allclose(_despike_yin_octave_flips(f0_sub, db_dip, cpps_flat)[60:63], f0_hz * 0.5)
+
+    cpps_dip = cpps_flat.copy()
+    cpps_dip[60:63] = 8.0  # -4.0 dB drop
+    assert np.allclose(_despike_yin_octave_flips(f0_sub, db_flat, cpps_dip)[60:63], f0_hz * 0.5)
+
+    # Same real-audio dip check via audit_vocal_glitches: attenuated 30 ms window triggers FAIL
+    wav_dip = wav.copy()
+    s0 = 60 * int(round(0.010 * sr))
+    s1 = 63 * int(round(0.010 * sr))
+    wav_dip[s0:s1] *= 10.0 ** (-6.0 / 20.0)  # -6 dB amplitude dip
+    rep_dip = audit_vocal_glitches(wav_dip, sr=sr, score=score, f0_10ms=None, use_fcpe=False)
+    dip_fails = [
+        e for e in rep_dip.events
+        if e.severity == "FAIL" and e.kind in ("octave_jump_glitch", "f0_accel_spike")
+    ]
+    assert len(dip_fails) >= 1, f"Expected FAIL on 30 ms octave flip with -6 dB dip, got {rep_dip.events}"
+
+    # (c) Real glitch with non-octave jump (+10 st = 1000 cents) -> STILL flagged as FAIL
+    f0_10st = np.full(n_frames, f0_hz, dtype=np.float64)
+    f0_10st[60:63] = f0_hz * (2.0 ** (10.0 / 12.0))
+    monkeypatch.setattr(
+        "vocal_critic.glitch_forensics.extract_f0_10ms",
+        lambda _y, _sr, use_fcpe=False: f0_10st.copy(),
+    )
+    rep_10st = audit_vocal_glitches(wav, sr=sr, score=score, f0_10ms=None, use_fcpe=False)
+    non_oct_fails = [
+        e for e in rep_10st.events
+        if e.severity == "FAIL" and e.kind == "f0_accel_spike"
+    ]
+    assert len(non_oct_fails) >= 1, f"Expected FAIL on +10 st non-octave jump, got {rep_10st.events}"
