@@ -151,7 +151,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 22,
+      "qualifyingSourceCommits": 23,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 20,
+      "qualifyingSourceCommits": 21,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 11,
-        "lines": 208,
+        "commits": 12,
+        "lines": 231,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 11,
-        "lines": 643,
+        "commits": 12,
+        "lines": 735,
         "path": "atlas/page.json"
       },
       {
-        "commits": 11,
-        "lines": 1641,
+        "commits": 12,
+        "lines": 1766,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 11,
-        "lines": 5154,
+        "commits": 12,
+        "lines": 5395,
         "path": "atlas/structure.json"
       },
       {
@@ -699,6 +699,11 @@
       },
       {
         "commits": 1,
+        "lines": 686,
+        "path": "src/vocal_critic/shape_patterns.py"
+      },
+      {
+        "commits": 1,
         "lines": 1039,
         "path": "src/vocal_critic/shape_profiler.py"
       },
@@ -754,6 +759,11 @@
       },
       {
         "commits": 1,
+        "lines": 437,
+        "path": "tests/test_shape_patterns.py"
+      },
+      {
+        "commits": 1,
         "lines": 239,
         "path": "tests/test_song_craft.py"
       },
@@ -776,11 +786,11 @@
   },
   "confidence": {
     "level": "low",
-    "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
+    "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-18T20:44:34.303Z",
+  "generatedAt": "2026-12-18T20:47:50.549Z",
   "generatedFrom": {
-    "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4"
+    "commit": "5c806c9eac7549c97d5ba797ded5e64bca844e77"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -794,43 +804,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
@@ -870,7 +880,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 29.5,
+    "appliedChangesetLimit": 30,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -878,17 +888,17 @@
     "fallenShared": 3,
     "floor": "fallen",
     "floorHeld": false,
-    "floorTrigger": "both",
-    "headDate": "2026-12-18T15:43:59-05:00",
-    "inScopeFiles": 118,
+    "floorTrigger": "revision-depth",
+    "headDate": "2026-12-18T15:47:24-05:00",
+    "inScopeFiles": 120,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 29,
+    "qualifyingCommits": 30,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T20:43:59.000Z",
+    "since": "2026-06-21T20:47:24.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

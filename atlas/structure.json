@@ -2724,6 +2724,74 @@
           "path": "src/vocal_critic/shape_atlas_viz.py"
         },
         {
+          "exports": [
+            "compute_cross_version_consensus",
+            "extract_shape_patterns",
+            "render_comparison_report",
+            "robust_stats",
+            "synthesize_pattern_candidates"
+          ],
+          "failurePaths": [
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 76
+            },
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 78
+            },
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 81
+            },
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 116
+            },
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 118
+            },
+            {
+              "in": "__post_init__",
+              "kind": "raise",
+              "line": 120
+            },
+            {
+              "in": "robust_stats",
+              "kind": "raise",
+              "line": 253
+            },
+            {
+              "in": "robust_stats",
+              "kind": "raise",
+              "line": 255
+            },
+            {
+              "in": "compute_cross_version_consensus",
+              "kind": "raise",
+              "line": 283
+            },
+            {
+              "in": "compute_cross_version_consensus",
+              "kind": "raise",
+              "line": 285
+            },
+            {
+              "in": "compute_cross_version_consensus",
+              "kind": "raise",
+              "line": 295
+            }
+          ],
+          "hash": "d1f115f3ae5a6044a5b96f4b1fcef0408e6d17927f8fb5c92f12c6d20985bda8",
+          "path": "src/vocal_critic/shape_patterns.py"
+        },
+        {
           "entry": "profile_vocal_recording",
           "entryRule": 4,
           "exports": [
@@ -2941,7 +3009,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 10,
+      "testedBy": 11,
       "unresolvedNamed": [
         {
           "path": "src/vocal_critic/__init__.py",
@@ -3084,6 +3152,24 @@
             "src/vocal_critic/scorecard.py"
           ],
           "path": "tests/test_scorecard.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_candidate_schema_and_determinism",
+            "test_from_dict_zero_breaths_and_validation_edges",
+            "test_markdown_comparison_report_export",
+            "test_outlier_resilience_in_consensus",
+            "test_requires_at_least_two_recordings",
+            "test_robust_stats_math_and_agreement",
+            "test_robust_stats_validation_errors"
+          ],
+          "hash": "8b88cbf9d47f30af81de0d94ec0ab28c8c7e4503ef3203802ef09f22ff276160",
+          "importsFiles": [
+            "src/vocal_critic/shape_patterns.py"
+          ],
+          "path": "tests/test_shape_patterns.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3302,7 +3388,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 10
+          "files": 11
         },
         {
           "boundary": "src",
@@ -3311,7 +3397,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 28
+          "files": 29
         }
       ],
       "readers": [],
@@ -3384,7 +3470,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 10,
+          "files": 11,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4223,8 +4309,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4",
-    "tracked": 113
+    "commit": "5c806c9eac7549c97d5ba797ded5e64bca844e77",
+    "tracked": 115
   },
   "landings": [
     {
@@ -4662,6 +4748,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 11,
+  "testFiles": 12,
   "unassigned": []
 }

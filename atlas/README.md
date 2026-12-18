@@ -1,19 +1,18 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-18 from commit bb6ef90 by Atlas 1.29.0.
+Mapped at 2026-12-18 from commit 5c806c9 by Atlas 1.29.0.
 
 ## What this is
 
-10 parts, mostly Python (38 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+10 parts, mostly Python (40 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-18 (053e491)
+## What changed since 2026-12-18 (bb6ef90)
 
-- catalog/patterns.json is now read by src/vocal_critic/pattern_db.py.
-- 3 files added and 4 changed content, across 4 parts.
+Nothing structural changed since 2026-12-18; 2 files added.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 11 more; checks scorescope/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 12 more; checks scorescope/.
 2. **Release.** When a tag matching `v*.*.*` is pushed; or by hand. Runs scorescope/src/engine/engine.test.ts, tests/node-cli.test.mjs, scorescope/src/ and 1 more; checks scorescope/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs scorescope/src/engine/engine.test.ts, scorescope/src/, scorescope/vite.config.ts and 3 more; checks scorescope/.
 4. **dogfood-vocals** (a command people run, from package.json). Runs bin/dogfood-vocals.mjs.
@@ -24,7 +23,7 @@ Mapped at 2026-12-18 from commit bb6ef90 by Atlas 1.29.0.
 ## What happens through CI
 
 1. The workflow runs scorescope/src/engine/engine.test.ts, scorescope/src/ and scorescope/vite.config.ts in scorescope and tests/node-cli.test.mjs and tests/ in tests; it checks scorescope/ in scorescope.
-2. That reaches src (28 files).
+2. That reaches src (29 files).
 
 ## Who reads the results
 
@@ -59,9 +58,9 @@ CI writes nothing this map can see.
 
 1 file changed together with its own test, as expected.
 
-Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -98,6 +97,6 @@ Read those in order to follow one pull request end to end.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
 - 17 writes and 21 reads go to a path their caller passes, not to this repository.
 - 9 commands are built at run time and not followed, 8 of them in tests.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
