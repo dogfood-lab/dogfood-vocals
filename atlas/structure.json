@@ -75,29 +75,29 @@
             {
               "in": "parseFlag",
               "kind": "throw",
-              "line": 87
+              "line": 88
             },
             {
               "in": "runPythonBridge",
               "kind": "throw",
-              "line": 127
+              "line": 128
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 155
+              "line": 156
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 271
+              "line": 272
             },
             {
               "kind": "catch",
-              "line": 283
+              "line": 284
             }
           ],
-          "hash": "e84d8e73c9e5793c7e35741be4168d470ec232204e8d944896d1cde4350cef0f",
+          "hash": "c46ddff1408334dd233d116dfb25e5988b58051d7c0803e7b88bfa5b2467a81e",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -106,7 +106,7 @@
             {
               "calls": [
                 {
-                  "line": 67,
+                  "line": 68,
                   "name": "toJSON",
                   "target": null
                 }
@@ -120,7 +120,7 @@
               "calls": [
                 {
                   "branch": "argv.includes(\"--version\") || argv.includes(\"-v\")",
-                  "line": 145,
+                  "line": 146,
                   "name": "getPackageVersion",
                   "target": {
                     "file": "src/index.mjs"
@@ -128,16 +128,8 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 165,
+                  "line": 166,
                   "name": "listDrills",
-                  "target": {
-                    "file": "src/index.mjs"
-                  }
-                },
-                {
-                  "branch": "cmd === \"list\"",
-                  "line": 167,
-                  "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
                   }
@@ -145,6 +137,14 @@
                 {
                   "branch": "cmd === \"list\"",
                   "line": 168,
+                  "name": "listStandards",
+                  "target": {
+                    "file": "src/index.mjs"
+                  }
+                },
+                {
+                  "branch": "cmd === \"list\"",
+                  "line": 169,
                   "name": "listAllBenchmarks",
                   "target": {
                     "file": "src/index.mjs"
@@ -152,7 +152,7 @@
                 },
                 {
                   "branch": "cmd === \"drills\"",
-                  "line": 180,
+                  "line": 181,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -160,7 +160,7 @@
                 },
                 {
                   "branch": "cmd === \"standards\"",
-                  "line": 192,
+                  "line": 193,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -168,7 +168,7 @@
                 },
                 {
                   "branch": "cmd === \"singers\"",
-                  "line": 204,
+                  "line": 205,
                   "name": "listSingers",
                   "target": {
                     "file": "src/index.mjs"
@@ -176,7 +176,7 @@
                 },
                 {
                   "branch": "cmd === \"laws\"",
-                  "line": 218,
+                  "line": 219,
                   "name": "listLaws",
                   "target": {
                     "file": "src/index.mjs"
@@ -184,7 +184,7 @@
                 },
                 {
                   "branch": "cmd === \"papers\"",
-                  "line": 230,
+                  "line": 231,
                   "name": "listMonographs",
                   "target": {
                     "file": "src/index.mjs"
@@ -192,7 +192,7 @@
                 },
                 {
                   "branch": "cmd === \"scorescope\"",
-                  "line": 242,
+                  "line": 243,
                   "name": "getScoreScopeUrls",
                   "target": {
                     "file": "src/index.mjs"
@@ -200,7 +200,7 @@
                 },
                 {
                   "branch": "cmd === \"show\"",
-                  "line": 254,
+                  "line": 255,
                   "name": "getCatalogItem",
                   "target": {
                     "file": "src/index.mjs"
@@ -241,6 +241,10 @@
         {
           "hash": "aa4a882a656f9e27809899e0a0807b0ca6fb3c8beb8af1a8c93c7eaf8f4b77d0",
           "path": "catalog/catalog.json"
+        },
+        {
+          "hash": "67b4127df83f5b88bfe327079343f0fe4f3e782241b01f9778b0a728a4c089ef",
+          "path": "catalog/patterns.json"
         }
       ],
       "globs": [
@@ -1403,7 +1407,7 @@
       "dynamicReads": 2,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 0,
+      "dynamicWrites": 1,
       "entryPoints": [
         "src/dogfood_vocals/cli.py",
         "src/index.d.ts",
@@ -1859,38 +1863,16 @@
           "path": "src/vocal_composer/song_craft.py"
         },
         {
-          "hash": "c594512adf61e8d86f7a7583dcc89569f5c4c1e78ebd875994a157d159c514a2",
-          "importOrder": [
-            "src/vocal_critic/calibration.py",
-            "src/vocal_critic/critic.py",
-            "src/vocal_critic/ear_critic.py",
-            "src/vocal_critic/expression.py",
-            "src/vocal_critic/glitch_forensics.py",
-            "src/vocal_critic/lever_ledger.py",
-            "src/vocal_critic/physics.py",
-            "src/vocal_critic/scorecard.py",
-            "src/vocal_critic/preflight.py",
-            "src/vocal_critic/shape_atlas_viz.py",
-            "src/vocal_critic/shape_profiler.py",
-            "src/vocal_critic/sheet_diff.py",
-            "src/vocal_critic/vibrato.py",
-            "src/vocal_critic/visual_sheet.py"
+          "failurePaths": [
+            {
+              "in": "__getattr__",
+              "kind": "raise",
+              "line": 81
+            }
           ],
+          "hash": "1f541c23d0678f48f1b61075ada42ae2b7ea295aa147c34c4d1274de5745e6e6",
           "importsFiles": [
-            "src/vocal_critic/calibration.py",
-            "src/vocal_critic/critic.py",
-            "src/vocal_critic/ear_critic.py",
-            "src/vocal_critic/expression.py",
-            "src/vocal_critic/glitch_forensics.py",
-            "src/vocal_critic/lever_ledger.py",
-            "src/vocal_critic/physics.py",
-            "src/vocal_critic/preflight.py",
-            "src/vocal_critic/scorecard.py",
-            "src/vocal_critic/shape_atlas_viz.py",
-            "src/vocal_critic/shape_profiler.py",
-            "src/vocal_critic/sheet_diff.py",
-            "src/vocal_critic/vibrato.py",
-            "src/vocal_critic/visual_sheet.py"
+            "src/vocal_critic/pattern_db.py"
           ],
           "path": "src/vocal_critic/__init__.py"
         },
@@ -1931,24 +1913,25 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 246
+              "line": 325
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 301
+              "line": 380
             },
             {
               "kind": "raise",
-              "line": 331
+              "line": 410
             }
           ],
-          "hash": "bb8e7b83039f05d17d4d7683df124a6ba2d9341157d046a5aaadb5b1f1cc7260",
+          "hash": "4355e3cca7ad584d86fd1bf9e54a9aa45923f23f5937f0b18a8a4b4729b6eba6",
           "importsFiles": [
             "src/vocal_critic/critic.py",
             "src/vocal_critic/expression.py",
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/lever_ledger.py",
+            "src/vocal_critic/pattern_db.py",
             "src/vocal_critic/physics.py",
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/scorecard.py",
@@ -1962,8 +1945,32 @@
             {
               "calls": [
                 {
+                  "line": 122,
+                  "name": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"record-critique\"",
+                  "line": 152,
+                  "name": "CritiqueRecord",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"record-critique\"",
+                  "line": 163,
+                  "name": "to_dict",
+                  "receiver": "CritiqueRecord",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
                   "branch": "args.cmd == \"preflight\"",
-                  "line": 103,
+                  "line": 182,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
@@ -1971,7 +1978,7 @@
                 },
                 {
                   "branch": "args.cmd == \"expression-scan\"",
-                  "line": 108,
+                  "line": 187,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -1988,7 +1995,7 @@
                       }
                     }
                   ],
-                  "line": 110,
+                  "line": 189,
                   "name": "audit_vocal_expressiveness",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
@@ -1996,7 +2003,7 @@
                 },
                 {
                   "branch": "args.cmd == \"vibrato-scan\"",
-                  "line": 129,
+                  "line": 208,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -2013,7 +2020,7 @@
                       }
                     }
                   ],
-                  "line": 131,
+                  "line": 210,
                   "name": "audit_vocal_vibrato",
                   "target": {
                     "file": "src/vocal_critic/vibrato.py"
@@ -2051,7 +2058,7 @@
                       }
                     }
                   ],
-                  "line": 152,
+                  "line": 231,
                   "name": "audit_vocal_scorecard",
                   "target": {
                     "file": "src/vocal_critic/scorecard.py"
@@ -2059,7 +2066,7 @@
                 },
                 {
                   "branch": "args.cmd == \"scorecard\"",
-                  "line": 160,
+                  "line": 239,
                   "name": "render_scorecard_markdown",
                   "target": {
                     "file": "src/vocal_critic/scorecard.py"
@@ -2090,7 +2097,7 @@
                       }
                     }
                   ],
-                  "line": 174,
+                  "line": 253,
                   "name": "audit_vocal_glitches",
                   "target": {
                     "file": "src/vocal_critic/glitch_forensics.py"
@@ -2121,7 +2128,7 @@
                       "via": "extract_10_variable_frames"
                     }
                   ],
-                  "line": 208,
+                  "line": 287,
                   "name": "profile_vocal_recording",
                   "target": {
                     "file": "src/vocal_critic/shape_profiler.py"
@@ -2129,7 +2136,7 @@
                 },
                 {
                   "branch": "args.cmd == \"shape-atlas\"",
-                  "line": 223,
+                  "line": 302,
                   "name": "render_shape_atlas_svg",
                   "target": {
                     "file": "src/vocal_critic/shape_atlas_viz.py"
@@ -2137,7 +2144,7 @@
                 },
                 {
                   "branch": "args.cmd == \"shape-atlas\"",
-                  "line": 231,
+                  "line": 310,
                   "name": "render_interactive_atlas_html",
                   "target": {
                     "file": "src/vocal_critic/shape_atlas_viz.py"
@@ -2163,7 +2170,7 @@
                       "via": "transcribe_vocal_stem"
                     }
                   ],
-                  "line": 272,
+                  "line": 351,
                   "name": "run_sheet_diff_audit",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
@@ -2171,7 +2178,7 @@
                 },
                 {
                   "branch": "args.cmd == \"sheet-diff\"",
-                  "line": 283,
+                  "line": 362,
                   "name": "append_sheet_diff_to_ledger",
                   "target": {
                     "file": "src/vocal_critic/lever_ledger.py"
@@ -2179,7 +2186,7 @@
                 },
                 {
                   "branch": "args.cmd == \"sheet-diff\"",
-                  "line": 286,
+                  "line": 365,
                   "name": "summarize_lever_ledger",
                   "target": {
                     "file": "src/vocal_critic/lever_ledger.py"
@@ -2273,7 +2280,7 @@
                     }
                   ],
                   "innerTruncated": true,
-                  "line": 306,
+                  "line": 385,
                   "name": "audit_vocal_performance",
                   "target": {
                     "file": "src/vocal_critic/critic.py"
@@ -2528,6 +2535,40 @@
             "src/vocal_critic/sheet_diff.py"
           ],
           "path": "src/vocal_critic/lever_ledger.py"
+        },
+        {
+          "exports": [
+            "default_patterns_seed_path"
+          ],
+          "failurePaths": [
+            {
+              "in": "upsert_pattern",
+              "kind": "raise",
+              "line": 186
+            },
+            {
+              "in": "list_patterns",
+              "kind": "raise",
+              "line": 281
+            },
+            {
+              "in": "search",
+              "kind": "except",
+              "line": 316
+            },
+            {
+              "in": "record_critique",
+              "kind": "raise",
+              "line": 343
+            },
+            {
+              "in": "record_critique",
+              "kind": "raise",
+              "line": 347
+            }
+          ],
+          "hash": "a8301410151fce1ae4581d5810f4468eb25d206192b02dacc525cfb754646b8a",
+          "path": "src/vocal_critic/pattern_db.py"
         },
         {
           "entry": "extract_f0_10ms",
@@ -2886,22 +2927,29 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 13,
+          "reads": 15,
           "where": [
             "caller"
           ],
-          "writes": 16
+          "writes": 17
         }
       ],
-      "outsideReads": 13,
-      "outsideWrites": 16,
+      "outsideReads": 15,
+      "outsideWrites": 17,
       "role": "code",
       "testRunners": [
         "node --test",
         "pytest"
       ],
-      "testedBy": 9,
-      "unresolvedSites": 0
+      "testedBy": 10,
+      "unresolvedNamed": [
+        {
+          "path": "src/vocal_critic/__init__.py",
+          "specifier": null,
+          "why": "dynamic"
+        }
+      ],
+      "unresolvedSites": 1
     },
     {
       "dynamicReads": 0,
@@ -2914,7 +2962,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "9c885ce5bcee9fa4762a1d64aa826620f4a25841d61ab1df55301c15c562468b",
+          "hash": "fd831750d53a7097b3905ceff26e62c00c05522de50cd4a1882edf93ade211aa",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3009,6 +3057,24 @@
           ],
           "path": "tests/test_glitch_forensics.py",
           "pytestStyle": true
+        },
+        {
+          "exports": [
+            "test_cli_patterns_end_to_end",
+            "test_domain_status_filtering_and_upsert_validation",
+            "test_export_songwriting_brief_structure",
+            "test_fts5_search_and_special_char_safety",
+            "test_record_critique_persistence_and_validation",
+            "test_seed_loading_all_14_and_idempotency"
+          ],
+          "hash": "2ce210ab989e4af68d399a7e44a5188d4b471a76c4dff60a201f4e17caf5623f",
+          "importsFiles": [
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/cli.py"
+          ],
+          "path": "tests/test_pattern_db.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "hash": "5b2d8bc96b125c75b5f49fb3e15eb0b927ab3a987137b8fb223e8ab572d866e4",
@@ -3236,7 +3302,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         },
         {
           "boundary": "src",
@@ -3245,7 +3311,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 27
+          "files": 28
         }
       ],
       "readers": [],
@@ -3318,7 +3384,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 9,
+          "files": 10,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4114,7 +4180,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "readers": [],
@@ -4157,8 +4223,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "053e491e7ed7e788ad6054cb205d6fa691b12e29",
-    "tracked": 110
+    "commit": "bb6ef909aee54fbd0677cdf246b07b4e24bc2cf4",
+    "tracked": 113
   },
   "landings": [
     {
@@ -4213,6 +4279,17 @@
         }
       ],
       "target": "catalog/catalog.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "src/vocal_critic/pattern_db.py",
+          "call": "read_text",
+          "confidence": "ast"
+        }
+      ],
+      "target": "catalog/patterns.json",
       "writers": []
     },
     {
@@ -4585,6 +4662,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 10,
+  "testFiles": 11,
   "unassigned": []
 }
