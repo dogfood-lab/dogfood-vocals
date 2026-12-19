@@ -80,7 +80,7 @@ def _synth_four_phrase_vocal(
         specs = [
             (1.5, 220.0, 0.20, "grace"),
             (1.5, 261.63, 0.28, "sweet"),
-            (1.8, 293.66, 0.45, "sound"),
+            (1.8, 293.66, 0.40, "sound"),
             (1.5, 220.0, 0.22, "home"),
         ]
     else:
@@ -502,3 +502,103 @@ class TestSprint43RubatoAwareAlignment:
 
         rep = audit_vocal_glitches(wav_path, score=score, use_fcpe=False, max_rubato_lag_ms=80.0)
         assert any(e.kind == "orphan_chirp" and e.severity == "FAIL" for e in rep.events)
+
+
+class TestSprint44Pat032RmsCliffGuard:
+    def test_smooth_arch_has_no_cliff_penalty_and_stays_expressive(self, tmp_path: Path) -> None:
+        from vocal_critic import audit_vocal_expressiveness
+
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        rep = audit_vocal_expressiveness(audio, sr=sr, score=score)
+        assert rep.max_adjacent_rms_step_db <= 5.5
+        assert rep.verdict == "EXPRESSIVE"
+        assert not any("PAT-032" in n for n in rep.notes)
+
+        wav_path = tmp_path / "smooth_arch.wav"
+        _write_wav(wav_path, audio, sr=sr)
+        sc = audit_vocal_scorecard(wav_path, score=score, use_fcpe=False)
+        assert sc.expression["max_adjacent_rms_step_db"] <= 5.5
+        assert sc.expression["verdict"] == "EXPRESSIVE"
+        assert not any("PAT-032" in item for item in sc.action_items)
+
+    def test_unleveled_8db_tier_cliff_penalized_and_leveled_restores_expressive(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from vocal_critic import audit_vocal_expressiveness, level_phrases_rms_before_contour
+
+        sr = 16000
+        gap = np.zeros(int(0.35 * sr), dtype=np.float64)
+        # P1 (-14 dB relative) -> P2 (drop ~8.0 dB) -> P3 (jump ~8.0 dB) -> P4 (drop ~6 dB)
+        raw_clips = [
+            _synth_note(1.5, 220.0, 0.25, sr=sr, extent_cents=25.0, delayed_bloom=True, swell=True),
+            _synth_note(1.5, 261.63, 0.28, sr=sr, extent_cents=25.0, delayed_bloom=True, swell=True),
+            _synth_note(1.8, 293.66, 0.48, sr=sr, extent_cents=25.0, delayed_bloom=True, swell=True),
+            _synth_note(1.5, 220.0, 0.18, sr=sr, extent_cents=25.0, delayed_bloom=True, swell=True),
+        ]
+
+        def _pack(clips: list[np.ndarray]) -> tuple[np.ndarray, dict]:
+            chunks: list[np.ndarray] = [gap]
+            phrases = []
+            t = 0.35
+            texts = ["grace", "sweet", "sound", "home"]
+            for idx, (c, txt) in enumerate(zip(clips, texts)):
+                dur = len(c) / float(sr)
+                chunks.append(np.asarray(c, dtype=np.float64))
+                chunks.append(gap)
+                phrases.append(
+                    {
+                        "id": f"P{idx + 1}",
+                        "syllables": [{"text": txt, "start_sec": t, "end_sec": t + dur, "duration_sec": dur}],
+                    }
+                )
+                t += dur + 0.35
+            return np.concatenate(chunks), {"phrases": phrases}
+
+        # Un-leveled multi-tier vocal: ~8.5 dB step drop P3 -> P4
+        raw_audio, score = _pack(raw_clips)
+        raw_wav = tmp_path / "unleveled_cliff.wav"
+        score_path = tmp_path / "score.json"
+        _write_wav(raw_wav, raw_audio, sr=sr)
+        score_path.write_text(json.dumps(score), encoding="utf-8")
+
+        expr_raw = audit_vocal_expressiveness(raw_audio, sr=sr, score=score)
+        assert expr_raw.max_adjacent_rms_step_db > 5.5
+        assert expr_raw.verdict == "MODERATE"
+        assert any("PAT-032" in n for n in expr_raw.notes)
+
+        sc_raw = audit_vocal_scorecard(raw_wav, score=score, use_fcpe=False)
+        assert sc_raw.expression["max_adjacent_rms_step_db"] > 5.5
+        assert sc_raw.expression["verdict"] == "MODERATE"
+        assert sc_raw.expression_score_0_100 < 85.0
+        assert any("PAT-032" in item and "level_phrases_rms_before_contour" in item for item in sc_raw.action_items)
+
+        # CLI expression-scan: text and JSON modes
+        rc_txt = vocal_critic_main(["expression-scan", str(raw_wav), "--score", str(score_path)])
+        out_txt = capsys.readouterr().out
+        assert rc_txt == 0
+        assert "Max Adj RMS Step:" in out_txt
+
+        rc_js = vocal_critic_main(["expression-scan", str(raw_wav), "--score", str(score_path), "--json"])
+        out_js = json.loads(capsys.readouterr().out)
+        assert rc_js == 0
+        assert out_js["max_adjacent_rms_step_db"] > 5.5
+
+        # Leveling with PAT-032 before applying contour restores EXPRESSIVE and clears PAT-032 action item
+        leveled_clips = level_phrases_rms_before_contour(
+            [np.asarray(c, dtype=np.float32) for c in raw_clips],
+            contour_db=[-1.2, 0.0, 2.0, -0.4],
+            target_rms_db=-18.0,
+        )
+        lvl_audio, lvl_score = _pack(leveled_clips)
+        lvl_wav = tmp_path / "leveled_smooth.wav"
+        _write_wav(lvl_wav, lvl_audio, sr=sr)
+
+        expr_lvl = audit_vocal_expressiveness(lvl_audio, sr=sr, score=lvl_score)
+        assert expr_lvl.max_adjacent_rms_step_db <= 5.5
+        assert expr_lvl.verdict == "EXPRESSIVE"
+
+        sc_lvl = audit_vocal_scorecard(lvl_wav, score=lvl_score, use_fcpe=False)
+        assert sc_lvl.expression["verdict"] == "EXPRESSIVE"
+        assert sc_lvl.expression_score_0_100 > sc_raw.expression_score_0_100
+        assert not any("PAT-032" in item for item in sc_lvl.action_items)

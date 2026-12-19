@@ -342,6 +342,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Expression Scan: {args.wav}")
             print(f"  Verdict:           {rep.verdict}")
             print(f"  Phrase Range:      {rep.phrase_rms_range_db:.2f} dB")
+            print(f"  Max Adj RMS Step:  {rep.max_adjacent_rms_step_db:.2f} dB")
             print(f"  Climax Lift (P3):  {climax}")
             print(f"  Mean Vowel Swell:  {swell}")
             print(f"  Glare / Warmth:    {rep.glare_to_warmth_db:+.2f} dB")

@@ -104,7 +104,12 @@ def _compute_expression_score(report: ExpressivenessReport) -> float:
     else:
         verdict_pts = 0.0
 
-    return round(float(np.clip(glare_pts + range_pts + cpps_pts + verdict_pts, 0.0, 100.0)), 1)
+    total = glare_pts + range_pts + cpps_pts + verdict_pts
+    max_step = float(getattr(report, "max_adjacent_rms_step_db", 0.0))
+    if max_step > 5.5:
+        cliff_pen = min(25.0, (max_step - 5.5) * 4.0)
+        total -= cliff_pen
+    return round(float(np.clip(total, 0.0, 100.0)), 1)
 
 
 def _build_action_items(
@@ -176,6 +181,12 @@ def _build_action_items(
         items.append(
             f"Over-periodic CPPS ({expression.cpps_median_db:.1f} dB): add subtle physiological "
             "breath/micro-perturbation or use a real human reference prompt (Wave 19 Law X)."
+        )
+    max_step = float(getattr(expression, "max_adjacent_rms_step_db", 0.0))
+    if max_step > 5.5:
+        items.append(
+            f"Abrupt adjacent-phrase RMS cliff ({max_step:.2f} dB > 5.5 dB; PAT-032): "
+            "run level_phrases_rms_before_contour across multi-tier prompts before applying dynamic contour."
         )
 
     if cry_warmth is not None and cry_warmth.get("verdict") == "PRESSED_STRAIN":
@@ -288,6 +299,7 @@ def audit_vocal_scorecard(
         "mean_swell_db": None if expression.mean_swell_db is None else round(float(expression.mean_swell_db), 3),
         "glare_to_warmth_db": round(float(expression.glare_to_warmth_db), 3),
         "cpps_median_db": None if expression.cpps_median_db is None else round(float(expression.cpps_median_db), 3),
+        "max_adjacent_rms_step_db": round(float(getattr(expression, "max_adjacent_rms_step_db", 0.0)), 3),
         "notes": list(expression.notes),
     }
 

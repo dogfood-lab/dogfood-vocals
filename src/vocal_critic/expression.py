@@ -428,6 +428,9 @@ def shape_messa_di_voce_phrase(
     return np.clip(y, -0.95, 0.95).astype(np.float32)
 
 
+_MAX_SMOOTH_ADJACENT_STEP_DB = 5.5
+
+
 @dataclass
 class ExpressivenessReport:
     """Acoustic summary of vocal phrasing expressiveness and timbral balance."""
@@ -440,6 +443,7 @@ class ExpressivenessReport:
     cpps_median_db: float | None
     verdict: str  # "EXPRESSIVE" | "MODERATE" | "FLAT_OR_METALLIC"
     notes: list[str] = field(default_factory=list)
+    max_adjacent_rms_step_db: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -451,6 +455,7 @@ class ExpressivenessReport:
             "cpps_median_db": None if self.cpps_median_db is None else round(float(self.cpps_median_db), 3),
             "verdict": self.verdict,
             "notes": list(self.notes),
+            "max_adjacent_rms_step_db": round(float(self.max_adjacent_rms_step_db), 3),
         }
 
 
@@ -506,6 +511,14 @@ def audit_vocal_expressiveness(
     )
     climax_lift_db = (
         float(phrase_rms_db[2] - phrase_rms_db[0]) if len(phrase_rms_db) >= 3 else None
+    )
+    max_adjacent_rms_step_db = max(
+        (
+            abs(phrase_rms_db[i] - phrase_rms_db[i - 1])
+            for i in range(1, len(phrase_rms_db))
+            if phrase_rms_db[i] > -80.0 and phrase_rms_db[i - 1] > -80.0
+        ),
+        default=0.0,
     )
 
     # 2. Mean sustained-vowel swell (mid-vowel bloom vs onset/tail across long holds >= 0.75 s)
@@ -567,6 +580,12 @@ def audit_vocal_expressiveness(
 
     is_metallic = glare_to_warmth_db > -2.0
     is_flat = phrase_rms_range_db < 0.8 and (mean_swell_db is None or abs(mean_swell_db) < 0.4)
+    if max_adjacent_rms_step_db > _MAX_SMOOTH_ADJACENT_STEP_DB:
+        notes.append(
+            f"Abrupt adjacent-phrase RMS cliff ({max_adjacent_rms_step_db:.2f} dB > 5.5 dB; PAT-032): "
+            "apply level_phrases_rms_before_contour across multi-tier prompts."
+        )
+
     if is_metallic or is_flat:
         verdict = "FLAT_OR_METALLIC"
     elif (
@@ -575,7 +594,7 @@ def audit_vocal_expressiveness(
         and (mean_swell_db is None or mean_swell_db >= 0.8)
         and glare_to_warmth_db <= -6.0
     ):
-        verdict = "EXPRESSIVE"
+        verdict = "MODERATE" if max_adjacent_rms_step_db > _MAX_SMOOTH_ADJACENT_STEP_DB else "EXPRESSIVE"
     else:
         verdict = "MODERATE"
 
@@ -591,6 +610,7 @@ def audit_vocal_expressiveness(
         cpps_median_db=cpps_median_db,
         verdict=verdict,
         notes=notes,
+        max_adjacent_rms_step_db=max_adjacent_rms_step_db,
     )
 
 
