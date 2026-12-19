@@ -392,3 +392,113 @@ class TestSprint40CryWarmthAndMixPocket:
         assert "Cry/Sob Warmth:" in out_txt
         assert "Mix Vocal Pocket:" in out_txt
 
+
+
+class TestSprint43RubatoAwareAlignment:
+    @pytest.mark.parametrize("bad_lag", [-1.0, 250.1, float("nan"), float("inf"), float("-inf")])
+    def test_invalid_max_rubato_lag_ms_raises_value_error(self, bad_lag: float) -> None:
+        from vocal_critic import audit_vocal_glitches
+
+        y = np.zeros(16000, dtype=np.float32)
+        with pytest.raises(ValueError, match="max_rubato_lag_ms"):
+            audit_vocal_glitches(y, sr=16000, max_rubato_lag_ms=bad_lag)
+
+    def test_lagged_phrase_consonant_dip_cleared_by_auto_and_explicit_lag(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from vocal_critic import audit_vocal_glitches
+
+        sr = 16000
+        lead = np.zeros(int(0.46 * sr), dtype=np.float64)  # +60 ms lag past score start at 0.40 s
+        s1 = _synth_note(0.40, 220.0, 0.30, sr=sr, extent_cents=0.0, delayed_bloom=False, swell=False)
+        s2 = _synth_note(0.60, 261.63, 0.30, sr=sr, extent_cents=0.0, delayed_bloom=False, swell=False)
+        # Inject a legitimate brief consonant closure dip right at the shifted syllable boundary (t = 0.86 s)
+        dip = np.linspace(1.0, 0.08, int(0.015 * sr))
+        rise = np.linspace(0.08, 1.0, int(0.015 * sr))
+        s1[-len(dip) :] *= dip
+        s2[: len(rise)] *= rise
+        tail = np.zeros(int(0.25 * sr), dtype=np.float64)
+        audio = np.concatenate([lead, s1, s2, tail])
+
+        score_auto = {
+            "phrases": [
+                {
+                    "pid": "P1",
+                    "syllables": [
+                        {"text": "mid", "start_sec": 0.40, "duration_sec": 0.40, "end_sec": 0.80},
+                        {"text": "night", "start_sec": 0.80, "duration_sec": 0.60, "end_sec": 1.40},
+                    ],
+                }
+            ]
+        }
+        score_explicit = {
+            "phrases": [
+                {
+                    "pid": "P1",
+                    "rubato_lag_ms": 60.0,
+                    "syllables": [
+                        {"text": "mid", "start_sec": 0.40, "duration_sec": 0.40, "end_sec": 0.80},
+                        {"text": "night", "start_sec": 0.80, "duration_sec": 0.60, "end_sec": 1.40},
+                    ],
+                }
+            ]
+        }
+
+        wav_path = tmp_path / "lagged_dip.wav"
+        score_path = tmp_path / "score_auto.json"
+        _write_wav(wav_path, audio, sr=sr)
+        score_path.write_text(json.dumps(score_auto), encoding="utf-8")
+
+        # Default 0.0 ms sees the shifted consonant closure as a mid-note v_notch_hiccup FAIL
+        rep_zero = audit_vocal_glitches(wav_path, score=score_auto, use_fcpe=False, max_rubato_lag_ms=0.0)
+        assert any(e.kind == "v_notch_hiccup" for e in rep_zero.events)
+        assert rep_zero.counts["fail_events"] >= 1
+
+        # Auto-estimated lag with max_rubato_lag_ms=80.0 aligns and clears the false positive
+        rep_auto = audit_vocal_glitches(wav_path, score=score_auto, use_fcpe=False, max_rubato_lag_ms=80.0)
+        assert rep_auto.counts["fail_events"] == 0
+        assert not any(e.kind == "v_notch_hiccup" for e in rep_auto.events)
+
+        # Explicit phrase rubato_lag_ms=60.0 also aligns cleanly
+        rep_exp = audit_vocal_glitches(wav_path, score=score_explicit, use_fcpe=False, max_rubato_lag_ms=80.0)
+        assert rep_exp.counts["fail_events"] == 0
+
+        # CLI flags: glitch-scan and scorecard forward --max-rubato-lag-ms
+        rc_gl = vocal_critic_main(
+            ["glitch-scan", "--vocal", str(wav_path), "--score", str(score_path), "--no-fcpe", "--max-rubato-lag-ms", "80"]
+        )
+        gl_json = json.loads(capsys.readouterr().out)
+        assert rc_gl == 0
+        assert gl_json["counts"]["fail_events"] == 0
+
+        rc_sc = vocal_critic_main(
+            ["scorecard", str(wav_path), "--score", str(score_path), "--no-fcpe", "--max-rubato-lag-ms", "80", "--json"]
+        )
+        sc_json = json.loads(capsys.readouterr().out)
+        assert rc_sc == 0
+        assert sc_json["glitch"]["fail_count"] == 0
+
+    def test_voiceless_onset_detached_pre_chirp_still_fails_with_rubato_lag(self, tmp_path: Path) -> None:
+        from vocal_critic import audit_vocal_glitches
+
+        sr = 16000
+        pre_sil = np.zeros(int(0.20 * sr), dtype=np.float64)
+        chirp = _synth_note(0.05, 220.0, 0.25, sr=sr, extent_cents=0.0, delayed_bloom=False, swell=False)
+        gap = np.zeros(int(0.15 * sr), dtype=np.float64)
+        note = _synth_note(0.80, 261.63, 0.30, sr=sr, extent_cents=0.0, delayed_bloom=False, swell=False)
+        audio = np.concatenate([pre_sil, chirp, gap, note])
+        # Detached chirp sits at 0.20..0.25 s; voiceless "stone" begins at 0.40 s
+        score = {
+            "phrases": [
+                {
+                    "pid": "P1",
+                    "rubato_lag_ms": 0.0,
+                    "syllables": [{"text": "stone", "start_sec": 0.40, "duration_sec": 0.80, "end_sec": 1.20}],
+                }
+            ]
+        }
+        wav_path = tmp_path / "voiceless_chirp.wav"
+        _write_wav(wav_path, audio, sr=sr)
+
+        rep = audit_vocal_glitches(wav_path, score=score, use_fcpe=False, max_rubato_lag_ms=80.0)
+        assert any(e.kind == "orphan_chirp" and e.severity == "FAIL" for e in rep.events)

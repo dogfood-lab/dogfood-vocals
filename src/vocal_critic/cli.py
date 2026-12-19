@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sc.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON scorecard report.")
     p_sc.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (default, CPU-only mode).")
     p_sc.add_argument("--fcpe", action="store_true", help="Enable FCPE pitch tracker if installed.")
+    p_sc.add_argument("--max-rubato-lag-ms", type=float, default=0.0, help="Max PAT-028 rubato onset lag tolerance in ms (0..250).")
 
     p_pock = sub.add_parser("pocket-scan", help="Audit PAT-030 vocal-to-backing midrange pocket separation on dry vocal + backing WAVs.")
     p_pock.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -57,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     p_gl.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
     p_gl.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (CPU-only mode).")
     p_gl.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON forensics report.")
+    p_gl.add_argument("--max-rubato-lag-ms", type=float, default=0.0, help="Max PAT-028 rubato onset lag tolerance in ms (0..250).")
 
     p_sh = sub.add_parser("sheet-diff", help="Transcribe dry vocal stem and engrave 3-staff Intended-vs-Performed sheet music.")
     p_sh.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -377,6 +379,7 @@ def main(argv: list[str] | None = None) -> int:
             score=sc,
             backing_wav=args.backing,
             use_fcpe=use_fcpe,
+            max_rubato_lag_ms=args.max_rubato_lag_ms,
         )
         payload = json.dumps(rep.to_dict(), indent=2)
         if args.out_json:
@@ -447,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:
             args.vocal,
             score=sc,
             use_fcpe=not args.no_fcpe,
+            max_rubato_lag_ms=args.max_rubato_lag_ms,
         )
         payload = json.dumps(rep.to_dict(), indent=2)
         if args.out_json:

@@ -392,8 +392,15 @@ def audit_vocal_glitches(
     use_fcpe: bool = False,
     exclude_known_breath_windows: list[tuple[float, float]] | None = None,
     expected_f0_hz: tuple[float, float] | None = None,
+    max_rubato_lag_ms: float = 0.0,
 ) -> GlitchForensicsReport:
-    """Run all 4 white-box acoustic glitch & hiccup gates on a dry vocal waveform or WAV path."""
+    """Run all 5 white-box acoustic glitch & hiccup gates on a dry vocal waveform or WAV path."""
+    lag_ms = float(max_rubato_lag_ms)
+    if not math.isfinite(lag_ms) or lag_ms < 0.0 or lag_ms > 250.0:
+        raise ValueError(f"max_rubato_lag_ms must be finite and in [0.0, 250.0], got {max_rubato_lag_ms!r}")
+    max_s = lag_ms / 1000.0
+    extra_edge_s = min(0.035, 0.5 * max_s) if max_s > 0.0 else 0.0
+    pre_murmur_s = min(0.055, 0.85 * max_s) if max_s > 0.0 else 0.0
     if isinstance(vocal_wav, (str, Path)):
         y, sr = read_wav_mono(vocal_wav)
     else:
@@ -437,10 +444,29 @@ def audit_vocal_glitches(
             p_syls = ph.get("syllables", [])
             if not p_syls:
                 continue
-            p_st = float(p_syls[0]["start_sec"])
-            p_en = float(p_syls[-1]["start_sec"]) + float(p_syls[-1]["duration_sec"])
-            phrases.append({"pid": str(ph.get("pid", "")), "start_sec": p_st, "end_sec": p_en, "syllables": p_syls})
-            for s in p_syls:
+            p_st_raw = float(p_syls[0]["start_sec"])
+            p_en_raw = float(p_syls[-1]["start_sec"]) + float(p_syls[-1]["duration_sec"])
+            lag_sec = 0.0
+            if max_s > 0.0:
+                if ph.get("rubato_lag_ms") is not None:
+                    lag_sec = max(-max_s, min(max_s, float(ph["rubato_lag_ms"]) / 1000.0))
+                else:
+                    scan_a = max(0, int(round(max(0.0, p_st_raw - 0.020) * 100.0)))
+                    scan_b = min(
+                        min(n_10ms, len(f0_10ms)),
+                        int(round((p_st_raw + max_s + 0.040) * 100.0)) + 1,
+                    )
+                    for fi in range(scan_a, scan_b):
+                        if float(f0_10ms[fi]) > 75.0 and float(db_10ms[fi]) > -38.0:
+                            t_on = fi * 0.010
+                            if t_on > p_st_raw:
+                                lag_sec = min(max_s, max(0.0, t_on - p_st_raw))
+                            break
+            p_st = p_st_raw + lag_sec
+            p_en = p_en_raw + lag_sec
+            shifted_syls = [{**s, "start_sec": float(s["start_sec"]) + lag_sec} for s in p_syls]
+            phrases.append({"pid": str(ph.get("pid", "")), "start_sec": p_st, "end_sec": p_en, "syllables": shifted_syls})
+            for s in shifted_syls:
                 st = float(s["start_sec"])
                 en = st + float(s["duration_sec"])
                 syllables.append({**s, "pid": str(ph.get("pid", "")), "end_sec": en})
@@ -475,7 +501,7 @@ def audit_vocal_glitches(
         if t_s - last_notch_t < 0.090:
             continue
         # Skip ±50 ms around scheduled syllable boundaries (legitimate consonant closures)
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.050:
+        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.050 + extra_edge_s):
             continue
         # If score provided, require t_s to fall strictly inside an active syllable
         pid, syl_txt = _lookup_syl(t_s)
@@ -547,15 +573,16 @@ def audit_vocal_glitches(
             p_st = ph["start_sec"]
             p_en = ph["end_sec"]
             prev_en = phrases[pi - 1]["end_sec"] + 0.12 if pi > 0 else 0.0
-            # Scan [max(prev_en, p_st - 0.35) .. p_st - 0.035] for pitched pre-chirps or short static blips
+            first_txt = str(ph["syllables"][0].get("syl_text") or ph["syllables"][0].get("word") or "").strip().lower()
+            is_voiceless_onset = first_txt.startswith(VOICELESS_ONSET_PREFIXES)
+            # Scan [max(prev_en, p_st - 0.35) .. p_st - 0.035 (- pre_murmur_s for voiced onsets)]
             ia = max(0, int(round(max(prev_en, p_st - 0.35) * 100.0)))
-            ib = min(min(n_10ms, len(f0_10ms)), int(round((p_st - 0.035) * 100.0)))
+            ib_cutoff = p_st - 0.035 - (0.0 if is_voiceless_onset else pre_murmur_s)
+            ib = min(min(n_10ms, len(f0_10ms)), int(round(ib_cutoff * 100.0)))
             if ib > ia + 1:
                 sub_f0 = f0_10ms[ia:ib]
                 sub_db = db_10ms[ia:ib]
                 voiced_pre = np.where((sub_f0 > 75.0) & (sub_db > -45.0))[0]
-                first_txt = str(ph["syllables"][0].get("syl_text") or ph["syllables"][0].get("word") or "").strip().lower()
-                is_voiceless_onset = first_txt.startswith(VOICELESS_ONSET_PREFIXES)
                 # Pitched pre-chirp ("uh-That", "ee-The", "uh-'Tis"): voiced island in silence gap or >45ms before voiceless onset
                 if len(voiced_pre) >= 2:
                     t_chirp = (ia + int(voiced_pre[0])) * 0.010
@@ -586,7 +613,7 @@ def audit_vocal_glitches(
         t_s = i * 0.010
         if t_s - last_f0_t < 0.080:
             continue
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.055:
+        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.055 + extra_edge_s):
             continue
         pid, syl_txt = _lookup_syl(t_s)
         if syllables and pid is None:
@@ -672,7 +699,7 @@ def audit_vocal_glitches(
     for i in range(g5_len):
         val = cpps_10ms[i]
         t_s = i * 0.010
-        near_edge = bool(boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.045)
+        near_edge = bool(boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.045 + extra_edge_s))
         pid, _ = _lookup_syl(t_s)
         in_syl = (not syllables) or (pid is not None)
         is_active = np.isfinite(val) and db_10ms[i] > -34.0 and (not near_edge) and in_syl
@@ -708,7 +735,7 @@ def audit_vocal_glitches(
         t_s = i * 0.010
         if t_s - last_oct_t < 0.080:
             continue
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= 0.045:
+        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.045 + extra_edge_s):
             continue
         pid, syl_txt = _lookup_syl(t_s)
         if syllables and pid is None:

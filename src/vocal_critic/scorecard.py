@@ -207,12 +207,15 @@ def audit_vocal_scorecard(
     score: dict[str, Any] | None = None,
     backing_wav: str | Path | None = None,
     use_fcpe: bool = False,
+    max_rubato_lag_ms: float = 0.0,
 ) -> StudioVocalScorecard:
     """Run all three white-box vocal DSP engines (+ PAT-027 / optional PAT-030) and return a unified StudioVocalScorecard."""
     path = Path(wav_path)
     audio, sr = read_wav_mono(path)
 
-    glitch = audit_vocal_glitches(path, score=score, use_fcpe=use_fcpe)
+    glitch = audit_vocal_glitches(
+        path, score=score, use_fcpe=use_fcpe, max_rubato_lag_ms=max_rubato_lag_ms
+    )
     expression = audit_vocal_expressiveness(audio, sr=sr, score=score)
     vibrato = audit_vocal_vibrato(audio, sr=sr, score=score)
     cry_warmth = audit_cry_warmth(audio, sr)
