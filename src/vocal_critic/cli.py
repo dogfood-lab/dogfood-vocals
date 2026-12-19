@@ -53,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     p_cry.add_argument("--f0", type=float, default=None, help="Optional fixed F0 in Hz (single-note slice mode).")
     p_cry.add_argument("--json", action="store_true", help="Emit audit_cry_warmth JSON to stdout.")
 
+    p_scat = sub.add_parser("scat-scan", help="Profile a cappella & scat groove, swing bounce, blue scoops, and fall-offs on a dry vocal WAV.")
+    p_scat.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
+    p_scat.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (CPU-only mode).")
+    p_scat.add_argument("--json", action="store_true", help="Emit profile_acapella_scat_shape JSON to stdout.")
+
     p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
     p_gl.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
@@ -444,6 +449,23 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  Low-to-High Tilt:  {res['low_to_high_tilt_db']:+.2f} dB")
             print(f"  Glare 2.5-3.5 kHz: {res['glare_2p5_3p5_ratio_db']:+.2f} dB")
         return 0 if res["verdict"] in ("WARM_SOB", "BALANCED") else 1
+
+    if args.cmd == "scat-scan":
+        from .shape_profiler import profile_acapella_scat_shape
+
+        res = profile_acapella_scat_shape(args.wav, use_fcpe=not args.no_fcpe)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"A Cappella & Scat Groove Scan: {args.wav}")
+            print(f"  Verdict:           {res['verdict']}")
+            print(f"  Onsets / Rate:     {res['onset_count']} ({res['syllable_rate_hz']:.3f} Hz, median IOI {res['median_ioi_sec']:.3f} s)")
+            print(f"  Swing Bounce:      {res['swing_bounce_ratio']:.3f}x | Staccato Pocket: {res['staccato_pocket_ratio']:.3f}")
+            print(f"  Percussive Crest:  {res['percussive_crest_db']:.2f} dB | Voiced Lock: {res['voiced_pitch_lock_ratio']:.3f}")
+            print(f"  Blue Scoops:       {res['blue_scoop_count']} (median {res['median_blue_scoop_cents']:.1f} c)")
+            print(f"  Jazz Fall-offs:    {res['falloff_count']} (median {res['median_falloff_cents']:.1f} c)")
+            print(f"  Catch Breaths:     {res['catch_breath_count']} (median {res['median_catch_breath_sec']:.3f} s)")
+        return 0 if res["verdict"] in ("SWING_SCAT_GROOVE", "LYRIC_A_CAPPELLA") else 1
 
     if args.cmd == "glitch-scan":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None

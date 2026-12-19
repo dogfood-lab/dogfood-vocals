@@ -1011,3 +1011,147 @@ def test_gate5_cpps_over_periodic_and_periodicity_drop() -> None:
     assert rep_noise.cpps_median_db is not None and rep_noise.cpps_median_db < 3.5
     assert rep_noise.counts["cpps_periodicity_drop"] >= 1
     assert "CPPS_PERIODICITY_DROP" in rep_noise.flags
+
+
+def _write_wav_16bit(path: Path, y: np.ndarray, sr: int = 16000) -> None:
+    import wave
+
+    pcm = (np.clip(y, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
+
+
+class TestSprint46AcapellaScatShapeProfiler:
+    def test_swung_pitched_scat_detected(self, tmp_path: Path) -> None:
+        from vocal_critic import profile_acapella_scat_shape
+
+        sr = 16000
+        # Alternating 0.22 s / 0.13 s swung IOI pulsed notes with +70c 60 ms onset scoop & -160c tail fall-off
+        ioi_pattern = [0.22, 0.13, 0.22, 0.13, 0.22, 0.13, 0.22, 0.13]
+        chunks: list[np.ndarray] = [np.zeros(int(0.05 * sr), dtype=np.float64)]
+        f0_frames: list[float] = [0.0] * 5
+        for idx, ioi in enumerate(ioi_pattern):
+            note_dur = 0.11 if ioi >= 0.20 else 0.08
+            gap_dur = max(0.03, ioi - note_dur)
+            n_note = int(round(note_dur * sr))
+            t = np.arange(n_note, dtype=np.float64) / sr
+            base_hz = 260.0 + 18.0 * (idx % 3)
+            # Linear +70c upward scoop over first 60 ms
+            cents = np.where(t < 0.06, -70.0 * (1.0 - t / 0.06), 0.0)
+            # Add -160c downward fall-off on the final note tail
+            if idx == len(ioi_pattern) - 1:
+                cents = np.where(t >= note_dur - 0.08, -160.0 * ((t - (note_dur - 0.08)) / 0.08), cents)
+                n_note = int(round(0.28 * sr))
+                t = np.arange(n_note, dtype=np.float64) / sr
+                cents = np.where(t < 0.06, -70.0 * (1.0 - t / 0.06), 0.0)
+                cents = np.where(t >= 0.14, -160.0 * ((t - 0.14) / 0.14), cents)
+                gap_dur = 0.16
+            f_inst = base_hz * (2.0 ** (cents / 1200.0))
+            phase = 2.0 * np.pi * np.cumsum(f_inst) / sr
+            env = np.exp(-10.0 * np.maximum(0.0, t - 0.02))
+            env[: int(0.008 * sr)] *= np.linspace(0.0, 1.0, int(0.008 * sr))
+            sig = 0.35 * env * np.sin(phase)
+            chunks.append(sig)
+            n_fr = max(1, int(round((n_note / sr) * 100)))
+            f0_t = np.linspace(0.0, n_note / sr, n_fr, endpoint=False)
+            if idx == len(ioi_pattern) - 1:
+                f0_c = np.where(f0_t < 0.06, -70.0 * (1.0 - f0_t / 0.06), 0.0)
+                f0_c = np.where(f0_t >= 0.14, -160.0 * ((f0_t - 0.14) / 0.14), f0_c)
+            else:
+                f0_c = np.where(f0_t < 0.06, -70.0 * (1.0 - f0_t / 0.06), 0.0)
+            f0_frames.extend((base_hz * (2.0 ** (f0_c / 1200.0))).tolist())
+
+            n_gap = int(round(gap_dur * sr))
+            chunks.append(np.zeros(n_gap, dtype=np.float64))
+            f0_frames.extend([0.0] * max(1, int(round(gap_dur * 100))))
+
+        audio = np.concatenate(chunks)
+        f0_arr = np.asarray(f0_frames, dtype=np.float64)
+        res = profile_acapella_scat_shape(audio, sr=sr, f0_10ms=f0_arr, use_fcpe=False)
+        assert res["schema_version"] == "vocal-critic-scat-shape/v1"
+        assert res["verdict"] == "SWING_SCAT_GROOVE"
+        assert res["onset_count"] >= 6
+        assert res["swing_bounce_ratio"] > 1.35
+        assert res["blue_scoop_count"] >= 2
+        assert res["staccato_pocket_ratio"] > 0.3
+        assert res["falloff_count"] >= 1
+        assert res["voiced_pitch_lock_ratio"] >= 0.45
+
+        # Verify WAV file path + Python CLI scat-scan --json and plain text
+        wav_path = tmp_path / "swung_scat.wav"
+        _write_wav_16bit(wav_path, audio, sr=sr)
+        from vocal_critic.cli import main as vc_main
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = vc_main(["scat-scan", str(wav_path), "--no-fcpe", "--json"])
+        assert rc == 0
+        cli_res = json.loads(buf.getvalue())
+        assert cli_res["schema_version"] == "vocal-critic-scat-shape/v1"
+        assert cli_res["verdict"] == "SWING_SCAT_GROOVE"
+
+        buf_txt = io.StringIO()
+        with redirect_stdout(buf_txt):
+            rc_txt = vc_main(["scat-scan", str(wav_path), "--no-fcpe"])
+        assert rc_txt == 0
+        assert "A Cappella & Scat Groove Scan:" in buf_txt.getvalue()
+
+    def test_smooth_lyric_a_cappella(self) -> None:
+        from vocal_critic import profile_acapella_scat_shape
+
+        sr = 16000
+        chunks: list[np.ndarray] = [np.zeros(int(0.05 * sr), dtype=np.float64)]
+        f0_frames: list[float] = [0.0] * 5
+        for idx in range(4):
+            dur = 1.0
+            n = int(round(dur * sr))
+            t = np.arange(n, dtype=np.float64) / sr
+            hz = 293.66 + idx * 10.0
+            env = np.ones(n, dtype=np.float64)
+            fade = int(0.02 * sr)
+            env[:fade] = np.linspace(0.0, 1.0, fade)
+            env[-fade:] = np.linspace(1.0, 0.0, fade)
+            chunks.append(0.3 * env * np.sin(2.0 * np.pi * hz * t))
+            f0_frames.extend([hz] * 100)
+            if idx < 3:
+                chunks.append(np.zeros(int(0.20 * sr), dtype=np.float64))
+                f0_frames.extend([0.0] * 20)
+        audio = np.concatenate(chunks)
+        res = profile_acapella_scat_shape(audio, sr=sr, f0_10ms=np.asarray(f0_frames), use_fcpe=False)
+        assert res["verdict"] == "LYRIC_A_CAPPELLA"
+        assert res["onset_count"] >= 4
+        assert res["catch_breath_count"] == 3
+        assert res["voiced_pitch_lock_ratio"] >= 0.45
+
+    def test_unpitched_speech_patter(self) -> None:
+        from vocal_critic import profile_acapella_scat_shape
+
+        sr = 16000
+        rng = np.random.default_rng(7)
+        chunks: list[np.ndarray] = [np.zeros(int(0.05 * sr), dtype=np.float64)]
+        for _ in range(8):
+            burst = 0.25 * rng.standard_normal(int(0.09 * sr))
+            chunks.append(burst)
+            chunks.append(np.zeros(int(0.11 * sr), dtype=np.float64))
+        audio = np.concatenate(chunks)
+        f0_zeros = np.zeros(int(len(audio) / sr * 100), dtype=np.float64)
+        res = profile_acapella_scat_shape(audio, sr=sr, f0_10ms=f0_zeros, use_fcpe=False)
+        assert res["verdict"] == "UNPITCHED_SPEECH_PATTER"
+        assert res["onset_count"] >= 6
+        assert res["voiced_pitch_lock_ratio"] < 0.45
+
+    def test_silent_or_too_short(self) -> None:
+        from vocal_critic import profile_acapella_scat_shape
+
+        res_empty = profile_acapella_scat_shape(np.zeros(0, dtype=np.float32), sr=16000)
+        assert res_empty["verdict"] == "SILENT_OR_TOO_SHORT"
+        assert res_empty["onset_count"] == 0
+
+        res_silent = profile_acapella_scat_shape(np.zeros(16000, dtype=np.float32), sr=16000)
+        assert res_silent["verdict"] == "SILENT_OR_TOO_SHORT"
+        assert res_silent["schema_version"] == "vocal-critic-scat-shape/v1"

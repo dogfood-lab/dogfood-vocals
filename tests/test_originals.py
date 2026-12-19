@@ -229,7 +229,7 @@ def test_reference_studies_catalog_schema() -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["schema_version"] == "reference-studies/v1"
     studies = data["studies"]
-    assert len(studies) == 6
+    assert len(studies) == 8
     titles = {s["title"] for s in studies}
     assert titles == {
         "Amazing Grace",
@@ -238,9 +238,11 @@ def test_reference_studies_catalog_schema() -> None:
         "Shenandoah",
         "Scarborough Fair",
         "Swing Low, Sweet Chariot",
+        "Good News, the Chariot's Coming!",
+        "It Had to Be You (1924 Early Jazz & Scat)",
     }
     for s in studies:
-        assert s["license"] == "Public Domain"
+        assert s["license"].startswith("Public Domain")
         assert s["study_id"].startswith("REF-")
         assert s["meter"] in {"3/4", "4/4", "6/8"}
         assert len(s["target_voices"]) >= 2
