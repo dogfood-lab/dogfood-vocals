@@ -29,7 +29,7 @@ from typing import Any
 import numpy as np
 from scipy.signal import butter, hilbert, resample_poly, savgol_filter, sosfilt, sosfiltfilt
 
-from .physics import extract_f0_10ms, read_wav_mono
+from .physics import extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
 
 HOP_SEC = 0.005  # 5 ms = 200 Hz frame rate
 
@@ -1037,3 +1037,278 @@ def profile_vocal_recording(
         syllables=syl_records,
         breaths=breaths,
     )
+
+
+def _empty_scat_shape_report() -> dict[str, Any]:
+    return {
+        "schema_version": "vocal-critic-scat-shape/v1",
+        "onset_count": 0,
+        "syllable_rate_hz": 0.0,
+        "median_ioi_sec": 0.0,
+        "swing_bounce_ratio": 1.0,
+        "percussive_crest_db": 0.0,
+        "staccato_pocket_ratio": 0.0,
+        "blue_scoop_count": 0,
+        "median_blue_scoop_cents": 0.0,
+        "falloff_count": 0,
+        "median_falloff_cents": 0.0,
+        "catch_breath_count": 0,
+        "median_catch_breath_sec": 0.0,
+        "voiced_pitch_lock_ratio": 0.0,
+        "verdict": "SILENT_OR_TOO_SHORT",
+    }
+
+
+def profile_acapella_scat_shape(
+    vocal_wav: str | Path | np.ndarray,
+    sr: int = 44100,
+    *,
+    f0_10ms: np.ndarray | None = None,
+    use_fcpe: bool = False,
+) -> dict[str, Any]:
+    """Profile a cappella & scat groove/inflection shape at 10 ms frame resolution."""
+    if isinstance(vocal_wav, (str, Path)):
+        mono, sr_loaded = read_wav_mono(vocal_wav)
+        sr_eff = int(sr_loaded)
+        x = np.asarray(mono, dtype=np.float64).reshape(-1)
+    else:
+        sr_eff = int(sr)
+        arr = np.asarray(vocal_wav, dtype=np.float64)
+        if arr.ndim == 0:
+            return _empty_scat_shape_report()
+        if arr.ndim == 2:
+            x = np.mean(arr, axis=1) if arr.shape[1] <= 8 else np.mean(arr, axis=0)
+        else:
+            x = arr.reshape(-1)
+
+    if sr_eff <= 0 or x.size < max(1, int(0.15 * sr_eff)):
+        return _empty_scat_shape_report()
+    if float(np.max(np.abs(x))) < 1e-4:
+        return _empty_scat_shape_report()
+
+    hop = max(1, int(round(sr_eff * 0.010)))
+    win = max(hop, int(round(sr_eff * 0.025)))
+    n_frames = max(0, (x.size - hop) // hop + 1)
+    if n_frames < 15:
+        return _empty_scat_shape_report()
+
+    db_10ms = np.empty(n_frames, dtype=np.float64)
+    for i in range(n_frames):
+        i0 = i * hop
+        i1 = min(x.size, i0 + win)
+        seg = x[i0:i1]
+        rms = math.sqrt(float(np.mean(seg * seg)) + 1e-12)
+        db_10ms[i] = 20.0 * math.log10(max(rms, 1e-6))
+
+    active_mask = db_10ms > -55.0
+    if int(np.sum(active_mask)) < 3:
+        return _empty_scat_shape_report()
+
+    active_p50_db = float(np.percentile(db_10ms[active_mask], 50))
+    active_voiced_mask = db_10ms > (active_p50_db - 8.0)
+
+    if f0_10ms is not None:
+        raw_f0 = np.asarray(f0_10ms, dtype=np.float64).reshape(-1)
+    elif not use_fcpe:
+        raw_f0 = np.asarray(extract_f0_yin_10ms(x, sr_eff), dtype=np.float64).reshape(-1)
+    else:
+        raw_f0 = np.asarray(extract_f0_10ms(x, sr_eff, use_fcpe=True), dtype=np.float64).reshape(-1)
+
+    f0_arr = np.zeros(n_frames, dtype=np.float64)
+    copy_n = min(n_frames, raw_f0.size)
+    if copy_n > 0:
+        f0_arr[:copy_n] = np.nan_to_num(raw_f0[:copy_n], nan=0.0, posinf=0.0, neginf=0.0)
+
+    active_denom = int(np.sum(active_voiced_mask))
+    if active_denom > 0:
+        voiced_pitch_lock_ratio = float(
+            np.sum(active_voiced_mask & (f0_arr > 75.0)) / float(active_denom)
+        )
+    else:
+        voiced_pitch_lock_ratio = 0.0
+
+    # Smoothed 10 ms positive log-energy novelty onset detection
+    kernel = np.array([0.25, 0.5, 0.25], dtype=np.float64)
+    padded = np.pad(db_10ms, (1, 1), mode="edge")
+    smooth_db = np.convolve(padded, kernel, mode="valid")
+    novelty = np.maximum(0.0, np.diff(smooth_db))
+
+    peak_thresh_db = max(-42.0, active_p50_db - 10.0)
+    nov_max = float(np.max(novelty)) if novelty.size > 0 else 0.0
+    nov_thresh = max(1.8, 0.25 * nov_max)
+
+    candidates: list[tuple[float, int]] = []
+    for i in range(1, max(1, novelty.size - 1)):
+        nv = float(novelty[i])
+        if nv < nov_thresh:
+            continue
+        if nv < float(novelty[i - 1]) or nv < float(novelty[i + 1]):
+            continue
+        w_end = min(n_frames, i + 8)
+        if float(np.max(db_10ms[i:w_end])) <= peak_thresh_db:
+            continue
+        candidates.append((nv, i))
+
+    # Also consider index 0 if signal starts abruptly active
+    if novelty.size > 0 and float(db_10ms[0]) > peak_thresh_db and float(novelty[0]) < nov_thresh:
+        candidates.append((nov_thresh, 0))
+
+    # Greedy NMS enforcing >= 110 ms (11 frames) minimum inter-onset distance
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    chosen: list[int] = []
+    for _, idx in candidates:
+        if all(abs(idx - prev) >= 11 for prev in chosen):
+            chosen.append(idx)
+    onsets = sorted(chosen)
+    onset_count = len(onsets)
+
+    if onset_count >= 2:
+        active_span_sec = max(0.01, (onsets[-1] - onsets[0] + 10) * 0.010)
+    else:
+        active_span_sec = max(0.01, x.size / float(sr_eff))
+    syllable_rate_hz = float(onset_count) / active_span_sec
+
+    iois = np.diff(onsets) * 0.010 if onset_count >= 2 else np.zeros(0, dtype=np.float64)
+    median_ioi_sec = float(np.median(iois)) if iois.size > 0 else 0.0
+
+    swing_ratios: list[float] = []
+    for i in range(max(0, iois.size - 1)):
+        a, b = float(iois[i]), float(iois[i + 1])
+        if a < 0.90 and b < 0.90:
+            swing_ratios.append(max(a, b) / max(0.05, min(a, b)))
+    swing_bounce_ratio = float(np.median(swing_ratios)) if swing_ratios else 1.0
+
+    crests: list[float] = []
+    pocket_hits = 0
+    pocket_total = 0
+    for idx, o in enumerate(onsets):
+        next_o = onsets[idx + 1] if idx + 1 < onset_count else n_frames
+        win_end = min(next_o, o + 28, n_frames)
+        if win_end - o >= 2:
+            seg_db = db_10ms[o:win_end]
+            crests.append(float(np.max(seg_db) - np.mean(seg_db)))
+        if idx + 1 < onset_count:
+            ioi_s = (next_o - o) * 0.010
+            if ioi_s < 0.90 and (next_o - o) >= 4:
+                seg_ioi = db_10ms[o:next_o]
+                atk_end = min(seg_ioi.size, 10)
+                tail_start = max(1, seg_ioi.size // 3)
+                atk_peak = float(np.max(seg_ioi[:atk_end]))
+                tail_min = float(np.min(seg_ioi[tail_start:]))
+                pocket_total += 1
+                if (atk_peak - tail_min) >= 4.5:
+                    pocket_hits += 1
+
+    percussive_crest_db = float(np.median(crests)) if crests else 0.0
+    staccato_pocket_ratio = float(pocket_hits) / float(pocket_total) if pocket_total > 0 else 0.0
+
+    # Blue-note upward pitch scoops (+35..+160 cents within 30..110 ms after voiced onset)
+    scoops: list[float] = []
+    for o in onsets:
+        search_end = min(n_frames, o + 8)
+        voiced_rel = np.where(f0_arr[o:search_end] > 75.0)[0]
+        if voiced_rel.size == 0:
+            continue
+        v0 = o + int(voiced_rel[0])
+        t0 = v0 + 3
+        t1 = min(n_frames, v0 + 12)
+        if t1 <= t0:
+            continue
+        f_start = float(f0_arr[v0])
+        f_post = f0_arr[t0:t1]
+        f_post_v = f_post[f_post > 75.0]
+        if f_post_v.size == 0 or f_start <= 75.0:
+            continue
+        f_target = float(np.median(f_post_v))
+        rise_cents = 1200.0 * math.log2(f_target / f_start)
+        if 35.0 <= rise_cents <= 160.0:
+            scoops.append(rise_cents)
+
+    blue_scoop_count = len(scoops)
+    median_blue_scoop_cents = float(np.median(scoops)) if scoops else 0.0
+
+    # Phrase/note-tail downward jazz fall-offs (80..450 cents over final 80..240 ms before unvoiced gap)
+    falloffs: list[float] = []
+    in_run = False
+    run_start = 0
+    for i in range(n_frames + 1):
+        is_v = i < n_frames and f0_arr[i] > 75.0
+        if is_v and not in_run:
+            in_run = True
+            run_start = i
+        elif not is_v and in_run:
+            in_run = False
+            run_end = i
+            run_len = run_end - run_start
+            # Must precede an unvoiced gap of >= 3 frames (or end of clip)
+            gap_ok = (run_end >= n_frames - 2) or (
+                run_end + 3 <= n_frames and bool(np.all(f0_arr[run_end : run_end + 3] <= 75.0))
+            )
+            if run_len >= 10 and gap_ok:
+                tail_start = max(run_start, run_end - 24)
+                base_end = max(tail_start + 2, run_end - 8)
+                end_start = max(run_start, run_end - 3)
+                base_vals = f0_arr[tail_start:base_end]
+                base_vals = base_vals[base_vals > 75.0]
+                end_vals = f0_arr[end_start:run_end]
+                end_vals = end_vals[end_vals > 75.0]
+                if base_vals.size > 0 and end_vals.size > 0:
+                    f_base = float(np.median(base_vals))
+                    f_end = float(np.min(end_vals))
+                    if f_end > 75.0 and f_base > f_end:
+                        drop_cents = 1200.0 * math.log2(f_base / f_end)
+                        if 80.0 <= drop_cents <= 450.0:
+                            falloffs.append(drop_cents)
+
+    falloff_count = len(falloffs)
+    median_falloff_cents = float(np.median(falloffs)) if falloffs else 0.0
+
+    # Quick rhythmic inter-phrase catch-breaths in [0.12, 0.42] s where energy dips >= 14 dB below active p50
+    dip_thresh_db = active_p50_db - 14.0
+    is_dip = db_10ms <= dip_thresh_db
+    catch_breaths: list[float] = []
+    i = 0
+    while i < n_frames:
+        if is_dip[i]:
+            j = i
+            while j < n_frames and is_dip[j]:
+                j += 1
+            if i > 0 and j < n_frames:
+                dur_sec = (j - i) * 0.010
+                if 0.12 <= dur_sec <= 0.42:
+                    catch_breaths.append(dur_sec)
+            i = j
+        else:
+            i += 1
+
+    catch_breath_count = len(catch_breaths)
+    median_catch_breath_sec = float(np.median(catch_breaths)) if catch_breaths else 0.0
+
+    if onset_count >= 6 and voiced_pitch_lock_ratio >= 0.45 and (
+        swing_bounce_ratio >= 1.22 or staccato_pocket_ratio >= 0.25 or blue_scoop_count >= 2
+    ):
+        verdict = "SWING_SCAT_GROOVE"
+    elif onset_count >= 4 and voiced_pitch_lock_ratio >= 0.45:
+        verdict = "LYRIC_A_CAPPELLA"
+    elif onset_count >= 6 and voiced_pitch_lock_ratio < 0.45:
+        verdict = "UNPITCHED_SPEECH_PATTER"
+    else:
+        verdict = "SILENT_OR_TOO_SHORT"
+
+    return {
+        "schema_version": "vocal-critic-scat-shape/v1",
+        "onset_count": int(onset_count),
+        "syllable_rate_hz": round(syllable_rate_hz, 3),
+        "median_ioi_sec": round(median_ioi_sec, 3),
+        "swing_bounce_ratio": round(swing_bounce_ratio, 3),
+        "percussive_crest_db": round(percussive_crest_db, 2),
+        "staccato_pocket_ratio": round(staccato_pocket_ratio, 3),
+        "blue_scoop_count": int(blue_scoop_count),
+        "median_blue_scoop_cents": round(median_blue_scoop_cents, 1),
+        "falloff_count": int(falloff_count),
+        "median_falloff_cents": round(median_falloff_cents, 1),
+        "catch_breath_count": int(catch_breath_count),
+        "median_catch_breath_sec": round(median_catch_breath_sec, 3),
+        "voiced_pitch_lock_ratio": round(voiced_pitch_lock_ratio, 3),
+        "verdict": verdict,
+    }
