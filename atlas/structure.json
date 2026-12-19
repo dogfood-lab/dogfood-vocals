@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "fa298c334056a02973b65a194cf757412574fac8d20c542fa5e97ef9231f283b",
+          "hash": "923b1d9a4cbd28b926831e9b78bc324aa6289cc6f661a317bcb95c6b60b8ad5e",
           "path": "catalog/patterns.json"
         },
         {
@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "ca9a4276670909e3bfac8dfe02edd1e1f60c3722f67892f0394873ffc4e1b9f0",
+          "hash": "1b55278b99882ea8f4b818b341094cd283f9b5fe322e0dfb0187ebed480133cf",
           "path": "CHANGELOG.md"
         },
         {
@@ -2246,7 +2246,7 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "5d2c34d5572c655ea9026bde6ac98ffd80ee8a79d7edc1410b15d94c2ddf2592",
+          "hash": "8aceb9096c324d9c238f959435753a0149ddb2bd120180011e8f9b2e89970a9b",
           "importOrder": [
             "src/vocal_composer/score_ir.py",
             "src/vocal_composer/motif_bridge.py",
@@ -2325,6 +2325,8 @@
           "exports": [
             "apply_agogic_rubato_lag",
             "apply_coda_safe_release_taper",
+            "apply_intra_phrase_elastic_rubato",
+            "audit_prompt_tier_sustained",
             "insert_sibilant_vowel_micro_rests",
             "match_reference_tessitura",
             "passes_cadence_pitch_gate",
@@ -2335,20 +2337,20 @@
             {
               "in": "plan_progressive_vibrato_arc",
               "kind": "raise",
-              "line": 236
+              "line": 238
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 380
+              "line": 382
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 383
+              "line": 385
             }
           ],
-          "hash": "e9afbe48fa1bdd67a73e1840e3798808245f21afbd3ebc3beb8672cfdccbb947",
+          "hash": "dca1c4122afe8941637b2985e841582f7147764a14fd5c135756c972e9831d0c",
           "path": "src/vocal_composer/song_craft.py"
         },
         {
@@ -2356,10 +2358,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 92
+              "line": 93
             }
           ],
-          "hash": "30427d7134ed4e6a3946cd1f08faafe838a2a08c9e925fb898cffb439a44a2ca",
+          "hash": "ece12e5d7ea127c4149ac18e61599304c9d6764a10757d5b34df779f2af89aa6",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -3502,7 +3504,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "c6946814a30a096194f98fb4221f004665ed900607e37ad9ebfed6140b6fc356",
+          "hash": "b8a853a1536fd6709cb433f3afb1b28742b7cf9a9f786266c6d4bf6a5efbf879",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3664,7 +3666,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "bfb5fe246d521471ed64a45855ae0785af4b57d387a19f0c0cf1fc4b59e0bc98",
+          "hash": "ad193f283d18205ce17be85148dace59dd9c5107db8170d5b3e90d28dc3989b6",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3706,6 +3708,9 @@
           "exports": [
             "test_apply_agogic_rubato_lag_preserves_total_duration",
             "test_apply_coda_safe_release_taper_preserves_trailing_fricative",
+            "test_apply_intra_phrase_elastic_rubato_conservation_and_weighting",
+            "test_apply_intra_phrase_elastic_rubato_lag_emphasis_and_ultrashort",
+            "test_audit_prompt_tier_sustained_real_v3_numbers_and_zero_numpy",
             "test_cli_preview_style_studio_piano_bass_smoke",
             "test_insert_sibilant_vowel_micro_rests_prevents_liaison",
             "test_match_reference_tessitura_michelle_noel_and_marcus",
@@ -3715,7 +3720,7 @@
             "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
             "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
           ],
-          "hash": "fc50f63a2860d4027722110a20f721c80524d7ac88729768e19f8d3013853d30",
+          "hash": "f390d6e96c9ba668ebd2a373e79dc8a29daaed18c942efedc7420138c5995417",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/vocal_composer/__init__.py"
@@ -4874,7 +4879,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "940bf3806d0b0e3a16a6fcd1521203087a6b8231",
+    "commit": "30c0cf057f27291cec9fb97af685d31b48f31aa9",
     "tracked": 123
   },
   "landings": [

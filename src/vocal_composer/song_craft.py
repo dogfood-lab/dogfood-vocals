@@ -11,7 +11,9 @@ Pure Python stdlib (zero external dependencies) implementing:
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
+import math
 import re
 from typing import Any
 
@@ -654,3 +656,238 @@ def passes_cadence_pitch_gate(
     if not (math.isfinite(p_val) and math.isfinite(c_val)):
         return False
     return 0.0 <= p_val <= float(max_phrase_c) and 0.0 <= c_val <= float(max_cadence_c)
+
+
+_FUNCTION_WORDS = frozenset({
+    "a", "an", "the", "of", "to", "in", "on", "at", "for", "and",
+    "but", "or", "my", "your", "was", "were", "that", "this", "it",
+    "is", "as", "with",
+})
+
+
+def apply_intra_phrase_elastic_rubato(
+    notes: list[dict[str, Any]],
+    *,
+    anchor_stretch: float = 1.18,
+    function_compress: float = 0.86,
+    min_note_sec: float = 0.18,
+    phrase_onset_lag_sec: float = 0.0,
+) -> list[dict[str, Any]]:
+    """Apply zero-drift intra-phrase elastic syllable rubato (PAT-028).
+
+    Pure stdlib, non-mutating helper returning deep-copied note dicts.
+    Preserves ``<SP>`` rest durations untouched (except optional
+    ``phrase_onset_lag_sec``, borrowed cleanly from the final sustained note so
+    exact total phrase duration ``sum(note_dur)`` is conserved within ``1e-6 s``).
+    Weak grammatical function words compress by ``function_compress`` while
+    stressed content words stretch by ``anchor_stretch`` (with an extra ``1.06x``
+    boost on the longest interior climax word or notes with ``"emphasis": True``).
+    All sung notes are clamped ``>= min_note_sec`` when total available sung
+    duration allows it, degrading proportionally on ultra-short phrases.
+    """
+    out = copy.deepcopy(notes)
+    if not out:
+        return out
+
+    def _keys(note: dict[str, Any]) -> tuple[str, str]:
+        kt = "text" if "text" in note else ("word" if "word" in note else "text")
+        kd = "duration" if "duration" in note else ("duration_sec" if "duration_sec" in note else "duration")
+        return kt, kd
+
+    orig_total_dur = sum(float(n.get(_keys(n)[1], 0.0)) for n in out)
+    has_start_sec = any(n.get("start_sec") is not None for n in out)
+    orig_first_start = float(out[0]["start_sec"]) if out[0].get("start_sec") is not None else 0.0
+
+    sung_indices: list[int] = []
+    for i, n in enumerate(out):
+        kt, kd = _keys(n)
+        raw_text = str(n.get(kt, ""))
+        if raw_text != "<SP>" and int(n.get("pitch", 1)) > 0 and float(n.get(kd, 0.0)) > 0.0:
+            sung_indices.append(i)
+
+    if not sung_indices:
+        return out
+
+    # Identify longest interior climax word (strictly between first and last sung note
+    # when there are >= 3 sung notes; otherwise longest sung note overall).
+    climax_candidates = sung_indices[1:-1] if len(sung_indices) >= 3 else sung_indices
+    longest_idx = max(
+        climax_candidates,
+        key=lambda i: float(out[i].get(_keys(out[i])[1], 0.0)),
+    )
+
+    a_stretch = max(0.01, float(anchor_stretch))
+    f_compress = max(0.01, float(function_compress))
+    min_dur = max(0.0, float(min_note_sec))
+
+    # Optional phrase-onset lag borrowed from the final sung note (never drifting barlines).
+    sung_durs = [float(out[i].get(_keys(out[i])[1], 0.0)) for i in sung_indices]
+    orig_sung_total = sum(sung_durs)
+
+    lag_sec = max(0.0, float(phrase_onset_lag_sec))
+    applied_lag = 0.0
+    if lag_sec > 0.0:
+        final_sung_dur = sung_durs[-1]
+        # Borrow only what keeps the final sung note >= min_dur (or > 0 if ultra-short).
+        floor_for_final = min_dur if final_sung_dur > min_dur else final_sung_dur * 0.5
+        max_borrow = max(0.0, final_sung_dur - floor_for_final)
+        applied_lag = min(lag_sec, max_borrow)
+
+    target_sung_total = orig_sung_total - applied_lag
+    if target_sung_total <= 0.0:
+        return out
+
+    # Compute raw elastic weights per sung note.
+    weighted: list[float] = []
+    for i, orig_d in zip(sung_indices, sung_durs):
+        n = out[i]
+        kt, _ = _keys(n)
+        _, core, _ = _split_word_punctuation(str(n.get(kt, "")))
+        core_low = core.lower()
+        if core_low in _FUNCTION_WORDS and not bool(n.get("emphasis", False)):
+            w = f_compress
+        else:
+            w = a_stretch
+            if i == longest_idx or bool(n.get("emphasis", False)):
+                w *= 1.06
+        weighted.append(orig_d * w)
+
+    # Re-normalize with iterative water-filling clamp to min_note_sec.
+    count = len(weighted)
+    if count * min_dur >= target_sung_total:
+        # Ultra-short phrase: degrade proportionally so total is conserved exactly.
+        w_sum = sum(weighted)
+        if w_sum <= 0.0:
+            new_durs = [target_sung_total / count] * count
+        else:
+            new_durs = [target_sung_total * (wv / w_sum) for wv in weighted]
+    else:
+        new_durs = [0.0] * count
+        locked = [False] * count
+        remaining = target_sung_total
+        while True:
+            free = [idx for idx in range(count) if not locked[idx]]
+            if not free:
+                break
+            free_w_sum = sum(weighted[idx] for idx in free)
+            if free_w_sum <= 0.0:
+                share = remaining / len(free)
+                for idx in free:
+                    new_durs[idx] = share
+                break
+            newly_locked = False
+            for idx in free:
+                candidate = remaining * (weighted[idx] / free_w_sum)
+                if candidate < min_dur:
+                    new_durs[idx] = min_dur
+                    locked[idx] = True
+                    remaining -= min_dur
+                    newly_locked = True
+            if not newly_locked:
+                for idx in free:
+                    new_durs[idx] = remaining * (weighted[idx] / free_w_sum)
+                break
+
+    # Apply rounded durations and absorb any rounding residual on the longest sung note
+    # so total sung duration matches target_sung_total with 0.000 ms drift.
+    rounded = [round(d, 6) for d in new_durs]
+    residual = round(target_sung_total - sum(rounded), 6)
+    absorb_pos = max(range(count), key=lambda idx: rounded[idx])
+    rounded[absorb_pos] = round(rounded[absorb_pos] + residual, 6)
+
+    for i, new_d in zip(sung_indices, rounded):
+        _, kd = _keys(out[i])
+        out[i][kd] = new_d
+
+    # Apply leading lag rest if borrowed.
+    if applied_lag > 0.0:
+        applied_lag = round(applied_lag, 6)
+        first_kt, first_kd = _keys(out[0])
+        if str(out[0].get(first_kt, "")) == "<SP>" or int(out[0].get("pitch", 1)) <= 0:
+            out[0][first_kd] = round(float(out[0].get(first_kd, 0.0)) + applied_lag, 6)
+        else:
+            rest: dict[str, Any] = {
+                first_kt: "<SP>",
+                "pitch": 0,
+                first_kd: applied_lag,
+                "note_type": 1,
+            }
+            if has_start_sec:
+                rest["start_sec"] = round(orig_first_start, 4)
+            out.insert(0, rest)
+
+    # Final micro-residual safety check against orig_total_dur.
+    final_total = sum(float(n.get(_keys(n)[1], 0.0)) for n in out)
+    total_resid = round(orig_total_dur - final_total, 6)
+    if abs(total_resid) > 0.0:
+        # Absorb into the longest sung note in `out` (after any insert shift).
+        best_i = max(
+            (i for i, n in enumerate(out) if str(n.get(_keys(n)[0], "")) != "<SP>" and int(n.get("pitch", 1)) > 0),
+            key=lambda i: float(out[i].get(_keys(out[i])[1], 0.0)),
+        )
+        _, best_kd = _keys(out[best_i])
+        out[best_i][best_kd] = round(float(out[best_i][best_kd]) + total_resid, 6)
+
+    # Recompute monotonic start_sec if present on input notes.
+    if has_start_sec:
+        cursor = orig_first_start
+        for n in out:
+            _, kd = _keys(n)
+            n["start_sec"] = round(cursor, 4)
+            cursor += float(n.get(kd, 0.0))
+
+    return out
+
+
+def audit_prompt_tier_sustained(
+    word_spans: list[tuple[str, float, float]],
+    *,
+    min_mean_word_dur_sec: float = 0.75,
+    max_words_per_sec: float = 1.35,
+) -> dict[str, Any]:
+    """Audit a reference vocal prompt to reject fast patter prompts (PAT-031).
+
+    Pure stdlib, zero-NumPy gate requiring sustained, legato reference speech/singing
+    (``mean_word_dur_sec >= min_mean_word_dur_sec`` and ``words_per_sec <= max_words_per_sec``).
+    """
+    valid: list[tuple[str, float, float]] = []
+    for item in word_spans:
+        if len(item) != 3:
+            continue
+        word, start, end = item
+        w_str = str(word).strip()
+        if not w_str or w_str == "<SP>":
+            continue
+        s_val = float(start)
+        e_val = float(end)
+        if not (math.isfinite(s_val) and math.isfinite(e_val)) or e_val <= s_val:
+            continue
+        valid.append((w_str, s_val, e_val))
+
+    if not valid:
+        return {
+            "verdict": "FAIL",
+            "reasons": ["EMPTY_PROMPT"],
+            "word_count": 0,
+            "span_sec": 0.0,
+            "mean_word_dur_sec": 0.0,
+            "words_per_sec": 0.0,
+        }
+
+    word_count = len(valid)
+    span_sec = max(e for _, _, e in valid) - min(s for _, s, _ in valid)
+    mean_word_dur_sec = sum(e - s for _, s, e in valid) / float(word_count)
+    words_per_sec = float(word_count) / span_sec if span_sec > 0.0 else 0.0
+
+    reasons: list[str] = []
+    if mean_word_dur_sec < float(min_mean_word_dur_sec) or words_per_sec > float(max_words_per_sec):
+        reasons.append("FAST_PATTER_PROMPT")
+
+    return {
+        "verdict": "FAIL" if reasons else "PASS",
+        "reasons": reasons,
+        "word_count": word_count,
+        "span_sec": round(span_sec, 4),
+        "mean_word_dur_sec": round(mean_word_dur_sec, 4),
+        "words_per_sec": round(words_per_sec, 4),
+    }
