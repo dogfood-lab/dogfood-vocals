@@ -792,3 +792,75 @@ def place_pre_phrase_breaths(
 
     out = np.nan_to_num(out, nan=0.0, posinf=0.95, neginf=-0.95)
     return np.clip(out, -0.95, 0.95).astype(np.float32)
+
+
+def classify_vocal_break_event(
+    *,
+    duration_ms: float,
+    f0_jump_semitones: float,
+    cpps_dip_db: float,
+    recovery_ms: float,
+    on_climax_syllable: bool,
+) -> dict[str, Any]:
+    """Classify a vocal register-break / catch event under PAT-026 (Wave 22 Deep Research).
+
+    Distinguishes bounded, moving ``M1 -> M2`` vulnerability breaks (``EXPRESSIVE_CRACK``
+    and ``SUBTLE_CATCH``) from unaccented, prolonged, or unstable ``CODEC_GLITCH`` artifacts.
+    """
+    dur = float(duration_ms)
+    jump_abs = abs(float(f0_jump_semitones))
+    dip = float(cpps_dip_db)
+    rec = float(recovery_ms)
+    climax = bool(on_climax_syllable)
+
+    if (
+        climax
+        and 60.0 <= dur <= 180.0
+        and jump_abs <= 12.0
+        and 4.0 <= dip <= 10.0
+        and rec <= 200.0
+    ):
+        return {
+            "classification": "EXPRESSIVE_CRACK",
+            "is_expressive": True,
+            "reasons": ["bounded_m1_m2_climax_break"],
+        }
+
+    if (
+        climax
+        and 40.0 <= dur <= 140.0
+        and jump_abs <= 4.0
+        and 2.0 <= dip < 4.0
+        and rec <= 160.0
+    ):
+        return {
+            "classification": "SUBTLE_CATCH",
+            "is_expressive": True,
+            "reasons": ["bounded_glottal_catch_on_climax"],
+        }
+
+    reasons: list[str] = []
+    if not climax:
+        reasons.append("not_on_climax_syllable")
+    if dur > 250.0:
+        reasons.append("duration_exceeds_250ms_glitch_ceiling")
+    elif dur > 180.0:
+        reasons.append("duration_exceeds_180ms_expressive_window")
+    elif dur < 40.0:
+        reasons.append("duration_below_40ms_window")
+    if jump_abs > 12.0:
+        reasons.append("f0_jump_exceeds_octave")
+    if dip > 10.0:
+        reasons.append("cpps_dip_exceeds_10db")
+    elif dip < 2.0:
+        reasons.append("cpps_dip_below_2db")
+    if rec > 200.0:
+        reasons.append("slow_cpps_recovery")
+    if not reasons:
+        reasons.append("outside_expressive_parameter_bounds")
+
+    return {
+        "classification": "CODEC_GLITCH",
+        "is_expressive": False,
+        "reasons": reasons,
+    }

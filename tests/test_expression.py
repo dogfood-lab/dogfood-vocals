@@ -13,6 +13,7 @@ from vocal_critic import (
     add_expressive_melodic_ornaments,
     audit_vocal_expressiveness,
     audit_vocal_glitches,
+    classify_vocal_break_event,
     place_pre_phrase_breaths,
     shape_messa_di_voce_phrase,
     synthesize_natural_breath_intake,
@@ -636,3 +637,45 @@ class TestLawXIWarmVariedBreaths:
         nz2 = p2_gap[np.abs(p2_gap) > 1e-7]
         assert len(nz2) > 0
         assert -53.0 <= _rms_db(nz2) <= -37.0
+
+
+class TestPAT026VocalBreakClassifier:
+    def test_expressive_crack_bounded_on_climax(self) -> None:
+        result = classify_vocal_break_event(
+            duration_ms=110.0,
+            f0_jump_semitones=5.0,
+            cpps_dip_db=6.0,
+            recovery_ms=120.0,
+            on_climax_syllable=True,
+        )
+        assert result["classification"] == "EXPRESSIVE_CRACK"
+        assert result["is_expressive"] is True
+        assert result["reasons"]
+
+    def test_subtle_catch_on_climax(self) -> None:
+        result = classify_vocal_break_event(
+            duration_ms=85.0,
+            f0_jump_semitones=2.0,
+            cpps_dip_db=2.8,
+            recovery_ms=110.0,
+            on_climax_syllable=True,
+        )
+        assert result["classification"] == "SUBTLE_CATCH"
+        assert result["is_expressive"] is True
+        assert result["reasons"]
+
+    def test_codec_glitch_with_diagnostic_reasons(self) -> None:
+        result = classify_vocal_break_event(
+            duration_ms=290.0,
+            f0_jump_semitones=15.0,
+            cpps_dip_db=6.5,
+            recovery_ms=240.0,
+            on_climax_syllable=False,
+        )
+        assert result["classification"] == "CODEC_GLITCH"
+        assert result["is_expressive"] is False
+        assert "duration_exceeds_250ms_glitch_ceiling" in result["reasons"]
+        assert "not_on_climax_syllable" in result["reasons"]
+        assert "f0_jump_exceeds_octave" in result["reasons"]
+        assert "slow_cpps_recovery" in result["reasons"]
+

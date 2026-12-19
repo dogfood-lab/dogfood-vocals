@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "60f37dc28284138c486cbb70cecba6908d2396003b5ccd243df13666d16bf9b7",
+          "hash": "2a0657e8f1cd418f7fb9e06a58ace1f9b50fe080fa911c5958a329d728920c79",
           "path": "CHANGELOG.md"
         },
         {
@@ -1245,7 +1245,7 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "7046eec156200c7f0d3b93a9e5efe25bef7524b6cb11a62c5716ef2ad1fa5ead",
+          "hash": "1f2a48fa17a3940969f96bd65d34be9829cc63f9a751ba468d7c7128ce0803b4",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
@@ -2356,10 +2356,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 89
+              "line": 90
             }
           ],
-          "hash": "03cd225acbb8b98df6412a3b80d0497e8e06e817197abb56836bc5fe67bbb32d",
+          "hash": "93fb4ef310f8c7fff34fc5f285c641dd71d4436f43c4e7abf30261e36930a451",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -2967,11 +2967,12 @@
           "exports": [
             "add_expressive_melodic_ornaments",
             "audit_vocal_expressiveness",
+            "classify_vocal_break_event",
             "place_pre_phrase_breaths",
             "shape_messa_di_voce_phrase",
             "synthesize_natural_breath_intake"
           ],
-          "hash": "59fe468a8d084807d3de3e79dc6ecf3856c97815387c5e06ffc594d6852d188b",
+          "hash": "23887a3a66e00db9ddddcd6ff0aed147d15412304fa40fe71f89081ded02f64c",
           "importsFiles": [
             "src/vocal_critic/glitch_forensics.py"
           ],
@@ -3656,7 +3657,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "4b9b6481d80e810485925a487d9db15e5b5d07f8bf212dcabb1a57d787394ca6",
+          "hash": "4867644937d61e6cdab9a0cd95e3d982403328645f08a0e1fbb0610cae86d77f",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py",
@@ -4960,7 +4961,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "c51797a022e3a17d5124645074846860efde56b5",
+    "commit": "fdd2dce46e9d9894f817d86e63f105c75f7a7ca8",
     "tracked": 123
   },
   "landings": [
