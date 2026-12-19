@@ -864,3 +864,143 @@ def classify_vocal_break_event(
         "is_expressive": False,
         "reasons": reasons,
     }
+
+
+def _to_mono_float64(audio: np.ndarray) -> np.ndarray:
+    arr = np.asarray(audio, dtype=np.float64)
+    if arr.ndim > 1:
+        arr = np.mean(arr, axis=-1) if arr.shape[-1] <= 8 else np.mean(arr, axis=0)
+    return np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def _band_rms(spec_mag: np.ndarray, freqs: np.ndarray, f_lo: float, f_hi: float) -> float:
+    mask = (freqs >= f_lo) & (freqs <= f_hi)
+    if not np.any(mask):
+        return 1e-12
+    val = float(np.sqrt(np.mean(spec_mag[mask] ** 2)))
+    return max(val, 1e-12)
+
+
+def _estimate_f0_fft_peak(spec_mag: np.ndarray, freqs: np.ndarray) -> float | None:
+    mask = (freqs >= 80.0) & (freqs <= 500.0)
+    if not np.any(mask):
+        return None
+    band_mag = spec_mag[mask]
+    band_freqs = freqs[mask]
+    peak_idx = int(np.argmax(band_mag))
+    if float(band_mag[peak_idx]) <= 1e-12:
+        return None
+    return float(band_freqs[peak_idx])
+
+
+def audit_cry_warmth(
+    audio: np.ndarray,
+    sr: int,
+    *,
+    f0_hz: float | None = None,
+) -> dict[str, Any]:
+    """Audit cry/sob warmth vs pressed strain under PAT-027.
+
+    Measures low-to-high spectral tilt (120..500 Hz vs 2000..5000 Hz),
+    presence glare ratio (2500..3500 Hz vs 200..1200 Hz), and harmonic
+    open-quotient proxy ``H1 - H2`` in dB within ``±8%`` around ``f0`` and ``2*f0``.
+    """
+    y = _to_mono_float64(audio)
+    if len(y) == 0 or int(sr) <= 0:
+        return {
+            "verdict": "BALANCED",
+            "low_to_high_tilt_db": 0.0,
+            "glare_2p5_3p5_ratio_db": -100.0,
+            "h1_minus_h2_db": 0.0,
+            "f0_hz": None,
+        }
+
+    window = np.hanning(len(y))
+    spec_mag = np.abs(np.fft.rfft(y * window))
+    freqs = np.fft.rfftfreq(len(y), d=1.0 / float(sr))
+
+    rms_low = _band_rms(spec_mag, freqs, 120.0, 500.0)
+    rms_high = _band_rms(spec_mag, freqs, 2000.0, 5000.0)
+    low_to_high_tilt_db = float(20.0 * math.log10(rms_low / rms_high))
+
+    rms_glare = _band_rms(spec_mag, freqs, 2500.0, 3500.0)
+    rms_body = _band_rms(spec_mag, freqs, 200.0, 1200.0)
+    glare_2p5_3p5_ratio_db = float(20.0 * math.log10(rms_glare / rms_body))
+
+    resolved_f0: float | None
+    if f0_hz is not None and float(f0_hz) > 60.0:
+        resolved_f0 = float(f0_hz)
+    else:
+        resolved_f0 = _estimate_f0_fft_peak(spec_mag, freqs)
+
+    h1_minus_h2_db = 0.0
+    if resolved_f0 is not None and resolved_f0 > 60.0:
+        h1_mask = (freqs >= resolved_f0 * 0.92) & (freqs <= resolved_f0 * 1.08)
+        h2_mask = (freqs >= resolved_f0 * 2.0 * 0.92) & (freqs <= resolved_f0 * 2.0 * 1.08)
+        h1_peak = max(float(np.max(spec_mag[h1_mask])) if np.any(h1_mask) else 1e-12, 1e-12)
+        h2_peak = max(float(np.max(spec_mag[h2_mask])) if np.any(h2_mask) else 1e-12, 1e-12)
+        h1_minus_h2_db = float(20.0 * math.log10(h1_peak / h2_peak))
+
+    if h1_minus_h2_db >= -1.0 and glare_2p5_3p5_ratio_db <= -6.0:
+        verdict = "WARM_SOB"
+    elif h1_minus_h2_db <= -5.0 or glare_2p5_3p5_ratio_db > -2.0:
+        verdict = "PRESSED_STRAIN"
+    else:
+        verdict = "BALANCED"
+
+    return {
+        "verdict": verdict,
+        "low_to_high_tilt_db": round(low_to_high_tilt_db, 3),
+        "glare_2p5_3p5_ratio_db": round(glare_2p5_3p5_ratio_db, 3),
+        "h1_minus_h2_db": round(h1_minus_h2_db, 3),
+        "f0_hz": round(resolved_f0, 3) if resolved_f0 is not None else None,
+    }
+
+
+def _band_rms_dbfs(y: np.ndarray, sr: int, f_lo: float, f_hi: float) -> float:
+    if len(y) == 0 or int(sr) <= 0:
+        return -120.0
+    spec_mag = np.abs(np.fft.rfft(y * np.hanning(len(y))))
+    freqs = np.fft.rfftfreq(len(y), d=1.0 / float(sr))
+    mask = (freqs >= f_lo) & (freqs <= f_hi)
+    if not np.any(mask):
+        return -120.0
+    # Parseval-normalized band RMS relative to full-scale sine
+    norm_factor = max(float(len(y)) / 2.0, 1.0)
+    band_power = float(np.sum((spec_mag[mask] / norm_factor) ** 2))
+    rms = max(math.sqrt(band_power), 1e-12)
+    return float(20.0 * math.log10(rms))
+
+
+def audit_mix_vocal_pocket(
+    vocal_audio: np.ndarray,
+    backing_audio: np.ndarray,
+    sr: int,
+) -> dict[str, Any]:
+    """Audit vocal-to-backing midrange pocket separation under PAT-030.
+
+    Returns ``PASS`` for ``3.5 <= mid_pocket_delta_db <= 7.0``,
+    ``TOO_HOT_MASKING`` above ``7.0 dB``, and ``BURIED_VOCAL`` below ``3.5 dB``.
+    """
+    v = _to_mono_float64(vocal_audio)
+    b = _to_mono_float64(backing_audio)
+    vocal_mid_db = _band_rms_dbfs(v, sr, 200.0, 3000.0)
+    backing_mid_db = _band_rms_dbfs(b, sr, 200.0, 3000.0)
+    mid_pocket_delta_db = vocal_mid_db - backing_mid_db
+    backing_sub_55_130_db = _band_rms_dbfs(b, sr, 55.0, 130.0)
+
+    if 3.5 <= mid_pocket_delta_db <= 7.0:
+        verdict = "PASS"
+    elif mid_pocket_delta_db > 7.0:
+        verdict = "TOO_HOT_MASKING"
+    else:
+        verdict = "BURIED_VOCAL"
+
+    return {
+        "verdict": verdict,
+        "vocal_mid_db": round(vocal_mid_db, 3),
+        "backing_mid_db": round(backing_mid_db, 3),
+        "mid_pocket_delta_db": round(mid_pocket_delta_db, 3),
+        "backing_sub_55_130_db": round(backing_sub_55_130_db, 3),
+    }
+

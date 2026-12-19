@@ -151,7 +151,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 38,
+      "qualifyingSourceCommits": 39,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 36,
+      "qualifyingSourceCommits": 37,
       "rebaseline": null
     }
   ],
@@ -208,8 +208,8 @@
         "path": "AGENTS.md"
       },
       {
-        "commits": 9,
-        "lines": 61,
+        "commits": 10,
+        "lines": 66,
         "path": "CHANGELOG.md"
       },
       {
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 29,
-        "lines": 429,
+        "commits": 30,
+        "lines": 441,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 29,
-        "lines": 1334,
+        "commits": 30,
+        "lines": 1358,
         "path": "atlas/page.json"
       },
       {
-        "commits": 29,
-        "lines": 3295,
+        "commits": 30,
+        "lines": 3410,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 29,
-        "lines": 7226,
+        "commits": 30,
+        "lines": 7241,
         "path": "atlas/structure.json"
       },
       {
@@ -518,8 +518,8 @@
         "path": "site/src/content/docs/handbook/monographs.md"
       },
       {
-        "commits": 6,
-        "lines": 142,
+        "commits": 7,
+        "lines": 153,
         "path": "site/src/content/docs/handbook/pattern-database.md"
       },
       {
@@ -648,8 +648,8 @@
         "path": "src/vocal_composer/song_craft.py"
       },
       {
-        "commits": 9,
-        "lines": 296,
+        "commits": 10,
+        "lines": 298,
         "path": "src/vocal_critic/__init__.py"
       },
       {
@@ -678,8 +678,8 @@
         "path": "src/vocal_critic/ear_critic.py"
       },
       {
-        "commits": 5,
-        "lines": 912,
+        "commits": 6,
+        "lines": 984,
         "path": "src/vocal_critic/expression.py"
       },
       {
@@ -758,8 +758,8 @@
         "path": "tests/test_dogfood_vocals.py"
       },
       {
-        "commits": 5,
-        "lines": 662,
+        "commits": 6,
+        "lines": 705,
         "path": "tests/test_expression.py"
       },
       {
@@ -828,9 +828,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-19T01:51:37.117Z",
+  "generatedAt": "2026-12-19T02:01:22.368Z",
   "generatedFrom": {
-    "commit": "fdd2dce46e9d9894f817d86e63f105c75f7a7ca8"
+    "commit": "21bc0aee5be30bb1c8f3df6465ee5fbe09e4d366"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -844,43 +844,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
@@ -949,8 +949,8 @@
     {
       "a": "src/vocal_critic/expression.py",
       "b": "tests/test_expression.py",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
@@ -971,16 +971,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T20:45:35-05:00",
+    "headDate": "2026-12-18T20:53:35-05:00",
     "inScopeFiles": 128,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 46,
+    "qualifyingCommits": 47,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-22T01:45:35.000Z",
+    "since": "2026-06-22T01:53:35.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

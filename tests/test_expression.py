@@ -11,6 +11,8 @@ import pytest
 from vocal_critic import (
     ExpressivenessReport,
     add_expressive_melodic_ornaments,
+    audit_cry_warmth,
+    audit_mix_vocal_pocket,
     audit_vocal_expressiveness,
     audit_vocal_glitches,
     classify_vocal_break_event,
@@ -678,4 +680,66 @@ class TestPAT026VocalBreakClassifier:
         assert "not_on_climax_syllable" in result["reasons"]
         assert "f0_jump_exceeds_octave" in result["reasons"]
         assert "slow_cpps_recovery" in result["reasons"]
+
+
+class TestPAT027CryWarmthAuditor:
+    def test_warm_sob_fundamental_heavy(self) -> None:
+        sr = 44100
+        f0 = 220.0
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        # Strong fundamental (H1), gentle H2, minimal 3 kHz glare
+        audio = (0.60 * np.sin(2.0 * math.pi * f0 * t) + 0.12 * np.sin(2.0 * math.pi * 2.0 * f0 * t)).astype(
+            np.float32
+        )
+        res = audit_cry_warmth(audio, sr, f0_hz=f0)
+        assert res["verdict"] == "WARM_SOB"
+        assert res["h1_minus_h2_db"] >= -1.0
+        assert res["glare_2p5_3p5_ratio_db"] <= -6.0
+        assert res["low_to_high_tilt_db"] > 0.0
+
+    def test_pressed_strain_3khz_peaked(self) -> None:
+        sr = 44100
+        f0 = 220.0
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        # Weak fundamental, stronger H2, loud 3 kHz presence glare
+        audio = (
+            0.08 * np.sin(2.0 * math.pi * f0 * t)
+            + 0.35 * np.sin(2.0 * math.pi * 2.0 * f0 * t)
+            + 0.45 * np.sin(2.0 * math.pi * 3000.0 * t)
+        ).astype(np.float32)
+        res = audit_cry_warmth(audio, sr, f0_hz=f0)
+        assert res["verdict"] == "PRESSED_STRAIN"
+        assert res["h1_minus_h2_db"] <= -5.0 or res["glare_2p5_3p5_ratio_db"] > -2.0
+
+
+class TestPAT030MixVocalPocketAuditor:
+    def _pair_with_delta(self, delta_db: float, sr: int = 44100) -> tuple[np.ndarray, np.ndarray]:
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        backing_amp = 0.10
+        vocal_amp = backing_amp * (10.0 ** (delta_db / 20.0))
+        backing = (
+            backing_amp * np.sin(2.0 * math.pi * 600.0 * t)
+            + 0.05 * np.sin(2.0 * math.pi * 90.0 * t)
+        ).astype(np.float32)
+        vocal = (vocal_amp * np.sin(2.0 * math.pi * 600.0 * t)).astype(np.float32)
+        return vocal, backing
+
+    def test_balanced_plus_5db_passes(self) -> None:
+        vocal, backing = self._pair_with_delta(5.0)
+        res = audit_mix_vocal_pocket(vocal, backing, 44100)
+        assert res["verdict"] == "PASS"
+        assert 4.8 <= res["mid_pocket_delta_db"] <= 5.2
+
+    def test_plus_10p8db_too_hot_masking(self) -> None:
+        vocal, backing = self._pair_with_delta(10.8)
+        res = audit_mix_vocal_pocket(vocal, backing, 44100)
+        assert res["verdict"] == "TOO_HOT_MASKING"
+        assert res["mid_pocket_delta_db"] > 7.0
+
+    def test_plus_1db_buried_vocal(self) -> None:
+        vocal, backing = self._pair_with_delta(1.0)
+        res = audit_mix_vocal_pocket(vocal, backing, 44100)
+        assert res["verdict"] == "BURIED_VOCAL"
+        assert res["mid_pocket_delta_db"] < 3.5
+
 
