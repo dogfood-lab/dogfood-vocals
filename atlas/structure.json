@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "2a0657e8f1cd418f7fb9e06a58ace1f9b50fe080fa911c5958a329d728920c79",
+          "hash": "e481108c2c2cfa133fa271f00e0a0c48a2dbc79366f4d7e81b7323ee3cdceba1",
           "path": "CHANGELOG.md"
         },
         {
@@ -2356,10 +2356,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 90
+              "line": 92
             }
           ],
-          "hash": "93fb4ef310f8c7fff34fc5f285c641dd71d4436f43c4e7abf30261e36930a451",
+          "hash": "30427d7134ed4e6a3946cd1f08faafe838a2a08c9e925fb898cffb439a44a2ca",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -2966,13 +2966,15 @@
           "entryRule": 4,
           "exports": [
             "add_expressive_melodic_ornaments",
+            "audit_cry_warmth",
+            "audit_mix_vocal_pocket",
             "audit_vocal_expressiveness",
             "classify_vocal_break_event",
             "place_pre_phrase_breaths",
             "shape_messa_di_voce_phrase",
             "synthesize_natural_breath_intake"
           ],
-          "hash": "23887a3a66e00db9ddddcd6ff0aed147d15412304fa40fe71f89081ded02f64c",
+          "hash": "91dd9886724ba7976b9f46b3850ee2d0c118895daef14445f52780ca0d3caa38",
           "importsFiles": [
             "src/vocal_critic/glitch_forensics.py"
           ],
@@ -3657,7 +3659,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "4867644937d61e6cdab9a0cd95e3d982403328645f08a0e1fbb0610cae86d77f",
+          "hash": "13ea2526df557fcbe7ad986c4344c229c18f8d0d860a2eb803e778bc8baa6336",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py",
@@ -4961,7 +4963,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "fdd2dce46e9d9894f817d86e63f105c75f7a7ca8",
+    "commit": "21bc0aee5be30bb1c8f3df6465ee5fbe09e4d366",
     "tracked": 123
   },
   "landings": [
