@@ -1468,7 +1468,7 @@
             "build_studio_piano_bass_events",
             "render_clean_vocal_guide"
           ],
-          "hash": "dc6f59fd3ce0dedff4bae9de7376916662a0761d56673b70e5a815f6793aa41d",
+          "hash": "72a4799840ef6234772e91a5e207f7c91985875adf77806ca976b6512397655e",
           "importsFiles": [
             "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
@@ -3518,13 +3518,14 @@
             "test_build_studio_piano_bass_events_register_arc_and_fills",
             "test_build_studio_piano_bass_stanza_pyramid_v1_to_v4",
             "test_diatonic_scale_lock_slash_chords_bm7_and_sp_guide_filter",
+            "test_pat033_homecoming_ballad_v4_pullback_and_sparse_fills",
             "test_render_clean_vocal_guide_bass_gain_db_scales_low_end",
             "test_render_clean_vocal_guide_studio_piano_bass_wav",
             "test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout",
             "test_render_upright_bass_low_end_finite_stereo_and_fast",
             "test_sprint32_lh_lift_v3_arpeggio_and_walking_bass"
           ],
-          "hash": "cca638bd76557296f0f9baaa044581fdddc073df41e78f00b35d5ae844d81075",
+          "hash": "9041baa8554839a2081052ad51baa7bd4e0e654f7a56a3185bca29f7a8204185",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
@@ -4873,7 +4874,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "31bdbfbfc4f8c8f58dec9861b6d209efea3416f4",
+    "commit": "940bf3806d0b0e3a16a6fcd1521203087a6b8231",
     "tracked": 123
   },
   "landings": [
