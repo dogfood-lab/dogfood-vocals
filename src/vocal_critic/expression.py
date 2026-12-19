@@ -30,7 +30,7 @@ from typing import Any, Iterable
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
-from scipy.signal import butter, iirpeak, sosfiltfilt, tf2sos
+from scipy.signal import butter, iirpeak, sosfilt, sosfiltfilt, tf2sos
 
 from .glitch_forensics import _compute_cpps_10ms
 
@@ -1213,3 +1213,106 @@ def audit_synthetic_breath_swooshes(
         "threshold_db": threshold,
         "total_gaps_checked": checked,
     }
+
+
+def apply_wooden_chamber_deglare(
+    audio: np.ndarray,
+    sr: int = 44100,
+    *,
+    pre_delay_ms: float = 26.0,
+    chamber_mix: float = 0.21,
+    max_deglare_atten: float = 0.31,
+) -> np.ndarray:
+    """Apply PAT-036 dynamic 2.6-3.8 kHz de-glare and pre-delayed wooden chamber reverb.
+
+    Accepts 1-D mono ``(N,)`` or 2-D stereo ``(N, 2)`` arrays and returns a new
+    ``(N, 2)`` ``np.float64`` stereo array (``(0, 2)`` if empty).
+    """
+    arr = np.asarray(audio, dtype=np.float64)
+    if arr.size == 0 or arr.shape[0] == 0:
+        return np.zeros((0, 2), dtype=np.float64)
+
+    if arr.ndim == 1:
+        dry_st = np.column_stack([arr, arr]).astype(np.float64, copy=True)
+    elif arr.ndim == 2 and arr.shape[1] == 2:
+        dry_st = arr.copy()
+    elif arr.ndim == 2 and arr.shape[1] == 1:
+        dry_st = np.repeat(arr, 2, axis=1).astype(np.float64, copy=True)
+    else:
+        raise ValueError(f"Expected 1-D mono or 2-D stereo audio, got shape {arr.shape}")
+
+    n_samples = dry_st.shape[0]
+    proc = dry_st.copy()
+
+    # Dynamic 2.6-3.8 kHz glare suppression (active threshold = p72 of env > 1e-4)
+    if sr >= 8000 and float(max_deglare_atten) > 0.0:
+        lo_hz = 2600.0
+        hi_hz = min(3800.0, 0.45 * float(sr))
+        if lo_hz < hi_hz:
+            sos_gl = butter(2, [lo_hz, hi_hz], btype="bandpass", fs=float(sr), output="sos")
+            env_win = max(1, int(round(0.015 * float(sr))))
+            max_att = float(max_deglare_atten)
+            for ch in range(2):
+                chan = proc[:, ch]
+                gl_band = sosfilt(sos_gl, chan)
+                env = np.sqrt(
+                    np.maximum(0.0, uniform_filter1d(gl_band * gl_band, size=env_win, mode="nearest"))
+                )
+                active = env[env > 1e-4]
+                if active.size > 0:
+                    thr = float(np.percentile(active, 72.0))
+                    if thr > 1e-6:
+                        atten = np.clip((env / thr - 1.0) * 0.22, 0.0, max_att)
+                        proc[:, ch] = chan - gl_band * atten
+
+    # Stereo pre-delayed 13-tap wooden early-reflection + 1.15 s decay network
+    mix = float(chamber_mix)
+    if mix <= 0.0 or sr <= 0:
+        return proc
+
+    pre_delay_samples = max(0, int(round(max(0.0, float(pre_delay_ms)) * 0.001 * float(sr))))
+    tap_ms = (11.0, 17.0, 23.0, 31.0, 41.0, 53.0, 67.0, 83.0, 101.0, 121.0, 143.0, 169.0, 197.0)
+    decay_sec = 1.15
+    cross_gain = 0.84
+
+    wet_st = np.zeros((n_samples, 2), dtype=np.float64)
+    src_l = proc[:, 0]
+    src_r = proc[:, 1]
+    for idx, t_ms in enumerate(tap_ms):
+        t_sec = t_ms * 0.001
+        d = pre_delay_samples + int(round(t_sec * float(sr)))
+        if d >= n_samples:
+            continue
+        gain = math.exp(-3.0 * t_sec / decay_sec) * (0.34 / math.sqrt(float(idx + 1)))
+        if idx % 2 == 0:
+            wet_st[d:, 0] += src_l[: n_samples - d] * gain
+            wet_st[d:, 1] += src_r[: n_samples - d] * gain * cross_gain
+        else:
+            wet_st[d:, 1] += src_l[: n_samples - d] * gain * cross_gain
+            wet_st[d:, 0] += src_r[: n_samples - d] * gain
+
+    # Sparse late decay taps carrying the 1.15 s wooden tail
+    tail_ms = (263.0, 349.0, 461.0, 607.0, 787.0, 997.0)
+    for idx, t_ms in enumerate(tail_ms):
+        t_sec = t_ms * 0.001
+        d = pre_delay_samples + int(round(t_sec * float(sr)))
+        if d >= n_samples:
+            continue
+        gain = math.exp(-3.0 * t_sec / decay_sec) * 0.14
+        if idx % 2 == 0:
+            wet_st[d:, 0] += src_r[: n_samples - d] * gain * cross_gain
+            wet_st[d:, 1] += src_l[: n_samples - d] * gain
+        else:
+            wet_st[d:, 0] += src_l[: n_samples - d] * gain
+            wet_st[d:, 1] += src_r[: n_samples - d] * gain * cross_gain
+
+    # Band-limit wet chamber: 145 Hz HPF + min(3300 Hz, 0.45 * sr) LPF
+    hp_hz = 145.0
+    lp_hz = min(3300.0, 0.45 * float(sr))
+    if hp_hz < lp_hz:
+        sos_hp = butter(2, hp_hz, btype="highpass", fs=float(sr), output="sos")
+        sos_lp = butter(2, lp_hz, btype="lowpass", fs=float(sr), output="sos")
+        for ch in range(2):
+            wet_st[:, ch] = sosfilt(sos_lp, sosfilt(sos_hp, wet_st[:, ch]))
+
+    return (1.0 - mix) * proc + mix * wet_st

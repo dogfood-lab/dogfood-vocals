@@ -522,3 +522,66 @@ def test_apply_swing_bounce_and_pocket_zero_drift_and_non_mutating() -> None:
         cur += item["duration"]
     # Empty input returns empty list
     assert apply_swing_bounce_and_pocket([]) == []
+
+
+def test_apply_jazz_tail_falloff_lowers_tail_f0_and_preserves_contract() -> None:
+    """Sprint 50 PAT-040: phase-continuous tail fall-off lowers tail F0 and keeps core intact."""
+    import numpy as np
+    from vocal_composer import apply_jazz_tail_falloff
+
+    sr = 44100
+    t = np.arange(int(0.60 * sr), dtype=np.float64) / sr
+    sine_64 = 0.5 * np.sin(2.0 * np.pi * 300.0 * t)
+    orig = sine_64.copy()
+
+    out = apply_jazz_tail_falloff(sine_64, sr=sr, falloff_cents=-120.0, tail_sec=0.12)
+    assert len(out) == len(sine_64)
+    assert out.dtype == np.float64
+    # Input not mutated
+    assert np.array_equal(sine_64, orig)
+    # Steady core well before tail stays untouched
+    core_end = int(0.40 * sr)
+    assert np.allclose(out[:core_end], sine_64[:core_end], atol=1e-12)
+
+    # Tail F0 via mean inter-zero-crossing period in the last 60 ms should drop noticeably below 300 Hz
+    tail_seg = out[-int(0.06 * sr) :]
+    zc_idx = np.where((tail_seg[:-1] <= 0.0) & (tail_seg[1:] > 0.0))[0]
+    assert len(zc_idx) >= 5
+    est_f0 = float(sr / np.mean(np.diff(zc_idx)))
+    assert est_f0 < 292.0
+
+    # float32 dtype preservation
+    sine_32 = sine_64.astype(np.float32)
+    out_32 = apply_jazz_tail_falloff(sine_32, sr=sr, falloff_cents=-62.0, tail_sec=0.105)
+    assert out_32.dtype == np.float32
+    assert len(out_32) == len(sine_32)
+
+
+def test_apply_jazz_tail_falloff_noops() -> None:
+    """Sprint 50 PAT-040: short, silent, small-falloff, and invalid-sr inputs return clean copies."""
+    import numpy as np
+    from vocal_composer import apply_jazz_tail_falloff
+
+    sr = 44100
+    t = np.arange(int(0.50 * sr), dtype=np.float64) / sr
+    tone = 0.4 * np.sin(2.0 * np.pi * 220.0 * t)
+
+    # Small falloff (< 1 cent)
+    r_small = apply_jazz_tail_falloff(tone, sr=sr, falloff_cents=-0.5)
+    assert np.array_equal(r_small, tone)
+    assert r_small is not tone
+
+    # Invalid sr
+    r_sr = apply_jazz_tail_falloff(tone, sr=0, falloff_cents=-62.0)
+    assert np.array_equal(r_sr, tone)
+
+    # Too short (< 0.30 s)
+    short = tone[: int(0.15 * sr)]
+    r_short = apply_jazz_tail_falloff(short, sr=sr, falloff_cents=-62.0)
+    assert np.array_equal(r_short, short)
+
+    # Silent
+    silent = np.zeros(int(0.50 * sr), dtype=np.float64)
+    r_silent = apply_jazz_tail_falloff(silent, sr=sr, falloff_cents=-62.0)
+    assert np.array_equal(r_silent, silent)
+    assert r_silent is not silent

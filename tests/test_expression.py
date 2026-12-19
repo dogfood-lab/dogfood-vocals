@@ -974,3 +974,69 @@ class TestSprint45Pat035SyntheticBreathCeiling:
             assert _rms_db(clamped[g0:g1]) <= -47.5
         audit = audit_synthetic_breath_swooshes(clamped, score, sr=sr, max_gap_rms_db=-45.0, min_flagged_gaps=3)
         assert audit["verdict"] == "PASS"
+
+
+class TestSprint50WoodenChamberDeglare:
+    """Sprint 50 PAT-036 dynamic 2.6-3.8 kHz de-glare & pre-delayed wooden chamber tests."""
+
+    def test_shape_empty_and_dry_passthrough(self) -> None:
+        from vocal_critic import apply_wooden_chamber_deglare
+
+        empty = apply_wooden_chamber_deglare(np.zeros((0,), dtype=np.float64), sr=44100)
+        assert empty.shape == (0, 2)
+        assert empty.dtype == np.float64
+
+        sr = 44100
+        t = np.arange(int(0.25 * sr), dtype=np.float64) / sr
+        mono = 0.3 * np.sin(2.0 * np.pi * 300.0 * t)
+        dry = apply_wooden_chamber_deglare(mono, sr=sr, chamber_mix=0.0, max_deglare_atten=0.0)
+        assert dry.shape == (len(mono), 2)
+        assert dry.dtype == np.float64
+        assert np.allclose(dry[:, 0], mono, atol=1e-12)
+        assert np.allclose(dry[:, 1], mono, atol=1e-12)
+
+    def test_reduces_glare_ratio_on_modulated_dual_sine(self) -> None:
+        from vocal_critic import apply_wooden_chamber_deglare
+
+        sr = 44100
+        n = int(1.0 * sr)
+        t = np.arange(n, dtype=np.float64) / sr
+        warm = 0.35 * np.sin(2.0 * np.pi * 300.0 * t)
+        # Background glare + harsh 3.2 kHz bursts exceeding p72 active threshold
+        glare_env = np.full(n, 0.08, dtype=np.float64)
+        burst = slice(int(0.40 * sr), int(0.60 * sr))
+        glare_env[burst] = 0.65
+        harsh = warm + glare_env * np.sin(2.0 * np.pi * 3200.0 * t)
+
+        def _ratio(sig: np.ndarray) -> float:
+            seg = sig[burst]
+            spec = np.abs(np.fft.rfft(seg)) ** 2
+            freqs = np.fft.rfftfreq(seg.size, d=1.0 / sr)
+            gl_p = float(np.sum(spec[(freqs >= 2900.0) & (freqs <= 3500.0)]))
+            wm_p = float(np.sum(spec[(freqs >= 220.0) & (freqs <= 380.0)]))
+            return gl_p / max(wm_p, 1e-18)
+
+        out = apply_wooden_chamber_deglare(
+            harsh, sr=sr, chamber_mix=0.0, max_deglare_atten=0.31
+        )
+        assert out.shape == (n, 2)
+        assert _ratio(out[:, 0]) < _ratio(harsh)
+
+    def test_impulse_adds_delayed_wooden_chamber_energy(self) -> None:
+        from vocal_critic import apply_wooden_chamber_deglare
+
+        sr = 44100
+        n = int(0.50 * sr)
+        imp = np.zeros(n, dtype=np.float64)
+        imp[100] = 1.0
+
+        out = apply_wooden_chamber_deglare(
+            imp, sr=sr, pre_delay_ms=26.0, chamber_mix=0.25, max_deglare_atten=0.0
+        )
+        assert out.shape == (n, 2)
+        # Pre-delay window before 26 ms + 11 ms (~37 ms) stays near zero
+        early_end = 100 + int(0.025 * sr)
+        assert float(np.max(np.abs(out[101:early_end]))) < 1e-9
+        # Delayed wet energy appears after the pre-delay + first tap
+        wet_region = out[100 + int(0.035 * sr) : 100 + int(0.25 * sr)]
+        assert float(np.sqrt(np.mean(wet_region * wet_region))) > 1e-4

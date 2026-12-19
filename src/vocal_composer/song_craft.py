@@ -992,3 +992,67 @@ def apply_swing_bounce_and_pocket(
             cur += float(item.get(kd, 0.0))
 
     return result
+
+
+def apply_jazz_tail_falloff(
+    audio: Any,
+    sr: int = 44100,
+    *,
+    falloff_cents: float = -62.0,
+    tail_sec: float = 0.105,
+) -> Any:
+    """Apply a phase-continuous phrase-tail jazz pitch fall-off (PAT-040).
+
+    Pure NumPy is imported lazily inside the function body so ``vocal_composer``
+    remains zero-NumPy at import time. Accepts a 1-D mono array and returns a
+    copy with identical length and floating dtype.
+    """
+    import numpy as np
+
+    arr = np.asarray(audio)
+    out_dtype = arr.dtype if np.issubdtype(arr.dtype, np.floating) else np.float64
+    x = np.asarray(arr, dtype=np.float64).copy()
+    if x.ndim != 1:
+        raise ValueError(f"Expected 1-D mono audio array, got shape {x.shape}")
+
+    if abs(float(falloff_cents)) < 1.0 or sr <= 0 or len(x) < int(0.30 * sr):
+        return x.astype(out_dtype, copy=True)
+
+    rms = float(np.sqrt(np.mean(x * x) + 1e-18))
+    if rms < 1e-6:
+        return x.astype(out_dtype, copy=True)
+
+    peak_all = float(np.max(np.abs(x)))
+    win = max(16, int(round(0.010 * sr)))  # 10 ms window
+    thresh = peak_all * (10.0 ** (-32.0 / 20.0))
+
+    active_end = 0
+    for end in range(len(x), 0, -win):
+        start = max(0, end - win)
+        if float(np.max(np.abs(x[start:end]))) >= thresh:
+            active_end = end
+            break
+
+    n_tail = min(int(round(float(tail_sec) * sr)), active_end // 3)
+    if n_tail < int(0.045 * sr):
+        return x.astype(out_dtype, copy=True)
+
+    tail = x[active_end - n_tail : active_end].copy()
+    u = np.linspace(0.0, 1.0, n_tail, dtype=np.float64)
+    ratio = 2.0 ** ((float(falloff_cents) * (u ** 1.6)) / 1200.0)
+    src_pos = np.cumsum(ratio) - ratio[0]
+    src_idx = np.arange(n_tail, dtype=np.float64)
+
+    warped = np.zeros(n_tail, dtype=np.float64)
+    valid = src_pos <= float(n_tail - 1)
+    if np.any(valid):
+        warped[valid] = np.interp(src_pos[valid], src_idx, tail)
+
+    xfade = min(int(0.012 * sr), n_tail // 3)
+    if xfade > 0:
+        w = np.linspace(0.0, 1.0, xfade, dtype=np.float64)
+        warped[:xfade] = (1.0 - w) * tail[:xfade] + w * warped[:xfade]
+
+    out = x.copy()
+    out[active_end - n_tail : active_end] = warped
+    return out.astype(out_dtype, copy=False)
