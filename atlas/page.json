@@ -41,40 +41,40 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 9,
+      "changed": 2,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-18; 9 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-18; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d1eef184efbfaef6d517bf3cd816d6520dfceb54",
-      "generatedAt": "2026-12-18T22:58:21.307Z"
+      "commit": "0e1873e605a5f20f021a385a19a2176f118ddb22",
+      "generatedAt": "2026-12-18T23:50:29.255Z"
     },
     "unchanged": true
   },
   "changesTogether": [
     {
-      "a": "bin/dogfood-vocals.mjs",
-      "b": "tests/node-cli.test.mjs",
-      "either": 13,
+      "a": "src/dogfood_vocals/accompaniment.py",
+      "b": "tests/test_accompaniment_duo.py",
+      "either": 6,
       "partLabels": [
-        "bin",
+        "src",
         "tests"
       ],
       "parts": [
-        "bin",
+        "src",
         "tests"
       ],
-      "relation": "none",
-      "shared": 9
+      "relation": "b-imports-a",
+      "shared": 5
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -90,6 +90,21 @@
       ],
       "relation": "b-imports-a",
       "shared": 4
+    },
+    {
+      "a": "bin/dogfood-vocals.mjs",
+      "b": "tests/node-cli.test.mjs",
+      "either": 14,
+      "partLabels": [
+        "bin",
+        "tests"
+      ],
+      "parts": [
+        "bin",
+        "tests"
+      ],
+      "relation": "none",
+      "shared": 9
     },
     {
       "a": "bin/dogfood-vocals.mjs",
@@ -113,7 +128,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "0e1873e605a5f20f021a385a19a2176f118ddb22",
+  "commit": "367079f2254ba5cb042dd3c39a856db3c117ac64",
   "defaultBranch": "main",
   "derived": "10 parts, mostly Python (45 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
@@ -375,7 +390,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-18T23:50:29.255Z",
+  "generatedAt": "2026-12-19T00:07:59.350Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",

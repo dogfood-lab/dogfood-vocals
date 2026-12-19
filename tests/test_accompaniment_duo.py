@@ -289,3 +289,76 @@ def test_sprint32_lh_lift_v3_arpeggio_and_walking_bass() -> None:
     v2_bass = [n for n in bass_notes if v2_start <= n.start_sec < v3_start]
     v3_bass = [n for n in bass_notes if v3_start <= n.start_sec < v4_start]
     assert len(v3_bass) >= len(v2_bass)
+
+
+def test_diatonic_scale_lock_slash_chords_bm7_and_sp_guide_filter(tmp_path: Path) -> None:
+    """Motif scale-lock invariant: zero out-of-key piano/bass notes on slash chords & Bm7, and zero <SP> MIDI-12 slams."""
+    a_major_pcs = {9, 11, 1, 2, 4, 6, 8}  # A, B, C#, D, E, F#, G#
+    score = {
+        "song_id": "test_a_major_slash_sp",
+        "title": "A Major Slash & Micro-Rest Guard",
+        "key": "A Major",
+        "mode": "major",
+        "bpm": 78.0,
+        "time_signature": "3/4",
+        "accompaniment_style": "studio_piano_bass",
+        "total_sec": 24.0,
+        "chords": [
+            {"bar": 1, "symbol": "A", "start_sec": 0.0, "end_sec": 2.31, "bass_midi": 45, "voicing_midis": [52, 57, 61]},
+            {"bar": 2, "symbol": "E/G#", "start_sec": 2.31, "end_sec": 4.62, "bass_midi": 44, "voicing_midis": [52, 56, 59]},
+            {"bar": 3, "symbol": "Bm7", "start_sec": 4.62, "end_sec": 6.92, "bass_midi": 47, "voicing_midis": [50, 54, 57, 59]},
+            {"bar": 4, "symbol": "A/C#", "start_sec": 6.92, "end_sec": 9.23, "bass_midi": 49, "voicing_midis": [52, 57, 61]},
+            {"bar": 5, "symbol": "D/A", "start_sec": 9.23, "end_sec": 11.54, "bass_midi": 45, "voicing_midis": [50, 54, 57]},
+            {"bar": 6, "symbol": "E/G#", "start_sec": 11.54, "end_sec": 13.85, "bass_midi": 44, "voicing_midis": [52, 56, 59]},
+            {"bar": 7, "symbol": "Bm7", "start_sec": 13.85, "end_sec": 16.15, "bass_midi": 47, "voicing_midis": [50, 54, 57, 59]},
+            {"bar": 8, "symbol": "A/C#", "start_sec": 16.15, "end_sec": 18.46, "bass_midi": 49, "voicing_midis": [52, 57, 61]},
+            {"bar": 9, "symbol": "E7", "start_sec": 18.46, "end_sec": 20.77, "bass_midi": 40, "voicing_midis": [50, 52, 56, 59]},
+            {"bar": 10, "symbol": "A", "start_sec": 20.77, "end_sec": 23.08, "bass_midi": 45, "voicing_midis": [52, 57, 61]},
+        ],
+        "phrases": [
+            {
+                "pid": "v1_p1",
+                "start_sec": 0.0,
+                "end_sec": 4.2,
+                "syllables": [
+                    {"word": "light", "pitch": 59, "start_sec": 0.0, "duration_sec": 0.8},
+                    {"word": "<SP>", "pitch": 0, "start_sec": 0.8, "duration_sec": 0.13},
+                    {"word": "on", "pitch": 57, "start_sec": 0.93, "duration_sec": 1.2},
+                ],
+            },
+            {
+                "pid": "v2_p1",
+                "start_sec": 6.92,
+                "end_sec": 11.0,
+                "syllables": [
+                    {"word": "hand", "pitch": 57, "start_sec": 6.92, "duration_sec": 0.8},
+                    {"word": "<SP>", "pitch": 0, "start_sec": 7.72, "duration_sec": 0.13},
+                    {"word": "on", "pitch": 56, "start_sec": 7.85, "duration_sec": 1.0},
+                ],
+            },
+            {
+                "pid": "v3_p1",
+                "start_sec": 13.85,
+                "end_sec": 18.0,
+                "syllables": [
+                    {"word": "set,", "pitch": 61, "start_sec": 13.85, "duration_sec": 1.0},
+                    {"word": "<SP>", "pitch": 0, "start_sec": 14.85, "duration_sec": 0.13},
+                    {"word": "and", "pitch": 62, "start_sec": 14.98, "duration_sec": 0.5},
+                ],
+            },
+        ],
+    }
+
+    piano_notes, bass_notes = build_studio_piano_bass_events(score, seed=2026, stanza_pyramid=True)
+    off_piano = [n for n in piano_notes if (n.midi % 12) not in a_major_pcs]
+    off_bass = [n for n in bass_notes if (n.midi % 12) not in a_major_pcs]
+    assert off_piano == [], f"Out-of-key piano notes generated: {off_piano}"
+    assert off_bass == [], f"Out-of-key bass notes generated: {off_bass}"
+    # Verify Bm7 in V2/V3 preserves pitch class B (MIDI 59) instead of clamping to C3 (48)
+    bm7_v2 = [n for n in piano_notes if 13.80 <= n.start_sec <= 14.0 and n.midi == 48]
+    assert bm7_v2 == [], f"Bm7 left hand erroneously clamped to C3 (48): {bm7_v2}"
+
+    # Verify guide melody skips <SP> (pitch=0) tokens so n_melody_notes == 6 (NOT 9 with MIDI-12 slams!)
+    wav_p = tmp_path / "a_major_clean_guide.wav"
+    meta = render_clean_vocal_guide(score, wav_p, include_guide_melody=True, use_salamander=False)
+    assert meta["n_melody_notes"] == 6, f"Expected 6 sung melody notes (3 <SP> skipped), got {meta['n_melody_notes']}"
