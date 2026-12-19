@@ -1,7 +1,7 @@
 {
   "name": "scorescope",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "5-lens client-side electroacoustic and sheet-music scientific instrument for dogfood-vocals",
   "scripts": {

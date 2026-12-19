@@ -146,7 +146,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'SQLite FTS5 Pattern DB & Vocal Shape Atlas',
-          desc: 'Ships 37 bundled empirical patterns (PAT-001..PAT-037) searchable via zero-NumPy SQLite FTS5 alongside elastic syllable rubato (--elastic-rubato), homecoming_ballad V4 pullback, and delayed vibrato bloom grading.',
+          desc: 'Ships 46 bundled empirical patterns (PAT-001..PAT-046) and 8 public-domain reference studies (REF-001..REF-008) searchable via zero-NumPy SQLite FTS5 alongside elastic syllable rubato (--elastic-rubato), homecoming_ballad V4 pullback, and archival-bandlimited scat-scan groove profiling.',
         },
         {
           title: '5-Lens ScoreScope Web App',
@@ -165,7 +165,7 @@ export const config: SiteConfig = {
       cards: [
         {
           title: 'Catalog, Patterns DB & Original Song Compiler (Zero-NumPy)',
-          code: `# List drills, standards & 8 White-Box SVS Laws\nnpx @dogfood-lab/dogfood-vocals list\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Search 37 bundled patterns (PAT-001..PAT-037) via SQLite FTS5\ndogfood-vocals patterns stats --json\ndogfood-vocals patterns search "vocal pocket" --json\n\n# Compile original score (Motif diatonic scale-lock + PAT-024 hold restraint)\ndogfood-vocals originals compile song.spec.json --out-score score.json --elastic-rubato`,
+          code: `# List drills, standards & 8 White-Box SVS Laws\nnpx @dogfood-lab/dogfood-vocals list\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Search 46 bundled patterns (PAT-001..PAT-046) via SQLite FTS5\ndogfood-vocals patterns stats --json\ndogfood-vocals patterns search "vocal pocket" --json\n\n# Compile original score (Motif diatonic scale-lock + PAT-024 hold restraint)\ndogfood-vocals originals compile song.spec.json --out-score score.json --elastic-rubato`,
         },
         {
           title: 'Render Previews, Cry/Pocket Audits & Scorecard (Python >= 3.11)',

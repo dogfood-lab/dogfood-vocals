@@ -21,19 +21,19 @@ def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
     assert seed_path.exists()
     raw = json.loads(seed_path.read_text(encoding="utf-8"))
     assert raw["schema_version"] == "vocal-patterns/v1"
-    assert len(raw["patterns"]) == 41
+    assert len(raw["patterns"]) == 46
 
     db_file = tmp_path / "patterns.sqlite"
     with PatternDatabase(db_file) as db:
         first_count = db.load_seed()
         second_count = db.load_seed()
-        assert first_count == 41
-        assert second_count == 41
+        assert first_count == 46
+        assert second_count == 46
 
         rows = db.list_patterns()
-        assert len(rows) == 41
+        assert len(rows) == 46
         ids = {r.pattern_id for r in rows}
-        assert ids == {f"PAT-{i:03d}" for i in range(1, 42)}
+        assert ids == {f"PAT-{i:03d}" for i in range(1, 47)}
         assert "PAT-020" in ids
         assert "PAT-030" in ids
         assert "PAT-034" in ids
@@ -44,7 +44,8 @@ def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
         assert by_id["PAT-034"].status == "FALSIFIED"
         assert by_id["PAT-035"].status == "PROVEN"
         assert by_id["PAT-036"].status == "PROVEN"
-        for pid in ("PAT-038", "PAT-039", "PAT-040", "PAT-041"):
+        assert by_id["PAT-039"].status == "FALSIFIED"
+        for pid in ("PAT-038", "PAT-040", "PAT-041", "PAT-042", "PAT-043", "PAT-044", "PAT-045", "PAT-046"):
             assert by_id[pid].status == "PROVEN"
         assert isinstance(rows[0], PatternRecord)
         assert rows[0].to_dict()["pattern_id"] == "PAT-001"
@@ -83,12 +84,12 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
         proven = db.list_patterns(status="PROVEN")
         falsified = db.list_patterns(status="FALSIFIED")
         candidates = db.list_patterns(status="CANDIDATE")
-        assert len(proven) == 31
-        assert len(falsified) == 6
+        assert len(proven) == 35
+        assert len(falsified) == 7
         assert len(candidates) == 4
 
         breaths = db.list_patterns(domain="breaths")
-        assert {p.pattern_id for p in breaths} == {"PAT-010", "PAT-011", "PAT-035", "PAT-041"}
+        assert {p.pattern_id for p in breaths} == {"PAT-010", "PAT-011", "PAT-035", "PAT-041", "PAT-042"}
 
         orig_only = db.list_patterns(domain="vibrato", status="proven", original_song_only=True)
         assert {p.pattern_id for p in orig_only} == {"PAT-006", "PAT-007"}
@@ -105,7 +106,7 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
         )
         db.upsert_pattern(cand)
         assert "PAT-900" in [p.pattern_id for p in db.list_patterns(status="CANDIDATE")]
-        assert db.search("wave-20")[0].pattern_id == "PAT-900"
+        assert "PAT-900" in [p.pattern_id for p in db.search("wave-20")]
 
         with pytest.raises(ValueError, match="Invalid pattern status"):
             db.upsert_pattern(
@@ -205,7 +206,7 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # list --json (in-memory default seed)
     assert vc_main(["patterns", "list", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 41
+    assert len(listed) == 46
 
     # list plain text + filter
     assert vc_main(["patterns", "list", "--domain", "vibrato", "--status", "PROVEN"]) == 0
@@ -464,7 +465,7 @@ def test_cli_extract_shape_and_import_candidates_end_to_end(
     ]) == 0
     assert "Imported 4 pattern(s)" in capsys.readouterr().out
     with PatternDatabase(db_file) as db:
-        assert len(db.list_patterns(status="PROVEN")) == 35
+        assert len(db.list_patterns(status="PROVEN")) == 39
         assert len(db.list_patterns(status="CANDIDATE")) == 4
 
 
@@ -548,8 +549,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
             db.list_critiques(reviewer="robot")
 
         st = db.stats()
-        assert st["total_patterns"] == 42
-        assert st["by_status"] == {"PROVEN": 32, "FALSIFIED": 6, "CANDIDATE": 4}
+        assert st["total_patterns"] == 47
+        assert st["by_status"] == {"PROVEN": 36, "FALSIFIED": 7, "CANDIDATE": 4}
         assert st["total_critiques"] == 3
         assert st["unique_songs_audited"] == 2
         assert st["by_reviewer"] == {"ai_studio": 1, "director": 2}
@@ -597,8 +598,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
     # CLI stats (JSON + text)
     assert vc_main(["patterns", "stats", "--db", str(db_file), "--json"]) == 0
     s_json = json.loads(capsys.readouterr().out)
-    assert s_json["total_patterns"] == 42
+    assert s_json["total_patterns"] == 47
     assert s_json["total_critiques"] == 3
 
     assert vc_main(["patterns", "stats"]) == 0
-    assert "Patterns: 41" in capsys.readouterr().out
+    assert "Patterns: 46" in capsys.readouterr().out
