@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+import re
 from typing import Any
 import wave
 
@@ -31,17 +32,93 @@ def _get_salamander() -> SalamanderGrandSampler:
     return _SALAMANDER_SINGLETON
 
 
+_NOTE_TO_PC: dict[str, int] = {
+    "C": 0, "B#": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3,
+    "E": 4, "FB": 4, "E#": 5, "F": 5, "F#": 6, "GB": 6, "G": 7,
+    "G#": 8, "AB": 8, "A": 9, "A#": 10, "BB": 10, "B": 11, "CB": 11,
+}
+_KEY_ROOT_RE = re.compile(r"^\s*([A-Ga-g](?:[#b])?)")
+_MAJOR_SCALE_IVS = (0, 2, 4, 5, 7, 9, 11)
+_MINOR_SCALE_IVS = (0, 2, 3, 5, 7, 8, 10)
+_DORIAN_SCALE_IVS = (0, 2, 3, 5, 7, 9, 10)
+_MIXOLYDIAN_SCALE_IVS = (0, 2, 4, 5, 7, 9, 10)
+
+
+def _resolve_score_scale_pcs(score: dict[str, Any]) -> frozenset[int] | None:
+    """Resolve diatonic pitch classes (0..11) from score key/mode (Motif scales.ts invariant)."""
+    key_txt = str(score.get("key") or "").strip()
+    if not key_txt:
+        return None
+    m = _KEY_ROOT_RE.match(key_txt)
+    if not m:
+        return None
+    tonic = _NOTE_TO_PC.get(m.group(1).upper())
+    if tonic is None:
+        return None
+    mode_txt = f"{key_txt} {score.get('mode') or ''}".lower()
+    if "dorian" in mode_txt:
+        ivs = _DORIAN_SCALE_IVS
+    elif "mixolydian" in mode_txt:
+        ivs = _MIXOLYDIAN_SCALE_IVS
+    elif any(tok in mode_txt for tok in ("minor", "min", "aeolian")):
+        ivs = _MINOR_SCALE_IVS
+    else:
+        ivs = _MAJOR_SCALE_IVS
+    return frozenset((tonic + iv) % 12 for iv in ivs)
+
+
+def _parse_chord_root_pc(chord: dict[str, Any], fallback_pc: int) -> int:
+    """Parse chord root pitch class separately from slash-chord bass (Motif chords.ts invariant)."""
+    sym = str(chord.get("symbol") or chord.get("name") or chord.get("chord") or "").strip()
+    if sym:
+        base = sym.split("/", 1)[0].strip()
+        m = _KEY_ROOT_RE.match(base)
+        if m:
+            pc = _NOTE_TO_PC.get(m.group(1).upper())
+            if pc is not None:
+                return pc
+    return int(fallback_pc) % 12
+
+
 def _midi_to_hz(midi: float) -> float:
     return 440.0 * (2.0 ** ((midi - 69.0) / 12.0))
 
 
 def _fit_midi_range(midi: int, lo: int, hi: int) -> int:
+    """Fold MIDI note by octaves into [lo, hi] WITHOUT ever altering pitch class."""
     m = int(midi)
     while m < lo:
         m += 12
     while m > hi:
         m -= 12
-    return max(lo, min(hi, m))
+    if m < lo:
+        # Only possible if hi - lo < 11: pick the nearest octave preserving pitch class
+        return m + 12 if (m + 12 - hi) <= (lo - m) else m
+    return m
+
+
+def _diatonic_approach_midi(
+    cur_midi: int,
+    target_midi: int,
+    scale_pcs: frozenset[int] | None,
+    lo: int,
+    hi: int,
+) -> int:
+    """Choose a strictly diatonic stepwise bass approach note toward target_midi."""
+    if scale_pcs is None:
+        step = -1 if target_midi > cur_midi else 1
+        return _fit_midi_range(target_midi + step, lo, hi)
+    # Prefer stepwise diatonic neighbor (1 or 2 semitones) in the direction of motion
+    pref_offsets = (-1, -2, 1, 2) if target_midi > cur_midi else (1, 2, -1, -2)
+    for off in pref_offsets:
+        cand = target_midi + off
+        if (cand % 12) in scale_pcs and cand != cur_midi and lo <= cand <= hi:
+            return cand
+    for off in pref_offsets:
+        cand = _fit_midi_range(target_midi + off, lo, hi)
+        if (cand % 12) in scale_pcs and cand != cur_midi:
+            return cand
+    return cur_midi
 
 
 def _velocity_arc_scale(t_norm: float) -> float:
@@ -145,6 +222,7 @@ def build_studio_piano_bass_events(
     eff_tail_sec = max(0.0, float(tail_sec))
 
     chords = list(score.get("chords") or [])
+    scale_pcs = _resolve_score_scale_pcs(score)
     stanza_spans = _detect_stanza_spans(score, total_sec) if stanza_pyramid else []
     use_pyramid = bool(stanza_spans)
 
@@ -169,31 +247,46 @@ def build_studio_piano_bass_events(
 
         raw_bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
         bass_root = _fit_midi_range(raw_bm, 33, 46)
-        root_pc = raw_bm % 12
-
-        bar_num = ch.get("bar")
-        in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
-        allow_bass = (stanza_idx >= 1) if use_pyramid else (not in_bar_one)
-
-        # 1) Piano left hand: lift cleanly into MIDI 48..58 (C3..Bb3) when upright bass is active
-        lh_lo, lh_hi = (48, 58) if allow_bass else (43, 54)
-        lh_root = _fit_midi_range(raw_bm, lh_lo, lh_hi)
-        if lh_root + 7 <= lh_hi + 2:
-            lh_voicing = sorted((lh_root, lh_root + 7))
-        else:
-            lh_voicing = sorted((max(lh_lo, lh_root - 5), lh_root))
-        lh_vel = _clamp_vel((44 if (use_pyramid and stanza_idx == 0) else 48) * arc)
-        lh_notes_this = lh_voicing[:1] if (use_pyramid and stanza_idx == 0) else lh_voicing
-        for im, lm in enumerate(lh_notes_this):
-            piano_notes.append(PianoNote(_jitter(st + 0.012 * im), dur * 0.90, lm, lh_vel))
-
-        # 2) Piano right hand: rolled add9 voicings above tenor left hand
+        bass_pc = raw_bm % 12
+        chord_root_pc = _parse_chord_root_pc(ch, bass_pc)
         raw_voicings = sorted(
             int(m) for m in (ch.get("voicing_midis") or [m for m in ch.get("pitches", []) if m != raw_bm])
         )
         if not raw_voicings:
             raw_voicings = [raw_bm + 12, raw_bm + 16, raw_bm + 19]
 
+        bar_num = ch.get("bar")
+        in_bar_one = (int(bar_num) == 1) if bar_num is not None else (st < bar_sec - 0.05)
+        allow_bass = (stanza_idx >= 1) if use_pyramid else (not in_bar_one)
+
+        # 1) Piano left hand: full-octave MIDI 48..59 (C3..B3) when bass is active, zero pitch-class corruption
+        lh_lo, lh_hi = (48, 59) if allow_bass else (43, 54)
+        lh_root = _fit_midi_range(raw_bm, lh_lo, lh_hi)
+        lh_partner: int | None = None
+        if bass_pc != chord_root_pc:
+            # Slash chord (e.g. E/G#, A/C#, D/A): pair bass with chord root above it
+            cand_root = lh_root + ((chord_root_pc - bass_pc) % 12)
+            if cand_root > lh_root and cand_root <= lh_hi + 7:
+                lh_partner = cand_root
+        if lh_partner is None:
+            fifth_up = lh_root + 7
+            fifth_ok = scale_pcs is None or ((fifth_up % 12) in scale_pcs)
+            if fifth_ok and fifth_up <= lh_hi + 4:
+                lh_partner = fifth_up
+            else:
+                # Fall back to the lowest chord tone above lh_root from the chord's own voicing
+                for vm in raw_voicings:
+                    cand = _fit_midi_range(vm, lh_root + 3, lh_root + 14)
+                    if cand > lh_root and (scale_pcs is None or (cand % 12) in scale_pcs):
+                        lh_partner = cand
+                        break
+        lh_voicing = sorted((lh_root, lh_partner)) if lh_partner is not None else [lh_root]
+        lh_vel = _clamp_vel((44 if (use_pyramid and stanza_idx == 0) else 48) * arc)
+        lh_notes_this = lh_voicing[:1] if (use_pyramid and stanza_idx == 0) else lh_voicing
+        for im, lm in enumerate(lh_notes_this):
+            piano_notes.append(PianoNote(_jitter(st + 0.012 * im), dur * 0.90, lm, lh_vel))
+
+        # 2) Piano right hand: rolled diatonic add9 voicings using chord_root_pc (never slash bass!)
         rh_voicing: list[int] = []
         seen_pcs: set[int] = set()
         for vm in raw_voicings:
@@ -201,12 +294,16 @@ def build_studio_piano_bass_events(
             if placed % 12 not in seen_pcs:
                 rh_voicing.append(placed)
                 seen_pcs.add(placed % 12)
-        ninth_pc = (root_pc + 2) % 12
-        if ninth_pc not in seen_pcs:
+        ninth_pc = (chord_root_pc + 2) % 12
+        ninth_in_scale = scale_pcs is None or (ninth_pc in scale_pcs)
+        if ninth_in_scale and ninth_pc not in seen_pcs:
             ninth_midi = 60 + ((ninth_pc - 60) % 12)
             while ninth_midi < 62:
                 ninth_midi += 12
-            rh_voicing.append(min(76, ninth_midi))
+            ninth_midi = min(76, ninth_midi)
+            # Only add color 9th when it does not form a 1-semitone rub against an existing RH pitch
+            if all(abs(ninth_midi - v) != 1 for v in rh_voicing):
+                rh_voicing.append(ninth_midi)
         rh_voicing = sorted(rh_voicing)[:4]
 
         # V1 sparse piano-only (3 voices max), V3 lifted register/arpeggio, V4 climax roll
@@ -277,9 +374,11 @@ def build_studio_piano_bass_events(
                     if do_v3_passing:
                         r_dur = max(0.22, (pass_t - st) * 0.92)
                         bass_notes.append(BassNote(_jitter(st), r_dur, bass_root, bass_vel))
-                        fifth = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
+                        fifth_cand = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
+                        if scale_pcs is not None and (fifth_cand % 12) not in scale_pcs:
+                            fifth_cand = _fit_midi_range(36 + chord_root_pc, 33, 46)
                         p_dur = max(0.20, (walk_t - pass_t) * 0.92)
-                        bass_notes.append(BassNote(_jitter(pass_t), p_dur, fifth, _clamp_vel(60 * arc)))
+                        bass_notes.append(BassNote(_jitter(pass_t), p_dur, fifth_cand, _clamp_vel(60 * arc)))
                     else:
                         root_dur = max(0.25, (walk_t - st) * 0.92)
                         bass_notes.append(BassNote(_jitter(st), root_dur, bass_root, bass_vel))
@@ -287,10 +386,12 @@ def build_studio_piano_bass_events(
                     next_raw = int(chords[idx + 1].get("bass_midi", bass_root))
                     next_root = _fit_midi_range(next_raw, 33, 46)
                     if next_root != bass_root:
-                        step = -1 if next_root > bass_root else 1
-                        approach = _fit_midi_range(next_root + step, 33, 46)
+                        approach = _diatonic_approach_midi(bass_root, next_root, scale_pcs, 33, 46)
                     else:
-                        approach = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
+                        fifth_cand = _fit_midi_range(bass_root + 7 if bass_root + 7 <= 46 else bass_root - 5, 33, 46)
+                        if scale_pcs is not None and (fifth_cand % 12) not in scale_pcs:
+                            fifth_cand = _fit_midi_range(36 + chord_root_pc, 33, 46)
+                        approach = fifth_cand
                     walk_dur = max(0.22, (en - walk_t) * 0.90)
                     bass_notes.append(BassNote(_jitter(walk_t), walk_dur, approach, _clamp_vel(62 * arc)))
                 else:
@@ -325,15 +426,22 @@ def build_studio_piano_bass_events(
             continue
 
         raw_bm = int(active_ch.get("bass_midi", 43))
+        fill_root_pc = _parse_chord_root_pc(active_ch, raw_bm % 12)
         v_tones = sorted(
             _fit_midi_range(int(m), 60, 79)
             for m in (active_ch.get("voicing_midis") or [raw_bm + 12, raw_bm + 16, raw_bm + 19])
         )
-        ninth = _fit_midi_range((raw_bm % 12) + 62, 62, 79)
-        if len(v_tones) >= 2:
-            fill_pitches = [v_tones[0], ninth, v_tones[-1]]
+        fill_ninth_pc = (fill_root_pc + 2) % 12
+        if scale_pcs is None or fill_ninth_pc in scale_pcs:
+            mid_fill = _fit_midi_range(60 + fill_ninth_pc, 62, 79)
+        elif len(v_tones) >= 2:
+            mid_fill = v_tones[len(v_tones) // 2]
         else:
-            fill_pitches = [v_tones[0], min(79, v_tones[0] + 4), min(79, v_tones[0] + 7)]
+            mid_fill = v_tones[0]
+        if len(v_tones) >= 2:
+            fill_pitches = [v_tones[0], mid_fill, v_tones[-1]]
+        else:
+            fill_pitches = [v_tones[0], mid_fill, min(79, v_tones[0] + 12)]
 
         t_norm = max(0.0, min(1.0, ph_end / max(1e-6, total_sec)))
         arc = _velocity_arc_scale(t_norm)
@@ -498,6 +606,7 @@ def render_clean_vocal_guide(
         for ph in score.get("phrases", [])
         if str(ph.get("role", "solo")) != "harmony_support"
         for s in (ph.get("syllables") or [])
+        if int(s.get("pitch", 0)) > 0 and str(s.get("word") or s.get("text") or "") != "<SP>"
     ]
     p_min = min((int(s["pitch"]) for s in all_syls), default=52)
     p_max = max((int(s["pitch"]) for s in all_syls), default=64)
