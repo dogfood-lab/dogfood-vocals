@@ -303,6 +303,31 @@ def compile_original_song_score(
         )
         total_micro_rests_inserted += max(0, len(crafted_notes) - len(sanitized))
 
+        # Beat-locked duration-preserving micro-rest borrowing: keep downstream
+        # syllables locked to chord barlines instead of drifting +130 ms late.
+        if len(crafted_notes) > len(sanitized):
+            san_i = 0
+            locked_notes: list[dict[str, Any]] = []
+            for item in crafted_notes:
+                if (
+                    san_i < len(sanitized)
+                    and item.get("text") == sanitized[san_i].get("text")
+                    and int(item.get("pitch", 0)) == int(sanitized[san_i].get("pitch", 0))
+                ):
+                    locked_notes.append(dict(item))
+                    san_i += 1
+                else:
+                    rest_item = dict(item)
+                    if rest_item.get("text") == "<SP>" and locked_notes:
+                        gap = float(rest_item["duration"])
+                        prev = locked_notes[-1]
+                        if prev.get("text") != "<SP>" and int(prev.get("pitch", 0)) > 0:
+                            prev_dur = float(prev["duration"])
+                            borrow = min(gap, max(0.0, prev_dur - 0.22))
+                            prev["duration"] = round(prev_dur - borrow, 6)
+                    locked_notes.append(rest_item)
+            crafted_notes = locked_notes
+
         syllables_out: list[dict[str, Any]] = []
         sembridge_out: list[dict[str, Any]] = []
         lyric_tokens: list[str] = []

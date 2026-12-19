@@ -464,6 +464,26 @@
         "wave-21"
       ],
       "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-025",
+      "title": "Motif Diatonic Scale-Lock, Full-Octave LH & Guide Rest Filter",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Enforce strict diatonic scale-lock on piano accompaniment and walking bass (0/707 off-key notes), filter <SP> tokens from guide melodies, and borrow inserted 130 ms micro-rest duration from the preceding non-rest note to eliminate barline drift.",
+      "evidence": "PR #37 achieved 0/707 off-key accompaniment events across full-song renders while filtering <SP> rests from guide stems; beat-locked micro-rest borrowing preserves exact phrase end_sec and chord alignment.",
+      "actionable_rule": "Use vocal_composer.motif_bridge scale-lock helpers for diatonic transposition and accompaniment generation, filter <SP> from guide stems, and borrow micro-rest gap_sec from the previous note inside compile_original_song_score.",
+      "tags": [
+        "accompaniment",
+        "scale-lock",
+        "diatonic",
+        "motif",
+        "micro-rest",
+        "bar-alignment",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
     }
   ]
 }
