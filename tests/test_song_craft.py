@@ -359,3 +359,135 @@ def test_apply_agogic_rubato_lag_preserves_total_duration() -> None:
     # Guard: short final note leaves phrase unchanged
     short = [{"text": "go", "pitch": 60, "duration": 0.36, "note_type": 2}]
     assert apply_agogic_rubato_lag(short, lag_ms=45.0, min_final_dur_sec=0.35) == short
+
+
+def test_apply_intra_phrase_elastic_rubato_conservation_and_weighting() -> None:
+    from vocal_composer import apply_intra_phrase_elastic_rubato
+
+    phrase = [
+        {"text": "The", "pitch": 55, "duration": 0.40, "note_type": 2, "start_sec": 0.0},
+        {"text": "porch", "pitch": 57, "duration": 0.50, "note_type": 2, "start_sec": 0.40},
+        {"text": "light", "pitch": 59, "duration": 0.80, "note_type": 2, "start_sec": 0.90},
+        {"text": "<SP>", "pitch": 0, "duration": 0.15, "note_type": 1, "start_sec": 1.70},
+        {"text": "is", "pitch": 57, "duration": 0.40, "note_type": 2, "start_sec": 1.85},
+        {"text": "on", "pitch": 55, "duration": 0.40, "note_type": 2, "start_sec": 2.25},
+        {"text": "still", "pitch": 55, "duration": 0.75, "note_type": 2, "start_sec": 2.65},
+    ]
+    snapshot = copy.deepcopy(phrase)
+    rub = apply_intra_phrase_elastic_rubato(
+        phrase,
+        anchor_stretch=1.18,
+        function_compress=0.86,
+        min_note_sec=0.18,
+    )
+
+    # Pure non-mutating deep copy.
+    assert phrase == snapshot
+    # <SP> rest duration untouched.
+    assert rub[3]["text"] == "<SP>"
+    assert rub[3]["duration"] == pytest.approx(0.15, abs=1e-6)
+    # Exact total phrase duration and sung duration conservation (0.000 ms drift).
+    orig_total = sum(n["duration"] for n in phrase)
+    new_total = sum(n["duration"] for n in rub)
+    assert new_total == pytest.approx(orig_total, abs=1e-6)
+    orig_sung = sum(n["duration"] for n in phrase if n["text"] != "<SP>")
+    new_sung = sum(n["duration"] for n in rub if n["text"] != "<SP>")
+    assert new_sung == pytest.approx(orig_sung, abs=1e-6)
+    # Function words compressed relative to content anchor words.
+    assert rub[0]["duration"] < phrase[0]["duration"]  # "The"
+    assert rub[4]["duration"] < phrase[4]["duration"]  # "is"
+    assert rub[2]["duration"] > phrase[2]["duration"]  # longest interior climax "light" (1.18 * 1.06)
+    # Monotonic start_sec preserved.
+    for i in range(1, len(rub)):
+        assert rub[i]["start_sec"] == pytest.approx(rub[i - 1]["start_sec"] + rub[i - 1]["duration"], abs=1e-3)
+    # All sung notes >= min_note_sec.
+    assert all(n["duration"] >= 0.18 for n in rub if n["text"] != "<SP>")
+
+
+def test_apply_intra_phrase_elastic_rubato_lag_emphasis_and_ultrashort() -> None:
+    from vocal_composer import apply_intra_phrase_elastic_rubato
+
+    phrase = [
+        {"text": "to", "pitch": 60, "duration": 0.40, "note_type": 2, "start_sec": 0.0},
+        {"text": "home", "pitch": 62, "duration": 0.50, "note_type": 2, "start_sec": 0.40, "emphasis": True},
+        {"text": "now", "pitch": 64, "duration": 0.90, "note_type": 2, "start_sec": 0.90},
+    ]
+    lagged = apply_intra_phrase_elastic_rubato(
+        phrase,
+        anchor_stretch=1.18,
+        function_compress=0.86,
+        min_note_sec=0.18,
+        phrase_onset_lag_sec=0.045,
+    )
+    assert lagged[0]["text"] == "<SP>"
+    assert lagged[0]["duration"] == pytest.approx(0.045, abs=1e-6)
+    assert lagged[1]["start_sec"] == pytest.approx(0.045, abs=1e-4)
+    assert sum(n["duration"] for n in lagged) == pytest.approx(sum(n["duration"] for n in phrase), abs=1e-6)
+    assert lagged[2]["duration"] > phrase[1]["duration"]  # emphasis boosted
+
+    # Ultra-short phrase: total sung < count * min_note_sec -> degrades proportionally, still conserves sum.
+    tiny = [
+        {"text": "a", "pitch": 60, "duration": 0.10, "note_type": 2},
+        {"text": "light", "pitch": 62, "duration": 0.10, "note_type": 2},
+        {"text": "on", "pitch": 64, "duration": 0.10, "note_type": 2},
+    ]
+    tiny_out = apply_intra_phrase_elastic_rubato(tiny, min_note_sec=0.18)
+    assert sum(n["duration"] for n in tiny_out) == pytest.approx(0.30, abs=1e-6)
+    assert tiny_out[1]["duration"] > tiny_out[0]["duration"]
+
+    # Word/duration_sec dict format support & all-rest no-op.
+    syls = [
+        {"word": "the", "pitch": 55, "duration_sec": 0.3, "note_type": 2},
+        {"word": "road", "pitch": 57, "duration_sec": 0.7, "note_type": 2},
+    ]
+    syl_out = apply_intra_phrase_elastic_rubato(syls)
+    assert sum(n["duration_sec"] for n in syl_out) == pytest.approx(1.0, abs=1e-6)
+    assert syl_out[1]["duration_sec"] > syl_out[0]["duration_sec"]
+
+    rests = [{"text": "<SP>", "pitch": 0, "duration": 0.5, "note_type": 1}]
+    assert apply_intra_phrase_elastic_rubato(rests) == rests
+
+
+def test_audit_prompt_tier_sustained_real_v3_numbers_and_zero_numpy() -> None:
+    import subprocess
+    import sys
+    from vocal_composer import audit_prompt_tier_sustained
+
+    # Real v3 Tier A patter prompt: 13 words over 6.61 s (mean ~0.51 s, 1.97 wps) -> FAIL
+    step_a = 6.61 / 13.0
+    tier_a = [(f"w{i}", i * step_a, (i + 1) * step_a) for i in range(13)]
+    res_a = audit_prompt_tier_sustained(tier_a)
+    assert res_a["verdict"] == "FAIL"
+    assert "FAST_PATTER_PROMPT" in res_a["reasons"]
+    assert res_a["word_count"] == 13
+    assert res_a["span_sec"] == pytest.approx(6.61, abs=1e-3)
+    assert res_a["mean_word_dur_sec"] == pytest.approx(0.5085, abs=1e-3)
+    assert res_a["words_per_sec"] == pytest.approx(1.9667, abs=1e-3)
+
+    # Real v3 Tier B sustained prompt: 5 words over 6.82 s (mean ~1.36 s, 0.73 wps) -> PASS
+    step_b = 6.82 / 5.0
+    tier_b = [(f"s{i}", i * step_b, (i + 1) * step_b) for i in range(5)]
+    res_b = audit_prompt_tier_sustained(tier_b)
+    assert res_b["verdict"] == "PASS"
+    assert res_b["reasons"] == []
+    assert res_b["word_count"] == 5
+    assert res_b["span_sec"] == pytest.approx(6.82, abs=1e-3)
+    assert res_b["mean_word_dur_sec"] == pytest.approx(1.364, abs=1e-3)
+    assert res_b["words_per_sec"] == pytest.approx(0.7331, abs=1e-3)
+
+    # Empty / invalid spans -> FAIL EMPTY_PROMPT
+    empty_res = audit_prompt_tier_sustained([("<SP>", 0.0, 0.5), ("bad", 1.0, 1.0)])
+    assert empty_res["verdict"] == "FAIL"
+    assert empty_res["reasons"] == ["EMPTY_PROMPT"]
+    assert empty_res["word_count"] == 0
+
+    # Lazy export from vocal_critic stays strictly zero-NumPy.
+    code = (
+        "import sys, vocal_critic; "
+        "assert 'numpy' not in sys.modules; "
+        "res = vocal_critic.audit_prompt_tier_sustained([('hold', 0.0, 1.4)]); "
+        "assert res['verdict'] == 'PASS'; "
+        "assert 'numpy' not in sys.modules"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"stderr: {proc.stderr}"

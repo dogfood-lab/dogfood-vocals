@@ -1,6 +1,6 @@
 {
   "schema_version": "vocal-patterns/v1",
-  "description": "Empirical vocal synthesis, composition, mixing, and evaluation patterns distilled from Waves 1-19.",
+  "description": "Empirical vocal synthesis, composition, mixing, and evaluation patterns distilled from Waves 1-23.",
   "patterns": [
     {
       "pattern_id": "PAT-001",
@@ -527,18 +527,20 @@
       "pattern_id": "PAT-028",
       "title": "Agogic Ballad Micro-Timing & Behind-the-Beat Lag",
       "domain": "prosody",
-      "status": "CANDIDATE",
-      "wave": "Wave 22",
+      "status": "PROVEN",
+      "wave": "Wave 22-23",
       "summary": "Place intimate Verse 1 vocal phrase onsets +25..+75 ms behind accompaniment downbeats (borrowing exact lag duration from the phrase tail so chord barlines stay 0.000 ms grid-locked) and narrow toward the beat into bridge swells.",
       "evidence": "Grounded in Deep Research ho-20261219-69b191 (Sundberg/Friberg/Bresin Director Musices rules; Ayyildiz et al. 2025 PMC12373897).",
-      "actionable_rule": "Apply apply_agogic_rubato_lag(notes, lag_ms=45.0, min_final_dur_sec=0.35) on intimate ballad verses while preserving exact phrase total duration.",
+      "actionable_rule": "Constant phrase-start lag alone leaves intra-phrase syllables rigidly quantized (falsified in v3 3.8/10 audit). Use apply_intra_phrase_elastic_rubato(notes, anchor_stretch=1.18, function_compress=0.86, min_note_sec=0.18, phrase_onset_lag_sec=0.045) for zero-drift elastic syllable rubato.",
       "tags": [
         "prosody",
         "rubato",
         "micro-timing",
         "behind-the-beat",
         "agogic",
-        "wave-22"
+        "wave-22",
+        "elastic-rubato",
+        "wave-23"
       ],
       "applies_to_original_songs": true
     },
@@ -578,6 +580,81 @@
         "sub-weight",
         "wave-21",
         "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-031",
+      "title": "Sustained-Only Multi-Tier Prompt Gate",
+      "domain": "prompting",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Reject fast-patter reference prompts before multi-tier SVS conditioning. Require mean_word_dur_sec >= 0.75 s and words_per_sec <= 1.35 so sustained ballad vowels inherit relaxed, legato timbre rather than rushed speech articulation.",
+      "evidence": "Verified on Porch Light Still On v3: 13 words over 6.61 s (mean 0.51 s, 1.97 wps) triggered rushed patter FAIL; 5 words over 6.82 s (mean 1.36 s, 0.73 wps) passed cleanly.",
+      "actionable_rule": "Run audit_prompt_tier_sustained(word_spans, min_mean_word_dur_sec=0.75, max_words_per_sec=1.35) on every tier prompt before synthesis; replace any FAST_PATTER_PROMPT.",
+      "tags": [
+        "prompting",
+        "sustained",
+        "patter-gate",
+        "multi-tier",
+        "svs",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-032",
+      "title": "Pre-Contour Per-Phrase RMS Leveling",
+      "domain": "dynamics",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Normalize each synthesized phrase's baseline RMS across multi-tier prompts BEFORE applying the controlled emotional dynamic contour, preventing abrupt tier-switch loudness jumps across section boundaries.",
+      "evidence": "Porch Light Still On v3/v4 cross-tier synthesis showed raw prompt loudness offsets fighting the macro dynamic arc until pre-contour per-phrase RMS leveling was applied.",
+      "actionable_rule": "Level every phrase RMS to a uniform anchor before multiplying by the section-level emotional dynamic contour (V1 intimate -> V3 peak -> V4 homecoming pullback).",
+      "tags": [
+        "dynamics",
+        "rms-leveling",
+        "multi-tier",
+        "contour",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-033",
+      "title": "Sparse Non-Repetitive Ballad Piano & Intimate V4 Pullback",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Keep ballad piano accompaniment sparse and evolving without stamping identical 2-bar fills; pull back texture and velocity into an intimate homecoming V4 outro after the V3/Bridge peak.",
+      "evidence": "Repeated 2-bar filler patterns created mechanical loop fatigue in ballad critiques; sparse varied voicings plus an intimate V4 pullback restored human acoustic narrative.",
+      "actionable_rule": "Never stamp identical 2-bar piano fills across consecutive verses; vary inner-voice motion and strip back texture/velocity in V4 for an intimate homecoming resolution.",
+      "tags": [
+        "accompaniment",
+        "piano",
+        "ballad",
+        "arrangement",
+        "v4-pullback",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-034",
+      "title": "Audible Warm Breath Floor & Lush Shared Studio Chamber",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Pair a warm, audible low-passed breath floor (-33..-36 dBFS, < 2.4 kHz LPF) with a lush shared studio chamber send (mix=0.24..0.28 above 120 Hz) to glue intimate vocals and acoustic accompaniment into one physical room.",
+      "evidence": "Building on PAT-030 pocket balance, setting warm breath intakes at -33..-36 dBFS (< 2.4 kHz LPF) and shared chamber mix=0.24..0.28 above 120 Hz eliminated dry-stem detachment.",
+      "actionable_rule": "Place pre-phrase unvoiced breaths at -33..-36 dBFS with < 2.4 kHz LPF and feed vocal + piano/bass into a shared studio chamber high-passed above 120 Hz at mix=0.24..0.28.",
+      "tags": [
+        "mixing",
+        "breath-floor",
+        "chamber",
+        "reverb",
+        "room-glue",
+        "wave-23"
       ],
       "applies_to_original_songs": true
     }

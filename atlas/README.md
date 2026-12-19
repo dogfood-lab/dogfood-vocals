@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-19 from commit 940bf38 by Atlas 1.29.0.
+Mapped at 2026-12-19 from commit 30c0cf0 by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-19 (31bdbfb)
+## What changed since 2026-12-19 (940bf38)
 
-Nothing structural changed since 2026-12-19; 2 files changed content.
+Nothing structural changed since 2026-12-19; 8 files changed content.
 
 ## What comes in
 
@@ -51,7 +51,7 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/dogfood_vocals/accompaniment.py** and **tests/test_accompaniment_duo.py** changed together in 6 of 7 commits, and the tests part imports the src part.
+- **src/dogfood_vocals/accompaniment.py** and **tests/test_accompaniment_duo.py** changed together in 7 of 8 commits, and the tests part imports the src part.
 - **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 4 of 6 commits, and the tests part imports the src part.
 - **bin/dogfood-vocals.mjs** and **src/vocal_critic/cli.py** changed together in 8 of 14 commits, and the bin part imports the src part.
 - **bin/dogfood-vocals.mjs** and **tests/node-cli.test.mjs** changed together in 10 of 18 commits, though neither part imports the other.
