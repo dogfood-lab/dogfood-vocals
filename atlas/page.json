@@ -41,22 +41,22 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 8,
+      "changed": 9,
       "moved": 0,
-      "parts": 4,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-19; 8 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-19; 9 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "940bf3806d0b0e3a16a6fcd1521203087a6b8231",
-      "generatedAt": "2026-12-19T09:05:26.611Z"
+      "commit": "30c0cf057f27291cec9fb97af685d31b48f31aa9",
+      "generatedAt": "2026-12-19T09:10:41.627Z"
     },
     "unchanged": true
   },
@@ -107,9 +107,24 @@
       "shared": 8
     },
     {
+      "a": "tests/node-cli.test.mjs",
+      "b": "tests/test_pattern_db.py",
+      "either": 17,
+      "partLabels": [
+        "tests",
+        "tests"
+      ],
+      "parts": [
+        "tests",
+        "tests"
+      ],
+      "relation": "inside",
+      "shared": 9
+    },
+    {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 18,
+      "either": 19,
       "partLabels": [
         "bin",
         "tests"
@@ -120,21 +135,6 @@
       ],
       "relation": "none",
       "shared": 10
-    },
-    {
-      "a": "tests/node-cli.test.mjs",
-      "b": "tests/test_pattern_db.py",
-      "either": 16,
-      "partLabels": [
-        "tests",
-        "tests"
-      ],
-      "parts": [
-        "tests",
-        "tests"
-      ],
-      "relation": "inside",
-      "shared": 8
     }
   ],
   "changesTogetherNote": [
@@ -143,7 +143,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 4 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 3,
-  "commit": "30c0cf057f27291cec9fb97af685d31b48f31aa9",
+  "commit": "b0a5a80cb17a6c5e00fbad442004768bedf4afc7",
   "defaultBranch": "main",
   "derived": "10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
@@ -405,7 +405,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-19T09:10:41.627Z",
+  "generatedAt": "2026-12-19T09:23:33.270Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",

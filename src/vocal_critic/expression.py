@@ -1056,3 +1056,65 @@ def audit_mix_vocal_pocket(
         "backing_sub_55_130_db": round(backing_sub_55_130_db, 3),
     }
 
+
+
+def level_phrases_rms_before_contour(
+    phrase_clips: list[np.ndarray],
+    contour_db: list[float] | None = None,
+    *,
+    target_rms_db: float = -20.0,
+    peak_ceiling: float = 0.95,
+) -> list[np.ndarray]:
+    """Normalize per-phrase active voiced RMS before applying emotional contour (PAT-032).
+
+    Non-mutating: returns new ``np.float32`` arrays matching each input clip's
+    original shape and length. Active voiced RMS is measured over non-overlapping
+    frames whose RMS exceeds ``0.15 * peak_rms`` so leading/trailing ``<SP>``
+    silence never skews the baseline. Each non-silent clip (``rms > 1e-6``) is
+    scaled to ``target_rms_db`` first, then adjusted by ``contour_db[i]``
+    (default ``0.0 dB`` when omitted), and finally clamped to ``peak_ceiling``
+    if the peak sample would exceed it.
+    """
+    target_amp = 10.0 ** (float(target_rms_db) / 20.0)
+    ceiling = float(peak_ceiling)
+    out: list[np.ndarray] = []
+
+    for idx, clip in enumerate(phrase_clips):
+        arr = np.asarray(clip, dtype=np.float64)
+        orig_shape = arr.shape
+        if arr.size == 0:
+            out.append(arr.astype(np.float32).copy())
+            continue
+
+        flat = arr.reshape(-1)
+        frame_len = 160  # short frame so silence/onset edges barely bias active RMS
+        if flat.size >= frame_len:
+            n_frames = flat.size // frame_len
+            frames = flat[: n_frames * frame_len].reshape(n_frames, frame_len)
+            frame_rms = np.sqrt(np.mean(frames * frames, axis=1))
+            peak_rms = float(np.max(frame_rms))
+            active_mask = frame_rms > (0.15 * peak_rms)
+            if peak_rms > 0.0 and np.any(active_mask):
+                active_samples = frames[active_mask]
+                rms = float(np.sqrt(np.mean(active_samples * active_samples)))
+            else:
+                rms = float(np.sqrt(np.mean(flat * flat)))
+        else:
+            rms = float(np.sqrt(np.mean(flat * flat)))
+
+        if rms <= 1e-6 or not math.isfinite(rms):
+            out.append(arr.astype(np.float32).copy())
+            continue
+
+        delta_db = float(contour_db[idx]) if contour_db is not None and idx < len(contour_db) else 0.0
+        gain = (target_amp / rms) * (10.0 ** (delta_db / 20.0))
+        scaled = arr * gain
+
+        if ceiling > 0.0:
+            max_abs = float(np.max(np.abs(scaled)))
+            if max_abs > ceiling:
+                scaled = scaled * (ceiling / max_abs)
+
+        out.append(scaled.reshape(orig_shape).astype(np.float32))
+
+    return out

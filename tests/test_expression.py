@@ -829,3 +829,61 @@ class TestSprint39FramewiseAndCli:
 
 
 
+
+
+class TestLevelPhrasesRmsBeforeContour:
+    def test_erases_7p5db_tier_cliff_and_hits_contour_delta(self) -> None:
+        from vocal_critic import level_phrases_rms_before_contour
+
+        sr = 16000
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        pad = np.zeros(int(0.25 * sr), dtype=np.float32)
+
+        def _make_clip(rms_db: float) -> np.ndarray:
+            target_rms = 10.0 ** (rms_db / 20.0)
+            amp = target_rms * math.sqrt(2.0)
+            tone = (amp * np.sin(2.0 * math.pi * 220.0 * t)).astype(np.float32)
+            return np.concatenate([pad, tone, pad])
+
+        # Tier C (-17.5 dB) vs Tier A (-25.0 dB): 7.5 dB loudness cliff
+        clip_c = _make_clip(-17.5)
+        clip_a = _make_clip(-25.0)
+        orig_c = clip_c.copy()
+        orig_a = clip_a.copy()
+
+        contour = [-2.0, 3.0]
+        leveled = level_phrases_rms_before_contour(
+            [clip_c, clip_a], contour_db=contour, target_rms_db=-20.0, peak_ceiling=0.95
+        )
+        assert len(leveled) == 2
+        # Non-mutating & preserves float32 dtype and shape
+        assert np.array_equal(clip_c, orig_c)
+        assert np.array_equal(clip_a, orig_a)
+        assert leveled[0].dtype == np.float32
+        assert leveled[1].dtype == np.float32
+        assert leveled[0].shape == clip_c.shape
+        assert leveled[1].shape == clip_a.shape
+
+        # Measure voiced interior (excluding 0.25 s <SP> padding on each end)
+        start, end = int(0.25 * sr), int(1.25 * sr)
+        rms_0_db = _rms_db(leveled[0][start:end])
+        rms_1_db = _rms_db(leveled[1][start:end])
+        assert abs(rms_0_db - (-22.0)) <= 0.15
+        assert abs(rms_1_db - (-17.0)) <= 0.15
+        assert abs((rms_1_db - rms_0_db) - 5.0) <= 0.10
+
+    def test_silent_clip_passthrough_default_contour_and_peak_ceiling(self) -> None:
+        from vocal_critic import level_phrases_rms_before_contour
+
+        sr = 16000
+        silent = np.zeros(sr // 2, dtype=np.float32)
+        t = np.arange(sr // 2, dtype=np.float64) / float(sr)
+        hot = (0.8 * np.sin(2.0 * math.pi * 220.0 * t)).astype(np.float32)
+
+        out = level_phrases_rms_before_contour([silent, hot], contour_db=[0.0, 12.0], target_rms_db=-6.0, peak_ceiling=0.90)
+        assert np.array_equal(out[0], silent)
+        assert float(np.max(np.abs(out[1]))) <= 0.90 + 1e-6
+        assert np.all(np.isfinite(out[1]))
+
+        out_default = level_phrases_rms_before_contour([hot], contour_db=None, target_rms_db=-20.0)
+        assert abs(_rms_db(out_default[0]) - (-20.0)) <= 0.15
