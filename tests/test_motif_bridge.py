@@ -79,3 +79,62 @@ def test_motif_bridge_zero_numpy_import() -> None:
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+
+def test_audit_accompaniment_diatonic_unit_and_integration() -> None:
+    from dogfood_vocals.accompaniment import build_studio_piano_bass_events
+    from vocal_composer import audit_accompaniment_diatonic
+
+    # (a) Clean A Major score -> PASS
+    clean_score = {"key": "A", "mode": "major"}
+    clean_res = audit_accompaniment_diatonic(
+        clean_score,
+        [{"start_sec": 0.0, "midi": 57}, {"start_sec": 1.0, "midi": 61}],
+        [{"start_sec": 0.0, "midi": 45}, {"start_sec": 1.0, "midi": 40}],
+    )
+    assert clean_res["verdict"] == "PASS"
+    assert clean_res["piano_total"] == 2
+    assert clean_res["piano_off_key"] == 0
+    assert clean_res["bass_total"] == 2
+    assert clean_res["bass_off_key"] == 0
+    assert clean_res["off_key_examples"] == []
+
+    # (b) Injected C3 (48) piano + D#2 (39) bass -> FAIL with exact counts and examples
+    bad_res = audit_accompaniment_diatonic(
+        {"key": "A major"},
+        [{"start_sec": 0.5, "midi": 57}, {"start_sec": 1.25, "midi": 48}],
+        [{"start_sec": 0.5, "midi": 45}, {"start_sec": 2.0, "midi": 39}],
+    )
+    assert bad_res["verdict"] == "FAIL"
+    assert bad_res["piano_off_key"] == 1
+    assert bad_res["bass_off_key"] == 1
+    assert bad_res["off_key_examples"] == [
+        {"instrument": "piano", "start_sec": 1.25, "midi": 48},
+        {"instrument": "bass", "start_sec": 2.0, "midi": 39},
+    ]
+
+    # (c) Real integration test with build_studio_piano_bass_events on A Major slash chords
+    slash_score = {
+        "key": "A",
+        "mode": "major",
+        "bpm": 72.0,
+        "meter": "4/4",
+        "total_sec": 12.0,
+        "phrases": [
+            {"pid": "v1_p0", "start_sec": 0.0, "end_sec": 6.0},
+            {"pid": "v2_p0", "start_sec": 6.0, "end_sec": 12.0},
+        ],
+        "chords": [
+            {"start_sec": 0.0, "end_sec": 3.0, "bar": 1, "symbol": "A", "bass_midi": 45, "voicing_midis": [57, 61, 64]},
+            {"start_sec": 3.0, "end_sec": 6.0, "bar": 2, "symbol": "E/G#", "bass_midi": 44, "voicing_midis": [56, 59, 64]},
+            {"start_sec": 6.0, "end_sec": 9.0, "bar": 3, "symbol": "A/C#", "bass_midi": 37, "voicing_midis": [57, 61, 64]},
+            {"start_sec": 9.0, "end_sec": 12.0, "bar": 4, "symbol": "Bm7", "bass_midi": 35, "voicing_midis": [57, 59, 62, 66]},
+        ],
+    }
+    piano_notes, bass_notes = build_studio_piano_bass_events(slash_score, seed=2026, stanza_pyramid=True)
+    int_res = audit_accompaniment_diatonic(slash_score, piano_notes, bass_notes)
+    assert int_res["piano_total"] > 0
+    assert int_res["bass_total"] > 0
+    assert int_res["verdict"] == "PASS", f"Off-key examples: {int_res['off_key_examples']}"
+    assert int_res["piano_off_key"] == 0
+    assert int_res["bass_off_key"] == 0

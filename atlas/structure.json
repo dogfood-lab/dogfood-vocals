@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "949235fa69dcd4206f0127874132b83bc61fb815533bcfe774ec970abec31c79",
+          "hash": "60f37dc28284138c486cbb70cecba6908d2396003b5ccd243df13666d16bf9b7",
           "path": "CHANGELOG.md"
         },
         {
@@ -1245,7 +1245,7 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "3d42ee6748400423a182c479a054cf037a1f90ae02e7ded1d7ceca8f85ff7131",
+          "hash": "7046eec156200c7f0d3b93a9e5efe25bef7524b6cb11a62c5716ef2ad1fa5ead",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
@@ -2246,7 +2246,7 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "fa579dafc56e13ecdd63ee65adab919d6b3f21ade15a5823dec55bf09982dca6",
+          "hash": "8986e09e1994ca93bbcb69d6bad5f21934053d441f7505bfad400bd06deeadaf",
           "importOrder": [
             "src/vocal_composer/score_ir.py",
             "src/vocal_composer/motif_bridge.py",
@@ -2261,6 +2261,7 @@
         },
         {
           "exports": [
+            "audit_accompaniment_diatonic",
             "find_out_of_scale",
             "invert_motif_in_key",
             "is_in_scale",
@@ -2306,7 +2307,7 @@
               "line": 107
             }
           ],
-          "hash": "33300497bcdeb8ec7b00316b6a76d1bafd055f43cf514cab4679681ba81368ed",
+          "hash": "eb0f26a95eb7928e2a16f5bb3c880714eb6df096aa9d5de9f6c39620a6e2c339",
           "path": "src/vocal_composer/motif_bridge.py"
         },
         {
@@ -3689,13 +3690,19 @@
         },
         {
           "exports": [
+            "test_audit_accompaniment_diatonic_unit_and_integration",
             "test_in_scale_snap_and_find_out_of_scale",
             "test_motif_bridge_zero_numpy_import",
             "test_scale_pitch_classes_modes",
             "test_transpose_and_invert_diatonic"
           ],
-          "hash": "dfbe49a7fbbfa36b68d03001b3eb6a5be2d473dcda809e0e77249be0bc7c402f",
+          "hash": "041295d87be14616e602afd7ff5d6b8e1a4489ee201f3ae11186fd6e4d1e2948",
+          "importOrder": [
+            "src/vocal_composer/__init__.py",
+            "src/dogfood_vocals/accompaniment.py"
+          ],
           "importsFiles": [
+            "src/dogfood_vocals/accompaniment.py",
             "src/vocal_composer/__init__.py"
           ],
           "path": "tests/test_motif_bridge.py",
@@ -4951,7 +4958,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "472c80346f3e2ef849320f67a4b955beacee2b1a",
+    "commit": "c3adcb955d091d42a15fc5ced2838df729dd7605",
     "tracked": 123
   },
   "landings": [
