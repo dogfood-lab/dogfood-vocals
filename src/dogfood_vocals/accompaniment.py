@@ -121,15 +121,19 @@ def _diatonic_approach_midi(
     return cur_midi
 
 
-def _velocity_arc_scale(t_norm: float) -> float:
-    """Dynamic verse/climax velocity arc: sparse V1 (0.74) -> V2 bass entry (0.94) -> V3 lift (1.14) -> V4 climax (1.24)."""
+def _velocity_arc_scale(t_norm: float, *, arrangement_arc: str = "pyramid") -> float:
+    """Dynamic verse/climax velocity arc.
+
+    - ``pyramid`` (default, gospel/hymn): sparse V1 (0.74) -> V2 bass entry (0.94) -> V3 lift (1.14) -> V4 climax (1.24).
+    - ``homecoming_ballad`` (PAT-033): intimate V1 (0.74) -> warm V2 (0.92) -> V3/Bridge climax (1.12) -> tender V4 pullback (0.84).
+    """
     if t_norm < 0.28:
         return 0.74
     if t_norm < 0.54:
-        return 0.94
+        return 0.92 if arrangement_arc == "homecoming_ballad" else 0.94
     if t_norm < 0.78:
-        return 1.14
-    return 1.24
+        return 1.12 if arrangement_arc == "homecoming_ballad" else 1.14
+    return 0.84 if arrangement_arc == "homecoming_ballad" else 1.24
 
 
 def _clamp_vel(vel: float) -> int:
@@ -201,6 +205,7 @@ def build_studio_piano_bass_events(
     seed: int = 2026,
     stanza_pyramid: bool = True,
     tail_sec: float = 4.5,
+    arrangement_arc: str = "pyramid",
 ) -> tuple[list[PianoNote], list[BassNote]]:
     """Build Gospel/Soul Concert Grand + acoustic upright bass duo events (zero drums).
 
@@ -230,7 +235,12 @@ def build_studio_piano_bass_events(
     bass_notes: list[BassNote] = []
 
     def _jitter(t: float) -> float:
-        return max(0.0, t + float(rng.uniform(-0.006, 0.006)))
+        return max(0.0, t + float(rng.uniform(-0.011, 0.011)))
+
+    def _vel_human(v: float) -> int:
+        return _clamp_vel(v + float(rng.uniform(-4.0, 4.0)))
+
+    is_homecoming = str(arrangement_arc).lower() == "homecoming_ballad"
 
     for idx, ch in enumerate(chords):
         st = float(ch["start_sec"])
@@ -242,8 +252,9 @@ def build_studio_piano_bass_events(
             else raw_dur
         )
         t_norm = max(0.0, min(1.0, st / max(1e-6, total_sec)))
-        arc = _velocity_arc_scale(t_norm)
+        arc = _velocity_arc_scale(t_norm, arrangement_arc="homecoming_ballad" if is_homecoming else "pyramid")
         stanza_idx = _stanza_index_for_time(st, stanza_spans) if use_pyramid else 1
+        in_homecoming_v4 = is_homecoming and use_pyramid and stanza_idx >= 3
 
         raw_bm = int(ch.get("bass_midi", min(ch.get("pitches", [43]))))
         bass_root = _fit_midi_range(raw_bm, 33, 46)
@@ -281,12 +292,14 @@ def build_studio_piano_bass_events(
                         lh_partner = cand
                         break
         lh_voicing = sorted((lh_root, lh_partner)) if lh_partner is not None else [lh_root]
-        lh_vel = _clamp_vel((44 if (use_pyramid and stanza_idx == 0) else 48) * arc)
-        lh_notes_this = lh_voicing[:1] if (use_pyramid and stanza_idx == 0) else lh_voicing
+        lh_vel = _vel_human((44 if (use_pyramid and (stanza_idx == 0 or in_homecoming_v4)) else 48) * arc)
+        lh_notes_this = lh_voicing[:1] if (use_pyramid and (stanza_idx == 0 or in_homecoming_v4)) else lh_voicing
         for im, lm in enumerate(lh_notes_this):
-            piano_notes.append(PianoNote(_jitter(st + 0.012 * im), dur * 0.90, lm, lh_vel))
+            piano_notes.append(PianoNote(_jitter(st + 0.014 * im), dur * 0.90, lm, lh_vel))
 
-        # 2) Piano right hand: rolled diatonic add9 voicings using chord_root_pc (never slash bass!)
+        # 2) Piano right hand: rolled diatonic add9 voicings using chord_root_pc (never slash bass or muddy clusters!)
+        ch_sym_low = str(ch.get("symbol") or ch.get("name") or ch.get("chord") or "").lower()
+        skip_add9 = any(tok in ch_sym_low for tok in ("7", "sus", "dim", "aug"))
         rh_voicing: list[int] = []
         seen_pcs: set[int] = set()
         for vm in raw_voicings:
@@ -296,31 +309,29 @@ def build_studio_piano_bass_events(
                 seen_pcs.add(placed % 12)
         ninth_pc = (chord_root_pc + 2) % 12
         ninth_in_scale = scale_pcs is None or (ninth_pc in scale_pcs)
-        if ninth_in_scale and ninth_pc not in seen_pcs:
-            ninth_midi = 60 + ((ninth_pc - 60) % 12)
-            while ninth_midi < 62:
-                ninth_midi += 12
+        if not skip_add9 and ninth_in_scale and ninth_pc not in seen_pcs:
+            ninth_midi = 64 + ((ninth_pc - 64) % 12)
             ninth_midi = min(76, ninth_midi)
-            # Only add color 9th when it does not form a 1-semitone rub against an existing RH pitch
-            if all(abs(ninth_midi - v) != 1 for v in rh_voicing):
+            # Only add color 9th in upper-mid air (>= E4) with >= 2 semitones clearance from all RH voices
+            if ninth_midi >= 64 and all(abs(ninth_midi - v) >= 2 for v in rh_voicing):
                 rh_voicing.append(ninth_midi)
         rh_voicing = sorted(rh_voicing)[:4]
 
-        # V1 sparse piano-only (3 voices max), V3 lifted register/arpeggio, V4 climax roll
-        if use_pyramid and stanza_idx == 0:
+        # V1 sparse piano-only (3 voices max), V3 lifted register/arpeggio, V4 climax roll (or tender pullback in homecoming_ballad)
+        if use_pyramid and (stanza_idx == 0 or in_homecoming_v4):
             rh_voicing = rh_voicing[:3]
         elif use_pyramid and stanza_idx == 2:
             rh_voicing = [min(79, v + (12 if v < 64 else 0)) for v in rh_voicing]
             rh_voicing = sorted(rh_voicing)
 
-        rh_base_vel = (46 if (use_pyramid and stanza_idx == 0) else 50) * arc
-        roll_step = 0.036 if (use_pyramid and stanza_idx >= 3) else 0.022
+        rh_base_vel = (45 if (use_pyramid and (stanza_idx == 0 or in_homecoming_v4)) else 50) * arc
+        roll_step = 0.036 if (use_pyramid and stanza_idx >= 3) else 0.026
         for im, vm in enumerate(rh_voicing):
-            vel_v = _clamp_vel(rh_base_vel + (4 if (use_pyramid and stanza_idx >= 3) else (3 if im == len(rh_voicing) - 1 else 0)))
+            vel_v = _vel_human(rh_base_vel + (4 if (use_pyramid and stanza_idx >= 3 and not in_homecoming_v4) else (3 if im == len(rh_voicing) - 1 else 0)))
             piano_notes.append(PianoNote(_jitter(st + roll_step * im), dur * 0.88, vm, vel_v))
 
-        # 3) Living waltz/ballad momentum (skip busy pulses in sparse V1)
-        if not (use_pyramid and stanza_idx == 0) and beats_num >= 3 and dur >= 2.2 * beat_sec:
+        # 3) Living waltz/ballad momentum (skip busy pulses in sparse V1 and tender homecoming V4)
+        if not (use_pyramid and (stanza_idx == 0 or in_homecoming_v4)) and beats_num >= 3 and dur >= 2.2 * beat_sec:
             inner_voices = rh_voicing[:2] if len(rh_voicing) >= 2 else rh_voicing
             pulse_t = st + beat_sec
             if pulse_t < en - 0.18:
@@ -399,20 +410,27 @@ def build_studio_piano_bass_events(
             else:
                 bass_notes.append(BassNote(_jitter(st), dur * 0.90, bass_root, bass_vel))
 
-    # 5) Tender 3-note cadence answer fills during phrase endings
+    # 5) Sparse, non-repetitive cadence answer fills ONLY at stanza boundaries / wide breathing gaps (PAT-033)
     solo_phrases = [
         ph
         for ph in (score.get("phrases") or [])
         if str(ph.get("role", "solo")) != "harmony_support" and ph.get("end_sec") is not None
     ]
     solo_phrases.sort(key=lambda p: float(p["end_sec"]))
+    fill_count = 0
     for pi, ph in enumerate(solo_phrases):
         if pi + 1 >= len(solo_phrases):
             continue
         ph_end = float(ph["end_sec"])
         next_start = float(solo_phrases[pi + 1]["start_sec"])
         gap = next_start - ph_end
-        if gap < 0.45:
+        if gap < 0.75:
+            continue
+        cur_stanza = _stanza_index_for_time(ph_end, stanza_spans) if use_pyramid else 0
+        next_stanza = _stanza_index_for_time(next_start, stanza_spans) if use_pyramid else 0
+        is_stanza_turn = use_pyramid and (next_stanza != cur_stanza)
+        is_wide_dramatic_gap = gap >= 1.35 and (pi % 4 == 3 or (len(solo_phrases) <= 4 and pi == 0))
+        if not (is_stanza_turn or is_wide_dramatic_gap):
             continue
         # Find active chord near the phrase ending
         active_ch = None
@@ -433,26 +451,32 @@ def build_studio_piano_bass_events(
         )
         fill_ninth_pc = (fill_root_pc + 2) % 12
         if scale_pcs is None or fill_ninth_pc in scale_pcs:
-            mid_fill = _fit_midi_range(60 + fill_ninth_pc, 62, 79)
+            mid_fill = _fit_midi_range(60 + fill_ninth_pc, 64, 79)
         elif len(v_tones) >= 2:
             mid_fill = v_tones[len(v_tones) // 2]
         else:
             mid_fill = v_tones[0]
-        if len(v_tones) >= 2:
-            fill_pitches = [v_tones[0], mid_fill, v_tones[-1]]
+        top_tone = v_tones[-1] if len(v_tones) >= 2 else min(79, v_tones[0] + 12)
+        # Rotate across 3 natural musical answer shapes so no two fills sound mechanically stamped
+        motif_idx = fill_count % 3
+        if motif_idx == 0:
+            fill_pitches = [v_tones[0], mid_fill, top_tone]       # gentle ascending lift
+        elif motif_idx == 1:
+            fill_pitches = [top_tone, mid_fill, v_tones[0]]       # tender descending sigh
         else:
-            fill_pitches = [v_tones[0], mid_fill, min(79, v_tones[0] + 12)]
+            fill_pitches = [mid_fill, top_tone, v_tones[0]]       # lyrical arch answer
+        fill_count += 1
 
         t_norm = max(0.0, min(1.0, ph_end / max(1e-6, total_sec)))
-        arc = _velocity_arc_scale(t_norm)
-        step_sec = min(0.32, max(0.14, (gap - 0.12) / 3.2))
-        fill_start = ph_end + 0.06
+        arc = _velocity_arc_scale(t_norm, arrangement_arc="homecoming_ballad" if is_homecoming else "pyramid")
+        step_sec = min(0.36, max(0.18, (gap - 0.22) / 3.4))
+        fill_start = ph_end + 0.12
         for fi, fp in enumerate(fill_pitches):
             ft = fill_start + fi * step_sec
-            if ft >= total_sec - 0.08:
+            if ft >= next_start - 0.14 or ft >= total_sec - 0.08:
                 break
-            fdur = max(0.20, step_sec * (1.8 if fi == 2 else 1.2))
-            fvel = _clamp_vel((44 + 3 * fi) * arc)
+            fdur = max(0.22, step_sec * (1.8 if fi == len(fill_pitches) - 1 else 1.2))
+            fvel = _vel_human((40 + 2 * fi) * arc)
             piano_notes.append(PianoNote(_jitter(ft), fdur, fp, fvel))
 
     return piano_notes, bass_notes
@@ -579,6 +603,7 @@ def render_clean_vocal_guide(
     bass_gain_db: float = 4.0,
     stanza_pyramid: bool = True,
     tail_sec: float = 4.5,
+    arrangement_arc: str = "pyramid",
 ) -> dict[str, Any]:
     """Render a $0 genre-agnostic acoustic piano/drone/duo bare-melody guide (or backing-only track).
 
@@ -628,6 +653,7 @@ def render_clean_vocal_guide(
             score,
             stanza_pyramid=stanza_pyramid,
             tail_sec=eff_tail_sec,
+            arrangement_arc=arrangement_arc,
         )
     else:
         for ch in chords:
@@ -732,5 +758,6 @@ def render_clean_vocal_guide(
         "n_chords": len(chords),
         "bass_gain_db": float(bass_gain_db),
         "stanza_pyramid": bool(stanza_pyramid),
+        "arrangement_arc": str(arrangement_arc),
         "tail_sec": float(eff_tail_sec),
     }

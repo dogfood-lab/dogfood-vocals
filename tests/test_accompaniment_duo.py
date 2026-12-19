@@ -362,3 +362,54 @@ def test_diatonic_scale_lock_slash_chords_bm7_and_sp_guide_filter(tmp_path: Path
     wav_p = tmp_path / "a_major_clean_guide.wav"
     meta = render_clean_vocal_guide(score, wav_p, include_guide_melody=True, use_salamander=False)
     assert meta["n_melody_notes"] == 6, f"Expected 6 sung melody notes (3 <SP> skipped), got {meta['n_melody_notes']}"
+
+
+def test_pat033_homecoming_ballad_v4_pullback_and_sparse_fills(tmp_path: Path) -> None:
+    """PAT-033: homecoming_ballad pulls V4 back tenderly vs V3 climax, and fills stay sparse at stanza boundaries."""
+    score = ALL_CATALOG["S01_amazing_grace"].builder("solomon").compile_score()
+    v3_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v3_"))
+    v4_start = min(float(p["start_sec"]) for p in score["phrases"] if str(p.get("pid", "")).startswith("v4_"))
+
+    piano_hc, bass_hc = build_studio_piano_bass_events(
+        score, seed=2026, stanza_pyramid=True, arrangement_arc="homecoming_ballad",
+    )
+    v3_notes = [n for n in piano_hc if v3_start <= n.start_sec < v4_start]
+    v4_notes = [n for n in piano_hc if n.start_sec >= v4_start]
+    assert v3_notes and v4_notes
+    # Homecoming V4 pulls back both velocity and note density compared to V3 climax
+    assert float(np.mean([n.velocity for n in v4_notes])) < float(np.mean([n.velocity for n in v3_notes])) - 5.0
+    assert len(v4_notes) < len(v3_notes)
+
+    # Sparse fills (PAT-033): non-arpeggio stanzas (V1, V2, V4) only receive fills at stanza boundaries (<= 4)
+    solo_phrases = sorted(
+        [p for p in score["phrases"] if str(p.get("role", "solo")) != "harmony_support"],
+        key=lambda p: float(p["end_sec"]),
+    )
+    non_v3_filled_gaps = 0
+    for i in range(len(solo_phrases) - 1):
+        p_end = float(solo_phrases[i]["end_sec"])
+        p_next = float(solo_phrases[i + 1]["start_sec"])
+        if v3_start <= p_end < v4_start:
+            continue
+        if p_next - p_end >= 0.45:
+            gap_times = sorted(n.start_sec for n in piano_hc if p_end + 0.08 <= n.start_sec <= p_next - 0.10 and n.midi >= 60)
+            distinct_clusters: list[float] = []
+            for gt in gap_times:
+                if not distinct_clusters or gt - distinct_clusters[-1] >= 0.10:
+                    distinct_clusters.append(gt)
+            if len(distinct_clusters) >= 3:
+                non_v3_filled_gaps += 1
+    assert 1 <= non_v3_filled_gaps <= 4, f"Expected sparse stanza-boundary fills in V1/V2/V4 (1..4), got {non_v3_filled_gaps}"
+
+    # Verify arrangement_arc threads cleanly through render_clean_vocal_guide
+    trimmed = dict(score)
+    trimmed["accompaniment_style"] = "studio_piano_bass"
+    trimmed["total_sec"] = 24.0
+    trimmed["chords"] = [c for c in score["chords"] if float(c["start_sec"]) < 23.0]
+    trimmed["phrases"] = [p for p in score["phrases"] if float(p["start_sec"]) < 22.0]
+    wav_p = tmp_path / "homecoming.wav"
+    meta = render_clean_vocal_guide(
+        trimmed, wav_p, include_guide_melody=False, use_salamander=False, arrangement_arc="homecoming_ballad",
+    )
+    assert meta["arrangement_arc"] == "homecoming_ballad"
+    assert wav_p.exists() and len(bass_hc) > 10
