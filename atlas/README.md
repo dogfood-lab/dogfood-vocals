@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-19 from commit 3a21870 by Atlas 1.29.0.
+Mapped at 2026-12-19 from commit 059c7b4 by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-19 (2f542e0)
+## What changed since 2026-12-19 (3a21870)
 
-Nothing structural changed since 2026-12-19; 4 files changed content.
+Nothing structural changed since 2026-12-19; 7 files changed content.
 
 ## What comes in
 

@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "289e05a2c9a673216890d57c10a4e2f14c94b32352d0f86b3ff235a9252f4cee",
+          "hash": "18e6b1f3c74a9dfd6bb7e32f459b510d1ea3a4e6ff0f157704b3c12ae56a58ef",
           "path": "CHANGELOG.md"
         },
         {
@@ -2256,7 +2256,7 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "48b9b7febc8a6987301670533cb79facc427113297c88e62c2330b3f4db8f3b6",
+          "hash": "9906d854522d7011b0c7eab4fd75e1bc4d875bffbd0b66d96cd31de496233262",
           "importOrder": [
             "src/vocal_composer/score_ir.py",
             "src/vocal_composer/motif_bridge.py",
@@ -2338,6 +2338,7 @@
             "apply_agogic_rubato_lag",
             "apply_coda_safe_release_taper",
             "apply_intra_phrase_elastic_rubato",
+            "apply_jazz_tail_falloff",
             "apply_swing_bounce_and_pocket",
             "audit_prompt_tier_sustained",
             "insert_sibilant_vowel_micro_rests",
@@ -2361,9 +2362,14 @@
               "in": "match_reference_tessitura",
               "kind": "raise",
               "line": 385
+            },
+            {
+              "in": "apply_jazz_tail_falloff",
+              "kind": "raise",
+              "line": 1016
             }
           ],
-          "hash": "abd0bc132b0488e029cce1573eb40e2444b658e09482c5b1692f58c7ccd8633f",
+          "hash": "f89acc7ac11726d31c269b5eea8e8dece6e75763075bd45de6fa8cec7fc74ccb",
           "path": "src/vocal_composer/song_craft.py",
           "sequences": [
             {
@@ -2400,10 +2406,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 98
+              "line": 99
             }
           ],
-          "hash": "22e30277f5ea5aebee32c759a13c010a318bfc0d3598ce215788145d28743249",
+          "hash": "c1623536a2cabb2b33b9563e5b469af425acb8a36d7416070bc3f19c0aaeffff",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -2913,6 +2919,7 @@
           "entryRule": 4,
           "exports": [
             "add_expressive_melodic_ornaments",
+            "apply_wooden_chamber_deglare",
             "audit_cry_warmth",
             "audit_mix_vocal_pocket",
             "audit_synthetic_breath_swooshes",
@@ -2923,7 +2930,14 @@
             "shape_messa_di_voce_phrase",
             "synthesize_natural_breath_intake"
           ],
-          "hash": "efb355d3b9f22a7e0795eb63b20ca020c37efaea6e3baf36eb62a5fbf1eea848",
+          "failurePaths": [
+            {
+              "in": "apply_wooden_chamber_deglare",
+              "kind": "raise",
+              "line": 1242
+            }
+          ],
+          "hash": "71871c3a35de45828c0fdb29bb2d098823074254755f6b6b1bc09c94d1bb9a7c",
           "importsFiles": [
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/physics.py"
@@ -3705,7 +3719,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "545b591231d509afb55778e626348e6bffd61c9a1babe7582f2de87125c0c6a1",
+          "hash": "ff3fd358af08ad17ad9f43241c5a809efae9caf2a27fd5582d81703c4db62135",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py",
@@ -3844,6 +3858,8 @@
             "test_apply_coda_safe_release_taper_preserves_trailing_fricative",
             "test_apply_intra_phrase_elastic_rubato_conservation_and_weighting",
             "test_apply_intra_phrase_elastic_rubato_lag_emphasis_and_ultrashort",
+            "test_apply_jazz_tail_falloff_lowers_tail_f0_and_preserves_contract",
+            "test_apply_jazz_tail_falloff_noops",
             "test_apply_swing_bounce_and_pocket_zero_drift_and_non_mutating",
             "test_audit_prompt_tier_sustained_real_v3_numbers_and_zero_numpy",
             "test_cli_preview_style_studio_piano_bass_smoke",
@@ -3855,7 +3871,7 @@
             "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
             "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
           ],
-          "hash": "ceaa354c6a381c2a93f3497c71cf9f2513d29f1b5117427193d3a9941c8649a0",
+          "hash": "2a727d6c9f68f93e2460921c31ab9f7b6d8c7418a3a4b62f859c62c1bc6411cd",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/vocal_composer/__init__.py"
@@ -5016,7 +5032,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "3a21870a31775d3c7667f7ab1b146c9fc1f7e520",
+    "commit": "059c7b43a49616ce474a71d2a9270bb532359f4f",
     "tracked": 123
   },
   "landings": [
