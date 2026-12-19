@@ -113,3 +113,65 @@ def invert_motif_in_key(
         inv_idx = max(0, min(len(ladder) - 1, 2 * pivot_idx - idx))
         out.append(ladder[inv_idx])
     return out
+
+
+def _note_field(note: object, field: str, default: object = 0) -> object:
+    if isinstance(note, dict):
+        return note.get(field, default)
+    return getattr(note, field, default)
+
+
+def audit_accompaniment_diatonic(
+    score: dict[str, object],
+    piano_notes: Iterable[object],
+    bass_notes: Iterable[object],
+) -> dict[str, object]:
+    """Verify every piano and bass note lies strictly inside the score's diatonic scale."""
+    key_str = str(score.get("key", ""))
+    raw_mode = score.get("mode")
+    if raw_mode is None or str(raw_mode).strip() == "":
+        low_key = key_str.lower()
+        mode_str = "minor" if ("minor" in low_key or "min" in low_key) else "major"
+    else:
+        mode_str = str(raw_mode)
+
+    scale_pcs = scale_pitch_classes(key_str, mode_str)
+    piano_total = 0
+    piano_off_key = 0
+    bass_total = 0
+    bass_off_key = 0
+    examples: list[dict[str, object]] = []
+
+    for instrument, notes in (("piano", piano_notes), ("bass", bass_notes)):
+        for n in notes:
+            midi = int(_note_field(n, "midi", 0))
+            if instrument == "piano":
+                piano_total += 1
+            else:
+                bass_total += 1
+            if not is_in_scale(midi, scale_pcs):
+                if instrument == "piano":
+                    piano_off_key += 1
+                else:
+                    bass_off_key += 1
+                if len(examples) < 10:
+                    start_sec = float(_note_field(n, "start_sec", 0.0))
+                    examples.append(
+                        {
+                            "instrument": instrument,
+                            "start_sec": round(start_sec, 4),
+                            "midi": midi,
+                        }
+                    )
+
+    verdict = "PASS" if (piano_off_key == 0 and bass_off_key == 0) else "FAIL"
+    return {
+        "verdict": verdict,
+        "key": key_str,
+        "mode": mode_str,
+        "piano_total": piano_total,
+        "piano_off_key": piano_off_key,
+        "bass_total": bass_total,
+        "bass_off_key": bass_off_key,
+        "off_key_examples": examples,
+    }

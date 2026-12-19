@@ -87,9 +87,9 @@ Valid critique metadata values are:
 - **`song_kind`**: `original`, `reference`, `standard`
 - **`reviewer`**: `director`, `ai_studio`, `gemini_agent`, `white_box`
 
-## 3. Wave 19–21 Proven Studio Patterns (`PAT-015`–`PAT-024`)
+## 3. Wave 19–21 Proven Studio Patterns (`PAT-015`–`PAT-025`)
 
-Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_full4v_master`, `v46`, and Original Song #1 (*Porch Light Still On*) promoted ten additional `PROVEN` rules (bringing the bundled seed to **24 patterns: 19 `PROVEN`, 5 `FALSIFIED`**):
+Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_full4v_master`, `v46`, and Original Song #1 (*Porch Light Still On*) promoted eleven additional `PROVEN` rules (bringing the bundled seed to **25 patterns: 20 `PROVEN`, 5 `FALSIFIED`**):
 
 - **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas with the steeper Wave 20 arc (`0.74` -> `0.94` -> `1.14` -> `1.24`: V1 sparse solo piano, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll) and aligned stanza end boundaries.
 - **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation, add `90 Hz` hollow wood body resonance, boost `+2.2 dB @ 420 Hz` (`Q=1.6`) fingerboard articulation, default `bass_gain_db=4.0`, and roll off output with a `<= 1.8 kHz` 4th-order LPF.
@@ -101,6 +101,7 @@ Matched Director and Blind AI Studio (`Gemini 4 Carbon`) audits of `v45_sirwill_
 - **`PAT-022` — Cross-Phrase Vocal Timbre & RMS Continuity Guard (`mixing`)**: Level-match and screen adjacent phrase takes for spectral tilt and RMS continuity so whisper-soft and full-belt renders are never spliced directly back-to-back.
 - **`PAT-023` — Psychoacoustic Upright Bass Fingerboard Definition & Continuous 3/4 Waltz Arpeggios (`accompaniment`)**: Raise Karplus-Strong thumb LPF to `1150 Hz` with an `18 ms` `750–1050 Hz` woody fingerboard snap and `+2.5 dB @ 800 Hz` (`Q=1.5`) EQ while keeping the `1.8 kHz` 4th-order LPF; lift piano LH to `MIDI 48–58` (`C3–Bb3`) when upright bass is active; add V2 beat-3 glue pulses in `3/4`, V3 rolling 8th-note broken arpeggios, and walking bass counter-motion from V2.
 - **`PAT-024` — Cadence Hold Restraint & A-A-B-A Contrasting Bridge Form (`composition`)**: Reserve `2.5–3.0` beat holds for emotional peaks and final cadences while keeping routine endings around `1.5–2.0` beats. Automatically audited inside `audit_score_preflight` (`OVERHELD_ROUTINE_ENDING` when `>= 2` non-cadence endings exceed `2.25` beats, `EXCESSIVE_ALL_LINE_HOLDS` when `>= 4` solo phrases have `>= 75%` endings `>= 2.75` beats) and surfaced in `craft_preflight.harmony_preflight`.
+- **`PAT-025` — Motif Diatonic Scale-Lock, Full-Octave LH & Guide Rest Filter (`accompaniment`)**: Enforce strict diatonic scale-lock on piano accompaniment and walking bass (PR `#37`, `0/707` off-key notes), filter `<SP>` tokens from guide melodies, and borrow inserted `130 ms` micro-rest duration from the preceding non-rest note inside `compile_original_song_score` (PR `#39`). Backed by pure-Python zero-NumPy `vocal_composer.motif_bridge` (including `audit_accompaniment_diatonic`).
 
 ## 4. The Empirical Flywheel
 

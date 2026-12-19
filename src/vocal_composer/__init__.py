@@ -9,6 +9,7 @@ from .score_ir import (
     swing_beat_to_sec,
 )
 from .motif_bridge import (
+    audit_accompaniment_diatonic,
     find_out_of_scale,
     invert_motif_in_key,
     is_in_scale,
@@ -38,6 +39,7 @@ __all__ = [
     "VocalNoteSpec",
     "VocalScoreIR",
     "apply_coda_safe_release_taper",
+    "audit_accompaniment_diatonic",
     "find_out_of_scale",
     "insert_sibilant_vowel_micro_rests",
     "invert_motif_in_key",
