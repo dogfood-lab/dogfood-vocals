@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "2dcb858c8bce8f7a0e85670b150d687152a4d05200485bd5647ad5df26e286c1",
+          "hash": "9522b4192a5884aaa62f6c0f152221729d8a0cb3aa81078b55c563e9d035407a",
           "path": "catalog/patterns.json"
         },
         {
@@ -1521,21 +1521,21 @@
                       }
                     },
                     {
-                      "line": 377,
+                      "line": 402,
                       "name": "plan_progressive_vibrato_arc",
                       "target": {
                         "file": "src/vocal_composer/song_craft.py"
                       }
                     },
                     {
-                      "line": 404,
+                      "line": 429,
                       "name": "match_reference_tessitura",
                       "target": {
                         "file": "src/vocal_composer/song_craft.py"
                       }
                     },
                     {
-                      "line": 412,
+                      "line": 437,
                       "name": "audit_score_preflight",
                       "target": {
                         "file": "src/vocal_critic/preflight.py"
@@ -1850,7 +1850,7 @@
               "line": 248
             }
           ],
-          "hash": "9f616943a8f4be7f8d80a191ec9be915202af7b110f03dfc9aa1c39e50b70046",
+          "hash": "29d06fb24c36e267ab25d5c31cff5ca2343f94c1f0a72f098ea66767de42070b",
           "importsFiles": [
             "src/vocal_composer/song_craft.py",
             "src/vocal_critic/preflight.py"
@@ -1874,21 +1874,21 @@
                   }
                 },
                 {
-                  "line": 377,
+                  "line": 402,
                   "name": "plan_progressive_vibrato_arc",
                   "target": {
                     "file": "src/vocal_composer/song_craft.py"
                   }
                 },
                 {
-                  "line": 404,
+                  "line": 429,
                   "name": "match_reference_tessitura",
                   "target": {
                     "file": "src/vocal_composer/song_craft.py"
                   }
                 },
                 {
-                  "line": 412,
+                  "line": 437,
                   "name": "audit_score_preflight",
                   "target": {
                     "file": "src/vocal_critic/preflight.py"
@@ -2246,12 +2246,68 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "ee017161c8ff987a4f34f3e8f19329ea1bd5384898468c696f4705f363cde039",
+          "hash": "fa579dafc56e13ecdd63ee65adab919d6b3f21ade15a5823dec55bf09982dca6",
+          "importOrder": [
+            "src/vocal_composer/score_ir.py",
+            "src/vocal_composer/motif_bridge.py",
+            "src/vocal_composer/song_craft.py"
+          ],
           "importsFiles": [
+            "src/vocal_composer/motif_bridge.py",
             "src/vocal_composer/score_ir.py",
             "src/vocal_composer/song_craft.py"
           ],
           "path": "src/vocal_composer/__init__.py"
+        },
+        {
+          "exports": [
+            "find_out_of_scale",
+            "invert_motif_in_key",
+            "is_in_scale",
+            "scale_pitch_classes",
+            "snap_to_scale",
+            "transpose_diatonic",
+            "transpose_motif_in_key"
+          ],
+          "failurePaths": [
+            {
+              "in": "scale_pitch_classes",
+              "kind": "raise",
+              "line": 31
+            },
+            {
+              "in": "scale_pitch_classes",
+              "kind": "raise",
+              "line": 34
+            },
+            {
+              "in": "scale_pitch_classes",
+              "kind": "raise",
+              "line": 38
+            },
+            {
+              "in": "snap_to_scale",
+              "kind": "raise",
+              "line": 53
+            },
+            {
+              "in": "_sorted_scale_midis",
+              "kind": "raise",
+              "line": 67
+            },
+            {
+              "in": "transpose_diatonic",
+              "kind": "raise",
+              "line": 79
+            },
+            {
+              "in": "invert_motif_in_key",
+              "kind": "raise",
+              "line": 107
+            }
+          ],
+          "hash": "33300497bcdeb8ec7b00316b6a76d1bafd055f43cf514cab4679681ba81368ed",
+          "path": "src/vocal_composer/motif_bridge.py"
         },
         {
           "exports": [
@@ -3505,7 +3561,7 @@
         "node --test",
         "pytest"
       ],
-      "testedBy": 14,
+      "testedBy": 15,
       "unresolvedNamed": [
         {
           "path": "src/dogfood_vocals/__init__.py",
@@ -3531,7 +3587,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "89355201a7f0a79a0259a978df9e1f3521f5a09a5883d312426d4f26e9bdbdb5",
+          "hash": "37c5becabcd994d6ad68ffdd356f00f19783fae7df1310ef92ee1ae3629ede9c",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3633,6 +3689,22 @@
         },
         {
           "exports": [
+            "test_in_scale_snap_and_find_out_of_scale",
+            "test_motif_bridge_zero_numpy_import",
+            "test_scale_pitch_classes_modes",
+            "test_transpose_and_invert_diatonic"
+          ],
+          "hash": "dfbe49a7fbbfa36b68d03001b3eb6a5be2d473dcda809e0e77249be0bc7c402f",
+          "importsFiles": [
+            "src/vocal_composer/__init__.py"
+          ],
+          "path": "tests/test_motif_bridge.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_beat_locked_micro_rest_borrowing_preserves_barlines",
             "test_compile_44_minor_out_of_scale_and_custom_scale",
             "test_compile_original_song_score_pipeline_and_metadata",
             "test_compile_original_song_validation_errors",
@@ -3641,7 +3713,7 @@
             "test_preflight_dadd9_excludes_flat_seventh_and_slur_dedup",
             "test_reference_studies_catalog_schema"
           ],
-          "hash": "986a30270da4eca0408637f3e0b8d8ac7897f902df7dae00cf0415ae30658e96",
+          "hash": "8cd7076664e98f16dc820fe3d141f98bbae1019bec9ea15e9582251f72e3ee78",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/originals.py",
@@ -3670,7 +3742,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "287ec2ec88b4b40263f01b485f11f2a6fa5387424c52fc141d1c14825bbaaf6a",
+          "hash": "700ebad2a21180e0f202c5d151d58895a4d6302555a07985a9efb47149bde5a5",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3958,7 +4030,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 14
+          "files": 15
         },
         {
           "boundary": "src",
@@ -3967,7 +4039,7 @@
             "file": "src/index.mjs",
             "from": "tests/node-cli.test.mjs"
           },
-          "files": 31
+          "files": 32
         }
       ],
       "readers": [],
@@ -4040,7 +4112,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 14,
+          "files": 15,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
@@ -4794,7 +4866,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 20
+          "files": 21
         }
       ],
       "readers": [],
@@ -4879,8 +4951,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "a2cfbdf41c9ab13f35da3280e8de7608449f3861",
-    "tracked": 121
+    "commit": "472c80346f3e2ef849320f67a4b955beacee2b1a",
+    "tracked": 123
   },
   "landings": [
     {
@@ -5354,6 +5426,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 15,
+  "testFiles": 16,
   "unassigned": []
 }

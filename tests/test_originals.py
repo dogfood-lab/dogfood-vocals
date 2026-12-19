@@ -433,3 +433,44 @@ def test_pat024_cadence_hold_restraint_preflight_gate() -> None:
     assert hp_good["overheld_routine_endings"] == 0
     assert hp_good["routine_ending_mean_beats"] == pytest.approx(1.75)
 
+
+def test_beat_locked_micro_rest_borrowing_preserves_barlines() -> None:
+    spec = OriginalSongSpec(
+        song_id="beat_locked_micro_rest_demo",
+        title="Beat Locked Micro Rest",
+        key="F",
+        mode="major",
+        bpm=60.0,
+        meter="4/4",
+        phrases=(
+            PhraseSpec(
+                pid="p1",
+                verse=0,
+                start_beat=0.0,
+                cadence=True,
+                syllables=(
+                    SyllableNoteSpec("Grace", 53, 1.0),
+                    SyllableNoteSpec("is", 57, 1.0),
+                    SyllableNoteSpec("ours", 60, 2.0),
+                ),
+            ),
+        ),
+        chords=(ChordSpanSpec("F", 0.0, 4.0, 41, (53, 57, 60)),),
+    )
+    score = compile_original_song_score(spec, prompt_low_midi=50, prompt_high_midi=64)
+    p1 = score["phrases"][0]
+    notes = p1["sembridge_notes"]
+    assert score["craft_preflight"]["micro_rests_inserted"] >= 1
+    assert p1["end_sec"] == pytest.approx(4.0, abs=1e-4)
+    # First <SP> borrows 0.130 s from "Grace" (1.0 -> 0.870 s) so "is" stays at 1.0 s!
+    assert notes[0]["text"] == "Grace"
+    assert notes[0]["duration"] == pytest.approx(0.870, abs=1e-4)
+    assert notes[1]["text"] == "<SP>"
+    assert notes[1]["duration"] == pytest.approx(0.130, abs=1e-4)
+    assert notes[2]["text"] == "is"
+    assert notes[2]["start_sec"] == pytest.approx(1.0, abs=1e-4)
+    hp = score["craft_preflight"]["harmony_preflight"]
+    assert hp["chord_clashes"] == 0
+    assert hp["on_grid_pct"] == pytest.approx(100.0)
+
+
