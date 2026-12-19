@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sc.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (default, CPU-only mode).")
     p_sc.add_argument("--fcpe", action="store_true", help="Enable FCPE pitch tracker if installed.")
     p_sc.add_argument("--max-rubato-lag-ms", type=float, default=0.0, help="Max PAT-028 rubato onset lag tolerance in ms (0..250).")
+    p_sc.add_argument("--scat-groove", action="store_true", help="Run PAT-038..041 a cappella & scat groove profiler.")
 
     p_pock = sub.add_parser("pocket-scan", help="Audit PAT-030 vocal-to-backing midrange pocket separation on dry vocal + backing WAVs.")
     p_pock.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
@@ -387,6 +388,7 @@ def main(argv: list[str] | None = None) -> int:
             backing_wav=args.backing,
             use_fcpe=use_fcpe,
             max_rubato_lag_ms=args.max_rubato_lag_ms,
+            include_scat_groove=bool(args.scat_groove),
         )
         payload = json.dumps(rep.to_dict(), indent=2)
         if args.out_json:
@@ -414,6 +416,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"  Mix Vocal Pocket:  {mp['verdict']} "
                     f"(delta {mp['mid_pocket_delta_db']:+.2f} dB)"
+                )
+            if rep.breath_swoosh is not None:
+                bs = rep.breath_swoosh
+                print(
+                    f"  Breath Swoosh:     {bs['verdict']} "
+                    f"({bs['flagged_gap_count']}/{bs['total_gaps_checked']} flagged, max {bs['max_gap_rms_db']:.1f} dBFS)"
+                )
+            if rep.scat_groove is not None:
+                sg = rep.scat_groove
+                print(
+                    f"  Scat/Swing Groove: {sg['verdict']} "
+                    f"(bounce {sg['swing_bounce_ratio']:.3f}x, voiced {sg['voiced_pitch_lock_ratio']:.3f})"
                 )
             for item in rep.action_items:
                 print(f"  Action: {item}")

@@ -34,7 +34,7 @@ Usage:
   dogfood-vocals preflight --score <score.json>
   dogfood-vocals expression-scan <wav> [--score <score.json>] [--json]
   dogfood-vocals vibrato-scan <wav> [--score <score.json>] [--json]
-  dogfood-vocals scorecard <wav> [--score <score.json>] [--backing <wav>] [--max-rubato-lag-ms <ms>] [--json | --markdown] [--out-json <report.json>] [--no-fcpe]
+  dogfood-vocals scorecard <wav> [--score <score.json>] [--backing <wav>] [--max-rubato-lag-ms <ms>] [--scat-groove] [--json | --markdown] [--out-json <report.json>] [--no-fcpe]
   dogfood-vocals pocket-scan --vocal <dry.wav> --backing <wav> [--json]
   dogfood-vocals cry-scan <wav> [--f0 <hz>] [--json]
   dogfood-vocals scat-scan <wav> [--no-fcpe] [--no-archival-bandlimit] [--json]
