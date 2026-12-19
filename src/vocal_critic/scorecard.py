@@ -26,6 +26,7 @@ from .expression import (
     ExpressivenessReport,
     audit_cry_warmth,
     audit_mix_vocal_pocket,
+    audit_synthetic_breath_swooshes,
     audit_vocal_expressiveness,
 )
 from .glitch_forensics import GlitchForensicsReport, audit_vocal_glitches
@@ -57,6 +58,8 @@ class StudioVocalScorecard:
     action_items: list[str] = field(default_factory=list)
     cry_warmth: dict[str, Any] | None = None
     mix_pocket: dict[str, Any] | None = None
+    breath_swoosh: dict[str, Any] | None = None
+    scat_groove: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -72,6 +75,8 @@ class StudioVocalScorecard:
             "vibrato": dict(self.vibrato),
             "cry_warmth": None if self.cry_warmth is None else dict(self.cry_warmth),
             "mix_pocket": None if self.mix_pocket is None else dict(self.mix_pocket),
+            "breath_swoosh": None if self.breath_swoosh is None else dict(self.breath_swoosh),
+            "scat_groove": None if self.scat_groove is None else dict(self.scat_groove),
             "action_items": list(self.action_items),
         }
 
@@ -119,6 +124,8 @@ def _build_action_items(
     *,
     cry_warmth: dict[str, Any] | None = None,
     mix_pocket: dict[str, Any] | None = None,
+    breath_swoosh: dict[str, Any] | None = None,
+    scat_groove: dict[str, Any] | None = None,
 ) -> list[str]:
     """Generate targeted Wave 19 remediation guidance from all engine reports."""
     items: list[str] = []
@@ -208,6 +215,19 @@ def _build_action_items(
                 f"Vocal buried in backing midrange (PAT-030, delta={mp_delta:+.2f} dB < +3.5 dB): "
                 "carve 200-3000 Hz backing energy or raise vocal presence into the +3.5..+7.0 dB pocket."
             )
+    if breath_swoosh is not None and breath_swoosh.get("verdict") == "SYNTHETIC_SWOOSH_EXPOSED":
+        items.append(
+            f"Exposed synthetic breath swooshes in inter-phrase gaps (PAT-035, "
+            f"{breath_swoosh['flagged_gap_count']}/{breath_swoosh['total_gaps_checked']} gap(s), "
+            f"max={breath_swoosh['max_gap_rms_db']:.1f} dBFS): lower synthetic breath level <= -48.0 dBFS "
+            "or leave clean dry gaps."
+        )
+    if scat_groove is not None and scat_groove.get("verdict") == "UNPITCHED_SPEECH_PATTER":
+        items.append(
+            f"Unpitched speech patter detected in scat/swing groove check (PAT-038, "
+            f"voiced_pitch_lock_ratio={float(scat_groove['voiced_pitch_lock_ratio']):.3f}): "
+            "strengthen pitched target articulation across swung syllables."
+        )
 
     return items
 
@@ -219,6 +239,7 @@ def audit_vocal_scorecard(
     backing_wav: str | Path | None = None,
     use_fcpe: bool = False,
     max_rubato_lag_ms: float = 0.0,
+    include_scat_groove: bool = False,
 ) -> StudioVocalScorecard:
     """Run all three white-box vocal DSP engines (+ PAT-027 / optional PAT-030) and return a unified StudioVocalScorecard."""
     path = Path(wav_path)
@@ -239,6 +260,20 @@ def audit_vocal_scorecard(
                 f"Sample rate mismatch: vocal={sr} Hz vs backing={b_sr} Hz"
             )
         mix_pocket = audit_mix_vocal_pocket(audio, backing_audio, sr)
+
+    breath_swoosh: dict[str, Any] | None = None
+    if score is not None:
+        breath_swoosh = audit_synthetic_breath_swooshes(audio, score, sr)
+
+    auto_scat = score is not None and (
+        float(score.get("swing_ratio", 1.0) or 1.0) >= 1.20
+        or str(score.get("accompaniment_style", "")).lower() == "swung_jazz_blues"
+    )
+    scat_groove: dict[str, Any] | None = None
+    if include_scat_groove or auto_scat:
+        from .shape_profiler import profile_acapella_scat_shape
+
+        scat_groove = profile_acapella_scat_shape(audio, sr=sr, use_fcpe=use_fcpe)
 
     glitch_health = round(float(glitch.clean_score_0_100), 1)
     vibrato_score = round(float(vibrato.vibrato_score_0_100), 1)
@@ -269,6 +304,11 @@ def audit_vocal_scorecard(
         overall_verdict = "STUDIO_READY"
     else:
         overall_verdict = "NEEDS_POLISH"
+
+    if breath_swoosh is not None and breath_swoosh.get("verdict") == "SYNTHETIC_SWOOSH_EXPOSED":
+        composite = round(max(0.0, composite - 18.0), 1)
+        if overall_verdict == "STUDIO_READY":
+            overall_verdict = "NEEDS_POLISH"
 
     glitch_summary: dict[str, Any] = {
         "verdict": glitch.verdict,
@@ -324,6 +364,8 @@ def audit_vocal_scorecard(
         vibrato,
         cry_warmth=cry_warmth,
         mix_pocket=mix_pocket,
+        breath_swoosh=breath_swoosh,
+        scat_groove=scat_groove,
     )
 
     return StudioVocalScorecard(
@@ -339,6 +381,8 @@ def audit_vocal_scorecard(
         action_items=action_items,
         cry_warmth=cry_warmth,
         mix_pocket=mix_pocket,
+        breath_swoosh=breath_swoosh,
+        scat_groove=scat_groove,
     )
 
 
@@ -396,6 +440,23 @@ def render_scorecard_markdown(report: StudioVocalScorecard) -> str:
             f"sub_55_130={mp['backing_sub_55_130_db']:.2f} dBFS"
         )
         lines.append(f"| Mix Vocal Pocket (PAT-030) | `{mp['verdict']}` | — | {mp_metrics} |")
+    if report.breath_swoosh is not None:
+        bs = report.breath_swoosh
+        bs_metrics = (
+            f"flagged={bs['flagged_gap_count']}/{bs['total_gaps_checked']}, "
+            f"max_gap={bs['max_gap_rms_db']:.1f} dBFS, "
+            f"threshold={bs['threshold_db']:.1f} dBFS"
+        )
+        lines.append(f"| Breath Swoosh (PAT-035) | `{bs['verdict']}` | — | {bs_metrics} |")
+    if report.scat_groove is not None:
+        sg = report.scat_groove
+        sg_metrics = (
+            f"bounce={sg['swing_bounce_ratio']:.3f}x, "
+            f"pocket={sg['staccato_pocket_ratio']:.3f}, "
+            f"crest={sg['percussive_crest_db']:.2f} dB, "
+            f"voiced={sg['voiced_pitch_lock_ratio']:.3f}"
+        )
+        lines.append(f"| Scat/Swing Groove (PAT-038..041) | `{sg['verdict']}` | — | {sg_metrics} |")
     lines.extend(["", "#### Action Items"])
     if report.action_items:
         for item in report.action_items:

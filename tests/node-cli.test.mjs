@@ -806,3 +806,46 @@ test("Sprint 46: scat-scan appears in help/hints and runs cross-runtime", () => 
     }
   }
 });
+
+test("Sprint 48: scorecard --scat-groove appears in help and runs cross-runtime", () => {
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.PYTHONHOME;
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /scorecard.*--scat-groove/);
+
+  const pyCandidate = process.env.DOGFOOD_VOCALS_PYTHON || "python3";
+  const depProbe = spawnSync(pyCandidate, ["-c", "import numpy, scipy"], {
+    stdio: "ignore",
+    shell: false,
+  });
+  if (depProbe.status === 0) {
+    const outDir = mkdtempSync(join(tmpdir(), "dv-s48-cli-"));
+    try {
+      const wavPath = join(outDir, "swing_check.wav");
+      const gen = spawnSync(
+        pyCandidate,
+        [
+          "-c",
+          `import wave, numpy as np; sr=16000; parts=[]; dur_seq=[0.22,0.13,0.22,0.13,0.22,0.13,0.22,0.13];` +
+            `[parts.extend([0.35*np.sin(2*np.pi*260*np.arange(int(0.08*sr))/sr)*np.hanning(int(0.08*sr)), np.zeros(int(max(0.02,d-0.08)*sr))]) for d in dur_seq];` +
+            `y=np.concatenate(parts); w=wave.open(${JSON.stringify(wavPath)},'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); w.close()`,
+        ],
+        { encoding: "utf8", shell: false },
+      );
+      assert.equal(gen.status, 0, `stderr: ${gen.stderr}`);
+
+      const res = spawnSync(
+        process.execPath,
+        [CLI, "scorecard", wavPath, "--scat-groove", "--no-fcpe", "--json"],
+        { cwd: ROOT, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.ok(res.status === 0 || res.status === 1, `unexpected exit ${res.status}: ${res.stderr}`);
+      const payload = JSON.parse(res.stdout);
+      assert.equal(payload.schema_version, "vocal-critic-scorecard/v1");
+      assert.ok(payload.scat_groove && payload.scat_groove.schema_version === "vocal-critic-scat-shape/v1");
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }
+});

@@ -602,3 +602,122 @@ class TestSprint44Pat032RmsCliffGuard:
         assert sc_lvl.expression["verdict"] == "EXPRESSIVE"
         assert sc_lvl.expression_score_0_100 > sc_raw.expression_score_0_100
         assert not any("PAT-032" in item for item in sc_lvl.action_items)
+
+
+class TestSprint48ScorecardSwooshAndScatGroove:
+    """Tests for PAT-035 breath-swoosh guard and PAT-038..041 scat/swing groove integration."""
+
+    def test_clean_gaps_pass_and_synthetic_swoosh_penalizes_scorecard(self, tmp_path: Path) -> None:
+        sr = 16000
+        clean_audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        clean_wav = tmp_path / "clean_dry_gaps.wav"
+        _write_wav(clean_wav, clean_audio, sr=sr)
+
+        sc_clean = audit_vocal_scorecard(clean_wav, score=score, use_fcpe=False)
+        assert sc_clean.breath_swoosh is not None
+        assert sc_clean.breath_swoosh["verdict"] == "PASS"
+        assert sc_clean.breath_swoosh["flagged_gap_count"] == 0
+        assert sc_clean.scat_groove is None
+        assert sc_clean.overall_verdict == "STUDIO_READY"
+        assert not any("PAT-035" in item for item in sc_clean.action_items)
+
+        d_clean = sc_clean.to_dict()
+        assert d_clean["breath_swoosh"]["verdict"] == "PASS"
+        assert d_clean["scat_groove"] is None
+
+        # Inject deterministic -34 dBFS white-noise swooshes inside the 3 inter-phrase gaps
+        rng = np.random.default_rng(48)
+        noisy_audio = clean_audio.copy()
+        target_rms = 10.0 ** (-34.0 / 20.0)
+        spans = score["phrases"]
+        for i in range(1, len(spans)):
+            prev_end = float(spans[i - 1]["syllables"][-1]["end_sec"])
+            cur_start = float(spans[i]["syllables"][0]["start_sec"])
+            g0 = int(round((prev_end + 0.05) * sr))
+            g1 = int(round((cur_start - 0.05) * sr))
+            noise = rng.standard_normal(g1 - g0)
+            noise *= target_rms / max(1e-9, float(np.sqrt(np.mean(noise * noise))))
+            noisy_audio[g0:g1] += noise
+
+        noisy_wav = tmp_path / "swoosh_gaps.wav"
+        _write_wav(noisy_wav, noisy_audio, sr=sr)
+
+        sc_noisy = audit_vocal_scorecard(noisy_wav, score=score, use_fcpe=False)
+        assert sc_noisy.breath_swoosh is not None
+        assert sc_noisy.breath_swoosh["verdict"] == "SYNTHETIC_SWOOSH_EXPOSED"
+        assert sc_noisy.breath_swoosh["flagged_gap_count"] == 3
+        assert sc_noisy.breath_swoosh["total_gaps_checked"] == 3
+        assert sc_noisy.breath_swoosh["max_gap_rms_db"] > -40.0
+        assert sc_noisy.overall_verdict == "NEEDS_POLISH"
+        assert sc_noisy.composite_score_0_100 <= round(max(0.0, sc_clean.composite_score_0_100 - 17.5), 1)
+        assert any(
+            "PAT-035" in item and "3/3" in item for item in sc_noisy.action_items
+        )
+
+        md = render_scorecard_markdown(sc_noisy)
+        assert "Breath Swoosh (PAT-035)" in md
+        assert "SYNTHETIC_SWOOSH_EXPOSED" in md
+
+    def test_auto_scat_groove_trigger_cli_flag_markdown_and_pat038_action_item(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        sr = 16000
+        audio, base_score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        wav = tmp_path / "swung_take.wav"
+        _write_wav(wav, audio, sr=sr)
+
+        # (1) Automatic trigger via swing_ratio >= 1.20
+        score_swing = dict(base_score)
+        score_swing["swing_ratio"] = 1.67
+        sc_swing = audit_vocal_scorecard(wav, score=score_swing, use_fcpe=False)
+        assert sc_swing.scat_groove is not None
+        assert sc_swing.scat_groove["schema_version"] == "vocal-critic-scat-shape/v1"
+
+        # (2) Automatic trigger via accompaniment_style == "swung_jazz_blues"
+        score_style = dict(base_score)
+        score_style["accompaniment_style"] = "swung_jazz_blues"
+        sc_style = audit_vocal_scorecard(wav, score=score_style, use_fcpe=False)
+        assert sc_style.scat_groove is not None
+        assert sc_style.scat_groove["schema_version"] == "vocal-critic-scat-shape/v1"
+
+        # (3) Explicit CLI --scat-groove without score (JSON + Markdown + plain text)
+        rc_js = vocal_critic_main(["scorecard", str(wav), "--scat-groove", "--no-fcpe", "--json"])
+        assert rc_js in (0, 1)
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["scat_groove"] is not None
+        assert payload["scat_groove"]["schema_version"] == "vocal-critic-scat-shape/v1"
+
+        rc_md = vocal_critic_main(["scorecard", str(wav), "--scat-groove", "--no-fcpe", "--markdown"])
+        assert rc_md in (0, 1)
+        md = capsys.readouterr().out
+        assert "Scat/Swing Groove (PAT-038..041)" in md
+
+        score_p = tmp_path / "score.json"
+        score_p.write_text(json.dumps(base_score), encoding="utf-8")
+        rc_txt = vocal_critic_main(["scorecard", str(wav), "--score", str(score_p), "--scat-groove", "--no-fcpe"])
+        assert rc_txt in (0, 1)
+        txt = capsys.readouterr().out
+        assert "Breath Swoosh:" in txt
+        assert "Scat/Swing Groove:" in txt
+
+        # (4) PAT-038 remediation item on UNPITCHED_SPEECH_PATTER
+        g_ok = GlitchForensicsReport(
+            verdict="PASS", clean_score_0_100=95.0,
+            counts={"fail_events": 0, "warn_events": 0}, flags=[], cpps_median_db=12.0, events=[],
+        )
+        e_ok = ExpressivenessReport(
+            phrase_rms_db=[-18.0, -16.0, -14.0, -17.0],
+            verdict="EXPRESSIVE", phrase_rms_range_db=6.0, climax_lift_db=2.0,
+            mean_swell_db=3.0, glare_to_warmth_db=-16.0, cpps_median_db=12.0, notes=[],
+        )
+        v_ok = VibratoReport(
+            verdict="CONTROLLED_BLOOM", vibrato_score_0_100=92.0, hold_count=4,
+            median_rate_hz=5.5, median_extent_cents=25.0, p90_extent_cents=32.0,
+            delayed_onset_ratio=2.0, excessive_wobble_count=0, dead_flat_count=0,
+            holds=[], notes=[],
+        )
+        actions = _build_action_items(
+            g_ok, e_ok, v_ok,
+            scat_groove={"verdict": "UNPITCHED_SPEECH_PATTER", "voiced_pitch_lock_ratio": 0.123},
+        )
+        assert any("PAT-038" in a and "0.123" in a for a in actions)
