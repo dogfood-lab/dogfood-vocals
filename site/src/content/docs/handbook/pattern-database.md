@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The **Pattern Knowledge Database** (`vocal_critic.pattern_db`) is a zero-dependency SQLite FTS5 knowledge base and critique ledger built with Python stdlib (`sqlite3`, `json`, `dataclasses`). It captures empirical vocal craft findings across Waves 1–23 so every original song, reference analysis, and blind ear audit informs the next songwriting brief.
+The **Pattern Knowledge Database** (`vocal_critic.pattern_db`) is a zero-dependency SQLite FTS5 knowledge base and critique ledger built with Python stdlib (`sqlite3`, `json`, `dataclasses`). It captures empirical vocal craft findings across Waves 1–24 so every original song, reference analysis, and blind ear audit informs the next songwriting brief.
 
 ## 1. Seed Catalog (`catalog/patterns.json`)
 
@@ -87,9 +87,9 @@ Valid critique metadata values are:
 - **`song_kind`**: `original`, `reference`, `standard`
 - **`reviewer`**: `director`, `ai_studio`, `gemini_agent`, `white_box`
 
-## 3. Wave 19–23 Proven & Candidate Studio Patterns (`PAT-015`–`PAT-034`)
+## 3. Wave 19–23 Proven & Candidate Studio Patterns (`PAT-015`–`PAT-037`)
 
-Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22–23 vocology audits brought the bundled seed to **34 patterns: 26 `PROVEN`, 5 `FALSIFIED`, 3 `CANDIDATE`**:
+Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22–23 vocology audits brought the bundled seed to **37 patterns: 26 `PROVEN`, 6 `FALSIFIED`, 5 `CANDIDATE`**:
 
 - **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas with the steeper Wave 20 arc (`0.74` -> `0.94` -> `1.14` -> `1.24`: V1 sparse solo piano, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll) and aligned stanza end boundaries.
 - **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation, add `90 Hz` hollow wood body resonance, boost `+2.2 dB @ 420 Hz` (`Q=1.6`) fingerboard articulation, default `bass_gain_db=4.0`, and roll off output with a `<= 1.8 kHz` 4th-order LPF.
@@ -110,7 +110,10 @@ Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22–23 vocology
 - **`PAT-031` — Sustained-Only Multi-Tier Prompt Gate (`prompting`, `PROVEN`)**: Reject fast-patter reference prompts before multi-tier SVS conditioning (`mean_word_dur_sec >= 0.75 s`, `words_per_sec <= 1.35`) via `vocal_critic.audit_prompt_tier_sustained` so sustained ballad vowels inherit relaxed legato timbre.
 - **`PAT-032` — Pre-Contour Per-Phrase RMS Leveling (`dynamics`, `PROVEN`)**: Normalize each phrase's active voiced RMS to a uniform anchor (`target_rms_db`) *before* applying section-level `contour_db` adjustments via lazy-exported `vocal_critic.level_phrases_rms_before_contour`, eliminating multi-tier loudness cliffs.
 - **`PAT-033` — Sparse Non-Repetitive Ballad Piano & Intimate V4 Pullback (`accompaniment`, `PROVEN`)**: Keep ballad piano accompaniment sparse and evolving without stamping identical 2-bar fills; pull back texture and velocity in V4 via `dogfood-vocals preview --arrangement-arc homecoming_ballad`.
-- **`PAT-034` — Audible Warm Breath Floor & Lush Shared Studio Chamber (`mixing`, `PROVEN`)**: Pair a warm, audible low-passed unvoiced breath floor (`-33..-36 dBFS`, `< 2.4 kHz` LPF) with a lush shared studio chamber send (`mix=0.24..0.28` above `120 Hz`) to glue intimate vocals and acoustic accompaniment into one physical room.
+- **`PAT-034` — Audible Warm Breath Floor & Lush Shared Studio Chamber (`mixing`, `FALSIFIED`)**: Falsified 19-for-19 in Wave 24 Director (`crit_eee287e4cc8a`) and Blind Gemini 4 Carbon (`crit_9a12a2178ed8`, `5.4/10`) audits — `-34 dBFS` synthetic 1/f noise breaths stood out as exposed swoosh artifacts (`0:11.5..2:31.2`).
+- **`PAT-035` — Zero Audible Synthetic Noise Breaths (`breaths`, `PROVEN`)**: Keep clean dry gaps or use real human corpus inhalations; hard-clamp any fallback synthetic breath to `<= -48 dBFS` (`PAT035_SAFE_SYNTHETIC_CEILING_DB`) and audit gaps via `audit_synthetic_breath_swooshes`.
+- **`PAT-036` — Sparse Acoustic Duo Pocket, Dynamic De-Glare & Wooden Chamber (`mixing`, `CANDIDATE`)**: Candidate `+2.5..+4.0 dB` vocal pocket, dynamic `2.6–3.8 kHz` de-glare, and `1.25 s` pre-delayed wooden chamber.
+- **`PAT-037` — Piano Chord-Roll Spread, Cross-Bar Sustain & `0.0%` WER Gate (`accompaniment`, `CANDIDATE`)**: Candidate `15–35 ms` piano chord-roll spread, cross-bar pedal sustain, and strict `0.0%` Whisper WER gate.
 
 ## 4. The Empirical Flywheel
 

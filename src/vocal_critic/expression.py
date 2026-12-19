@@ -720,6 +720,9 @@ def synthesize_natural_breath_intake(
     return np.clip(y, -0.95, 0.95).astype(np.float32)
 
 
+PAT035_SAFE_SYNTHETIC_CEILING_DB = -48.0
+
+
 def place_pre_phrase_breaths(
     audio: np.ndarray,
     score: dict[str, Any],
@@ -731,6 +734,7 @@ def place_pre_phrase_breaths(
     skip_first_phrase: bool = False,
     relative_to_phrase_db: float | None = -24.0,
     seed: int = 2026,
+    max_breath_rms_db: float = -38.0,
 ) -> np.ndarray:
     """Place varied warm unvoiced inhalation breaths in wide silence gaps before phrases.
 
@@ -790,6 +794,7 @@ def place_pre_phrase_breaths(
         breath_rms_db = base_rms_db + rms_jitter_db + climax_lift_db + opening_atten_db
         if relative_to_phrase_db is not None:
             breath_rms_db = float(np.clip(breath_rms_db, -52.0, -38.0))
+        breath_rms_db = min(breath_rms_db, float(max_breath_rms_db))
 
         breath = synthesize_natural_breath_intake(
             duration_sec=breath_dur,
@@ -1138,3 +1143,73 @@ def level_phrases_rms_before_contour(
         out.append(scaled.reshape(orig_shape).astype(np.float32))
 
     return out
+
+
+def audit_synthetic_breath_swooshes(
+    audio: np.ndarray,
+    score: dict[str, Any],
+    sr: int = 44100,
+    *,
+    max_gap_rms_db: float = -45.0,
+    min_flagged_gaps: int = 3,
+) -> dict[str, Any]:
+    """Detect exposed synthetic noise breath swooshes in inter-phrase gaps (PAT-035).
+
+    Accepts mono or stereo audio, scans inter-phrase silence gaps
+    ``[prev_end + 0.05 .. cur_start - 0.05]`` across sorted ``score["phrases"]``
+    (for gaps ``>= 0.06 s``), and flags any gap whose RMS exceeds ``max_gap_rms_db``.
+    Returns ``SYNTHETIC_SWOOSH_EXPOSED`` whenever ``flagged_gap_count >= min_flagged_gaps``.
+    """
+    y = _to_mono_float64(audio)
+    n_samples = len(y)
+    total_dur_sec = n_samples / float(sr) if sr > 0 else 0.0
+    threshold = float(max_gap_rms_db)
+
+    if n_samples == 0 or sr <= 0:
+        return {
+            "verdict": "PASS",
+            "flagged_gap_count": 0,
+            "flagged_gaps": [],
+            "max_gap_rms_db": -120.0,
+            "threshold_db": threshold,
+            "total_gaps_checked": 0,
+        }
+
+    spans = sorted(_extract_phrase_spans(score, total_dur_sec), key=lambda sp: sp[0])
+    flagged_gaps: list[dict[str, float]] = []
+    max_seen_db = -120.0
+    checked = 0
+
+    for i in range(1, len(spans)):
+        gap_start = spans[i - 1][1] + 0.05
+        gap_end = spans[i][0] - 0.05
+        if (gap_end - gap_start) < 0.06:
+            continue
+        i0 = max(0, min(n_samples, int(round(gap_start * float(sr)))))
+        i1 = max(i0, min(n_samples, int(round(gap_end * float(sr)))))
+        if i1 <= i0:
+            continue
+        gap_db = _rms_db(y[i0:i1])
+        checked += 1
+        if gap_db > max_seen_db:
+            max_seen_db = gap_db
+        if gap_db > threshold:
+            flagged_gaps.append(
+                {
+                    "gap_index": i - 1,
+                    "start_sec": round(gap_start, 3),
+                    "end_sec": round(gap_end, 3),
+                    "rms_db": round(gap_db, 3),
+                }
+            )
+
+    flagged_count = len(flagged_gaps)
+    verdict = "SYNTHETIC_SWOOSH_EXPOSED" if flagged_count >= int(min_flagged_gaps) else "PASS"
+    return {
+        "verdict": verdict,
+        "flagged_gap_count": flagged_count,
+        "flagged_gaps": flagged_gaps,
+        "max_gap_rms_db": round(max_seen_db, 3),
+        "threshold_db": threshold,
+        "total_gaps_checked": checked,
+    }

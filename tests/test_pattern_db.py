@@ -21,22 +21,28 @@ def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
     assert seed_path.exists()
     raw = json.loads(seed_path.read_text(encoding="utf-8"))
     assert raw["schema_version"] == "vocal-patterns/v1"
-    assert len(raw["patterns"]) == 34
+    assert len(raw["patterns"]) == 37
 
     db_file = tmp_path / "patterns.sqlite"
     with PatternDatabase(db_file) as db:
         first_count = db.load_seed()
         second_count = db.load_seed()
-        assert first_count == 34
-        assert second_count == 34
+        assert first_count == 37
+        assert second_count == 37
 
         rows = db.list_patterns()
-        assert len(rows) == 34
+        assert len(rows) == 37
         ids = {r.pattern_id for r in rows}
-        assert ids == {f"PAT-{i:03d}" for i in range(1, 35)}
+        assert ids == {f"PAT-{i:03d}" for i in range(1, 38)}
         assert "PAT-020" in ids
         assert "PAT-030" in ids
         assert "PAT-034" in ids
+        assert "PAT-035" in ids
+        assert "PAT-036" in ids
+        assert "PAT-037" in ids
+        by_id = {r.pattern_id: r for r in rows}
+        assert by_id["PAT-034"].status == "FALSIFIED"
+        assert by_id["PAT-035"].status == "PROVEN"
         assert isinstance(rows[0], PatternRecord)
         assert rows[0].to_dict()["pattern_id"] == "PAT-001"
 
@@ -75,11 +81,11 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
         falsified = db.list_patterns(status="FALSIFIED")
         candidates = db.list_patterns(status="CANDIDATE")
         assert len(proven) == 26
-        assert len(falsified) == 5
-        assert len(candidates) == 3
+        assert len(falsified) == 6
+        assert len(candidates) == 5
 
         breaths = db.list_patterns(domain="breaths")
-        assert {p.pattern_id for p in breaths} == {"PAT-010", "PAT-011"}
+        assert {p.pattern_id for p in breaths} == {"PAT-010", "PAT-011", "PAT-035"}
 
         orig_only = db.list_patterns(domain="vibrato", status="proven", original_song_only=True)
         assert {p.pattern_id for p in orig_only} == {"PAT-006", "PAT-007"}
@@ -196,7 +202,7 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # list --json (in-memory default seed)
     assert vc_main(["patterns", "list", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 34
+    assert len(listed) == 37
 
     # list plain text + filter
     assert vc_main(["patterns", "list", "--domain", "vibrato", "--status", "PROVEN"]) == 0
@@ -456,7 +462,7 @@ def test_cli_extract_shape_and_import_candidates_end_to_end(
     assert "Imported 4 pattern(s)" in capsys.readouterr().out
     with PatternDatabase(db_file) as db:
         assert len(db.list_patterns(status="PROVEN")) == 30
-        assert len(db.list_patterns(status="CANDIDATE")) == 3
+        assert len(db.list_patterns(status="CANDIDATE")) == 5
 
 
 def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -539,8 +545,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
             db.list_critiques(reviewer="robot")
 
         st = db.stats()
-        assert st["total_patterns"] == 35
-        assert st["by_status"] == {"PROVEN": 27, "FALSIFIED": 5, "CANDIDATE": 3}
+        assert st["total_patterns"] == 38
+        assert st["by_status"] == {"PROVEN": 27, "FALSIFIED": 6, "CANDIDATE": 5}
         assert st["total_critiques"] == 3
         assert st["unique_songs_audited"] == 2
         assert st["by_reviewer"] == {"ai_studio": 1, "director": 2}
@@ -588,8 +594,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
     # CLI stats (JSON + text)
     assert vc_main(["patterns", "stats", "--db", str(db_file), "--json"]) == 0
     s_json = json.loads(capsys.readouterr().out)
-    assert s_json["total_patterns"] == 35
+    assert s_json["total_patterns"] == 38
     assert s_json["total_critiques"] == 3
 
     assert vc_main(["patterns", "stats"]) == 0
-    assert "Patterns: 34" in capsys.readouterr().out
+    assert "Patterns: 37" in capsys.readouterr().out
