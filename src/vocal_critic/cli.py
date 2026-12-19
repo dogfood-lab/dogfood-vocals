@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     p_scat = sub.add_parser("scat-scan", help="Profile a cappella & scat groove, swing bounce, blue scoops, and fall-offs on a dry vocal WAV.")
     p_scat.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
     p_scat.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (CPU-only mode).")
+    p_scat.add_argument("--no-archival-bandlimit", action="store_true", help="Disable 110-3000 Hz archival 78rpm bandpass filter.")
     p_scat.add_argument("--json", action="store_true", help="Emit profile_acapella_scat_shape JSON to stdout.")
 
     p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
@@ -453,7 +454,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "scat-scan":
         from .shape_profiler import profile_acapella_scat_shape
 
-        res = profile_acapella_scat_shape(args.wav, use_fcpe=not args.no_fcpe)
+        res = profile_acapella_scat_shape(
+            args.wav,
+            use_fcpe=not args.no_fcpe,
+            archival_bandlimit=not args.no_archival_bandlimit,
+        )
         if args.json:
             print(json.dumps(res, indent=2))
         else:

@@ -482,6 +482,177 @@ def build_studio_piano_bass_events(
     return piano_notes, bass_notes
 
 
+
+
+def _chord_tone_pcs(chord: dict[str, Any], root_pc: int) -> list[int]:
+    """Derive distinct chord tone pitch classes (3rd, 5th, b7th/6th) for walking bass."""
+    tones: list[int] = []
+    for m in chord.get("voicing_midis") or chord.get("pitches") or []:
+        pc = int(m) % 12
+        if pc != root_pc and pc not in tones:
+            tones.append(pc)
+    if len(tones) < 3:
+        sym = str(chord.get("symbol") or chord.get("name") or "").lower()
+        is_minor = "m" in sym and "maj" not in sym
+        third_iv = 3 if is_minor else 4
+        for iv in (third_iv, 7, 10, 9):
+            pc = (root_pc + iv) % 12
+            if pc not in tones:
+                tones.append(pc)
+    return tones
+
+
+def build_swung_jazz_blues_events(
+    score: dict[str, Any],
+    *,
+    swing_ratio: float = 1.67,
+    seed: int = 2026,
+    tail_sec: float = 4.5,
+) -> tuple[list[PianoNote], list[BassNote]]:
+    """Build swung jazz-blues 4-to-the-bar walking upright bass & Charleston piano comping."""
+    rng = np.random.default_rng(seed)
+    bpm = float(score.get("bpm", 112.0))
+    ts = str(score.get("time_signature", "4/4"))
+    _, beat_type = (int(ts.split("/")[0]), int(ts.split("/")[1])) if "/" in ts else (4, 4)
+    beat_sec = max(0.15, (60.0 / bpm) * (4.0 / beat_type))
+    total_sec = float(score.get("total_sec", 30.0))
+    eff_tail_sec = max(0.0, float(tail_sec))
+    swing_r = max(1.0, float(swing_ratio))
+    swing_pos = max(0.50, min(0.75, swing_r / (swing_r + 1.0)))
+
+    chords = list(score.get("chords") or [])
+    piano_notes: list[PianoNote] = []
+    bass_notes: list[BassNote] = []
+
+    def _vel_human(v: float) -> int:
+        return _clamp_vel(v + float(rng.uniform(-4.0, 4.0)))
+
+    def _fit_bass(pc: int, ref_midi: int) -> int:
+        cands = [m for m in range(33, 47) if m % 12 == pc]
+        if not cands:
+            return _fit_midi_range(ref_midi, 33, 46)
+        return min(cands, key=lambda m: abs(m - ref_midi))
+
+    for idx, ch in enumerate(chords):
+        st = float(ch["start_sec"])
+        en = float(ch["end_sec"])
+        dur = max(0.25, en - st)
+        is_final = idx == len(chords) - 1
+        t_norm = min(1.0, max(0.0, st / max(1.0, total_sec)))
+        arc = _velocity_arc_scale(t_norm, arrangement_arc="pyramid")
+
+        root_pc = _parse_chord_root_pc(ch, 0)
+        raw_bm = int(ch.get("bass_midi", min(ch.get("pitches", [40]))))
+        bass_root = _fit_bass(root_pc, raw_bm)
+
+        # Build open shell + upper voicing strictly in MIDI 48..77 with zero minor-2nd rubs
+        raw_voicings = sorted(
+            int(m) for m in (ch.get("voicing_midis") or [m for m in ch.get("pitches", []) if m != raw_bm])
+        )
+        if not raw_voicings:
+            raw_voicings = [bass_root + 16, bass_root + 22, bass_root + 26]
+        shell: list[int] = []
+        for vm in raw_voicings:
+            m_fit = _fit_midi_range(vm, 48, 77)
+            if all(abs(m_fit - prev) != 1 and m_fit != prev for prev in shell):
+                shell.append(m_fit)
+        if not shell:
+            shell = [_fit_midi_range(bass_root + 16, 48, 77)]
+        shell.sort()
+
+        n_beats = max(1, int(round(dur / beat_sec)))
+
+        # 4-to-the-bar Walking Upright Bass (MIDI 33..46, active from Bar 1)
+        if is_final:
+            bass_notes.append(
+                BassNote(
+                    st,
+                    dur + min(eff_tail_sec * 0.78, 3.2),
+                    bass_root,
+                    _vel_human(76.0 * arc),
+                )
+            )
+        else:
+            tones_pc = _chord_tone_pcs(ch, root_pc)
+            next_ch = chords[idx + 1] if idx + 1 < len(chords) else None
+            next_root = (
+                _fit_bass(_parse_chord_root_pc(next_ch, root_pc), int(next_ch.get("bass_midi", bass_root)))
+                if next_ch is not None
+                else bass_root
+            )
+            prev_bass = bass_root
+            for b in range(n_beats):
+                bt = st + b * beat_sec
+                if bt >= en - 0.03:
+                    break
+                bdur = min(beat_sec * 0.94, max(0.10, en - bt - 0.01))
+                if b == 0:
+                    note_m = bass_root
+                    bvel = 78.0 * arc
+                elif b == n_beats - 1 and n_beats >= 2 and next_ch is not None:
+                    # Chromatic approach (next_root +/- 1) folded into 33..46, distinct from next_root
+                    cands = [next_root - 1, next_root + 1]
+                    cands = [c for c in cands if 33 <= c <= 46 and c != next_root]
+                    if not cands:
+                        cands = [c for c in (next_root - 2, next_root + 2) if 33 <= c <= 46 and c != next_root]
+                    note_m = min(cands, key=lambda m: abs(m - prev_bass)) if cands else bass_root
+                    bvel = 70.0 * arc
+                else:
+                    tpc = tones_pc[(b - 1) % len(tones_pc)] if tones_pc else root_pc
+                    note_m = _fit_bass(tpc, prev_bass)
+                    bvel = 72.0 * arc
+                bass_notes.append(BassNote(bt, bdur, note_m, _vel_human(bvel)))
+                prev_bass = note_m
+
+        # Swung Salamander Grand Comping (MIDI >= 48 strictly above bass 33..46)
+        if is_final:
+            sustain_dur = dur + min(eff_tail_sec * 0.78, 3.2)
+            for im, vm in enumerate(shell):
+                piano_notes.append(PianoNote(st + 0.022 * im, sustain_dur, vm, _vel_human(54.0 * arc)))
+        else:
+            if dur >= 1.8 * beat_sec:
+                # (a) Crisp rolled Beat-1 chord leaving staccato pocket before Beat 2-and
+                b1_dur = min(dur * 0.85, 1.10 * beat_sec)
+                for im, vm in enumerate(shell):
+                    piano_notes.append(PianoNote(st + 0.022 * im, b1_dur, vm, _vel_human(58.0 * arc)))
+                # (b) Charleston swung "2-and" off-beat stab
+                stab2_t = st + (1.0 + swing_pos) * beat_sec
+                if stab2_t < en - 0.18:
+                    for im, vm in enumerate(shell):
+                        piano_notes.append(PianoNote(stab2_t + 0.012 * im, 0.52 * beat_sec, vm, _vel_human(50.0 * arc)))
+                # (c) Odd chord indices with n_beats >= 4: light swung "4-and" 2-note upper horn stab
+                if (idx % 2 == 1) and n_beats >= 4:
+                    stab4_t = st + (3.0 + swing_pos) * beat_sec
+                    if stab4_t < en - 0.10:
+                        upper_two = shell[-2:] if len(shell) >= 2 else shell
+                        for im, vm in enumerate(upper_two):
+                            piano_notes.append(PianoNote(stab4_t + 0.010 * im, 0.34 * beat_sec, vm, _vel_human(46.0 * arc)))
+            else:
+                for im, vm in enumerate(shell):
+                    piano_notes.append(PianoNote(st + 0.018 * im, dur * 0.82, vm, _vel_human(54.0 * arc)))
+
+    # Sparse 3-note blues-pentatonic piano fills in inter-phrase gaps >= 0.85 s (never after final phrase)
+    phrases = list(score.get("phrases") or [])
+    blues_ivs = (0, 3, 5, 6, 7, 10)
+    for pi in range(len(phrases) - 1):
+        p_end = float(phrases[pi].get("end_sec", 0.0))
+        n_start = float(phrases[pi + 1].get("start_sec", 0.0))
+        gap = n_start - p_end
+        if gap >= 0.85:
+            root_pc = _parse_chord_root_pc(chords[min(pi, len(chords) - 1)], 0) if chords else 0
+            f_start = p_end + 0.18
+            step_d = min(0.20, (gap - 0.28) / 3.0)
+            if step_d >= 0.08:
+                base_m = _fit_midi_range(60 + root_pc, 60, 72)
+                for k, iv in enumerate((blues_ivs[0], blues_ivs[1], blues_ivs[3])):
+                    fm = _fit_midi_range(base_m + iv, 58, 77)
+                    piano_notes.append(PianoNote(f_start + k * step_d, step_d * 1.15, fm, _vel_human(44.0)))
+
+    piano_notes.sort(key=lambda n: (n.start_sec, n.midi))
+    bass_notes.sort(key=lambda n: (n.start_sec, n.midi))
+    return piano_notes, bass_notes
+
+
 def _render_synth_piano(notes: list[PianoNote], total_sec: float, sr: int = SAMPLE_RATE) -> np.ndarray:
     """Pure-NumPy harmonic acoustic piano fallback (zero external samples required, great for CI)."""
     n_tot = int(round(total_sec * sr))
@@ -655,6 +826,12 @@ def render_clean_vocal_guide(
             tail_sec=eff_tail_sec,
             arrangement_arc=arrangement_arc,
         )
+    elif style == "swung_jazz_blues":
+        comp_notes, bass_notes = build_swung_jazz_blues_events(
+            score,
+            swing_ratio=float(score.get("swing_ratio", 1.67)),
+            tail_sec=eff_tail_sec,
+        )
     else:
         for ch in chords:
             st = float(ch["start_sec"])
@@ -710,7 +887,7 @@ def render_clean_vocal_guide(
     mix = np.zeros((n_tot, 2), dtype=np.float64)
     mix[: len(mel_44k)] += mel_44k * 1.15
 
-    if style == "studio_piano_bass":
+    if style in ("studio_piano_bass", "swung_jazz_blues"):
         comp_44k = _apply_piano_studio_eq(comp_44k, sr=sr)
         mix[: len(comp_44k)] += comp_44k * (0.64 if include_guide_melody else 0.90)
         bass_44k = render_upright_bass(bass_notes, total_sec, sr=sr, pan=-0.12) if bass_notes else np.zeros((n_tot, 2))
@@ -722,7 +899,7 @@ def render_clean_vocal_guide(
             drone = _render_cello_drone(chords, total_sec, sr=sr, gain=0.22)
             mix[: len(drone)] += drone
 
-    mix = _apply_hall_reverb(mix, sr=sr, mix=0.18 if style != "studio_piano_bass" else 0.14)
+    mix = _apply_hall_reverb(mix, sr=sr, mix=0.14 if style in ("studio_piano_bass", "swung_jazz_blues") else 0.18)
 
     # Normalize cleanly to ~ -16.5 dB RMS (with -1.5 dBFS peak ceiling)
     rms = float(np.sqrt(np.mean(mix * mix) + 1e-12))

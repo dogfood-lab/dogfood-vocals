@@ -891,3 +891,104 @@ def audit_prompt_tier_sustained(
         "mean_word_dur_sec": round(mean_word_dur_sec, 4),
         "words_per_sec": round(words_per_sec, 4),
     }
+
+
+def apply_swing_bounce_and_pocket(
+    notes: list[dict[str, Any]],
+    *,
+    swing_ratio: float = 1.67,
+    pocket_rest_sec: float = 0.045,
+    min_note_sec: float = 0.14,
+) -> list[dict[str, Any]]:
+    """Apply zero-drift triplet swing bounce and staccato inter-syllable <SP> pockets.
+
+    Pure stdlib, non-mutating helper returning deep-copied note dicts with exact
+    total phrase duration conservation.
+    """
+    out = copy.deepcopy(notes)
+    if not out:
+        return out
+
+    def _keys(note: dict[str, Any]) -> tuple[str, str]:
+        kt = "text" if "text" in note else ("word" if "word" in note else "text")
+        kd = "duration" if "duration" in note else ("duration_sec" if "duration_sec" in note else "duration")
+        return kt, kd
+
+    def _is_pitched(note: dict[str, Any]) -> bool:
+        kt, kd = _keys(note)
+        return (
+            str(note.get(kt, "")) != "<SP>"
+            and int(note.get("pitch", 0)) > 0
+            and int(note.get("note_type", 2)) != 1
+            and float(note.get(kd, 0.0)) > 0.0
+        )
+
+    has_start_sec = any(n.get("start_sec") is not None for n in out)
+    orig_first_start = float(out[0]["start_sec"]) if out[0].get("start_sec") is not None else 0.0
+
+    r = max(1.0, float(swing_ratio))
+    min_d = max(0.01, float(min_note_sec))
+    pocket = max(0.0, float(pocket_rest_sec))
+
+    # Step 1: Consecutive non-overlapping pitched non-melisma pairs -> swing ratio with exact pair_sum conservation
+    i = 0
+    while i + 1 < len(out):
+        n0, n1 = out[i], out[i + 1]
+        if (
+            _is_pitched(n0)
+            and _is_pitched(n1)
+            and int(n0.get("note_type", 2)) != 3
+            and int(n1.get("note_type", 2)) != 3
+        ):
+            _, kd0 = _keys(n0)
+            _, kd1 = _keys(n1)
+            d0 = float(n0.get(kd0, 0.0))
+            d1 = float(n1.get(kd1, 0.0))
+            if 0.16 <= d0 <= 0.52 and 0.16 <= d1 <= 0.52 and abs(d0 - d1) <= 0.04:
+                pair_sum = d0 + d1
+                long_d = pair_sum * (r / (r + 1.0))
+                short_d = pair_sum / (r + 1.0)
+                if short_d < min_d:
+                    short_d = min(min_d, pair_sum * 0.5)
+                    long_d = pair_sum - short_d
+                n0[kd0] = long_d
+                n1[kd1] = short_d
+                i += 2
+                continue
+        i += 1
+
+    # Step 2: Carve staccato <SP> pockets before pitched syllable attacks (note_type == 2)
+    result: list[dict[str, Any]] = []
+    for idx, n in enumerate(out):
+        if (
+            pocket > 0.0
+            and idx + 1 < len(out)
+            and _is_pitched(n)
+            and _is_pitched(out[idx + 1])
+            and int(out[idx + 1].get("note_type", 2)) == 2
+        ):
+            kt, kd = _keys(n)
+            dur = float(n.get(kd, 0.0))
+            if dur - pocket >= min_d + 0.04:
+                borrow = min(pocket, dur - min_d)
+                n[kd] = dur - borrow
+                result.append(n)
+                rest_item: dict[str, Any] = {
+                    kt: "<SP>",
+                    kd: borrow,
+                    "pitch": 0,
+                    "note_type": 1,
+                }
+                result.append(rest_item)
+                continue
+        result.append(n)
+
+    # Recompute start_sec sequentially if present
+    if has_start_sec:
+        cur = orig_first_start
+        for item in result:
+            _, kd = _keys(item)
+            item["start_sec"] = cur
+            cur += float(item.get(kd, 0.0))
+
+    return result

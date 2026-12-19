@@ -1,12 +1,13 @@
 """Tests for Sprint 16: pure NumPy/SciPy acoustic upright double bass & studio_piano_bass duo."""
 
 from __future__ import annotations
+import math
+import numpy as np
 
 from pathlib import Path
 import time
 import wave
 
-import numpy as np
 
 from dogfood_vocals import ALL_CATALOG, render_clean_vocal_guide
 from dogfood_vocals.accompaniment import build_studio_piano_bass_events
@@ -413,3 +414,55 @@ def test_pat033_homecoming_ballad_v4_pullback_and_sparse_fills(tmp_path: Path) -
     )
     assert meta["arrangement_arc"] == "homecoming_ballad"
     assert wav_p.exists() and len(bass_hc) > 10
+
+
+def test_swung_jazz_blues_walking_bass_and_charleston_comping(tmp_path: Path) -> None:
+    import math
+    from dogfood_vocals import build_swung_jazz_blues_events, render_clean_vocal_guide
+
+    score = {
+        "title": "Blue Swung Test",
+        "key": "Bb Major",
+        "bpm": 120.0,
+        "time_signature": "4/4",
+        "accompaniment_style": "swung_jazz_blues",
+        "total_sec": 10.0,
+        "chords": [
+            {"symbol": "Bb7", "start_sec": 0.0, "end_sec": 2.0, "bass_midi": 34, "voicing_midis": [50, 56, 60]},
+            {"symbol": "Eb7", "start_sec": 2.0, "end_sec": 4.0, "bass_midi": 39, "voicing_midis": [51, 55, 61]},
+            {"symbol": "F7", "start_sec": 4.0, "end_sec": 6.0, "bass_midi": 41, "voicing_midis": [53, 57, 63]},
+            {"symbol": "Bb7", "start_sec": 6.0, "end_sec": 8.0, "bass_midi": 34, "voicing_midis": [50, 56, 60]},
+        ],
+        "phrases": [
+            {"pid": "P1", "start_sec": 0.1, "end_sec": 1.8, "syllables": [{"word": "doo", "pitch": 58, "start_sec": 0.1, "duration_sec": 0.4}]},
+            {"pid": "P2", "start_sec": 3.0, "end_sec": 5.5, "syllables": [{"word": "bah", "pitch": 62, "start_sec": 3.0, "duration_sec": 0.4}]},
+        ],
+    }
+
+    piano, bass = build_swung_jazz_blues_events(score, swing_ratio=1.67, seed=2026, tail_sec=4.5)
+    assert len(bass) >= 13  # 4+4+4 on first 3 bars + sustained final root
+    assert all(33 <= b.midi <= 46 for b in bass)
+    assert all(48 <= p.midi <= 77 for p in piano)
+
+    # Verify Charleston "2-and" swung off-beat stab near 0.5 * (1 + 1.67/2.67) = 0.8127 s on bar 1
+    swing_pos = 1.67 / 2.67
+    beat_sec = 0.5
+    stab2_bar1 = (1.0 + swing_pos) * beat_sec
+    assert any(abs(p.start_sec - stab2_bar1) <= 0.05 for p in piano)
+
+    # Verify odd chord (idx=1, 4 beats) has a "4-and" upper stab
+    stab4_bar2 = 2.0 + (3.0 + swing_pos) * beat_sec
+    assert any(abs(p.start_sec - stab4_bar2) <= 0.05 for p in piano)
+
+    # Render WAV and confirm smooth tail fade below -55 dBFS
+    wav_p = tmp_path / "swung_jazz.wav"
+    meta = render_clean_vocal_guide(score, wav_p, include_guide_melody=False, use_salamander=False, tail_sec=4.5)
+    assert meta["style"] == "swung_jazz_blues"
+    assert wav_p.exists() and meta["n_bass_notes"] == len(bass)
+    with wave.open(str(wav_p), "rb") as wf:
+        sr = wf.getframerate()
+        raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+        data = raw.reshape(-1, wf.getnchannels())
+    tail_slice = data[-int(0.15 * sr) :]
+    tail_rms_db = 20.0 * math.log10(max(1e-9, float(np.sqrt(np.mean(tail_slice ** 2)))))
+    assert tail_rms_db <= -55.0

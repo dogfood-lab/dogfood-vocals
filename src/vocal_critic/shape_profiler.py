@@ -1039,9 +1039,10 @@ def profile_vocal_recording(
     )
 
 
-def _empty_scat_shape_report() -> dict[str, Any]:
+def _empty_scat_shape_report(*, archival_bandlimit: bool = True) -> dict[str, Any]:
     return {
         "schema_version": "vocal-critic-scat-shape/v1",
+        "archival_bandlimit": bool(archival_bandlimit),
         "onset_count": 0,
         "syllable_rate_hz": 0.0,
         "median_ioi_sec": 0.0,
@@ -1065,6 +1066,7 @@ def profile_acapella_scat_shape(
     *,
     f0_10ms: np.ndarray | None = None,
     use_fcpe: bool = False,
+    archival_bandlimit: bool = True,
 ) -> dict[str, Any]:
     """Profile a cappella & scat groove/inflection shape at 10 ms frame resolution."""
     if isinstance(vocal_wav, (str, Path)):
@@ -1075,34 +1077,43 @@ def profile_acapella_scat_shape(
         sr_eff = int(sr)
         arr = np.asarray(vocal_wav, dtype=np.float64)
         if arr.ndim == 0:
-            return _empty_scat_shape_report()
+            return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
         if arr.ndim == 2:
             x = np.mean(arr, axis=1) if arr.shape[1] <= 8 else np.mean(arr, axis=0)
         else:
             x = arr.reshape(-1)
 
     if sr_eff <= 0 or x.size < max(1, int(0.15 * sr_eff)):
-        return _empty_scat_shape_report()
+        return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
     if float(np.max(np.abs(x))) < 1e-4:
-        return _empty_scat_shape_report()
+        return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
+
+    if archival_bandlimit and sr_eff >= 8000:
+        nyq = 0.5 * float(sr_eff)
+        sos_bp = butter(3, [110.0 / nyq, min(0.94, 3000.0 / nyq)], btype="bandpass", output="sos")
+        x_eval = np.asarray(sosfiltfilt(sos_bp, x), dtype=np.float64)
+        if float(np.max(np.abs(x_eval))) < 1e-4:
+            return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
+    else:
+        x_eval = x
 
     hop = max(1, int(round(sr_eff * 0.010)))
     win = max(hop, int(round(sr_eff * 0.025)))
-    n_frames = max(0, (x.size - hop) // hop + 1)
+    n_frames = max(0, (x_eval.size - hop) // hop + 1)
     if n_frames < 15:
-        return _empty_scat_shape_report()
+        return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
 
     db_10ms = np.empty(n_frames, dtype=np.float64)
     for i in range(n_frames):
         i0 = i * hop
-        i1 = min(x.size, i0 + win)
-        seg = x[i0:i1]
+        i1 = min(x_eval.size, i0 + win)
+        seg = x_eval[i0:i1]
         rms = math.sqrt(float(np.mean(seg * seg)) + 1e-12)
         db_10ms[i] = 20.0 * math.log10(max(rms, 1e-6))
 
     active_mask = db_10ms > -55.0
     if int(np.sum(active_mask)) < 3:
-        return _empty_scat_shape_report()
+        return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
 
     active_p50_db = float(np.percentile(db_10ms[active_mask], 50))
     active_voiced_mask = db_10ms > (active_p50_db - 8.0)
@@ -1110,9 +1121,9 @@ def profile_acapella_scat_shape(
     if f0_10ms is not None:
         raw_f0 = np.asarray(f0_10ms, dtype=np.float64).reshape(-1)
     elif not use_fcpe:
-        raw_f0 = np.asarray(extract_f0_yin_10ms(x, sr_eff), dtype=np.float64).reshape(-1)
+        raw_f0 = np.asarray(extract_f0_yin_10ms(x_eval, sr_eff), dtype=np.float64).reshape(-1)
     else:
-        raw_f0 = np.asarray(extract_f0_10ms(x, sr_eff, use_fcpe=True), dtype=np.float64).reshape(-1)
+        raw_f0 = np.asarray(extract_f0_10ms(x_eval, sr_eff, use_fcpe=True), dtype=np.float64).reshape(-1)
 
     f0_arr = np.zeros(n_frames, dtype=np.float64)
     copy_n = min(n_frames, raw_f0.size)
@@ -1297,6 +1308,7 @@ def profile_acapella_scat_shape(
 
     return {
         "schema_version": "vocal-critic-scat-shape/v1",
+        "archival_bandlimit": bool(archival_bandlimit),
         "onset_count": int(onset_count),
         "syllable_rate_hz": round(syllable_rate_hz, 3),
         "median_ioi_sec": round(median_ioi_sec, 3),

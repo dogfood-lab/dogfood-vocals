@@ -60,7 +60,7 @@
     },
     {
       "pattern_id": "PAT-004",
-      "title": "Wave 19 Law IX — Synthetic Self-Bootstrap Collapse",
+      "title": "Wave 19 Law IX \u2014 Synthetic Self-Bootstrap Collapse",
       "domain": "prompting",
       "status": "FALSIFIED",
       "wave": "Wave 19",
@@ -79,7 +79,7 @@
     },
     {
       "pattern_id": "PAT-005",
-      "title": "Wave 19 Law X — Real Human Reference Prosody & Diction Transfer",
+      "title": "Wave 19 Law X \u2014 Real Human Reference Prosody & Diction Transfer",
       "domain": "prompting",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -118,7 +118,7 @@
     },
     {
       "pattern_id": "PAT-007",
-      "title": "Wave 19 Law XII — \"Less Is More\" Progressive Vibrato Arc",
+      "title": "Wave 19 Law XII \u2014 \"Less Is More\" Progressive Vibrato Arc",
       "domain": "vibrato",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -194,7 +194,7 @@
     },
     {
       "pattern_id": "PAT-011",
-      "title": "Wave 19 Law XI — Warm Varied Physiological Breaths or Clean Natural Gaps",
+      "title": "Wave 19 Law XI \u2014 Warm Varied Physiological Breaths or Clean Natural Gaps",
       "domain": "breaths",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -660,7 +660,7 @@
     },
     {
       "pattern_id": "PAT-035",
-      "title": "Zero Audible Synthetic Noise Breaths — Clean Dry Gaps or Real Corpus Inhalations",
+      "title": "Zero Audible Synthetic Noise Breaths \u2014 Clean Dry Gaps or Real Corpus Inhalations",
       "domain": "breaths",
       "status": "PROVEN",
       "wave": "Wave 24",
@@ -680,10 +680,10 @@
       "pattern_id": "PAT-036",
       "title": "Sparse Acoustic Duo Pocket (+2.5..+4.0 dB), Dynamic 2.6-3.8 kHz De-Glare & 1.25s Pre-Delayed Wooden Chamber",
       "domain": "mixing",
-      "status": "CANDIDATE",
+      "status": "PROVEN",
       "wave": "Wave 24",
       "summary": "Test a tighter +2.5..+4.0 dB vocal-to-piano/bass pocket paired with dynamic 2.6-3.8 kHz de-glaring and a 1.25 s pre-delayed wooden chamber send for intimate acoustic ballads.",
-      "evidence": "Candidate refinement following Wave 24 blind listening critique noting occasional upper-mid edge on climactic holds and seeking deeper natural room integration.",
+      "evidence": "Validated by Official Director PASS (crit_f8f3cc29bb77) on Porch Light Still On v4.1: sparse +2.5..+4.0 dB vocal pocket, dynamic 2.6-3.8 kHz de-glare, and 1.25 s pre-delayed wooden chamber integrated lead vocal and acoustic duo naturally.",
       "actionable_rule": "Benchmark +2.5..+4.0 dB vocal pocket delta, dynamic 2.6-3.8 kHz de-glare, and 1.25 s pre-delayed wooden chamber in controlled A/B listening tests before promoting.",
       "tags": [
         "mixing",
@@ -691,7 +691,7 @@
         "de-glare",
         "wooden-chamber",
         "wave-24",
-        "candidate"
+        "proven"
       ],
       "applies_to_original_songs": true
     },
@@ -712,6 +712,84 @@
         "wer-gate",
         "wave-24",
         "candidate"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-038",
+      "title": "Triplet Swing & Syncopated Bounce Ratio (1.54x-1.87x)",
+      "domain": "timing",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Maintain swung triplet inter-onset bounce ratio in 1.54x-1.87x (~1.67x target) for scat phrases and swung jazz-blues comping instead of rigid straight 1.0x quantization.",
+      "evidence": "Measured across Wave 24 archival early jazz & scat profiling (REF-008) using profile_acapella_scat_shape with 110-3000 Hz archival bandlimiting.",
+      "actionable_rule": "Target swing_ratio=1.67 in build_swung_jazz_blues_events and apply_swing_bounce_and_pocket, verifying swing_bounce_ratio in [1.54, 1.87] via scat-scan.",
+      "tags": [
+        "timing",
+        "swing",
+        "bounce-ratio",
+        "scat",
+        "jazz-blues",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-039",
+      "title": "Staccato Inter-Syllable Pocket Release (>= 4.5 dB) & Scat Attack Crest (+3.3..+4.4 dB)",
+      "domain": "dynamics",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Carve >= 4.5 dB inter-syllable pocket release before swung syllable attacks and preserve +3.3..+4.4 dB percussive crest so scat grooves bounce cleanly without legato mush.",
+      "evidence": "Measured across Wave 24 archival scat and swung spiritual profiling (REF-007/REF-008) with profile_acapella_scat_shape.",
+      "actionable_rule": "Carve 45 ms <SP> pockets via apply_swing_bounce_and_pocket and verify staccato_pocket_ratio >= 0.25 and percussive_crest_db in [3.3, 4.4] via scat-scan.",
+      "tags": [
+        "dynamics",
+        "staccato-pocket",
+        "attack-crest",
+        "scat",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-040",
+      "title": "Microtonal Blue-Note Onset Curl (+58..+81c) & Expressive Jazz Tail Fall-Off (-135..-184c)",
+      "domain": "melody",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Use crisp +58..+81c upward blue-note onset curls (30-110 ms) and -135..-184c downward phrase-tail jazz fall-offs (80-240 ms) to separate idiomatic jazz phrasing from flat robotic pitch.",
+      "evidence": "Measured across Wave 24 early jazz & scat archival profiling (REF-008) with 110-3000 Hz archival bandlimiting.",
+      "actionable_rule": "Audit dry stems with scat-scan for blue_scoop_count >= 2 (+35..+160c) and tail falloff_count >= 1 (80-450c drop).",
+      "tags": [
+        "melody",
+        "blue-note",
+        "scoop",
+        "fall-off",
+        "jazz",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-041",
+      "title": "Groove-Preserving Pocket Catch-Breaths (0.14-0.21 s)",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Time rhythmic inter-phrase catch-breaths strictly in 0.14-0.21 s pocket windows (energy dip >= 14 dB below active p50) so singers reset cleanly without breaking swung pulse.",
+      "evidence": "Measured across Wave 24 a cappella spiritual & scat studies (REF-007/REF-008) alongside PAT-035 dry-gap hygiene.",
+      "actionable_rule": "Keep fast rhythmic inter-phrase dips in [0.12, 0.42] s (0.14-0.21 s target) and dry-clean per PAT-035.",
+      "tags": [
+        "breaths",
+        "catch-breath",
+        "groove",
+        "pocket",
+        "wave-24",
+        "proven"
       ],
       "applies_to_original_songs": true
     }
