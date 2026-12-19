@@ -279,6 +279,7 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
     primary_stress_total = 0
     primary_stress_bad: list[str] = []
     last_lead_pitches: list[int] = []
+    solo_phrase_endings: list[tuple[str, bool, float]] = []
 
     # Parse chord events up front so passing-note & voicing checks can reference them
     chord_events: list[tuple[float, float, str, set[int], list[int]]] = []
@@ -362,6 +363,7 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             lead_by_pid[pid] = ph
             if timed_sung:
                 last_lead_pitches = [x["pitch"] for x in timed_sung]
+                solo_phrase_endings.append((pid, bool(ph.get("cadence", False)), float(timed_sung[-1]["dur"])))
         else:
             harm_of = ph.get("harmony_of")
             if harm_of:
@@ -891,6 +893,48 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             prescription="Enforce strict |abs_median_c| <= 22c during seed selection and prefer call-and-response over dense simultaneous 2-part harmony unless envelope lock >= 0.72.",
         ))
 
+    # PAT-024: Cadence Hold Restraint gate (pure stdlib, bpm > 0 and >= 2 solo phrases)
+    routine_ending_beats: list[float] = []
+    overheld_routine_endings: list[str] = []
+    long_ending_count = 0
+    n_solo_endings = len(solo_phrase_endings)
+    if bpm > 0.0 and n_solo_endings >= 2:
+        for idx_s, (s_pid, s_cad, s_last_dur) in enumerate(solo_phrase_endings):
+            end_beats = s_last_dur * bpm / 60.0
+            if end_beats >= 2.75:
+                long_ending_count += 1
+            is_final = idx_s == (n_solo_endings - 1)
+            if not s_cad and not is_final:
+                routine_ending_beats.append(end_beats)
+                if end_beats > 2.25:
+                    overheld_routine_endings.append(f"{s_pid}({end_beats:.2f}b)")
+    routine_ending_mean_beats = (
+        sum(routine_ending_beats) / len(routine_ending_beats) if routine_ending_beats else 0.0
+    )
+    long_ending_fraction = (
+        (long_ending_count / n_solo_endings) if (bpm > 0.0 and n_solo_endings >= 2) else 0.0
+    )
+    if len(overheld_routine_endings) >= 2:
+        penalty += 8.0
+        issues.append(PreflightIssue(
+            code="OVERHELD_ROUTINE_ENDING", severity="WARN",
+            message=(
+                f"{len(overheld_routine_endings)} non-cadence phrase endings exceed 2.25 beats "
+                f"({', '.join(overheld_routine_endings[:5])}; mean {routine_ending_mean_beats:.2f}b)."
+            ),
+            prescription="Keep routine conversational line endings around 1.5-2.0 beats and save 2.5-3.0 beat holds for climaxes or final cadences (PAT-024).",
+        ))
+    if n_solo_endings >= 4 and bpm > 0.0 and long_ending_fraction >= 0.75:
+        penalty += 8.0
+        issues.append(PreflightIssue(
+            code="EXCESSIVE_ALL_LINE_HOLDS", severity="WARN",
+            message=(
+                f"{long_ending_count}/{n_solo_endings} solo phrases ({long_ending_fraction:.0%}) hold "
+                f"their final note >= 2.75 beats."
+            ),
+            prescription="Contrast section pacing (A-A-B-A) so sustained holds land only on peak or final Amen cadences (PAT-024).",
+        ))
+
     score_val = round(max(0.0, min(100.0, 100.0 - penalty)), 1)
     has_fail = any(i.severity == "FAIL" for i in issues)
     verdict = "FAIL" if (has_fail or score_val < 70.0) else ("WARN" if issues else "PASS")
@@ -911,6 +955,9 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
             "long_hold_pct": round(long_hold_pct, 1),
             "on_grid_pct": round(on_grid_pct, 1),
             "off_grid_phrase_starts": off_grid_phrase_starts,
+            "routine_ending_mean_beats": round(routine_ending_mean_beats, 2),
+            "overheld_routine_endings": len(overheld_routine_endings),
+            "long_ending_fraction": round(long_ending_fraction, 3),
             "bad_leap_run_phrases": len(bad_leap_run_pids),
             "wide_leaps_ge8st": len(wide_leap_events),
             "awkward_intervals": len(awkward_iv_events),

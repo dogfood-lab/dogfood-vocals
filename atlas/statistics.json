@@ -151,7 +151,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 33,
+      "qualifyingSourceCommits": 34,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 31,
+      "qualifyingSourceCommits": 32,
       "rebaseline": null
     }
   ],
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 24,
-        "lines": 383,
+        "commits": 25,
+        "lines": 392,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 24,
-        "lines": 1192,
+        "commits": 25,
+        "lines": 1235,
         "path": "atlas/page.json"
       },
       {
-        "commits": 24,
-        "lines": 2803,
+        "commits": 25,
+        "lines": 2932,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 24,
-        "lines": 7051,
+        "commits": 25,
+        "lines": 7058,
         "path": "atlas/structure.json"
       },
       {
@@ -578,8 +578,8 @@
         "path": "src/dogfood_vocals/__main__.py"
       },
       {
-        "commits": 6,
-        "lines": 813,
+        "commits": 7,
+        "lines": 974,
         "path": "src/dogfood_vocals/accompaniment.py"
       },
       {
@@ -743,8 +743,8 @@
         "path": "tests/node-cli.test.mjs"
       },
       {
-        "commits": 5,
-        "lines": 305,
+        "commits": 6,
+        "lines": 378,
         "path": "tests/test_accompaniment_duo.py"
       },
       {
@@ -818,9 +818,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-19T00:07:59.350Z",
+  "generatedAt": "2026-12-19T00:53:23.757Z",
   "generatedFrom": {
-    "commit": "367079f2254ba5cb042dd3c39a856db3c117ac64"
+    "commit": "a2cfbdf41c9ab13f35da3280e8de7608449f3861"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -834,72 +834,44 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 23,
-      "shared": 23,
+      "either": 24,
+      "shared": 24,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 23,
-      "shared": 23,
+      "either": 24,
+      "shared": 24,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 23,
-      "shared": 23,
-      "strength": 1
-    },
-    {
-      "a": "atlas/README.md",
-      "b": "tests/node-cli.test.mjs",
       "either": 24,
-      "shared": 12,
-      "strength": 0.5
+      "shared": 24,
+      "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 23,
-      "shared": 23,
+      "either": 24,
+      "shared": 24,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 23,
-      "shared": 23,
-      "strength": 1
-    },
-    {
-      "a": "atlas/page.json",
-      "b": "tests/node-cli.test.mjs",
       "either": 24,
-      "shared": 12,
-      "strength": 0.5
+      "shared": 24,
+      "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 23,
-      "shared": 23,
+      "either": 24,
+      "shared": 24,
       "strength": 1
-    },
-    {
-      "a": "atlas/statistics.json",
-      "b": "tests/node-cli.test.mjs",
-      "either": 24,
-      "shared": 12,
-      "strength": 0.5
-    },
-    {
-      "a": "atlas/structure.json",
-      "b": "tests/node-cli.test.mjs",
-      "either": 24,
-      "shared": 12,
-      "strength": 0.5
     },
     {
       "a": "bin/dogfood-vocals.mjs",
@@ -918,9 +890,9 @@
     {
       "a": "src/dogfood_vocals/accompaniment.py",
       "b": "tests/test_accompaniment_duo.py",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
+      "either": 7,
+      "shared": 6,
+      "strength": 0.857143
     },
     {
       "a": "src/dogfood_vocals/standards.py",
@@ -947,16 +919,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T18:52:31-05:00",
+    "headDate": "2026-12-18T19:16:07-05:00",
     "inScopeFiles": 126,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 41,
+    "qualifyingCommits": 42,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-21T23:52:31.000Z",
+    "since": "2026-06-22T00:16:07.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

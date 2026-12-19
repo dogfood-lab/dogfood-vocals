@@ -368,3 +368,68 @@ def test_preflight_dadd9_excludes_flat_seventh_and_slur_dedup() -> None:
     score = compile_original_song_score(spec, prompt_low_midi=48, prompt_high_midi=64)
     assert score["phrases"][0]["lyrics"] == "Home"
     assert score["craft_preflight"]["harmony_preflight"]["chord_clashes"] == 0
+
+
+def test_pat024_cadence_hold_restraint_preflight_gate() -> None:
+    from vocal_critic.preflight import audit_score_preflight
+
+    # (a) 4-phrase score holding every line 3.0 beats triggers both PAT-024 warnings
+    overheld_spec = OriginalSongSpec(
+        song_id="pat024_overheld",
+        title="Overheld Lines",
+        key="F",
+        mode="major",
+        bpm=60.0,
+        meter="4/4",
+        phrases=(
+            PhraseSpec("p1", 0, 0.0, (SyllableNoteSpec("Wait", 53, 1.0), SyllableNoteSpec("here", 55, 3.0))),
+            PhraseSpec("p2", 0, 5.0, (SyllableNoteSpec("Stay", 57, 1.0), SyllableNoteSpec("long", 58, 3.0))),
+            PhraseSpec("p3", 0, 10.0, (SyllableNoteSpec("Hold", 60, 1.0), SyllableNoteSpec("on", 57, 3.0))),
+            PhraseSpec("p4", 0, 15.0, (SyllableNoteSpec("End", 55, 1.0), SyllableNoteSpec("home", 53, 3.0))),
+        ),
+        chords=(ChordSpanSpec("F", 0.0, 20.0, 41, (53, 57, 60)),),
+    )
+    overheld_score = compile_original_song_score(overheld_spec)
+    pf_bad = audit_score_preflight(overheld_score)
+    codes_bad = {i.code for i in pf_bad.issues}
+    assert "OVERHELD_ROUTINE_ENDING" in codes_bad
+    assert "EXCESSIVE_ALL_LINE_HOLDS" in codes_bad
+    assert pf_bad.metrics["overheld_routine_endings"] == 3
+    assert pf_bad.metrics["routine_ending_mean_beats"] == pytest.approx(3.0)
+    assert pf_bad.metrics["long_ending_fraction"] == pytest.approx(1.0)
+    hp_bad = overheld_score["craft_preflight"]["harmony_preflight"]
+    assert hp_bad["overheld_routine_endings"] == 3
+    assert hp_bad["routine_ending_mean_beats"] == pytest.approx(3.0)
+
+    # (b) Restrained score: 1.75b routine endings + 2.75b final cadence ending passes cleanly
+    restrained_spec = OriginalSongSpec(
+        song_id="pat024_restrained",
+        title="Restrained Lines",
+        key="F",
+        mode="major",
+        bpm=60.0,
+        meter="4/4",
+        phrases=(
+            PhraseSpec("p1", 0, 0.0, (SyllableNoteSpec("Walk", 53, 1.0), SyllableNoteSpec("by", 55, 1.75))),
+            PhraseSpec("p2", 0, 4.0, (SyllableNoteSpec("Speak", 57, 1.0), SyllableNoteSpec("low", 58, 1.75))),
+            PhraseSpec("p3", 0, 8.0, (SyllableNoteSpec("Turn", 60, 1.0), SyllableNoteSpec("now", 57, 1.75))),
+            PhraseSpec(
+                "p4", 0, 12.0,
+                (SyllableNoteSpec("Rest", 55, 1.0), SyllableNoteSpec("home", 53, 2.75)),
+                cadence=True,
+            ),
+        ),
+        chords=(ChordSpanSpec("F", 0.0, 18.0, 41, (53, 57, 60)),),
+    )
+    restrained_score = compile_original_song_score(restrained_spec)
+    pf_good = audit_score_preflight(restrained_score)
+    codes_good = {i.code for i in pf_good.issues}
+    assert "OVERHELD_ROUTINE_ENDING" not in codes_good
+    assert "EXCESSIVE_ALL_LINE_HOLDS" not in codes_good
+    assert pf_good.metrics["overheld_routine_endings"] == 0
+    assert pf_good.metrics["routine_ending_mean_beats"] == pytest.approx(1.75)
+    assert pf_good.metrics["long_ending_fraction"] == pytest.approx(0.25)
+    hp_good = restrained_score["craft_preflight"]["harmony_preflight"]
+    assert hp_good["overheld_routine_endings"] == 0
+    assert hp_good["routine_ending_mean_beats"] == pytest.approx(1.75)
+
