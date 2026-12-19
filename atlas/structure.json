@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "5907ab6c35cb3927f4b6c3859c2b992668134ea805fa71cf8404580076bde48f",
+          "hash": "289e05a2c9a673216890d57c10a4e2f14c94b32352d0f86b3ff235a9252f4cee",
           "path": "CHANGELOG.md"
         },
         {
@@ -2400,10 +2400,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 97
+              "line": 98
             }
           ],
-          "hash": "36fa15b8b73028265f7948091e0bb57a04fcb91247f26ce42586c35a93d9d6cd",
+          "hash": "22e30277f5ea5aebee32c759a13c010a318bfc0d3598ce215788145d28743249",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -3104,6 +3104,7 @@
             "compute_backing_consonance_and_mode",
             "compute_flow_and_timbre_tells",
             "compute_uncorrected_pitch_truth",
+            "evaluate_phrase_pitch_with_rests",
             "extract_f0_10ms",
             "extract_f0_yin_10ms",
             "read_wav_mono"
@@ -3125,7 +3126,7 @@
               "line": 156
             }
           ],
-          "hash": "c1c632b6776140fe30f2182b2f98772823a760cd4da52a0a18f36cbf8f80f652",
+          "hash": "0d8d71ccafe8ae159bce0206aa8f6756c45930e691cfdcfaf4cad5c27f97607e",
           "path": "src/vocal_critic/physics.py",
           "sequences": [
             {
@@ -3925,7 +3926,7 @@
             "test_vowel_onset_alignment_and_mid_note_step_break_detector",
             "test_zero_bias_subtraction_catches_75c_flat_major_singing"
           ],
-          "hash": "d5210cbd78cbb2c641c5fdeae832e2347550e07f5f3de8fd0cc8d300b971152e",
+          "hash": "7a5cf2f4275db44eb5faf9521b5ffddc82d7981caced46f3006974590761cdc8",
           "importOrder": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/lever_ledger.py",
@@ -5015,7 +5016,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "2f542e0c844812a7a8b2af80b7532c7821e61daf",
+    "commit": "3a21870a31775d3c7667f7ab1b146c9fc1f7e520",
     "tracked": 123
   },
   "landings": [

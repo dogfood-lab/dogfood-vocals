@@ -523,3 +523,86 @@ def compute_flow_and_timbre_tells(f0_10ms: np.ndarray, voc_mono: np.ndarray, sr:
         "air_db": round(air_db, 1),
         "crest_db": round(crest, 2),
     }
+
+
+def evaluate_phrase_pitch_with_rests(
+    f0_10ms: np.ndarray,
+    notes: list[dict[str, Any]],
+    *,
+    vowel_onset_sec: float = 0.0,
+    max_shift_down_cents: float = 65.0,
+    max_shift_up_cents: float = 35.0,
+) -> dict[str, Any]:
+    """Evaluate per-note pitch accuracy on a 10 ms F0 contour while preserving rests.
+
+    Walks ``cur_t`` sequentially across all items in ``notes``. Rest entries
+    (``pitch <= 0`` or text/word == ``"<SP>"``) advance ``cur_t`` and accumulate
+    ``rest_sec_preserved`` without recording pitch error.
+    """
+    f0 = np.asarray(f0_10ms, dtype=np.float64).reshape(-1)
+    n_frames = f0.size
+    cur_t = float(vowel_onset_sec)
+    rest_sec_preserved = 0.0
+    voiced_errs: list[float] = []
+    unvoiced_count = 0
+    last_pitched_err: float | None = None
+
+    for note in notes:
+        pitch = int(note.get("pitch", 0) or 0)
+        dur = float(note.get("duration", note.get("duration_sec", 0.0)) or 0.0)
+        label = str(note.get("text") or note.get("word") or "")
+        if dur < 0.0:
+            dur = 0.0
+
+        if pitch <= 0 or label == "<SP>":
+            rest_sec_preserved += dur
+            cur_t += dur
+            continue
+
+        if dur <= 0.0:
+            continue
+
+        t0 = cur_t + 0.14 * dur
+        t1 = cur_t + 0.86 * dur
+        i0 = max(0, min(n_frames, int(round(t0 * 100.0))))
+        i1 = max(i0, min(n_frames, int(round(t1 * 100.0))))
+        seg = f0[i0:i1]
+        v = seg[seg > 70.0]
+
+        if v.size >= 3:
+            median_midi = 69.0 + 12.0 * float(np.log2(float(np.median(v)) / 440.0))
+            err_c = (median_midi - float(pitch)) * 100.0
+            voiced_errs.append(err_c)
+            last_pitched_err = err_c
+        else:
+            unvoiced_count += 1
+            last_pitched_err = None
+
+        cur_t += dur
+
+    if voiced_errs:
+        arr_errs = np.asarray(voiced_errs, dtype=np.float64)
+        raw_bias_cents = float(np.median(arr_errs))
+        recommended_shift_cents = float(
+            -np.clip(raw_bias_cents, -float(max_shift_down_cents), float(max_shift_up_cents))
+        )
+        calibrated_mae_cents = float(np.mean(np.abs(arr_errs + recommended_shift_cents)))
+    else:
+        raw_bias_cents = 0.0
+        recommended_shift_cents = 0.0
+        calibrated_mae_cents = 999.0
+
+    if last_pitched_err is not None:
+        final_hold_mae_cents = float(abs(last_pitched_err + recommended_shift_cents))
+    else:
+        final_hold_mae_cents = 999.0
+
+    return {
+        "raw_bias_cents": round(raw_bias_cents, 3),
+        "recommended_shift_cents": round(recommended_shift_cents, 3),
+        "calibrated_mae_cents": round(calibrated_mae_cents, 3),
+        "final_hold_mae_cents": round(final_hold_mae_cents, 3),
+        "voiced_note_count": len(voiced_errs),
+        "unvoiced_note_count": unvoiced_count,
+        "rest_sec_preserved": round(rest_sec_preserved, 4),
+    }
