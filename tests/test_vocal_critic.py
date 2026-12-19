@@ -1209,3 +1209,72 @@ class TestSprint46AcapellaScatShapeProfiler:
             vc_main(["scat-scan", str(wav_path), "--no-fcpe", "--no-archival-bandlimit", "--json"])
         cli_raw = json.loads(buf.getvalue())
         assert cli_raw["archival_bandlimit"] is False
+
+
+class TestSprint49EvaluatePhrasePitchWithRests:
+    """Tests for rest-preserving phrase pitch & cadence evaluation."""
+
+    def test_two_clause_jazz_phrase_preserves_rest_and_accuracy(self) -> None:
+        from vocal_critic import evaluate_phrase_pitch_with_rests
+
+        # C4 (MIDI 60) 0.50 s -> <SP> 0.60 s rest (f0=0) -> G3 (MIDI 55) 0.80 s
+        c4_hz = 440.0 * (2.0 ** ((60.0 - 69.0) / 12.0))
+        g3_hz = 440.0 * (2.0 ** ((55.0 - 69.0) / 12.0))
+        f0 = np.concatenate([
+            np.full(50, c4_hz, dtype=np.float64),
+            np.zeros(60, dtype=np.float64),
+            np.full(80, g3_hz, dtype=np.float64),
+        ])
+        notes = [
+            {"text": "doo", "pitch": 60, "duration": 0.50},
+            {"text": "<SP>", "pitch": 0, "duration": 0.60},
+            {"text": "bah", "pitch": 55, "duration_sec": 0.80},
+        ]
+        res = evaluate_phrase_pitch_with_rests(f0, notes)
+        assert res["rest_sec_preserved"] == pytest.approx(0.6, abs=1e-4)
+        assert res["voiced_note_count"] == 2
+        assert res["unvoiced_note_count"] == 0
+        assert res["calibrated_mae_cents"] < 2.0
+        assert res["final_hold_mae_cents"] < 2.0
+
+    def test_systematic_sharp_bias_and_edge_cases(self) -> None:
+        from vocal_critic import evaluate_phrase_pitch_with_rests
+
+        # +22c sharp bias across both notes
+        sharp_factor = 2.0 ** (22.0 / 1200.0)
+        c4_hz = 440.0 * (2.0 ** ((60.0 - 69.0) / 12.0)) * sharp_factor
+        g3_hz = 440.0 * (2.0 ** ((55.0 - 69.0) / 12.0)) * sharp_factor
+        f0 = np.concatenate([
+            np.full(10, 0.0, dtype=np.float64),  # vowel_onset_sec = 0.10
+            np.full(50, c4_hz, dtype=np.float64),
+            np.zeros(60, dtype=np.float64),
+            np.full(80, g3_hz, dtype=np.float64),
+        ])
+        notes = [
+            {"word": "doo", "pitch": 60, "duration": 0.50},
+            {"word": "<SP>", "pitch": 0, "duration": 0.60},
+            {"word": "bah", "pitch": 55, "duration": 0.80},
+        ]
+        res = evaluate_phrase_pitch_with_rests(f0, notes, vowel_onset_sec=0.10)
+        assert res["raw_bias_cents"] == pytest.approx(22.0, abs=0.5)
+        assert res["recommended_shift_cents"] == pytest.approx(-22.0, abs=0.5)
+        assert res["calibrated_mae_cents"] < 2.0
+        assert res["final_hold_mae_cents"] < 2.0
+
+        # Empty notes edge case
+        empty = evaluate_phrase_pitch_with_rests(np.zeros(100), [])
+        assert empty["calibrated_mae_cents"] == 999.0
+        assert empty["final_hold_mae_cents"] == 999.0
+        assert empty["voiced_note_count"] == 0
+        assert empty["unvoiced_note_count"] == 0
+        assert empty["rest_sec_preserved"] == 0.0
+
+        # Unvoiced contour edge case
+        unvoiced = evaluate_phrase_pitch_with_rests(
+            np.zeros(100),
+            [{"text": "la", "pitch": 60, "duration": 0.50}],
+        )
+        assert unvoiced["calibrated_mae_cents"] == 999.0
+        assert unvoiced["final_hold_mae_cents"] == 999.0
+        assert unvoiced["voiced_note_count"] == 0
+        assert unvoiced["unvoiced_note_count"] == 1

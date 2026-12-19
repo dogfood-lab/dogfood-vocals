@@ -52,7 +52,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "bin",
-      "qualifyingSourceCommits": 16,
+      "qualifyingSourceCommits": 17,
       "rebaseline": null
     },
     {
@@ -146,12 +146,12 @@
         ],
         "importsOnly": []
       },
-      "cohesion": 0.079899,
+      "cohesion": 0.068691,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 50,
+      "qualifyingSourceCommits": 51,
       "rebaseline": null
     },
     {
@@ -165,12 +165,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": 0.156043,
+      "cohesion": 0.132571,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 48,
+      "qualifyingSourceCommits": 49,
       "rebaseline": null
     }
   ],
@@ -208,8 +208,8 @@
         "path": "AGENTS.md"
       },
       {
-        "commits": 20,
-        "lines": 76,
+        "commits": 21,
+        "lines": 77,
         "path": "CHANGELOG.md"
       },
       {
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 37,
-        "lines": 514,
+        "commits": 38,
+        "lines": 529,
         "path": "atlas/README.md"
       },
       {
@@ -288,23 +288,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 37,
-        "lines": 1577,
+        "commits": 38,
+        "lines": 1620,
         "path": "atlas/page.json"
       },
       {
-        "commits": 37,
-        "lines": 4173,
+        "commits": 38,
+        "lines": 4368,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 37,
-        "lines": 8170,
+        "commits": 38,
+        "lines": 8303,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 17,
-        "lines": 405,
+        "commits": 18,
+        "lines": 407,
         "path": "bin/dogfood-vocals.mjs"
       },
       {
@@ -663,8 +663,8 @@
         "path": "src/vocal_critic/calibration.py"
       },
       {
-        "commits": 15,
-        "lines": 665,
+        "commits": 16,
+        "lines": 679,
         "path": "src/vocal_critic/cli.py"
       },
       {
@@ -708,8 +708,8 @@
         "path": "src/vocal_critic/preflight.py"
       },
       {
-        "commits": 4,
-        "lines": 421,
+        "commits": 5,
+        "lines": 482,
         "path": "src/vocal_critic/scorecard.py"
       },
       {
@@ -743,8 +743,8 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 21,
-        "lines": 842,
+        "commits": 22,
+        "lines": 885,
         "path": "tests/node-cli.test.mjs"
       },
       {
@@ -783,8 +783,8 @@
         "path": "tests/test_pattern_db.py"
       },
       {
-        "commits": 4,
-        "lines": 606,
+        "commits": 5,
+        "lines": 725,
         "path": "tests/test_scorecard.py"
       },
       {
@@ -828,9 +828,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-19T12:22:12.732Z",
+  "generatedAt": "2026-12-19T12:31:04.595Z",
   "generatedFrom": {
-    "commit": "2f542e0c844812a7a8b2af80b7532c7821e61daf"
+    "commit": "3a21870a31775d3c7667f7ab1b146c9fc1f7e520"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -844,58 +844,58 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 36,
-      "shared": 36,
+      "either": 37,
+      "shared": 37,
       "strength": 1
     },
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "src/vocal_critic/cli.py",
-      "either": 19,
-      "shared": 11,
-      "strength": 0.578947
+      "either": 20,
+      "shared": 12,
+      "strength": 0.6
     },
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 24,
-      "shared": 12,
-      "strength": 0.5
+      "either": 25,
+      "shared": 13,
+      "strength": 0.52
     },
     {
       "a": "catalog/patterns.json",
@@ -975,11 +975,18 @@
       "strength": 0.909091
     },
     {
+      "a": "src/vocal_critic/scorecard.py",
+      "b": "tests/test_scorecard.py",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
+    },
+    {
       "a": "tests/node-cli.test.mjs",
       "b": "tests/test_pattern_db.py",
-      "either": 20,
+      "either": 21,
       "shared": 11,
-      "strength": 0.55
+      "strength": 0.52381
     },
     {
       "a": "tests/test_pattern_db.py",
@@ -999,16 +1006,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-19T07:01:09-05:00",
+    "headDate": "2026-12-19T07:23:01-05:00",
     "inScopeFiles": 128,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 58,
+    "qualifyingCommits": 59,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-22T12:01:09.000Z",
+    "since": "2026-06-22T12:23:01.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
