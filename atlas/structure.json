@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "bc8d8005c291351e0a52f4e9a87ae2f25aed1d65869b4b534846e2bf92234e8e",
+          "hash": "949235fa69dcd4206f0127874132b83bc61fb815533bcfe774ec970abec31c79",
           "path": "CHANGELOG.md"
         },
         {
@@ -1245,7 +1245,7 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "6d360a41ce39c8037ef70fe225b4606d6319a7a9389c054ea248438458847c78",
+          "hash": "3d42ee6748400423a182c479a054cf037a1f90ae02e7ded1d7ceca8f85ff7131",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
@@ -1850,7 +1850,7 @@
               "line": 248
             }
           ],
-          "hash": "c51afe1e81a41666f4e64cf9d000bdf82fd1a6cfa1650461cafe318527aa49a1",
+          "hash": "9f616943a8f4be7f8d80a191ec9be915202af7b110f03dfc9aa1c39e50b70046",
           "importsFiles": [
             "src/vocal_composer/song_craft.py",
             "src/vocal_critic/preflight.py"
@@ -3151,7 +3151,7 @@
             "detect_key_mode_from_text",
             "parse_chord_pitch_classes"
           ],
-          "hash": "ffb3f98d3cb8ab32a0a7ae76f965797fc1c0162ff1c53be5bc5f5048d0c0b2a8",
+          "hash": "af54a16928edb3261aab78d4cc56bb79d0b39f4d836d53bfd5207e27e634fc17",
           "path": "src/vocal_critic/preflight.py"
         },
         {
@@ -3637,10 +3637,11 @@
             "test_compile_original_song_score_pipeline_and_metadata",
             "test_compile_original_song_validation_errors",
             "test_load_original_song_spec_and_cli_zero_numpy",
+            "test_pat024_cadence_hold_restraint_preflight_gate",
             "test_preflight_dadd9_excludes_flat_seventh_and_slur_dedup",
             "test_reference_studies_catalog_schema"
           ],
-          "hash": "0ee9d398891dc86a329388248750f731e8c3873d7ff36ac6ef50f5eec8164f2c",
+          "hash": "986a30270da4eca0408637f3e0b8d8ac7897f902df7dae00cf0415ae30658e96",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/originals.py",
@@ -4878,7 +4879,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "367079f2254ba5cb042dd3c39a856db3c117ac64",
+    "commit": "a2cfbdf41c9ab13f35da3280e8de7608449f3861",
     "tracked": 121
   },
   "landings": [

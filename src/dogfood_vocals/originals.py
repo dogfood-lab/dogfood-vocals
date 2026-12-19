@@ -420,6 +420,8 @@ def compile_original_song_score(
         "wide_leaps_ge8st": int(pf_metrics.get("wide_leaps_ge8st", 0)),
         "on_grid_pct": round(float(pf_metrics.get("on_grid_pct", 100.0)), 2),
         "off_grid_phrase_starts": int(pf_metrics.get("off_grid_phrase_starts", 0)),
+        "overheld_routine_endings": int(pf_metrics.get("overheld_routine_endings", 0)),
+        "routine_ending_mean_beats": round(float(pf_metrics.get("routine_ending_mean_beats", 0.0)), 2),
         "issue_codes": [issue.code for issue in pf.issues],
     }
 
