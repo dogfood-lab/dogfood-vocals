@@ -491,3 +491,34 @@ def test_audit_prompt_tier_sustained_real_v3_numbers_and_zero_numpy() -> None:
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+
+def test_apply_swing_bounce_and_pocket_zero_drift_and_non_mutating() -> None:
+    from vocal_composer import apply_swing_bounce_and_pocket
+
+    notes = [
+        {"text": "doo", "pitch": 60, "note_type": 2, "start_sec": 0.0, "duration": 0.30},
+        {"text": "bah", "pitch": 62, "note_type": 2, "start_sec": 0.30, "duration": 0.30},
+        {"text": "bop", "pitch": 64, "note_type": 2, "start_sec": 0.60, "duration": 0.30},
+        {"text": "zee", "pitch": 65, "note_type": 2, "start_sec": 0.90, "duration": 0.30},
+    ]
+    orig_snapshot = [dict(n) for n in notes]
+    orig_total = sum(n["duration"] for n in notes)
+
+    out = apply_swing_bounce_and_pocket(notes, swing_ratio=1.67, pocket_rest_sec=0.045, min_note_sec=0.14)
+    # Non-mutating
+    assert notes == orig_snapshot
+    # Zero total duration drift
+    out_total = sum(n["duration"] for n in out)
+    assert out_total == pytest.approx(orig_total, abs=1e-9)
+    # Swung pair bounce + <SP> pocket rests inserted
+    sp_rests = [n for n in out if n.get("text") == "<SP>"]
+    assert len(sp_rests) >= 2
+    assert all(r["pitch"] == 0 and r["note_type"] == 1 for r in sp_rests)
+    # Recomputed sequential start_sec
+    cur = 0.0
+    for item in out:
+        assert item["start_sec"] == pytest.approx(cur, abs=1e-9)
+        cur += item["duration"]
+    # Empty input returns empty list
+    assert apply_swing_bounce_and_pocket([]) == []

@@ -12,6 +12,7 @@ from .originals import (
 )
 
 _LAZY_EXPORTS: dict[str, str] = {
+    "build_swung_jazz_blues_events": ".accompaniment",
     "render_clean_vocal_guide": ".accompaniment",
     "DRILL_CATALOG": ".drills",
     "STANDARDS_CATALOG": ".standards",
@@ -40,6 +41,7 @@ __all__ = [
     "DRILL_CATALOG",
     "OriginalSongSpec",
     "STANDARDS_CATALOG",
+    "build_swung_jazz_blues_events",
     "compile_original_song_score",
     "load_original_song_spec",
     "render_clean_vocal_guide",

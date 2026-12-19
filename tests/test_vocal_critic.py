@@ -1155,3 +1155,57 @@ class TestSprint46AcapellaScatShapeProfiler:
         res_silent = profile_acapella_scat_shape(np.zeros(16000, dtype=np.float32), sr=16000)
         assert res_silent["verdict"] == "SILENT_OR_TOO_SHORT"
         assert res_silent["schema_version"] == "vocal-critic-scat-shape/v1"
+
+    def test_archival_78rpm_bandlimit_recovers_groove_under_hiss(self, tmp_path: Path) -> None:
+        from scipy.signal import butter, sosfiltfilt
+        from vocal_critic import profile_acapella_scat_shape
+        from vocal_critic.cli import main as vc_main
+        import io
+        from contextlib import redirect_stdout
+
+        sr = 16000
+        ioi_pattern = [0.22, 0.13, 0.22, 0.13, 0.22, 0.13, 0.22, 0.13]
+        chunks: list[np.ndarray] = [np.zeros(int(0.05 * sr), dtype=np.float64)]
+        f0_frames: list[float] = [0.0] * 5
+        for idx, ioi in enumerate(ioi_pattern):
+            note_dur = 0.11 if ioi >= 0.20 else 0.08
+            gap_dur = max(0.03, ioi - note_dur)
+            n_note = int(round(note_dur * sr))
+            t = np.arange(n_note, dtype=np.float64) / sr
+            base_hz = 260.0 + 18.0 * (idx % 3)
+            cents = np.where(t < 0.06, -70.0 * (1.0 - t / 0.06), 0.0)
+            f_inst = base_hz * (2.0 ** (cents / 1200.0))
+            phase = 2.0 * np.pi * np.cumsum(f_inst) / sr
+            env = np.exp(-10.0 * np.maximum(0.0, t - 0.02))
+            env[: int(0.008 * sr)] *= np.linspace(0.0, 1.0, int(0.008 * sr))
+            chunks.append(0.32 * env * np.sin(phase))
+            n_fr = max(1, int(round((n_note / sr) * 100)))
+            f0_t = np.linspace(0.0, n_note / sr, n_fr, endpoint=False)
+            f0_c = np.where(f0_t < 0.06, -70.0 * (1.0 - f0_t / 0.06), 0.0)
+            f0_frames.extend((base_hz * (2.0 ** (f0_c / 1200.0))).tolist())
+            n_gap = int(round(gap_dur * sr))
+            chunks.append(np.zeros(n_gap, dtype=np.float64))
+            f0_frames.extend([0.0] * max(1, int(round(gap_dur * 100))))
+
+        clean = np.concatenate(chunks)
+        rng = np.random.default_rng(42)
+        sos_hiss = butter(4, [4000.0 / (0.5 * sr), 7000.0 / (0.5 * sr)], btype="bandpass", output="sos")
+        hiss = sosfiltfilt(sos_hiss, rng.standard_normal(len(clean)))
+        hiss *= 0.28 / max(1e-6, float(np.sqrt(np.mean(hiss ** 2))))
+        noisy = clean + hiss
+
+        res_bl = profile_acapella_scat_shape(noisy, sr=sr, f0_10ms=np.asarray(f0_frames), use_fcpe=False, archival_bandlimit=True)
+        res_raw = profile_acapella_scat_shape(noisy, sr=sr, f0_10ms=np.asarray(f0_frames), use_fcpe=False, archival_bandlimit=False)
+        assert res_bl["archival_bandlimit"] is True
+        assert res_raw["archival_bandlimit"] is False
+        assert res_bl["verdict"] == "SWING_SCAT_GROOVE"
+        assert res_bl["swing_bounce_ratio"] > 1.35
+        assert res_bl["staccato_pocket_ratio"] >= res_raw["staccato_pocket_ratio"]
+
+        wav_path = tmp_path / "archival_scat.wav"
+        _write_wav_16bit(wav_path, noisy, sr=sr)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            vc_main(["scat-scan", str(wav_path), "--no-fcpe", "--no-archival-bandlimit", "--json"])
+        cli_raw = json.loads(buf.getvalue())
+        assert cli_raw["archival_bandlimit"] is False
