@@ -466,3 +466,43 @@ def test_swung_jazz_blues_walking_bass_and_charleston_comping(tmp_path: Path) ->
     tail_slice = data[-int(0.15 * sr) :]
     tail_rms_db = 20.0 * math.log10(max(1e-9, float(np.sqrt(np.mean(tail_slice ** 2)))))
     assert tail_rms_db <= -55.0
+
+
+def test_pat045_salamander_release_noise_gated_to_long_sustains(tmp_path: Path) -> None:
+    """PAT-045: SFZ trigger=release key-return samples never fire on short < 1.35s rhythmic comping chords."""
+    from dogfood_vocals.salamander_piano import PianoNote, SalamanderGrandSampler
+
+    sr = 44_100
+    t = np.arange(sr, dtype=np.float64) / sr
+    tone = (0.3 * np.sin(2.0 * math.pi * 261.63 * t) * np.exp(-t * 1.5) * 32767.0).astype("<i2")
+    click = np.zeros(int(0.05 * sr), dtype="<i2")
+    click[10:25] = 28000  # Loud synthetic key-off click sample
+
+    for fname, arr in (("C4v8.wav", tone), ("rel60.wav", click)):
+        with wave.open(str(tmp_path / fname), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(arr.tobytes())
+
+    (tmp_path / "SalamanderGrandPianoV3.sfz").write_text(
+        "<group>\n"
+        "<region> sample=C4v8.wav lokey=48 hikey=72 lovel=1 hivel=127 pitch_keycenter=60\n"
+        "<group> trigger=release\n"
+        "<region> sample=rel60.wav lokey=60 hikey=60\n",
+        encoding="utf-8",
+    )
+    sampler = SalamanderGrandSampler(tmp_path)
+
+    # Short 0.40s Charleston stab: with and without include_release_noise must be 100% identical (zero rel60 click!)
+    short_stab = [PianoNote(start_sec=0.05, duration_sec=0.40, midi=60, velocity=80)]
+    out_short_on = sampler.render(short_stab, 1.4, sr=sr, include_release_noise=True)
+    out_short_off = sampler.render(short_stab, 1.4, sr=sr, include_release_noise=False)
+    assert np.allclose(out_short_on, out_short_off, atol=1e-12)
+
+    # Long 1.50s sustained hold: subtle damper release sample fires softly
+    long_hold = [PianoNote(start_sec=0.05, duration_sec=1.50, midi=60, velocity=80)]
+    out_long_on = sampler.render(long_hold, 2.2, sr=sr, include_release_noise=True)
+    out_long_off = sampler.render(long_hold, 2.2, sr=sr, include_release_noise=False)
+    assert not np.allclose(out_long_on, out_long_off, atol=1e-7)
+

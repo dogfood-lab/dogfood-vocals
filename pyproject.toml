@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dogfood-vocals"
-version = "0.2.0"
+version = "0.3.0"
 description = "Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope."
 readme = "README.md"
 license = { text = "MIT" }

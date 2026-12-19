@@ -265,16 +265,16 @@ class SalamanderGrandSampler:
             end_idx = min(n_total, start_idx + seg.shape[0])
             out[start_idx:end_idx] += seg[: end_idx - start_idx]
 
-            # Subtle real damper-felt release noise (`rel*.wav` at -35 dB) on moderate/long notes
-            if include_release_noise and note.duration_sec >= 0.28:
+            # Subtle real damper-felt release noise (`rel*.wav` at ~-43 dB) strictly on long sustained holds (>= 1.35 s, PAT-045)
+            # so short multi-voice rhythmic comping chords never stack mechanical key-return clicks.
+            if include_release_noise and note.duration_sec >= 1.35:
                 rel_path = self.release_map.get(int(np.clip(note.midi, 21, 108)))
                 if rel_path is not None and rel_path.exists():
                     rel_wav = self._load_wav(rel_path)
                     rel_start = start_idx + hold_n
                     if rel_start < n_total:
                         r_end = min(n_total, rel_start + rel_wav.shape[0])
-                        # Scale down softly (-35 dB -> ~0.018) modulated by velocity
-                        r_gain = 0.015 * (0.4 + 0.6 * vel_norm)
+                        r_gain = 0.006 * (0.4 + 0.6 * vel_norm)
                         out[rel_start:r_end] += rel_wav[: r_end - rel_start] * r_gain
 
         # Gentle intimate jazz-club warmth polish (subtle HPF at 28 Hz + silky top rolloff)

@@ -56,7 +56,8 @@ Four universally recognized pre-1900 / life+70-expired melodies and lyrics autho
 - **`vocal-critic glitch-scan`** — Five `5 ms`-hop white-box acoustic gates (outer-wing plosive-VOT-aware mid-vowel V-notch detector, homoscedastic punctured-quantile LPC-12 click detector, pre-onset orphan-chirp detector, sub-30 ms voicing-flicker gate, and Gate 5 CPPS periodicity & octave-jump glitch forensics) that catch sub-50 ms flow-matching SVS/SVC defects missed by macro `Audiobox MixPQ` and ~32 ms/token multimodal audio LLMs.
 - **`vocal-critic expression-scan`** — Audits phrase dynamic range, *messa di voce* swell, glare-to-warmth balance, and CPPS periodicity on a dry vocal WAV (also available as `dogfood-vocals expression-scan`).
 - **`vocal-critic vibrato-scan`** — Audits vibrato rate, extent, delayed bloom ratio, and wobble/flat defects on sustained vocal holds `>= 0.70 s` (also available as `dogfood-vocals vibrato-scan`).
-- **`vocal-critic scorecard`** — Unified 3-engine **Studio Readiness Scorecard** combining Gate 1–5 Glitch Health (`45%`, hard-capping `<= 49` / `FAIL` on any glitch), Vibrato Mastery (`30%`), and Expression (`25%`) into `STUDIO_READY`, `NEEDS_POLISH`, or `FAIL` with Wave 19 action items (supports `--score`, `--json`, `--markdown`, `--out-json`; also available as `dogfood-vocals scorecard`).
+- **`vocal-critic cry-scan` / `pocket-scan` / `scat-scan`** — Frame-wise cry/sob spectral warmth auditor (`PAT-027`), vocal-to-accompaniment midrange pocket & low-end weight check (`PAT-030`), and `110–3000 Hz` archival-bandlimited swing/a cappella groove & inflection profiler (`PAT-038`–`PAT-041`).
+- **`vocal-critic scorecard`** — Unified 3-engine **Studio Readiness Scorecard** combining Gate 1–5 Glitch Health (`45%`, hard-capping `<= 49` / `FAIL` on any glitch), Vibrato Mastery (`30%`), and Expression (`25%`) plus `PAT-027` cry warmth, `PAT-030` `--backing` mix pocket, `PAT-035` breath-swoosh guard, and `PAT-038` `--scat-groove` into `STUDIO_READY`, `NEEDS_POLISH`, or `FAIL` (supports `--score`, `--backing`, `--scat-groove`, `--json`, `--markdown`, `--out-json`; also available as `dogfood-vocals scorecard`).
 - **`vocal-critic audit`** — Unified 5-pillar vocal craft report with optional local `Apache-2.0` Ear/Eye cross-checks.
 
 ### 4. `ScoreScope` (`scorescope/`) — 5-Lens Client-Side Scientific Instrument
@@ -70,8 +71,8 @@ Live browser instrument (<https://dogfood-lab.github.io/dogfood-vocals/scorescop
 
 ### 5. Pattern Knowledge Database, Reference Studies & Original Song Compiler
 
-- **`catalog/patterns.json` & `vocal_critic.pattern_db`** — Zero-dependency SQLite FTS5 store shipping **20 empirical vocal patterns** (`PAT-001`–`PAT-020`: `15 PROVEN`, `5 FALSIFIED`) plus a critique ledger for exporting genre-scoped songwriting briefs.
-- **`dogfood-vocals studies list|show|analyze`** — Pure-Node catalog access to 6 commercial-safe public-domain reference studies (`REF-001`–`REF-006`) plus end-to-end multi-WAV contour extraction into candidate patterns.
+- **`catalog/patterns.json` & `vocal_critic.pattern_db`** — Zero-dependency SQLite FTS5 store shipping **46 empirical vocal patterns** (`PAT-001`–`PAT-046`: `35 PROVEN`, `7 FALSIFIED`, `4 CANDIDATE`) plus a critique ledger for exporting genre-scoped songwriting briefs.
+- **`dogfood-vocals studies list|show|analyze`** — Pure-Node catalog access to 8 commercial-safe public-domain reference studies (`REF-001`–`REF-008`) plus end-to-end multi-WAV contour extraction into candidate patterns.
 - **`dogfood-vocals originals compile`** — Declarative zero-NumPy original song score compiler (`dogfood_vocals.originals`) with tessitura matching, G2P sanitization, `130 ms` codec-frame micro-rests, and embedded pure-stdlib `harmony_preflight` gating (`PAT-020`).
 
 ---
@@ -106,7 +107,7 @@ import {
 
 console.log(getSinger("celeste")); // { id: 'celeste', voice_type: 'warm_alto', range_label: 'F3-Ab4', ... }
 console.log(listDrills().length, listStandards().length, listLaws().length); // 7, 4, 8
-console.log(listPatterns({ status: "PROVEN" }).length, listReferenceStudies().length); // 15, 6
+console.log(listPatterns({ status: "PROVEN" }).length, listReferenceStudies().length); // 35, 8
 ```
 
 ### Python DSP, Sheet-Diff & Glitch-Scan Suite (`Python >= 3.11`)

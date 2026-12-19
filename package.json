@@ -1,6 +1,6 @@
 {
   "name": "@dogfood-lab/dogfood-vocals",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope.",
   "license": "MIT",
@@ -30,6 +30,8 @@
     "src/index.mjs",
     "src/index.d.ts",
     "catalog/catalog.json",
+    "catalog/patterns.json",
+    "catalog/reference_studies.json",
     "papers",
     "README.md",
     "CHANGELOG.md",

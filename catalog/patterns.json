@@ -737,20 +737,22 @@
     },
     {
       "pattern_id": "PAT-039",
-      "title": "Staccato Inter-Syllable Pocket Release (>= 4.5 dB) & Scat Attack Crest (+3.3..+4.4 dB)",
+      "title": "Generative SVS Bebop/Scat Vocables vs Human Staccato Pocket Metrics",
       "domain": "dynamics",
-      "status": "PROVEN",
-      "wave": "Wave 24",
-      "summary": "Carve >= 4.5 dB inter-syllable pocket release before swung syllable attacks and preserve +3.3..+4.4 dB percussive crest so scat grooves bounce cleanly without legato mush.",
-      "evidence": "Measured across Wave 24 archival scat and swung spiritual profiling (REF-007/REF-008) with profile_acapella_scat_shape.",
-      "actionable_rule": "Carve 45 ms <SP> pockets via apply_swing_bounce_and_pocket and verify staccato_pocket_ratio >= 0.25 and percussive_crest_db in [3.3, 4.4] via scat-scan.",
+      "status": "FALSIFIED",
+      "wave": "Wave 24-26",
+      "summary": "While human scat recordings (REF-007/REF-008) exhibit >= 4.5 dB inter-syllable pocket release and +3.3..+4.4 dB attack crest, generative score-conditioned flow-matching SVS synthesizes bebop/scat vocables ('doo-dah, doo-bop') as flat, literal sung text lacking idiomatic horn-like transients and spontaneous jazz emotes.",
+      "evidence": "Falsified in Wave 26 Director audition (crit_339be27283f2: 'the skatting and bee bop don't really hit properly') and blind Gemini 4 Carbon audits (crit_4ee778db1564, crit_0e9531771d04, Swing & Scat Groove 5/10), even at 0.0% Whisper WER and 1.000 staccato_pocket_ratio.",
+      "actionable_rule": "Use profile_acapella_scat_shape (scat-scan) for analyzing human reference phrasing, but do NOT generate bebop/scat vocables with current score-conditioned flow-matching SVS; hold scat songwriting until articulation/timbre-conditioned scat synthesis is solved.",
       "tags": [
         "dynamics",
         "staccato-pocket",
         "attack-crest",
         "scat",
+        "bebop",
         "wave-24",
-        "proven"
+        "wave-26",
+        "falsified"
       ],
       "applies_to_original_songs": true
     },
@@ -789,6 +791,103 @@
         "groove",
         "pocket",
         "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-042",
+      "title": "Mid-Phrase <SP> Catch-Breath Synthetic Swoosh Gate (>= 110 ms Unvoiced Cosine Ducking)",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Flow-matching SVS models hallucinate unvoiced synthetic breath swooshes inside mid-phrase <SP> (pitch=0) catch-breath rests that inter-phrase gap gates (PAT-035) do not scan; smoothly cosine-ducking internal FCPE-unvoiced runs >= 110 ms by -32 dB eliminates them while preserving consonant margins.",
+      "evidence": "Verified blind in Wave 26 Gemini 4 Carbon A/B (crit_4ee778db1564 -> crit_0e9531771d04): cosine-ducking 35 internal >= 110 ms <SP> runs (preserving 45 ms trailing and 55 ms leading consonant margins) eliminated all 4 periodic synthetic breath intakes (0:34, 1:06, 1:39, 2:10 -> 0 swooshes, -120.0 dBFS gap floor).",
+      "actionable_rule": "Pair inter-phrase gap gating (PAT-035) with intra-phrase >= 110 ms unvoiced <SP> cosine ducking (-32 dB over [u0+45 ms, u1-55 ms]), and enforce C1-continuous g(0)=g(1)=1.0 boundary gain on all per-syllable articulation envelopes.",
+      "tags": [
+        "breaths",
+        "sp-token",
+        "swoosh-guard",
+        "pat-035",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-043",
+      "title": "L1-Calibrated Short-Decay Velvet-Noise Club IR vs L2 Plate Boom",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Normalizing a dense stochastic Velvet-Noise room impulse response by L2 energy (sqrt(sum(h^2))=1) inflates steady-state reverb tail gain by ~10-12x into an unnatural wide plate wash; normalizing by L1 absolute sum (sum(|h|)=1) at 0.50-0.60 s RT60 preserves tight acoustic room glue.",
+      "evidence": "Wave 26 blind Gemini 4 Carbon audit (crit_0e9531771d04) caught L2-normalized 0.88 s Velvet-Noise plate wash (Mix & Room 4.0/10); L1-normalizing a 0.56 s (155-3050 Hz) club IR with higher piano send (0.32) than vocal send (0.18) restored +4.33 dB PAT-030 PASS cohesion.",
+      "actionable_rule": "Normalize dense Velvet-Noise convolution IRs by L1 absolute sum (0.5*(sum(|h_L|)+sum(|h_R|))=1), keep small-room RT60 around 0.50-0.60 s (155-3050 Hz), and send more dry acoustic piano than lead vocal.",
+      "tags": [
+        "mixing",
+        "velvet-noise",
+        "convolution",
+        "reverb",
+        "club-ir",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-044",
+      "title": "Mandatory Arrangement Breathing Space vs Wall-to-Wall 4-to-the-Bar Comping",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Continuous Bar-1-to-end 4-to-the-bar walking bass plus Beat-1/'2-and'/'4-and' Charleston stabs and inter-phrase fills suffocates SVS vocal phrasing and leaves zero room for the song to breathe.",
+      "evidence": "Director audition of Original Song #2 (crit_339be27283f2: 'It's too much without room to breathe') vs Official Director PASS on sparse stanza-pyramid Original Song #1 v4.1 (crit_f8f3cc29bb77).",
+      "actionable_rule": "Always preserve open acoustic breathing windows (sparse V1 intro, un-filled inter-phrase pauses, and V4 pullback per PAT-015/PAT-033) rather than running dense rhythmic comping and gap fills wall-to-wall.",
+      "tags": [
+        "accompaniment",
+        "arrangement",
+        "breathing-room",
+        "density",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-045",
+      "title": "SFZ Key-Release Sample Gate (>= 1.35 s) Prevents Periodic Comping Clicks",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Triggering SFZ trigger=release mechanical damper/key-return samples (rel*.wav) on short rhythmic chords (duration_sec >= 0.28 s across 4 chord voices) produces periodic > 900 Hz mechanical clicking throughout comping tracks.",
+      "evidence": "Director audition (crit_339be27283f2: 'there's a clicking sound throughout') traced quantitatively to 212 > 900 Hz spike frames on piano_L (0 on bass_L) from 4x stacked rel*.wav triggers on 0.35-0.73 s Charleston chords; fixed in salamander_piano.py.",
+      "actionable_rule": "Gate SFZ damper/key-release samples strictly to long sustained holds (note.duration_sec >= 1.35 s) at <= 0.006 per-voice gain so short multi-voice rhythmic chords never emit mechanical key-off clicks.",
+      "tags": [
+        "accompaniment",
+        "salamander-sfz",
+        "piano",
+        "click-artifact",
+        "release-samples",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-046",
+      "title": "Placid Crooner Prompt Monotony Ceiling on High-Emote Blues & Jazz",
+      "domain": "prompting",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Conditioning high-expressivity blues/jazz vocals on calm, sustained crooner reference spans achieves clean pitch (5.6c cadence MAE) and diction (2.03% WER) but hits an emotional monotony ceiling lacking raw expressive emotes.",
+      "evidence": "Director audition of Original Song #2 (crit_339be27283f2: 'the voice or the emotion is too monotone for the expressive emotes') + blind Gemini 4 Carbon critique.",
+      "actionable_rule": "Reserve placid sustained crooner prompts for intimate lyric ballads; high-emote blues/jazz requires genuinely contrasted multi-emote reference audio or dedicated expressive prosody transfer.",
+      "tags": [
+        "prompting",
+        "emotion",
+        "prosody",
+        "monotony-ceiling",
+        "wave-26",
         "proven"
       ],
       "applies_to_original_songs": true

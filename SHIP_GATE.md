@@ -34,7 +34,7 @@
 ## C. Operator Docs
 
 - [x] `[all]` README is current: what it does, install, usage, supported platforms + runtime versions (2026-12-17)
-- [x] `[all]` CHANGELOG.md (Keep a Changelog format, `[0.1.0]` & `[0.2.0] - 2026-12-17`)
+- [x] `[all]` CHANGELOG.md (Keep a Changelog format, `[0.1.0]`, `[0.2.0]`, & `[0.3.0] - 2026-12-19`)
 - [x] `[all]` LICENSE file present and repo states support status (`MIT`, 2026-12-17)
 - [x] `[cli]` `--help` output accurate for all commands and flags (`bin/dogfood-vocals.mjs`, `dogfood_vocals.cli`, `vocal_critic.cli`, 2026-12-17)
 - [x] `[cli|mcp|desktop]` Logging levels defined: clean stdout / `--json` machine output / structured stderr / `--debug` stacks — zero secrets handled (2026-12-17)
@@ -44,12 +44,12 @@
 ## D. Shipping Hygiene
 
 - [x] `[all]` `verify` script exists (`npm run verify` + `scorescope` `npm run verify` + CI Python `pytest`, 2026-12-17)
-- [x] `[all]` Version in manifest matches git tag (`0.2.0` lockstep across `package.json` & `pyproject.toml`, verified via `shipcheck manifest` and `release.yml`, 2026-12-17)
+- [x] `[all]` Version in manifest matches git tag (`0.3.0` lockstep across `package.json` & `pyproject.toml`, verified via `shipcheck manifest` and `release.yml`, 2026-12-19)
 - [x] `[all]` Dependency scanning runs in CI (`.github/dependabot.yml` + GitHub vulnerability alerts + `npm audit --audit-level=high` across `scorescope/` & `site/`, 2026-12-17)
 - [x] `[all]` No known high/critical vulnerabilities in any dependency tree, and Dependabot alerts are enabled (`0` vulnerabilities across `/`, `/scorescope`, and `/site`, verified via `shipcheck deps`, 2026-12-17)
 - [x] `[all]` Automated dependency **update** mechanism exists (`.github/dependabot.yml` configured across npm `/`, `/scorescope`, `/site`, `pip`, and `github-actions`, 2026-12-17)
 - [x] `[npm]` Published via OIDC trusted publishing with `--provenance` — configured in `.github/workflows/release.yml` (`npm@11.5.1` OIDC sandbox + `NPM_CONFIG_PROVENANCE=true` + PyPI OIDC `attestations: true` + `actions/attest-build-provenance`, 2026-12-17)
-- [x] `[npm]` **Every publishable package** passes `npx @mcptoolshop/shipcheck pack` (`@dogfood-lab/dogfood-vocals@0.2.0`, 2026-12-17)
+- [x] `[npm]` **Every publishable package** passes `npx @mcptoolshop/shipcheck pack` (`@dogfood-lab/dogfood-vocals@0.3.0`, 2026-12-19)
 - [x] `[npm]` `engines.node` set (`>=22.0.0`) · `[pypi]` `requires-python` set (`>=3.11`) (2026-12-17)
 - [x] `[npm]` Lockfile committed (`package-lock.json`, `scorescope/package-lock.json`, `site/package-lock.json`) · `[pypi]` Clean wheel + sdist build (`python -m build && twine check --strict dist/*`) (2026-12-17)
 - [ ] `[vsix]` SKIP: not a VS Code extension
