@@ -20,13 +20,15 @@ dogfood-vocals scorescope [--json]
 dogfood-vocals show <id-or-code> [--json]
 dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--backing-only] [--no-png] [--no-salamander] [--style studio_piano_bass|piano_ballad|arpeggio_68|drone_and_guide|default]
 dogfood-vocals preflight --score <score.json>
-dogfood-vocals expression-scan --vocal <dry.wav> [--score <score.json>] [--json]
-dogfood-vocals vibrato-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--json]
-dogfood-vocals scorecard --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe] [--json]
+dogfood-vocals expression-scan <wav> [--score <score.json>] [--json]
+dogfood-vocals vibrato-scan <wav> [--score <score.json>] [--json]
+dogfood-vocals scorecard <wav> [--score <score.json>] [--json | --markdown] [--out-json <report.json>] [--no-fcpe]
+dogfood-vocals pocket-scan --vocal <dry.wav> --backing <wav> [--json]
+dogfood-vocals cry-scan <wav> [--f0 <hz>] [--json]
 dogfood-vocals glitch-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--out-json <report.json>]
 dogfood-vocals sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--no-basic-pitch] [--no-fcpe] [--no-png]
 dogfood-vocals shape-atlas (--manifest <manifest.json> | --vocal <dry.wav>) --out-dir <dir> [--score <score.json>] [--tier ...] [--style ...] [--no-fcpe] [--no-png]
-dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates> [options]
+dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates|promote|critiques|stats> [options]
 dogfood-vocals studies <list|show <study_id>> [--json]
 dogfood-vocals studies analyze --study-id <REF-003> --manifest <manifest.json> --out-dir <dir> [--db <patterns.db>] [--json]
 dogfood-vocals originals compile <spec.json> [--out-score <score.json>] [--json]
@@ -117,13 +119,15 @@ Requires **Python `>= 3.11`** (`numpy>=1.26`, `scipy>=1.12`).
 - `dogfood-vocals studies analyze --study-id <REF-003> --manifest <manifest.json> --out-dir <dir> [--db <patterns.db>] [--promote-proven] [--json]`
 - `dogfood-vocals preview <item_id|all> --out-dir <dir> [--singer solomon|celeste] [--backing-only] [--no-png] [--no-salamander] [--style studio_piano_bass|piano_ballad|arpeggio_68|drone_and_guide|default]`
 - `vocal-critic preflight --score <score.json>`
-- `vocal-critic expression-scan --vocal <dry.wav> [--score <score.json>] [--json]`
-- `vocal-critic vibrato-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--json]`
-- `vocal-critic scorecard --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe] [--json]`
+- `vocal-critic expression-scan <wav> [--score <score.json>] [--json]`
+- `vocal-critic vibrato-scan <wav> [--score <score.json>] [--json]`
+- `vocal-critic scorecard <wav> [--score <score.json>] [--json | --markdown] [--out-json <path>] [--no-fcpe]`
+- `vocal-critic pocket-scan --vocal <dry.wav> --backing <wav> [--json]`
+- `vocal-critic cry-scan <wav> [--f0 <hz>] [--json]`
 - `vocal-critic glitch-scan --vocal <dry.wav> [--score <score.json>] [--no-fcpe] [--out-json <path>]`
 - `vocal-critic sheet-diff --vocal <dry.wav> --score <score.json> --out-dir <dir> [--stem <name>] [--no-basic-pitch] [--no-fcpe] [--no-png] [--ledger <lever_matrix.json>]`
 - `vocal-critic shape-atlas (--manifest <list.json> | --vocal <dry.wav>) --out-dir <dir> [--tier ...] [--style ...] [--no-fcpe]`
-- `vocal-critic patterns <list|search|brief|record-critique|extract-shape|import-candidates> [options]`
+- `vocal-critic patterns <list|search|brief|record-critique|extract-shape|import-candidates|promote|critiques|stats> [options]`
 - `vocal-critic audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--svg <out.svg>] [--png <out.png>] [--no-fcpe]`
 
 ### Key Python Imports

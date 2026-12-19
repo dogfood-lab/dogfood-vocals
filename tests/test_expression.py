@@ -743,3 +743,89 @@ class TestPAT030MixVocalPocketAuditor:
         assert res["mid_pocket_delta_db"] < 3.5
 
 
+class TestSprint39FramewiseAndCli:
+    def _write_wav(self, path: Path, samples: np.ndarray, sr: int = 16000) -> None:
+        pcm = (np.clip(samples, -1.0, 1.0) * 32767.0).astype(np.int16)
+        with wave.open(str(path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(pcm.tobytes())
+
+    def test_multinote_cry_warmth_framewise_avoids_false_pressed_strain(self) -> None:
+        sr = 16000
+        t1 = np.arange(sr, dtype=np.float64) / float(sr)
+        t2 = np.arange(sr, dtype=np.float64) / float(sr)
+        # 2-second 2-pitch warm melody (A3 220 Hz -> D4 293.66 Hz), strong H1, soft H2, zero glare
+        n1 = 0.55 * np.sin(2.0 * math.pi * 220.0 * t1) + 0.14 * np.sin(2.0 * math.pi * 440.0 * t1)
+        n2 = 0.55 * np.sin(2.0 * math.pi * 293.66 * t2) + 0.14 * np.sin(2.0 * math.pi * 587.32 * t2)
+        melody = np.concatenate([n1, n2]).astype(np.float32)
+
+        res = audit_cry_warmth(melody, sr)
+        assert res["verdict"] == "WARM_SOB"
+        assert res["h1_minus_h2_db"] >= 8.0
+        assert res["f0_hz"] is not None and 200.0 <= res["f0_hz"] <= 310.0
+
+    def test_f1_crossing_warmth_guard_blocks_false_pressed_strain(self) -> None:
+        sr = 16000
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        # Very low H1 vs H2 (<= -5 dB), yet zero glare (<= -10 dB) and warm low-to-high tilt (>= +10 dB)
+        audio = (0.10 * np.sin(2.0 * math.pi * 200.0 * t) + 0.50 * np.sin(2.0 * math.pi * 400.0 * t)).astype(
+            np.float32
+        )
+        res = audit_cry_warmth(audio, sr, f0_hz=200.0)
+        assert res["h1_minus_h2_db"] <= -5.0
+        assert res["glare_2p5_3p5_ratio_db"] <= -10.0
+        assert res["low_to_high_tilt_db"] >= 10.0
+        assert res["verdict"] == "BALANCED"
+
+    def test_cli_pocket_scan_and_cry_scan(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        sr = 16000
+        t = np.arange(sr, dtype=np.float64) / float(sr)
+        backing = (0.10 * np.sin(2.0 * math.pi * 600.0 * t) + 0.05 * np.sin(2.0 * math.pi * 90.0 * t)).astype(
+            np.float32
+        )
+        vocal_ok = (0.10 * (10.0 ** (5.0 / 20.0)) * np.sin(2.0 * math.pi * 600.0 * t)).astype(np.float32)
+        vocal_hot = (0.10 * (10.0 ** (11.0 / 20.0)) * np.sin(2.0 * math.pi * 600.0 * t)).astype(np.float32)
+        warm = (0.60 * np.sin(2.0 * math.pi * 220.0 * t) + 0.12 * np.sin(2.0 * math.pi * 440.0 * t)).astype(
+            np.float32
+        )
+        harsh = (
+            0.08 * np.sin(2.0 * math.pi * 220.0 * t)
+            + 0.35 * np.sin(2.0 * math.pi * 440.0 * t)
+            + 0.45 * np.sin(2.0 * math.pi * 3000.0 * t)
+        ).astype(np.float32)
+
+        b_wav = tmp_path / "backing.wav"
+        v_ok_wav = tmp_path / "vocal_ok.wav"
+        v_hot_wav = tmp_path / "vocal_hot.wav"
+        warm_wav = tmp_path / "warm.wav"
+        harsh_wav = tmp_path / "harsh.wav"
+        self._write_wav(b_wav, backing, sr)
+        self._write_wav(v_ok_wav, vocal_ok, sr)
+        self._write_wav(v_hot_wav, vocal_hot, sr)
+        self._write_wav(warm_wav, warm, sr)
+        self._write_wav(harsh_wav, harsh, sr)
+
+        rc_pass = vocal_critic_main(["pocket-scan", "--vocal", str(v_ok_wav), "--backing", str(b_wav), "--json"])
+        out_pass = json.loads(capsys.readouterr().out)
+        assert rc_pass == 0
+        assert out_pass["verdict"] == "PASS"
+
+        rc_hot = vocal_critic_main(["pocket-scan", "--vocal", str(v_hot_wav), "--backing", str(b_wav), "--json"])
+        out_hot = json.loads(capsys.readouterr().out)
+        assert rc_hot == 1
+        assert out_hot["verdict"] == "TOO_HOT_MASKING"
+
+        rc_warm = vocal_critic_main(["cry-scan", str(warm_wav), "--f0", "220", "--json"])
+        out_warm = json.loads(capsys.readouterr().out)
+        assert rc_warm == 0
+        assert out_warm["verdict"] == "WARM_SOB"
+
+        rc_harsh = vocal_critic_main(["cry-scan", str(harsh_wav), "--f0", "220", "--json"])
+        out_harsh = json.loads(capsys.readouterr().out)
+        assert rc_harsh == 1
+        assert out_harsh["verdict"] == "PRESSED_STRAIN"
+
+
+
