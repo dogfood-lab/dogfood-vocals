@@ -60,7 +60,7 @@
     },
     {
       "pattern_id": "PAT-004",
-      "title": "Wave 19 Law IX \u2014 Synthetic Self-Bootstrap Collapse",
+      "title": "Wave 19 Law IX — Synthetic Self-Bootstrap Collapse",
       "domain": "prompting",
       "status": "FALSIFIED",
       "wave": "Wave 19",
@@ -79,7 +79,7 @@
     },
     {
       "pattern_id": "PAT-005",
-      "title": "Wave 19 Law X \u2014 Real Human Reference Prosody & Diction Transfer",
+      "title": "Wave 19 Law X — Real Human Reference Prosody & Diction Transfer",
       "domain": "prompting",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -118,7 +118,7 @@
     },
     {
       "pattern_id": "PAT-007",
-      "title": "Wave 19 Law XII \u2014 \"Less Is More\" Progressive Vibrato Arc",
+      "title": "Wave 19 Law XII — \"Less Is More\" Progressive Vibrato Arc",
       "domain": "vibrato",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -194,7 +194,7 @@
     },
     {
       "pattern_id": "PAT-011",
-      "title": "Wave 19 Law XI \u2014 Warm Varied Physiological Breaths or Clean Natural Gaps",
+      "title": "Wave 19 Law XI — Warm Varied Physiological Breaths or Clean Natural Gaps",
       "domain": "breaths",
       "status": "PROVEN",
       "wave": "Wave 19",
@@ -643,11 +643,11 @@
       "pattern_id": "PAT-034",
       "title": "Audible Warm Breath Floor & Lush Shared Studio Chamber",
       "domain": "mixing",
-      "status": "PROVEN",
-      "wave": "Wave 23",
+      "status": "FALSIFIED",
+      "wave": "Wave 23-24",
       "summary": "Pair a warm, audible low-passed breath floor (-33..-36 dBFS, < 2.4 kHz LPF) with a lush shared studio chamber send (mix=0.24..0.28 above 120 Hz) to glue intimate vocals and acoustic accompaniment into one physical room.",
-      "evidence": "Building on PAT-030 pocket balance, setting warm breath intakes at -33..-36 dBFS (< 2.4 kHz LPF) and shared chamber mix=0.24..0.28 above 120 Hz eliminated dry-stem detachment.",
-      "actionable_rule": "Place pre-phrase unvoiced breaths at -33..-36 dBFS with < 2.4 kHz LPF and feed vocal + piano/bass into a shared studio chamber high-passed above 120 Hz at mix=0.24..0.28.",
+      "evidence": "Falsified 19-for-19 in Wave 24 Director (crit_eee287e4cc8a) and Blind Gemini 4 Carbon (crit_9a12a2178ed8, 5.4/10) audits: -34 dBFS synthetic 1/f noise breaths stood out as exposed whoosh/swoosh artifacts across inter-phrase gaps (0:11.5..2:31.2).",
+      "actionable_rule": "Do NOT place audible (-33..-36 dBFS) synthetic 1/f noise breaths in exposed ballad gaps. Follow PAT-035: keep clean dry gaps or hard-clamp any fallback synthetic breath <= -48 dBFS, or use real human corpus inhalations.",
       "tags": [
         "mixing",
         "breath-floor",
@@ -655,6 +655,63 @@
         "reverb",
         "room-glue",
         "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-035",
+      "title": "Zero Audible Synthetic Noise Breaths — Clean Dry Gaps or Real Corpus Inhalations",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Keep exposed inter-phrase gaps clean and dry (or use real human corpus inhalations) and hard-clamp any fallback synthetic noise breath <= -48 dBFS so no swoosh artifacts appear.",
+      "evidence": "Confirmed by 19-for-19 Director (crit_eee287e4cc8a) + Blind Gemini 4 Carbon (crit_9a12a2178ed8, 5.4/10) falsification of -34 dBFS synthetic pink-noise breaths at 0:11.5..2:31.2.",
+      "actionable_rule": "Audit dry vocal stems with audit_synthetic_breath_swooshes(audio, score, sr, max_gap_rms_db=-45.0) and pass max_breath_rms_db=-48.0 (PAT035_SAFE_SYNTHETIC_CEILING_DB) if calling place_pre_phrase_breaths.",
+      "tags": [
+        "breaths",
+        "synthetic-noise",
+        "swoosh-guard",
+        "wave-24",
+        "pat-035"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-036",
+      "title": "Sparse Acoustic Duo Pocket (+2.5..+4.0 dB), Dynamic 2.6-3.8 kHz De-Glare & 1.25s Pre-Delayed Wooden Chamber",
+      "domain": "mixing",
+      "status": "CANDIDATE",
+      "wave": "Wave 24",
+      "summary": "Test a tighter +2.5..+4.0 dB vocal-to-piano/bass pocket paired with dynamic 2.6-3.8 kHz de-glaring and a 1.25 s pre-delayed wooden chamber send for intimate acoustic ballads.",
+      "evidence": "Candidate refinement following Wave 24 blind listening critique noting occasional upper-mid edge on climactic holds and seeking deeper natural room integration.",
+      "actionable_rule": "Benchmark +2.5..+4.0 dB vocal pocket delta, dynamic 2.6-3.8 kHz de-glare, and 1.25 s pre-delayed wooden chamber in controlled A/B listening tests before promoting.",
+      "tags": [
+        "mixing",
+        "vocal-pocket",
+        "de-glare",
+        "wooden-chamber",
+        "wave-24",
+        "candidate"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-037",
+      "title": "Piano Chord-Roll Spread (15-35 ms), Cross-Bar Pedal Sustain & Strict 0.0% Whisper WER Gate",
+      "domain": "accompaniment",
+      "status": "CANDIDATE",
+      "wave": "Wave 24",
+      "summary": "Soften piano block chords with 15-35 ms upward roll spread and cross-bar pedal sustain while enforcing a strict 0.0% Whisper WER diction gate on lead vocal takes.",
+      "evidence": "Candidate hypothesis from Wave 24 accompaniment naturalness and diction-clarity review; pending controlled multi-song A/B validation.",
+      "actionable_rule": "Trial 15-35 ms chord-roll spread and cross-bar sustain pedaling in piano ballad renders alongside a 0.0% Whisper WER check on final candidate takes.",
+      "tags": [
+        "accompaniment",
+        "piano",
+        "chord-roll",
+        "pedal-sustain",
+        "wer-gate",
+        "wave-24",
+        "candidate"
       ],
       "applies_to_original_songs": true
     }

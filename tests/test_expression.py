@@ -887,3 +887,90 @@ class TestLevelPhrasesRmsBeforeContour:
 
         out_default = level_phrases_rms_before_contour([hot], contour_db=None, target_rms_db=-20.0)
         assert abs(_rms_db(out_default[0]) - (-20.0)) <= 0.15
+
+
+class TestSprint45Pat035SyntheticBreathCeiling:
+    def test_audit_synthetic_breath_swooshes_pass_and_exposed(self) -> None:
+        from vocal_critic import audit_synthetic_breath_swooshes
+
+        sr = 16000
+        # 4 phrases (1.0 s each) separated by 0.60 s gaps
+        phrases = []
+        chunks: list[np.ndarray] = []
+        t = 0.0
+        for idx in range(4):
+            tone = _synth_vocal_tone(duration_sec=1.0, sr=sr, f0=220.0 + 20.0 * idx, amp=0.22)
+            chunks.append(tone)
+            phrases.append(
+                {
+                    "pid": f"P{idx + 1}",
+                    "syllables": [{"text": "grace", "start_sec": t, "duration_sec": 1.0, "end_sec": t + 1.0}],
+                }
+            )
+            t += 1.0
+            if idx < 3:
+                chunks.append(np.zeros(int(0.60 * sr), dtype=np.float32))
+                t += 0.60
+        score = {"phrases": phrases}
+        clean = np.concatenate(chunks)
+
+        res_clean = audit_synthetic_breath_swooshes(clean, score, sr=sr, max_gap_rms_db=-45.0, min_flagged_gaps=3)
+        assert res_clean["verdict"] == "PASS"
+        assert res_clean["flagged_gap_count"] == 0
+        assert res_clean["total_gaps_checked"] == 3
+
+        # Inject loud -34 dBFS pink-noise breaths into all 3 inter-phrase gaps
+        rng = np.random.default_rng(123)
+        noisy = clean.copy()
+        for idx in range(3):
+            g_start = int(round((phrases[idx]["syllables"][0]["end_sec"] + 0.05) * sr))
+            g_end = int(round((phrases[idx + 1]["syllables"][0]["start_sec"] - 0.05) * sr))
+            n_g = g_end - g_start
+            raw_n = rng.standard_normal(n_g)
+            rms = float(np.sqrt(np.mean(raw_n ** 2)))
+            target = 10.0 ** (-34.0 / 20.0)
+            noisy[g_start:g_end] = (raw_n * (target / rms)).astype(np.float32)
+
+        res_bad = audit_synthetic_breath_swooshes(noisy, score, sr=sr, max_gap_rms_db=-45.0, min_flagged_gaps=3)
+        assert res_bad["verdict"] == "SYNTHETIC_SWOOSH_EXPOSED"
+        assert res_bad["flagged_gap_count"] == 3
+        assert len(res_bad["flagged_gaps"]) == 3
+        assert res_bad["max_gap_rms_db"] > -36.0
+
+    def test_place_pre_phrase_breaths_max_breath_rms_db_hard_clamps(self) -> None:
+        from vocal_critic import PAT035_SAFE_SYNTHETIC_CEILING_DB, audit_synthetic_breath_swooshes
+
+        assert PAT035_SAFE_SYNTHETIC_CEILING_DB == -48.0
+        sr = 16000
+        lead = np.zeros(int(0.60 * sr), dtype=np.float32)
+        gap = np.zeros(int(0.60 * sr), dtype=np.float32)
+        tone = _synth_vocal_tone(duration_sec=1.0, sr=sr, f0=240.0, amp=0.25)
+
+        chunks = [lead]
+        phrases = []
+        t = 0.60
+        for idx in range(4):
+            chunks.append(tone)
+            phrases.append({"pid": f"P{idx + 1}", "start_sec": t, "end_sec": t + 1.0})
+            t += 1.0
+            if idx < 3:
+                chunks.append(gap)
+                t += 0.60
+        raw = np.concatenate(chunks)
+        score = {"phrases": phrases}
+
+        clamped = place_pre_phrase_breaths(
+            raw,
+            score,
+            sr=sr,
+            target_rms_db=-34.0,
+            relative_to_phrase_db=None,
+            max_breath_rms_db=PAT035_SAFE_SYNTHETIC_CEILING_DB,
+        )
+        # Verify every gap stays <= -47.5 dBFS and passes PAT-035 swoosh audit
+        for idx in range(3):
+            g0 = int(round((phrases[idx]["end_sec"] + 0.02) * sr))
+            g1 = int(round((phrases[idx + 1]["start_sec"] - 0.02) * sr))
+            assert _rms_db(clamped[g0:g1]) <= -47.5
+        audit = audit_synthetic_breath_swooshes(clamped, score, sr=sr, max_gap_rms_db=-45.0, min_flagged_gaps=3)
+        assert audit["verdict"] == "PASS"
