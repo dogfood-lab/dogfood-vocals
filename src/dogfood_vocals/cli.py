@@ -41,6 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     p_orig_c.add_argument("--prompt-low", type=int, default=52, help="Prompt tessitura low MIDI (default 52).")
     p_orig_c.add_argument("--prompt-high", type=int, default=64, help="Prompt tessitura high MIDI (default 64).")
     p_orig_c.add_argument("--vibrato-style", default="ballad", choices=["ballad", "intimate", "gospel_climax"])
+    p_orig_c.add_argument(
+        "--elastic-rubato",
+        action="store_true",
+        help="Apply zero-drift PAT-028 intra-phrase elastic syllable rubato to compiled phrases.",
+    )
     p_orig_c.add_argument("--json", action="store_true", help="Emit compiled score JSON to stdout.")
 
     p_stud = sub.add_parser("studies", help="Run multi-recording reference study analysis.")
@@ -75,6 +80,12 @@ def main(argv: list[str] | None = None) -> int:
         default="default",
         help="Override score accompaniment_style before rendering audio.",
     )
+    p_prev.add_argument(
+        "--arrangement-arc",
+        choices=["pyramid", "homecoming_ballad"],
+        default="pyramid",
+        help="Dynamic arrangement arc for accompaniment rendering (pyramid | homecoming_ballad).",
+    )
 
     args = parser.parse_args(argv)
     if args.cmd == "originals" and args.originals_cmd == "compile":
@@ -85,6 +96,28 @@ def main(argv: list[str] | None = None) -> int:
             prompt_high_midi=args.prompt_high,
             vibrato_style=args.vibrato_style,
         )
+        if args.elastic_rubato:
+            from vocal_composer.song_craft import apply_intra_phrase_elastic_rubato
+
+            for ph in compiled.get("phrases", []):
+                sylls = ph.get("syllables", [])
+                if not sylls:
+                    continue
+                rubato_sylls = apply_intra_phrase_elastic_rubato(
+                    sylls,
+                    anchor_stretch=1.18,
+                    function_compress=0.86,
+                    min_note_sec=0.22,
+                )
+                ph["syllables"] = rubato_sylls
+                sb_notes = ph.get("sembridge_notes", [])
+                if len(sb_notes) == len(rubato_sylls):
+                    t_cur = float(ph.get("start_sec", 0.0))
+                    for sb, sy in zip(sb_notes, rubato_sylls):
+                        dur = float(sy.get("duration_sec", sb.get("duration", 0.0)))
+                        sb["duration"] = dur
+                        sb["start_sec"] = round(t_cur, 4)
+                        t_cur += dur
         if args.out_score:
             args.out_score.parent.mkdir(parents=True, exist_ok=True)
             args.out_score.write_text(json.dumps(compiled, indent=2) + "\n", encoding="utf-8")
@@ -193,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
             compiled, wav_p,
             include_guide_melody=not args.backing_only,
             use_salamander=not args.no_salamander,
+            arrangement_arc=args.arrangement_arc,
         )
         results.append({
             "id": iid,
@@ -207,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             "timemap_path": eng["timemap_path"],
             "wav_path": aud["wav_path"],
             "accompaniment_style": compiled.get("accompaniment_style", "piano_ballad"),
+            "arrangement_arc": args.arrangement_arc,
             "engine": aud["engine"],
             "duration_sec": aud["duration_sec"],
             "rms_dbfs": aud["rms_dbfs"],

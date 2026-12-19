@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The **Pattern Knowledge Database** (`vocal_critic.pattern_db`) is a zero-dependency SQLite FTS5 knowledge base and critique ledger built with Python stdlib (`sqlite3`, `json`, `dataclasses`). It captures empirical vocal craft findings across Waves 1–21 so every original song, reference analysis, and blind ear audit informs the next songwriting brief.
+The **Pattern Knowledge Database** (`vocal_critic.pattern_db`) is a zero-dependency SQLite FTS5 knowledge base and critique ledger built with Python stdlib (`sqlite3`, `json`, `dataclasses`). It captures empirical vocal craft findings across Waves 1–23 so every original song, reference analysis, and blind ear audit informs the next songwriting brief.
 
 ## 1. Seed Catalog (`catalog/patterns.json`)
 
@@ -87,9 +87,9 @@ Valid critique metadata values are:
 - **`song_kind`**: `original`, `reference`, `standard`
 - **`reviewer`**: `director`, `ai_studio`, `gemini_agent`, `white_box`
 
-## 3. Wave 19–22 Proven & Candidate Studio Patterns (`PAT-015`–`PAT-030`)
+## 3. Wave 19–23 Proven & Candidate Studio Patterns (`PAT-015`–`PAT-034`)
 
-Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22 Deep Research vocology audits brought the bundled seed to **30 patterns: 21 `PROVEN`, 5 `FALSIFIED`, 4 `CANDIDATE`**:
+Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22–23 vocology audits brought the bundled seed to **34 patterns: 26 `PROVEN`, 5 `FALSIFIED`, 3 `CANDIDATE`**:
 
 - **`PAT-015` — V1->V4 Dynamic Pyramid (`arrangement`)**: Escalate density and dynamics across stanzas with the steeper Wave 20 arc (`0.74` -> `0.94` -> `1.14` -> `1.24`: V1 sparse solo piano, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll) and aligned stanza end boundaries.
 - **`PAT-016` — Woody Upright Double Bass (`accompaniment`)**: Soften Karplus-Strong pluck excitation, add `90 Hz` hollow wood body resonance, boost `+2.2 dB @ 420 Hz` (`Q=1.6`) fingerboard articulation, default `bass_gain_db=4.0`, and roll off output with a `<= 1.8 kHz` 4th-order LPF.
@@ -104,9 +104,13 @@ Matched Director, Blind AI Studio (`Gemini 4 Carbon`), and Wave 22 Deep Research
 - **`PAT-025` — Motif Diatonic Scale-Lock, Full-Octave LH & Guide Rest Filter (`accompaniment`)**: Enforce strict diatonic scale-lock on piano accompaniment and walking bass (PR `#37`, `0/707` off-key notes), filter `<SP>` tokens from guide melodies, and borrow inserted `130 ms` micro-rest duration from the preceding non-rest note inside `compile_original_song_score` (PR `#39`). Backed by pure-Python zero-NumPy `vocal_composer.motif_bridge` (including `audit_accompaniment_diatonic`).
 - **`PAT-026` — Bounded Emotional Crack (`M1->M2`) vs Codec Glitch Gate (`vocology`, `CANDIDATE`)**: Implemented by `vocal_critic.classify_vocal_break_event`: permit `<= 2` climax-word breaks (`60–180 ms`, `<= 12 st`, `4–10 dB` transient `CPPS` dip, recovery `<= 200 ms`) as `EXPRESSIVE_CRACK` or gentler `40–140 ms` `SUBTLE_CATCH`; reject unaccented, prolonged (`> 250 ms`), or octave-plus jumps as `CODEC_GLITCH`.
 - **`PAT-027` — Cry/Sob Warm Spectral Tilt & Pressed-Strain Avoidance (`vocology`, `CANDIDATE`)**: Target balanced-to-positive `H1−H2` (`-1` to `+6 dB`) and warm `H1*−H5k*` spectral tilt on tender ballad phrases, avoiding pressed `2.5–3.5 kHz` strain (`H1−H2 <= -5 dB`).
-- **`PAT-028` — Agogic Ballad Micro-Timing & Behind-the-Beat Lag (`prosody`, `CANDIDATE`)**: Implemented by pure-stdlib `vocal_composer.apply_agogic_rubato_lag(notes, lag_ms=45.0, min_final_dur_sec=0.35)`: shift intimate verse onsets `+25..+75 ms` behind downbeats while borrowing exact lag from the final sung note so chord barlines stay `0.000 ms` grid-locked.
+- **`PAT-028` — Agogic Ballad Micro-Timing & Intra-Phrase Elastic Rubato (`prosody`, `PROVEN`)**: Promoted in Wave 23 (v2): constant phrase-start lag alone leaves intra-phrase syllables rigidly quantized. Use pure-stdlib `vocal_composer.apply_intra_phrase_elastic_rubato(notes, anchor_stretch=1.18, function_compress=0.86, min_note_sec=0.18, phrase_onset_lag_sec=0.045)` (or `dogfood-vocals originals compile --elastic-rubato` with `min_note_sec=0.22`) for zero-drift elastic syllable timing with exact barline conservation.
 - **`PAT-029` — Same-Identity 3-Tier Emotional Prompt Bank (`prompting`, `CANDIDATE`)**: Condition sections with 3 matched prompts from the same voice identity (*Intimate/Breathy* for V1/V4, *Conversational* for V2, *Vulnerable/Cry-Peak* for V3/Bridge peak), enforcing `<= 1.5 dB` loudness and `<= 3.0 dB` LTAS tilt delta across breath boundaries.
 - **`PAT-030` — Acoustic Ballad Vocal Pocket & Shared Chamber Glue (`mixing`, `PROVEN`)**: Seat ballad vocals `+4.0..+5.5 dB` above the acoustic piano/bass bed (eliminating detached `+10.8 dB` separation) inside a dark shared early-reflection chamber send (`0.8–1.2 s`, LPF `<= 4.5 kHz`).
+- **`PAT-031` — Sustained-Only Multi-Tier Prompt Gate (`prompting`, `PROVEN`)**: Reject fast-patter reference prompts before multi-tier SVS conditioning (`mean_word_dur_sec >= 0.75 s`, `words_per_sec <= 1.35`) via `vocal_critic.audit_prompt_tier_sustained` so sustained ballad vowels inherit relaxed legato timbre.
+- **`PAT-032` — Pre-Contour Per-Phrase RMS Leveling (`dynamics`, `PROVEN`)**: Normalize each phrase's active voiced RMS to a uniform anchor (`target_rms_db`) *before* applying section-level `contour_db` adjustments via lazy-exported `vocal_critic.level_phrases_rms_before_contour`, eliminating multi-tier loudness cliffs.
+- **`PAT-033` — Sparse Non-Repetitive Ballad Piano & Intimate V4 Pullback (`accompaniment`, `PROVEN`)**: Keep ballad piano accompaniment sparse and evolving without stamping identical 2-bar fills; pull back texture and velocity in V4 via `dogfood-vocals preview --arrangement-arc homecoming_ballad`.
+- **`PAT-034` — Audible Warm Breath Floor & Lush Shared Studio Chamber (`mixing`, `PROVEN`)**: Pair a warm, audible low-passed unvoiced breath floor (`-33..-36 dBFS`, `< 2.4 kHz` LPF) with a lush shared studio chamber send (`mix=0.24..0.28` above `120 Hz`) to glue intimate vocals and acoustic accompaniment into one physical room.
 
 ## 4. The Empirical Flywheel
 

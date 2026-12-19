@@ -30,7 +30,7 @@ Usage:
   dogfood-vocals papers [--json]
   dogfood-vocals scorescope [--json]
   dogfood-vocals show <id-or-code> [--json]
-  dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--style studio_piano_bass|piano_ballad|arpeggio_68|drone_and_guide] [--backing-only] [--no-png] [--no-salamander]
+  dogfood-vocals preview <item-id> --out-dir <dir> [--singer solomon|celeste] [--style studio_piano_bass|piano_ballad|arpeggio_68|drone_and_guide] [--arrangement-arc pyramid|homecoming_ballad] [--backing-only] [--no-png] [--no-salamander]
   dogfood-vocals preflight --score <score.json>
   dogfood-vocals expression-scan <wav> [--score <score.json>] [--json]
   dogfood-vocals vibrato-scan <wav> [--score <score.json>] [--json]
@@ -43,7 +43,7 @@ Usage:
   dogfood-vocals patterns <list|search|brief|record-critique|extract-shape|import-candidates|promote|critiques|stats> [options]
   dogfood-vocals studies <list|show <study_id>> [--json]
   dogfood-vocals studies analyze --study-id <REF-003> --manifest <manifest.json> --out-dir <dir> [--db <patterns.db>] [--json]
-  dogfood-vocals originals compile <spec.json> [--out-score <score.json>] [--json]
+  dogfood-vocals originals compile <spec.json> [--out-score <score.json>] [--elastic-rubato] [--json]
   dogfood-vocals audit --vocal <dry.wav> [--backing <wav>] [--mix <wav>] [--score <score.json>] [--no-fcpe]
   dogfood-vocals --version
   dogfood-vocals --help

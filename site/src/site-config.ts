@@ -28,7 +28,7 @@ export const config: SiteConfig = {
       { label: 'Inspect Benchmark Catalog', code: 'npx @dogfood-lab/dogfood-vocals list' },
       {
         label: 'Render $0 Guide & Sheet',
-        code: 'dogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01',
+        code: 'dogfood-vocals preview S01_amazing_grace --singer celeste --arrangement-arc homecoming_ballad --out-dir out/s01',
       },
       {
         label: '5-ms White-Box Glitch Gate',
@@ -146,7 +146,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'SQLite FTS5 Pattern DB & Vocal Shape Atlas',
-          desc: 'Ships 30 bundled empirical patterns (PAT-001..PAT-030) searchable via zero-NumPy SQLite FTS5 alongside P-center agogic rubato, Phrase-3 dynamic swell, and delayed vibrato bloom grading.',
+          desc: 'Ships 34 bundled empirical patterns (PAT-001..PAT-034) searchable via zero-NumPy SQLite FTS5 alongside elastic syllable rubato (--elastic-rubato), homecoming_ballad V4 pullback, and delayed vibrato bloom grading.',
         },
         {
           title: '5-Lens ScoreScope Web App',
@@ -165,11 +165,11 @@ export const config: SiteConfig = {
       cards: [
         {
           title: 'Catalog, Patterns DB & Original Song Compiler (Zero-NumPy)',
-          code: `# List drills, standards & 8 White-Box SVS Laws\nnpx @dogfood-lab/dogfood-vocals list\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Search 30 bundled patterns (PAT-001..PAT-030) via SQLite FTS5\ndogfood-vocals patterns stats --json\ndogfood-vocals patterns search "vocal pocket" --json\n\n# Compile original score (Motif diatonic scale-lock + PAT-024 hold restraint)\ndogfood-vocals originals compile song.spec.json --out-score score.json`,
+          code: `# List drills, standards & 8 White-Box SVS Laws\nnpx @dogfood-lab/dogfood-vocals list\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Search 34 bundled patterns (PAT-001..PAT-034) via SQLite FTS5\ndogfood-vocals patterns stats --json\ndogfood-vocals patterns search "vocal pocket" --json\n\n# Compile original score (Motif diatonic scale-lock + PAT-024 hold restraint)\ndogfood-vocals originals compile song.spec.json --out-score score.json --elastic-rubato`,
         },
         {
           title: 'Render Previews, Cry/Pocket Audits & Scorecard (Python >= 3.11)',
-          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 5-ms glitch gate, cry/sob warmth (PAT-027) & mix pocket (PAT-030)\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic cry-scan dry.wav --json\nvocal-critic pocket-scan --vocal dry.wav --backing backing.wav --json\n\n# Unified Studio Readiness Scorecard (with optional PAT-030 backing check)\nvocal-critic scorecard dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --backing backing.wav --markdown\ndogfood-vocals scorecard dry.wav --backing backing.wav --json`,
+          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --arrangement-arc homecoming_ballad --out-dir out/s01\n\n# 5-ms glitch gate, cry/sob warmth (PAT-027) & mix pocket (PAT-030)\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic cry-scan dry.wav --json\nvocal-critic pocket-scan --vocal dry.wav --backing backing.wav --json\n\n# Unified Studio Readiness Scorecard (with optional PAT-030 backing check)\nvocal-critic scorecard dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --backing backing.wav --markdown\ndogfood-vocals scorecard dry.wav --backing backing.wav --json`,
         },
       ],
     },

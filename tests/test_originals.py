@@ -474,3 +474,79 @@ def test_beat_locked_micro_rest_borrowing_preserves_barlines() -> None:
     assert hp["on_grid_pct"] == pytest.approx(100.0)
 
 
+
+
+def test_originals_compile_elastic_rubato_conserves_phrase_duration_zero_numpy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import subprocess
+    import sys
+
+    from dogfood_vocals.cli import main as dv_main
+
+    raw_spec = {
+        "song_id": "elastic_rubato_demo",
+        "title": "Elastic Rubato Demo",
+        "key": "F",
+        "mode": "major",
+        "bpm": 60.0,
+        "meter": "4/4",
+        "phrases": [
+            {
+                "pid": "v0_p0",
+                "verse": 0,
+                "start_beat": 0.0,
+                "cadence": True,
+                "syllables": [
+                    {"text": "In", "midi": 53, "beats": 0.5},
+                    {"text": "the", "midi": 55, "beats": 0.5},
+                    {"text": "golden", "midi": 57, "beats": 1.0},
+                    {"text": "light", "midi": 60, "beats": 1.0},
+                    {"text": "home", "midi": 53, "beats": 1.0},
+                ],
+            }
+        ],
+        "chords": [
+            {
+                "symbol": "F",
+                "start_beat": 0.0,
+                "beats": 4.0,
+                "bass_midi": 41,
+                "voicing_midis": [53, 57, 60],
+            }
+        ],
+    }
+    spec_path = tmp_path / "elastic_spec.json"
+    spec_path.write_text(json.dumps(raw_spec), encoding="utf-8")
+
+    assert dv_main(["originals", "compile", str(spec_path), "--json"]) == 0
+    base = json.loads(capsys.readouterr().out)
+    assert dv_main(["originals", "compile", str(spec_path), "--elastic-rubato", "--json"]) == 0
+    rub = json.loads(capsys.readouterr().out)
+
+    b_sylls = base["phrases"][0]["syllables"]
+    r_sylls = rub["phrases"][0]["syllables"]
+    b_total = sum(n["duration_sec"] for n in b_sylls)
+    r_total = sum(n["duration_sec"] for n in r_sylls)
+    assert r_total == pytest.approx(b_total, abs=1e-6)
+    assert rub["phrases"][0]["end_sec"] == pytest.approx(base["phrases"][0]["end_sec"], abs=1e-6)
+    # Weak function words compress relative to stressed content words
+    assert r_sylls[0]["duration_sec"] < b_sylls[0]["duration_sec"]
+    assert r_sylls[2]["duration_sec"] > b_sylls[2]["duration_sec"]
+
+    # Confirm sembridge_notes stay synchronized
+    r_sb = rub["phrases"][0]["sembridge_notes"]
+    assert len(r_sb) == len(r_sylls)
+    assert sum(n["duration"] for n in r_sb) == pytest.approx(b_total, abs=1e-6)
+
+    # Confirm zero-NumPy/SciPy import
+    code = (
+        "import sys; "
+        "from dogfood_vocals.cli import main; "
+        f"rc = main(['originals', 'compile', {str(spec_path)!r}, '--elastic-rubato', '--json']); "
+        "assert rc == 0; "
+        "assert 'numpy' not in sys.modules; "
+        "assert 'scipy' not in sys.modules"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"stderr: {proc.stderr}"
