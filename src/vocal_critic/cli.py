@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sc = sub.add_parser("scorecard", help="Run unified 3-engine studio vocal scorecard (glitch + expressiveness + vibrato) on a dry vocal WAV.")
     p_sc.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
     p_sc.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
+    p_sc.add_argument("--backing", type=Path, default=None, help="Optional backing/instrumental WAV path for PAT-030 mix vocal pocket audit.")
     fmt_grp = p_sc.add_mutually_exclusive_group()
     fmt_grp.add_argument("--json", action="store_true", help="Emit StudioVocalScorecard JSON to stdout.")
     fmt_grp.add_argument("--markdown", action="store_true", help="Emit GitHub-ready Markdown scorecard table to stdout.")
@@ -371,7 +372,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "scorecard":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
         use_fcpe = bool(args.fcpe and not args.no_fcpe)
-        rep = audit_vocal_scorecard(args.wav, score=sc, use_fcpe=use_fcpe)
+        rep = audit_vocal_scorecard(
+            args.wav,
+            score=sc,
+            backing_wav=args.backing,
+            use_fcpe=use_fcpe,
+        )
         payload = json.dumps(rep.to_dict(), indent=2)
         if args.out_json:
             args.out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -387,6 +393,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  Glitch Health:     {rep.glitch_health_0_100:.1f} ({rep.glitch['verdict']})")
             print(f"  Vibrato Mastery:   {rep.vibrato_score_0_100:.1f} ({rep.vibrato['verdict']})")
             print(f"  Expressiveness:    {rep.expression_score_0_100:.1f} ({rep.expression['verdict']})")
+            if rep.cry_warmth is not None:
+                cw = rep.cry_warmth
+                print(
+                    f"  Cry/Sob Warmth:    {cw['verdict']} "
+                    f"(H1-H2 {cw['h1_minus_h2_db']:+.2f} dB, glare {cw['glare_2p5_3p5_ratio_db']:+.2f} dB)"
+                )
+            if rep.mix_pocket is not None:
+                mp = rep.mix_pocket
+                print(
+                    f"  Mix Vocal Pocket:  {mp['verdict']} "
+                    f"(delta {mp['mid_pocket_delta_db']:+.2f} dB)"
+                )
             for item in rep.action_items:
                 print(f"  Action: {item}")
         return 0 if rep.overall_verdict != "FAIL" else 1

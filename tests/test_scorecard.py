@@ -311,3 +311,84 @@ class TestScorecardCLI:
         assert rc_fail == 1
         assert "Studio Vocal Scorecard:" in out_fail
         assert "FAIL" in out_fail
+
+
+class TestSprint40CryWarmthAndMixPocket:
+    def test_scorecard_populates_cry_warmth_and_backing_mix_pocket(self, tmp_path: Path) -> None:
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        vocal_path = tmp_path / "vocal.wav"
+        backing_hot_path = tmp_path / "backing_quiet.wav"
+        _write_wav(vocal_path, audio, sr=sr)
+        # Quiet backing so vocal mid pocket delta > +7.0 dB (TOO_HOT_MASKING).
+        t = np.arange(len(audio), dtype=np.float64) / float(sr)
+        backing_quiet = 0.02 * np.sin(2.0 * math.pi * 600.0 * t)
+        _write_wav(backing_hot_path, backing_quiet, sr=sr)
+
+        rep_base = audit_vocal_scorecard(vocal_path, score=score, use_fcpe=False)
+        assert rep_base.cry_warmth is not None
+        assert "verdict" in rep_base.cry_warmth
+        assert rep_base.mix_pocket is None
+
+        rep = audit_vocal_scorecard(
+            vocal_path,
+            score=score,
+            backing_wav=backing_hot_path,
+            use_fcpe=False,
+        )
+        assert rep.cry_warmth is not None
+        assert rep.mix_pocket is not None
+        assert rep.mix_pocket["verdict"] == "TOO_HOT_MASKING"
+        assert rep.composite_score_0_100 == rep_base.composite_score_0_100
+        assert rep.overall_verdict == rep_base.overall_verdict
+        assert any("PAT-030" in item for item in rep.action_items)
+
+        d = rep.to_dict()
+        assert d["cry_warmth"] is not None
+        assert d["mix_pocket"]["verdict"] == "TOO_HOT_MASKING"
+        json.dumps(d)
+
+        md = render_scorecard_markdown(rep)
+        assert "Cry/Sob Warmth (PAT-027)" in md
+        assert "Mix Vocal Pocket (PAT-030)" in md
+
+    def test_scorecard_backing_sample_rate_mismatch_raises(self, tmp_path: Path) -> None:
+        audio, _ = _synth_four_phrase_vocal(sr=16000, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        vocal_path = tmp_path / "vocal_16k.wav"
+        backing_path = tmp_path / "backing_22k.wav"
+        _write_wav(vocal_path, audio, sr=16000)
+        _write_wav(backing_path, np.zeros(1000, dtype=np.float64), sr=22050)
+
+        with pytest.raises(ValueError, match="Sample rate mismatch"):
+            audit_vocal_scorecard(vocal_path, backing_wav=backing_path, use_fcpe=False)
+
+    def test_cli_scorecard_backing_flag(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        vocal_path = tmp_path / "vocal.wav"
+        backing_path = tmp_path / "backing.wav"
+        score_path = tmp_path / "score.json"
+        _write_wav(vocal_path, audio, sr=sr)
+        t = np.arange(len(audio), dtype=np.float64) / float(sr)
+        _write_wav(backing_path, 0.02 * np.sin(2.0 * math.pi * 600.0 * t), sr=sr)
+        score_path.write_text(json.dumps(score), encoding="utf-8")
+
+        rc = vocal_critic_main(
+            ["scorecard", str(vocal_path), "--score", str(score_path), "--backing", str(backing_path), "--json"]
+        )
+        payload = json.loads(capsys.readouterr().out)
+        assert rc == 0
+        assert payload["cry_warmth"] is not None
+        assert payload["mix_pocket"] is not None
+        assert payload["mix_pocket"]["verdict"] == "TOO_HOT_MASKING"
+
+        rc_txt = vocal_critic_main(
+            ["scorecard", str(vocal_path), "--score", str(score_path), "--backing", str(backing_path)]
+        )
+        out_txt = capsys.readouterr().out
+        assert rc_txt == 0
+        assert "Cry/Sob Warmth:" in out_txt
+        assert "Mix Vocal Pocket:" in out_txt
+

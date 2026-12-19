@@ -22,7 +22,12 @@ from typing import Any
 
 import numpy as np
 
-from .expression import ExpressivenessReport, audit_vocal_expressiveness
+from .expression import (
+    ExpressivenessReport,
+    audit_cry_warmth,
+    audit_mix_vocal_pocket,
+    audit_vocal_expressiveness,
+)
 from .glitch_forensics import GlitchForensicsReport, audit_vocal_glitches
 from .physics import read_wav_mono
 from .vibrato import VibratoReport, audit_vocal_vibrato
@@ -50,6 +55,8 @@ class StudioVocalScorecard:
     expression: dict[str, Any]
     vibrato: dict[str, Any]
     action_items: list[str] = field(default_factory=list)
+    cry_warmth: dict[str, Any] | None = None
+    mix_pocket: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -63,6 +70,8 @@ class StudioVocalScorecard:
             "glitch": dict(self.glitch),
             "expression": dict(self.expression),
             "vibrato": dict(self.vibrato),
+            "cry_warmth": None if self.cry_warmth is None else dict(self.cry_warmth),
+            "mix_pocket": None if self.mix_pocket is None else dict(self.mix_pocket),
             "action_items": list(self.action_items),
         }
 
@@ -102,8 +111,11 @@ def _build_action_items(
     glitch: GlitchForensicsReport,
     expression: ExpressivenessReport,
     vibrato: VibratoReport,
+    *,
+    cry_warmth: dict[str, Any] | None = None,
+    mix_pocket: dict[str, Any] | None = None,
 ) -> list[str]:
-    """Generate targeted Wave 19 remediation guidance from all three engine reports."""
+    """Generate targeted Wave 19 remediation guidance from all engine reports."""
     items: list[str] = []
     fail_count = int(glitch.counts.get("fail_events", 0))
     warn_count = int(glitch.counts.get("warn_events", 0))
@@ -166,6 +178,26 @@ def _build_action_items(
             "breath/micro-perturbation or use a real human reference prompt (Wave 19 Law X)."
         )
 
+    if cry_warmth is not None and cry_warmth.get("verdict") == "PRESSED_STRAIN":
+        items.append(
+            f"Pressed vocal strain detected (PAT-027, H1-H2={cry_warmth['h1_minus_h2_db']:+.1f} dB, "
+            f"glare={cry_warmth['glare_2p5_3p5_ratio_db']:+.1f} dB): tilt thyroid / soften onset toward "
+            "WARM_SOB or BALANCED cry quality and tame 2.5-3.5 kHz glare."
+        )
+    if mix_pocket is not None:
+        mp_verdict = mix_pocket.get("verdict")
+        mp_delta = float(mix_pocket["mid_pocket_delta_db"])
+        if mp_verdict == "TOO_HOT_MASKING":
+            items.append(
+                f"Vocal sits too hot over backing (PAT-030, delta={mp_delta:+.2f} dB > +7.0 dB): "
+                "pull vocal level down or add shared chamber glue into the +3.5..+7.0 dB pocket."
+            )
+        elif mp_verdict == "BURIED_VOCAL":
+            items.append(
+                f"Vocal buried in backing midrange (PAT-030, delta={mp_delta:+.2f} dB < +3.5 dB): "
+                "carve 200-3000 Hz backing energy or raise vocal presence into the +3.5..+7.0 dB pocket."
+            )
+
     return items
 
 
@@ -173,15 +205,26 @@ def audit_vocal_scorecard(
     wav_path: str | Path,
     *,
     score: dict[str, Any] | None = None,
+    backing_wav: str | Path | None = None,
     use_fcpe: bool = False,
 ) -> StudioVocalScorecard:
-    """Run all three white-box vocal DSP engines and return a unified StudioVocalScorecard."""
+    """Run all three white-box vocal DSP engines (+ PAT-027 / optional PAT-030) and return a unified StudioVocalScorecard."""
     path = Path(wav_path)
     audio, sr = read_wav_mono(path)
 
     glitch = audit_vocal_glitches(path, score=score, use_fcpe=use_fcpe)
     expression = audit_vocal_expressiveness(audio, sr=sr, score=score)
     vibrato = audit_vocal_vibrato(audio, sr=sr, score=score)
+    cry_warmth = audit_cry_warmth(audio, sr)
+
+    mix_pocket: dict[str, Any] | None = None
+    if backing_wav is not None:
+        backing_audio, b_sr = read_wav_mono(Path(backing_wav))
+        if b_sr != sr:
+            raise ValueError(
+                f"Sample rate mismatch: vocal={sr} Hz vs backing={b_sr} Hz"
+            )
+        mix_pocket = audit_mix_vocal_pocket(audio, backing_audio, sr)
 
     glitch_health = round(float(glitch.clean_score_0_100), 1)
     vibrato_score = round(float(vibrato.vibrato_score_0_100), 1)
@@ -260,7 +303,13 @@ def audit_vocal_scorecard(
         "notes": list(vibrato.notes),
     }
 
-    action_items = _build_action_items(glitch, expression, vibrato)
+    action_items = _build_action_items(
+        glitch,
+        expression,
+        vibrato,
+        cry_warmth=cry_warmth,
+        mix_pocket=mix_pocket,
+    )
 
     return StudioVocalScorecard(
         wav_path=str(path),
@@ -273,6 +322,8 @@ def audit_vocal_scorecard(
         expression=expression_summary,
         vibrato=vibrato_summary,
         action_items=action_items,
+        cry_warmth=cry_warmth,
+        mix_pocket=mix_pocket,
     )
 
 
@@ -311,9 +362,26 @@ def render_scorecard_markdown(report: StudioVocalScorecard) -> str:
         f"| Glitch Forensics (5-Gate) | `{g['verdict']}` | {report.glitch_health_0_100:.1f} | {glitch_metrics} |",
         f"| Vibrato Mastery | `{v['verdict']}` | {report.vibrato_score_0_100:.1f} | {vib_metrics} |",
         f"| Clarity & Expressiveness | `{e['verdict']}` | {report.expression_score_0_100:.1f} | {expr_metrics} |",
-        "",
-        "#### Action Items",
     ]
+    if report.cry_warmth is not None:
+        cw = report.cry_warmth
+        f0_s = f"{cw['f0_hz']:.1f} Hz" if cw.get("f0_hz") is not None else "n/a"
+        cw_metrics = (
+            f"H1-H2={cw['h1_minus_h2_db']:+.2f} dB (f0 {f0_s}), "
+            f"tilt={cw['low_to_high_tilt_db']:+.2f} dB, "
+            f"glare={cw['glare_2p5_3p5_ratio_db']:+.2f} dB"
+        )
+        lines.append(f"| Cry/Sob Warmth (PAT-027) | `{cw['verdict']}` | — | {cw_metrics} |")
+    if report.mix_pocket is not None:
+        mp = report.mix_pocket
+        mp_metrics = (
+            f"delta={mp['mid_pocket_delta_db']:+.2f} dB, "
+            f"vocal_mid={mp['vocal_mid_db']:.2f} dBFS, "
+            f"backing_mid={mp['backing_mid_db']:.2f} dBFS, "
+            f"sub_55_130={mp['backing_sub_55_130_db']:.2f} dBFS"
+        )
+        lines.append(f"| Mix Vocal Pocket (PAT-030) | `{mp['verdict']}` | — | {mp_metrics} |")
+    lines.extend(["", "#### Action Items"])
     if report.action_items:
         for item in report.action_items:
             lines.append(f"- {item}")
