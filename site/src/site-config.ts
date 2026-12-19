@@ -133,20 +133,20 @@ export const config: SiteConfig = {
         'Built from empirical white-box diagnostics across 5 open-source vocal architectures and 12 clean-room human a cappella recordings.',
       features: [
         {
-          title: 'Pre-GPU Score Preflight',
-          desc: 'Blocks register mismatches, off-grid rhythms, chord-melody semitone clashes, function-word melismas, apostrophe G2P traps, and >2.35 s single-token alignment collapses before spending GPU cycles.',
+          title: 'Pre-GPU Score Preflight & Original Compiler',
+          desc: 'Blocks register mismatches, off-grid rhythms, chord-melody semitone clashes, function-word melismas, apostrophe G2P traps, >2.35 s holds, and PAT-024 overheld routine endings inside originals compile with Motif diatonic scale-lock.',
         },
         {
           title: '3-Staff Sheet-Music Diffing',
           desc: 'Transcribes isolated vocal renders and engraves Intended Lead, Performed Transcription, and Harmonic Backing onto synchronized MusicXML 4.0 and Verovio SVG/PNG sheets.',
         },
         {
-          title: '5-Gate 5-ms Glitch-Scan',
-          desc: 'Detects mid-vowel V-notch hiccups (with > -38 dBFS outer-wing plosive-VOT discrimination), homoscedastic LPC-12 clicks, pre-onset pitch chirps, sub-30 ms voicing flicker, and Gate 5 CPPS periodicity / octave-jump glitches.',
+          title: '5-Gate 5-ms Glitch-Scan & PAT-027/030 Auditors',
+          desc: 'Detects mid-vowel V-notch hiccups, LPC-12 clicks, pre-onset chirps, voicing flicker, and Gate 5 CPPS/octave glitches alongside frame-wise cry-scan (PAT-027) and pocket-scan (PAT-030) mix separation.',
         },
         {
-          title: 'Empirical Vocal Shape Atlas',
-          desc: 'Grades synthetic phrasing (Gate A & Gate B) against P-center agogic rubato, Phrase-3 dynamic swell, zero-phase RMS ↔ Spectral Tilt coupling, and delayed vibrato bloom.',
+          title: 'SQLite FTS5 Pattern DB & Vocal Shape Atlas',
+          desc: 'Ships 30 bundled empirical patterns (PAT-001..PAT-030) searchable via zero-NumPy SQLite FTS5 alongside P-center agogic rubato, Phrase-3 dynamic swell, and delayed vibrato bloom grading.',
         },
         {
           title: '5-Lens ScoreScope Web App',
@@ -164,16 +164,12 @@ export const config: SiteConfig = {
       title: 'Quick Start — Node CLI/SDK & Python DSP Suite',
       cards: [
         {
-          title: 'Explore Catalog & SVS Laws (Node >= 22)',
-          code: `# List all 7 drills and 4 public-domain standards\nnpx @dogfood-lab/dogfood-vocals list\n\n# Print the 8 White-Box Flow-Matching SVS Laws\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Inspect singer sweet-spot anchors (Solomon & Celeste)\nnpx @dogfood-lab/dogfood-vocals singers --json`,
+          title: 'Catalog, Patterns DB & Original Song Compiler (Zero-NumPy)',
+          code: `# List drills, standards & 8 White-Box SVS Laws\nnpx @dogfood-lab/dogfood-vocals list\nnpx @dogfood-lab/dogfood-vocals laws\n\n# Search 30 bundled patterns (PAT-001..PAT-030) via SQLite FTS5\ndogfood-vocals patterns stats --json\ndogfood-vocals patterns search "vocal pocket" --json\n\n# Compile original score (Motif diatonic scale-lock + PAT-024 hold restraint)\ndogfood-vocals originals compile song.spec.json --out-score score.json`,
         },
         {
-          title: 'Render Previews, Sheet-Diffs & Glitch Audits (Python >= 3.11)',
-          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 3-staff Intended-vs-Performed sheet diff + 5-ms glitch gate\nvocal-critic sheet-diff --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --out-dir out/diff\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic expression-scan dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic vibrato-scan dry.wav --score out/s01/S01_amazing_grace_celeste/score.json
-
-# Unified 3-engine Studio Readiness Scorecard
-vocal-critic scorecard dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --markdown
-dogfood-vocals scorecard dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --json`,
+          title: 'Render Previews, Cry/Pocket Audits & Scorecard (Python >= 3.11)',
+          code: `pip install "dogfood-vocals[audio,sheet]"\n\n# Compile score, preflight, engrave MusicXML/SVG & render $0 piano guide\ndogfood-vocals preview S01_amazing_grace --singer celeste --out-dir out/s01\n\n# 5-ms glitch gate, cry/sob warmth (PAT-027) & mix pocket (PAT-030)\nvocal-critic glitch-scan --vocal dry.wav --score out/s01/S01_amazing_grace_celeste/score.json\nvocal-critic cry-scan dry.wav --json\nvocal-critic pocket-scan --vocal dry.wav --backing backing.wav --json\n\n# Unified Studio Readiness Scorecard (with optional PAT-030 backing check)\nvocal-critic scorecard dry.wav --score out/s01/S01_amazing_grace_celeste/score.json --backing backing.wav --markdown\ndogfood-vocals scorecard dry.wav --backing backing.wav --json`,
         },
       ],
     },
