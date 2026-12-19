@@ -388,21 +388,21 @@
     },
     {
       "pattern_id": "PAT-021",
-      "title": "-ing Two-Syllable Slur Split & Plosive/Comma-to-Vowel 130 ms Micro-Rests",
+      "title": "Refined Sibilant & Explicit Comma/Semicolon 130 ms Micro-Rests (Legato -ing & t/d Safe)",
       "domain": "diction",
       "status": "PROVEN",
-      "wave": "Wave 21",
-      "summary": "Split duplicated slurred '-ing' words into stem + 'ing' (both note_type=2) to stop 3-syllable 'Glo-we-wing' stutters, and insert 130 ms <SP> micro-rests after commas/semicolons or alveolar stops (t/d) before vowel-initial words.",
-      "evidence": "Blind AI Studio (6.4/10) and Director review of Original Song #1 ('Porch Light Still On') flagged slurred '-ing' stutters and 'set, and' consonant flapping.",
-      "actionable_rule": "Run sanitize_svs_diction_hazards (with -ing slur split) and insert_sibilant_vowel_micro_rests (sibilants, t/d stops, comma/semicolon before vowels, gap_sec=0.130) before SVS synthesis.",
+      "wave": "Wave 21-22",
+      "summary": "Insert 130 ms <SP> micro-rests strictly after sibilants (-s, -ce, -sh, -z, -x) and explicit pause punctuation (comma/semicolon) before vowel-initial words. Never split duplicated '-ing' words into 'Shake'+'ing' or chop ordinary t/d legato transitions ('light on', 'coat on').",
+      "evidence": "Blind AI Studio (crit_5f93e957e476) falsified over-broad t/d micro-rest triggers and duplicated '-ing' two-token splits ('Shake-in', chopped 'porch light on' / 'coat on') while confirming 'set, and' benefits from a 130 ms <SP> rest.",
+      "actionable_rule": "Run insert_sibilant_vowel_micro_rests (sibilants + explicit ,/; before vowels only, gap_sec=0.130) and keep '-ing' single-note in sanitize_svs_diction_hazards (keeping _HYPHENATED_HAZARD_PAIRS and SVS_DICTION_HAZARDS intact).",
       "tags": [
         "diction",
-        "slur",
-        "ing",
-        "plosive",
+        "sibilant",
         "comma",
         "micro-rest",
-        "wave-21"
+        "legato",
+        "wave-21",
+        "wave-22"
       ],
       "applies_to_original_songs": true
     },
@@ -482,6 +482,102 @@
         "micro-rest",
         "bar-alignment",
         "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-026",
+      "title": "Bounded Emotional Crack (M1->M2) vs Codec Glitch Gate",
+      "domain": "vocology",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Distinguish a poignant, tear-jerking M1->M2 vocal break from a broken AI/codec glitch: at most 2 cracks per song, landing on accented climax words, lasting 60-180 ms with F0 jump <= 12 semitones and a 4-8 dB transient CPPS dip recovering within 200 ms.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Titze 2014; Herbst 2020; Phil. Trans. R. Soc. B 2025; PMC5414960).",
+      "actionable_rule": "Permit <= 2 intentional 60-180 ms M1->M2 breaks (<= 12 st jump, 4-8 dB transient CPPS dip recovering within 200 ms) strictly on peak confession syllables; reject sustained dips > 250 ms or unaccented breaks as glitches.",
+      "tags": [
+        "vocology",
+        "vocal-crack",
+        "m1-m2",
+        "cpps",
+        "emotion",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-027",
+      "title": "Cry/Sob Warm Spectral Tilt & Pressed-Strain Avoidance",
+      "domain": "vocology",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Convey tender cry/sob vulnerability via balanced-to-positive H1-H2 open quotient and high H1*-H5k* spectral tilt (thyroid cartilage tilt, soft onset) while avoiding pressed 2.5-3.5 kHz constriction outside climax peaks.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Estill 1982; Barone et al. 2021; JASA Express Lett. 2026; Frontiers in Psychology 2026).",
+      "actionable_rule": "Target H1-H2 >= -1 dB to +6 dB and warm high H1*-H5k* roll-off on tender/cry ballad phrases; avoid H1-H2 <= -5 dB pressed strain.",
+      "tags": [
+        "vocology",
+        "cry-voice",
+        "sob",
+        "h1-h2",
+        "spectral-tilt",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-028",
+      "title": "Agogic Ballad Micro-Timing & Behind-the-Beat Lag",
+      "domain": "prosody",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Place intimate Verse 1 vocal phrase onsets +25..+75 ms behind accompaniment downbeats (borrowing exact lag duration from the phrase tail so chord barlines stay 0.000 ms grid-locked) and narrow toward the beat into bridge swells.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Sundberg/Friberg/Bresin Director Musices rules; Ayyildiz et al. 2025 PMC12373897).",
+      "actionable_rule": "Apply apply_agogic_rubato_lag(notes, lag_ms=45.0, min_final_dur_sec=0.35) on intimate ballad verses while preserving exact phrase total duration.",
+      "tags": [
+        "prosody",
+        "rubato",
+        "micro-timing",
+        "behind-the-beat",
+        "agogic",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-029",
+      "title": "Same-Identity 3-Tier Emotional Prompt Bank",
+      "domain": "prompting",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Condition multi-emotion ballad sections using 3 energy-tiered reference prompts from the same voice identity (Intimate/Breathy, Conversational, Vulnerable/Cry-Peak), enforcing <= 1.5 dB loudness and <= 3.0 dB LTAS tilt delta across section boundaries.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (SoulX-Singer arXiv:2602.07803; SemBridge arXiv:2608.07462; TCSinger EMNLP 2024; GTSinger NeurIPS 2024) and PAT-022 continuity.",
+      "actionable_rule": "Match V1/V4 to Tier A (Intimate/Breathy), V2 to Tier B (Conversational), and V3/Bridge peak to Tier C (Vulnerable/Cry-Peak), level-matching within <= 1.5 dB and <= 3.0 dB LTAS tilt delta across breath boundaries.",
+      "tags": [
+        "prompting",
+        "multi-emotion",
+        "timbre",
+        "ltas",
+        "svs",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-030",
+      "title": "Acoustic Ballad Vocal Pocket (+4..+5.5 dB) & Shared Chamber Glue",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 21-22",
+      "summary": "Seat intimate ballad vocals at +4.0..+5.5 dB above the acoustic piano/upright-bass bed (eliminating detached +10.8 dB karaoke separation) inside a dark shared early-reflection chamber send (LPF <= 4.5 kHz).",
+      "evidence": "Backed by Original Song #1 v2 +10.8 dB vocal masking forensics vs the $0 room-glued remix restoring +4.6 dB upright sub-weight to 64.8 dB at a +5.8 dB vocal pocket with Law XI breaths (Deep Research ho-20261219-69b191).",
+      "actionable_rule": "Mix ballad verses at +4.0..+5.5 dB vocal-to-backing pocket (max +6.5 dB at bridge peak) with shared dark room chamber glue (0.8-1.2 s, LPF <= 4.5 kHz).",
+      "tags": [
+        "mixing",
+        "vocal-pocket",
+        "chamber-glue",
+        "ballad",
+        "sub-weight",
+        "wave-21",
+        "wave-22"
       ],
       "applies_to_original_songs": true
     }

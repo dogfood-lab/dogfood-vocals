@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "9522b4192a5884aaa62f6c0f152221729d8a0cb3aa81078b55c563e9d035407a",
+          "hash": "fa298c334056a02973b65a194cf757412574fac8d20c542fa5e97ef9231f283b",
           "path": "catalog/patterns.json"
         },
         {
@@ -2246,7 +2246,7 @@
           "path": "src/index.mjs"
         },
         {
-          "hash": "8986e09e1994ca93bbcb69d6bad5f21934053d441f7505bfad400bd06deeadaf",
+          "hash": "5d2c34d5572c655ea9026bde6ac98ffd80ee8a79d7edc1410b15d94c2ddf2592",
           "importOrder": [
             "src/vocal_composer/score_ir.py",
             "src/vocal_composer/motif_bridge.py",
@@ -2323,6 +2323,7 @@
         },
         {
           "exports": [
+            "apply_agogic_rubato_lag",
             "apply_coda_safe_release_taper",
             "insert_sibilant_vowel_micro_rests",
             "match_reference_tessitura",
@@ -2334,20 +2335,20 @@
             {
               "in": "plan_progressive_vibrato_arc",
               "kind": "raise",
-              "line": 266
+              "line": 236
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 410
+              "line": 380
             },
             {
               "in": "match_reference_tessitura",
               "kind": "raise",
-              "line": 413
+              "line": 383
             }
           ],
-          "hash": "6e5debdc84f5bf10d2473198abb68513cbde65974aee63fa4a85f8f847be19f4",
+          "hash": "e9afbe48fa1bdd67a73e1840e3798808245f21afbd3ebc3beb8672cfdccbb947",
           "path": "src/vocal_composer/song_craft.py"
         },
         {
@@ -3588,7 +3589,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "37c5becabcd994d6ad68ffdd356f00f19783fae7df1310ef92ee1ae3629ede9c",
+          "hash": "9043e6748b4679b8d071cc10e0607bde66b6b120e35662d1d5594194d2b34e6f",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3749,7 +3750,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "700ebad2a21180e0f202c5d151d58895a4d6302555a07985a9efb47149bde5a5",
+          "hash": "bfb5fe246d521471ed64a45855ae0785af4b57d387a19f0c0cf1fc4b59e0bc98",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3789,17 +3790,18 @@
         },
         {
           "exports": [
+            "test_apply_agogic_rubato_lag_preserves_total_duration",
             "test_apply_coda_safe_release_taper_preserves_trailing_fricative",
             "test_cli_preview_style_studio_piano_bass_smoke",
-            "test_ing_slur_split_and_plosive_comma_micro_rests",
             "test_insert_sibilant_vowel_micro_rests_prevents_liaison",
             "test_match_reference_tessitura_michelle_noel_and_marcus",
             "test_passes_cadence_pitch_gate_pat019",
+            "test_pat021_refined_sibilant_comma_only_and_ing_preserved",
             "test_plan_progressive_vibrato_arc_8_and_16_phrase_ballad",
             "test_sanitize_svs_diction_hazards_appear_hour_and_immutability",
             "test_sanitize_svs_diction_hazards_hyphenated_allcaps_extra_and_syllables"
           ],
-          "hash": "d7ffc439fd7fff5020b2d0d74d88a00d2020b04d97fe67349bdda69a6d8ddb35",
+          "hash": "fc50f63a2860d4027722110a20f721c80524d7ac88729768e19f8d3013853d30",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/vocal_composer/__init__.py"
@@ -4958,7 +4960,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "c3adcb955d091d42a15fc5ced2838df729dd7605",
+    "commit": "c51797a022e3a17d5124645074846860efde56b5",
     "tracked": 123
   },
   "landings": [

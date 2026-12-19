@@ -21,20 +21,21 @@ def test_seed_loading_all_19_and_idempotency(tmp_path: Path) -> None:
     assert seed_path.exists()
     raw = json.loads(seed_path.read_text(encoding="utf-8"))
     assert raw["schema_version"] == "vocal-patterns/v1"
-    assert len(raw["patterns"]) == 25
+    assert len(raw["patterns"]) == 30
 
     db_file = tmp_path / "patterns.sqlite"
     with PatternDatabase(db_file) as db:
         first_count = db.load_seed()
         second_count = db.load_seed()
-        assert first_count == 25
-        assert second_count == 25
+        assert first_count == 30
+        assert second_count == 30
 
         rows = db.list_patterns()
-        assert len(rows) == 25
+        assert len(rows) == 30
         ids = {r.pattern_id for r in rows}
-        assert ids == {f"PAT-{i:03d}" for i in range(1, 26)}
+        assert ids == {f"PAT-{i:03d}" for i in range(1, 31)}
         assert "PAT-020" in ids
+        assert "PAT-030" in ids
         assert isinstance(rows[0], PatternRecord)
         assert rows[0].to_dict()["pattern_id"] == "PAT-001"
 
@@ -71,8 +72,10 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
 
         proven = db.list_patterns(status="PROVEN")
         falsified = db.list_patterns(status="FALSIFIED")
-        assert len(proven) == 20
+        candidates = db.list_patterns(status="CANDIDATE")
+        assert len(proven) == 21
         assert len(falsified) == 5
+        assert len(candidates) == 4
 
         breaths = db.list_patterns(domain="breaths")
         assert {p.pattern_id for p in breaths} == {"PAT-010", "PAT-011"}
@@ -91,7 +94,7 @@ def test_domain_status_filtering_and_upsert_validation() -> None:
             applies_to_original_songs=True,
         )
         db.upsert_pattern(cand)
-        assert [p.pattern_id for p in db.list_patterns(status="CANDIDATE")] == ["PAT-900"]
+        assert "PAT-900" in [p.pattern_id for p in db.list_patterns(status="CANDIDATE")]
         assert db.search("wave-20")[0].pattern_id == "PAT-900"
 
         with pytest.raises(ValueError, match="Invalid pattern status"):
@@ -192,7 +195,7 @@ def test_cli_patterns_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # list --json (in-memory default seed)
     assert vc_main(["patterns", "list", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 25
+    assert len(listed) == 30
 
     # list plain text + filter
     assert vc_main(["patterns", "list", "--domain", "vibrato", "--status", "PROVEN"]) == 0
@@ -451,8 +454,8 @@ def test_cli_extract_shape_and_import_candidates_end_to_end(
     ]) == 0
     assert "Imported 4 pattern(s)" in capsys.readouterr().out
     with PatternDatabase(db_file) as db:
-        assert len(db.list_patterns(status="PROVEN")) == 24
-        assert len(db.list_patterns(status="CANDIDATE")) == 0
+        assert len(db.list_patterns(status="PROVEN")) == 25
+        assert len(db.list_patterns(status="CANDIDATE")) == 4
 
 
 def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -535,8 +538,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
             db.list_critiques(reviewer="robot")
 
         st = db.stats()
-        assert st["total_patterns"] == 26
-        assert st["by_status"] == {"PROVEN": 21, "FALSIFIED": 5, "CANDIDATE": 0}
+        assert st["total_patterns"] == 31
+        assert st["by_status"] == {"PROVEN": 22, "FALSIFIED": 5, "CANDIDATE": 4}
         assert st["total_critiques"] == 3
         assert st["unique_songs_audited"] == 2
         assert st["by_reviewer"] == {"ai_studio": 1, "director": 2}
@@ -584,8 +587,8 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
     # CLI stats (JSON + text)
     assert vc_main(["patterns", "stats", "--db", str(db_file), "--json"]) == 0
     s_json = json.loads(capsys.readouterr().out)
-    assert s_json["total_patterns"] == 26
+    assert s_json["total_patterns"] == 31
     assert s_json["total_critiques"] == 3
 
     assert vc_main(["patterns", "stats"]) == 0
-    assert "Patterns: 25" in capsys.readouterr().out
+    assert "Patterns: 30" in capsys.readouterr().out

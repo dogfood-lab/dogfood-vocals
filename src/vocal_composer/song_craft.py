@@ -139,36 +139,6 @@ def sanitize_svs_diction_hazards(
                 out.append(nxt)
                 idx += 2
                 continue
-            # Split duplicated slurred "-ing" words (e.g. "Glowing"+"Glowing" -> "Glow"+"ing")
-            if (
-                core_low == n_core.lower()
-                and core_low.endswith("ing")
-                and len(core_low) >= 5
-                and int(note.get("note_type", 2)) == 2
-                and int(nxt.get("note_type", 2)) == 3
-            ):
-                _SILENT_E_ING = {
-                    "shaking": "Shake",
-                    "shining": "Shine",
-                    "making": "Make",
-                    "taking": "Take",
-                    "waking": "Wake",
-                    "rising": "Rise",
-                    "fading": "Fade",
-                    "coming": "Come",
-                    "loving": "Love",
-                    "moving": "Move",
-                    "leaving": "Leave",
-                }
-                stem_tok = _SILENT_E_ING.get(core_low, core[:-3])
-                note[key_text] = f"{lead}{_apply_case(core, stem_tok)}{trail}"
-                nxt[nxt_key_text] = f"{n_lead}ing{n_trail}"
-                note["note_type"] = 2
-                nxt["note_type"] = 2
-                out.append(note)
-                out.append(nxt)
-                idx += 2
-                continue
 
         replacement = hazards.get(core_low)
         if not replacement:
@@ -511,10 +481,9 @@ def insert_sibilant_vowel_micro_rests(
             continue
 
         ends_sibilant = cur_low.endswith(_SIBILANT_SUFFIXES)
-        ends_stop = cur_low.endswith(("t", "d"))
         ends_pause_punct = ("," in cur_trail) or (";" in cur_trail)
         starts_vowel = nxt_low[0] in _VOWEL_CHARS
-        if not ((ends_sibilant or ends_stop or ends_pause_punct) and starts_vowel):
+        if not ((ends_sibilant or ends_pause_punct) and starts_vowel):
             continue
 
         rest: dict[str, Any] = {
@@ -527,6 +496,68 @@ def insert_sibilant_vowel_micro_rests(
         if cur_start is not None:
             rest["start_sec"] = round(float(cur_start) + float(note.get(key_dur, 0.0)), 4)
         out.append(rest)
+
+    return out
+
+
+def apply_agogic_rubato_lag(
+    notes: list[dict[str, Any]],
+    *,
+    lag_ms: float = 45.0,
+    min_final_dur_sec: float = 0.35,
+) -> list[dict[str, Any]]:
+    """Shift a phrase's vocal onset behind the downbeat without changing total phrase duration (PAT-028).
+
+    Pure stdlib, non-mutating helper. Inserts a leading ``<SP>`` rest of ``lag_sec = lag_ms / 1000.0``
+    (or extends an existing leading ``<SP>``) and borrows that exact ``lag_sec`` from the phrase's
+    final sung note only when ``final_dur - lag_sec >= min_final_dur_sec``.
+    """
+    out = [dict(n) for n in notes]
+    lag_sec = round(max(0.0, float(lag_ms)) / 1000.0, 6)
+    if not out or lag_sec <= 0.0:
+        return out
+
+    def _keys(note: dict[str, Any]) -> tuple[str, str]:
+        kt = "text" if "text" in note else ("word" if "word" in note else "text")
+        kd = "duration" if "duration" in note else ("duration_sec" if "duration_sec" in note else "duration")
+        return kt, kd
+
+    final_idx: int | None = None
+    for i in range(len(out) - 1, -1, -1):
+        kt, _ = _keys(out[i])
+        if str(out[i].get(kt, "")) != "<SP>" and int(out[i].get("pitch", 1)) > 0:
+            final_idx = i
+            break
+    if final_idx is None:
+        return out
+
+    _, final_kd = _keys(out[final_idx])
+    final_dur = float(out[final_idx].get(final_kd, 0.0))
+    if final_dur - lag_sec < float(min_final_dur_sec):
+        return out
+
+    out[final_idx][final_kd] = round(final_dur - lag_sec, 6)
+
+    first_kt, first_kd = _keys(out[0])
+    if str(out[0].get(first_kt, "")) == "<SP>" or int(out[0].get("pitch", 1)) <= 0:
+        out[0][first_kd] = round(float(out[0].get(first_kd, 0.0)) + lag_sec, 6)
+        shift_from = 1
+    else:
+        lead_start = out[0].get("start_sec")
+        rest: dict[str, Any] = {
+            first_kt: "<SP>",
+            "pitch": 0,
+            first_kd: lag_sec,
+            "note_type": 1,
+        }
+        if lead_start is not None:
+            rest["start_sec"] = round(float(lead_start), 4)
+        out.insert(0, rest)
+        shift_from = 1
+
+    for i in range(shift_from, len(out)):
+        if "start_sec" in out[i] and out[i]["start_sec"] is not None:
+            out[i]["start_sec"] = round(float(out[i]["start_sec"]) + lag_sec, 4)
 
     return out
 

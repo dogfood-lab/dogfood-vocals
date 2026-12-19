@@ -255,7 +255,7 @@ def test_insert_sibilant_vowel_micro_rests_prevents_liaison() -> None:
 
     assert notes == snapshot  # pure non-mutating
     texts = [n["text"] for n in out]
-    assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "<SP>", "is", "<SP>", "ours"]
+    assert texts == ["grace", "<SP>", "appear", "sweet", "sound", "is", "<SP>", "ours"]
     assert out[1]["duration"] == pytest.approx(0.130)
     assert out[1]["pitch"] == 0
     assert out[1]["start_sec"] == pytest.approx(1.6)
@@ -294,30 +294,68 @@ def test_passes_cadence_pitch_gate_pat019() -> None:
     assert passes_cadence_pitch_gate(-1.0, 8.0) is False
 
 
-def test_ing_slur_split_and_plosive_comma_micro_rests() -> None:
+def test_pat021_refined_sibilant_comma_only_and_ing_preserved() -> None:
     from vocal_composer import insert_sibilant_vowel_micro_rests, sanitize_svs_diction_hazards
 
+    # Refinement B: duplicated slurred "-ing" stays intact (no "Shake"+"ing" split)
     slurred = [
         {"text": "Glowing", "pitch": 60, "duration": 0.5, "note_type": 2},
         {"text": "Glowing", "pitch": 62, "duration": 0.5, "note_type": 3},
-        {"text": "Shining", "pitch": 64, "duration": 0.4, "note_type": 2},
-        {"text": "Shining", "pitch": 62, "duration": 0.4, "note_type": 3},
+        {"text": "Shaking", "pitch": 64, "duration": 0.4, "note_type": 2},
+        {"text": "Shaking", "pitch": 62, "duration": 0.4, "note_type": 3},
     ]
-    split = sanitize_svs_diction_hazards(slurred)
-    assert [(n["text"], n["note_type"]) for n in split] == [
-        ("Glow", 2),
-        ("ing", 2),
-        ("Shine", 2),
-        ("ing", 2),
+    cleaned = sanitize_svs_diction_hazards(slurred)
+    assert [(n["text"], n["note_type"]) for n in cleaned] == [
+        ("Glowing", 2),
+        ("Glowing", 3),
+        ("Shaking", 2),
+        ("Shaking", 3),
     ]
 
+    # Refinement A: explicit comma/semicolon and sibilants trigger 130 ms <SP>;
+    # ordinary t/d endings ("light on", "coat on") stay silky legato.
     phrase = [
         {"text": "set,", "pitch": 60, "duration": 0.5, "note_type": 2, "start_sec": 0.0},
         {"text": "and", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 0.5},
         {"text": "light", "pitch": 64, "duration": 0.5, "note_type": 2, "start_sec": 0.9},
-        {"text": "is", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 1.4},
+        {"text": "on", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 1.4},
+        {"text": "coat", "pitch": 60, "duration": 0.4, "note_type": 2, "start_sec": 1.8},
+        {"text": "on", "pitch": 62, "duration": 0.4, "note_type": 2, "start_sec": 2.2},
     ]
     rested = insert_sibilant_vowel_micro_rests(phrase)
-    assert [n["text"] for n in rested] == ["set,", "<SP>", "and", "light", "<SP>", "is"]
+    assert [n["text"] for n in rested] == ["set,", "<SP>", "and", "light", "on", "coat", "on"]
     assert rested[1]["duration"] == pytest.approx(0.130)
-    assert rested[4]["duration"] == pytest.approx(0.130)
+
+
+def test_apply_agogic_rubato_lag_preserves_total_duration() -> None:
+    from vocal_composer import apply_agogic_rubato_lag
+
+    phrase = [
+        {"text": "Porch", "pitch": 55, "duration": 0.5, "note_type": 2, "start_sec": 0.0},
+        {"text": "light", "pitch": 57, "duration": 0.5, "note_type": 2, "start_sec": 0.5},
+        {"text": "on", "pitch": 59, "duration": 1.0, "note_type": 2, "start_sec": 1.0},
+    ]
+    snapshot = copy.deepcopy(phrase)
+    lagged = apply_agogic_rubato_lag(phrase, lag_ms=45.0, min_final_dur_sec=0.35)
+
+    assert phrase == snapshot  # pure non-mutating
+    assert [n["text"] for n in lagged] == ["<SP>", "Porch", "light", "on"]
+    assert lagged[0]["pitch"] == 0
+    assert lagged[0]["duration"] == pytest.approx(0.045, abs=1e-6)
+    assert lagged[1]["start_sec"] == pytest.approx(0.045, abs=1e-4)
+    assert lagged[-1]["duration"] == pytest.approx(0.955, abs=1e-6)
+    assert sum(n["duration"] for n in lagged) == pytest.approx(sum(n["duration"] for n in phrase), abs=1e-6)
+
+    # Extending an existing leading <SP>
+    with_lead = [{"text": "<SP>", "pitch": 0, "duration": 0.1, "note_type": 1, "start_sec": 0.0}] + copy.deepcopy(phrase)
+    for n in with_lead[1:]:
+        n["start_sec"] = round(n["start_sec"] + 0.1, 4)
+    ext = apply_agogic_rubato_lag(with_lead, lag_ms=45.0, min_final_dur_sec=0.35)
+    assert [n["text"] for n in ext] == ["<SP>", "Porch", "light", "on"]
+    assert ext[0]["duration"] == pytest.approx(0.145, abs=1e-6)
+    assert ext[-1]["duration"] == pytest.approx(0.955, abs=1e-6)
+    assert sum(n["duration"] for n in ext) == pytest.approx(sum(n["duration"] for n in with_lead), abs=1e-6)
+
+    # Guard: short final note leaves phrase unchanged
+    short = [{"text": "go", "pitch": 60, "duration": 0.36, "note_type": 2}]
+    assert apply_agogic_rubato_lag(short, lag_ms=45.0, min_final_dur_sec=0.35) == short
