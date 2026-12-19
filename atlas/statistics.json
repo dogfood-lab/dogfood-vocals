@@ -151,7 +151,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 39,
+      "qualifyingSourceCommits": 40,
       "rebaseline": null
     },
     {
@@ -170,7 +170,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 37,
+      "qualifyingSourceCommits": 38,
       "rebaseline": null
     }
   ],
@@ -208,8 +208,8 @@
         "path": "AGENTS.md"
       },
       {
-        "commits": 10,
-        "lines": 66,
+        "commits": 11,
+        "lines": 67,
         "path": "CHANGELOG.md"
       },
       {
@@ -278,8 +278,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 30,
-        "lines": 441,
+        "commits": 31,
+        "lines": 447,
         "path": "atlas/README.md"
       },
       {
@@ -288,18 +288,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 30,
-        "lines": 1358,
+        "commits": 31,
+        "lines": 1372,
         "path": "atlas/page.json"
       },
       {
-        "commits": 30,
-        "lines": 3410,
+        "commits": 31,
+        "lines": 3488,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 30,
-        "lines": 7241,
+        "commits": 31,
+        "lines": 7255,
         "path": "atlas/structure.json"
       },
       {
@@ -648,8 +648,8 @@
         "path": "src/vocal_composer/song_craft.py"
       },
       {
-        "commits": 10,
-        "lines": 298,
+        "commits": 11,
+        "lines": 302,
         "path": "src/vocal_critic/__init__.py"
       },
       {
@@ -678,8 +678,8 @@
         "path": "src/vocal_critic/ear_critic.py"
       },
       {
-        "commits": 6,
-        "lines": 984,
+        "commits": 7,
+        "lines": 1124,
         "path": "src/vocal_critic/expression.py"
       },
       {
@@ -758,8 +758,8 @@
         "path": "tests/test_dogfood_vocals.py"
       },
       {
-        "commits": 6,
-        "lines": 705,
+        "commits": 7,
+        "lines": 769,
         "path": "tests/test_expression.py"
       },
       {
@@ -828,9 +828,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-19T02:01:22.368Z",
+  "generatedAt": "2026-12-19T02:16:29.715Z",
   "generatedFrom": {
-    "commit": "21bc0aee5be30bb1c8f3df6465ee5fbe09e4d366"
+    "commit": "da80dfd385322558f9c88433d982ed8d24910067"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -844,43 +844,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 29,
-      "shared": 29,
+      "either": 30,
+      "shared": 30,
       "strength": 1
     },
     {
@@ -949,8 +949,8 @@
     {
       "a": "src/vocal_critic/expression.py",
       "b": "tests/test_expression.py",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
@@ -971,16 +971,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-18T20:53:35-05:00",
+    "headDate": "2026-12-18T21:03:19-05:00",
     "inScopeFiles": 128,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 47,
+    "qualifyingCommits": 48,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-22T01:53:35.000Z",
+    "since": "2026-06-22T02:03:19.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -996,7 +996,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 2,
+    "sourceFilesReachingStrongFloor": 3,
     "strength": 0.5,
     "windowDays": 180
   },

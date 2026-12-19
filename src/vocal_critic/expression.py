@@ -904,6 +904,11 @@ def audit_cry_warmth(
     Measures low-to-high spectral tilt (120..500 Hz vs 2000..5000 Hz),
     presence glare ratio (2500..3500 Hz vs 200..1200 Hz), and harmonic
     open-quotient proxy ``H1 - H2`` in dB within ``±8%`` around ``f0`` and ``2*f0``.
+
+    For multi-note clips (``f0_hz is None`` and ``len(audio) > 0.8 * sr``),
+    uses ``extract_f0_yin_10ms`` and aggregates median ``H1 - H2`` across active
+    voiced ``60 ms`` Hann frames every ``30 ms`` (falling back to global FFT if
+    no voiced frames qualify).
     """
     y = _to_mono_float64(audio)
     if len(y) == 0 or int(sr) <= 0:
@@ -927,23 +932,70 @@ def audit_cry_warmth(
     rms_body = _band_rms(spec_mag, freqs, 200.0, 1200.0)
     glare_2p5_3p5_ratio_db = float(20.0 * math.log10(rms_glare / rms_body))
 
-    resolved_f0: float | None
-    if f0_hz is not None and float(f0_hz) > 60.0:
-        resolved_f0 = float(f0_hz)
-    else:
-        resolved_f0 = _estimate_f0_fft_peak(spec_mag, freqs)
+    resolved_f0: float | None = None
+    h1_minus_h2_db: float | None = None
 
-    h1_minus_h2_db = 0.0
-    if resolved_f0 is not None and resolved_f0 > 60.0:
-        h1_mask = (freqs >= resolved_f0 * 0.92) & (freqs <= resolved_f0 * 1.08)
-        h2_mask = (freqs >= resolved_f0 * 2.0 * 0.92) & (freqs <= resolved_f0 * 2.0 * 1.08)
-        h1_peak = max(float(np.max(spec_mag[h1_mask])) if np.any(h1_mask) else 1e-12, 1e-12)
-        h2_peak = max(float(np.max(spec_mag[h2_mask])) if np.any(h2_mask) else 1e-12, 1e-12)
-        h1_minus_h2_db = float(20.0 * math.log10(h1_peak / h2_peak))
+    if f0_hz is None and len(y) > int(0.8 * int(sr)):
+        from .physics import extract_f0_yin_10ms
+
+        f0_10ms = extract_f0_yin_10ms(y, int(sr))
+        frame_len = max(int(round(0.060 * int(sr))), 64)
+        hop_len = max(int(round(0.030 * int(sr))), 32)
+        if frame_len <= len(y) and len(f0_10ms) > 0:
+            hann_f = np.hanning(frame_len)
+            freqs_f = np.fft.rfftfreq(frame_len, d=1.0 / float(sr))
+            starts = list(range(0, len(y) - frame_len + 1, hop_len))
+            frame_rms_list = [
+                float(np.sqrt(np.mean(y[s : s + frame_len] ** 2))) for s in starts
+            ]
+            peak_rms = max(frame_rms_list) if frame_rms_list else 0.0
+            rms_thresh = 0.15 * peak_rms
+
+            frame_h1_h2: list[float] = []
+            frame_f0s: list[float] = []
+            for s, f_rms in zip(starts, frame_rms_list):
+                if f_rms <= rms_thresh or peak_rms <= 1e-12:
+                    continue
+                center_idx = int(round((s + frame_len * 0.5) / float(sr) * 100.0))
+                if center_idx < 0 or center_idx >= len(f0_10ms):
+                    continue
+                f0_val = float(f0_10ms[center_idx])
+                if not math.isfinite(f0_val) or f0_val <= 60.0:
+                    continue
+                mag_f = np.abs(np.fft.rfft(y[s : s + frame_len] * hann_f))
+                h1_m = (freqs_f >= f0_val * 0.92) & (freqs_f <= f0_val * 1.08)
+                h2_m = (freqs_f >= f0_val * 2.0 * 0.92) & (freqs_f <= f0_val * 2.0 * 1.08)
+                if not np.any(h1_m) or not np.any(h2_m):
+                    continue
+                h1_p = max(float(np.max(mag_f[h1_m])), 1e-12)
+                h2_p = max(float(np.max(mag_f[h2_m])), 1e-12)
+                frame_h1_h2.append(float(20.0 * math.log10(h1_p / h2_p)))
+                frame_f0s.append(f0_val)
+
+            if frame_h1_h2:
+                h1_minus_h2_db = float(np.median(frame_h1_h2))
+                resolved_f0 = float(np.median(frame_f0s))
+
+    if h1_minus_h2_db is None:
+        if f0_hz is not None and float(f0_hz) > 60.0:
+            resolved_f0 = float(f0_hz)
+        else:
+            resolved_f0 = _estimate_f0_fft_peak(spec_mag, freqs)
+
+        h1_minus_h2_db = 0.0
+        if resolved_f0 is not None and resolved_f0 > 60.0:
+            h1_mask = (freqs >= resolved_f0 * 0.92) & (freqs <= resolved_f0 * 1.08)
+            h2_mask = (freqs >= resolved_f0 * 2.0 * 0.92) & (freqs <= resolved_f0 * 2.0 * 1.08)
+            h1_peak = max(float(np.max(spec_mag[h1_mask])) if np.any(h1_mask) else 1e-12, 1e-12)
+            h2_peak = max(float(np.max(spec_mag[h2_mask])) if np.any(h2_mask) else 1e-12, 1e-12)
+            h1_minus_h2_db = float(20.0 * math.log10(h1_peak / h2_peak))
 
     if h1_minus_h2_db >= -1.0 and glare_2p5_3p5_ratio_db <= -6.0:
         verdict = "WARM_SOB"
-    elif h1_minus_h2_db <= -5.0 or glare_2p5_3p5_ratio_db > -2.0:
+    elif glare_2p5_3p5_ratio_db > -2.0 or (
+        h1_minus_h2_db <= -5.0
+        and not (glare_2p5_3p5_ratio_db <= -10.0 and low_to_high_tilt_db >= 10.0)
+    ):
         verdict = "PRESSED_STRAIN"
     else:
         verdict = "BALANCED"

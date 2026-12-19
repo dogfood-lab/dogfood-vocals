@@ -41,22 +41,22 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 4,
+      "changed": 8,
       "moved": 0,
-      "parts": 3,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-19; 4 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-19; 8 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "fdd2dce46e9d9894f817d86e63f105c75f7a7ca8",
-      "generatedAt": "2026-12-19T01:51:37.117Z"
+      "commit": "21bc0aee5be30bb1c8f3df6465ee5fbe09e4d366",
+      "generatedAt": "2026-12-19T02:01:22.368Z"
     },
     "unchanged": true
   },
@@ -140,10 +140,10 @@
   "changesTogetherNote": [
     "3 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 3 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 3,
-  "commit": "21bc0aee5be30bb1c8f3df6465ee5fbe09e4d366",
+  "commit": "da80dfd385322558f9c88433d982ed8d24910067",
   "defaultBranch": "main",
   "derived": "10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
@@ -405,13 +405,13 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-19T02:01:22.368Z",
+  "generatedAt": "2026-12-19T02:16:29.715Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
     "3 writes go to places this repository does not track, so they are not listed as generated.",
     "23 writes and 26 reads go to a path their caller passes, not to this repository.",
-    "10 commands are built at run time and not followed, 9 of them in tests.",
+    "12 commands are built at run time and not followed, 11 of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",

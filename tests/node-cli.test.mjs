@@ -681,3 +681,70 @@ test("Sprint 31: patterns promote, critiques, and stats work cross-runtime zero-
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+
+test("Sprint 39: pocket-scan and cry-scan appear in help/hints and run cross-runtime", () => {
+  const help = runCli(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /dogfood-vocals pocket-scan/);
+  assert.match(help.stdout, /dogfood-vocals cry-scan/);
+
+  const badCmd = runCli(["unknown-sprint39-cmd", "--json"]);
+  assert.equal(badCmd.status, 2);
+  const errObj = JSON.parse(badCmd.stderr);
+  assert.match(errObj.hint, /pocket-scan/);
+  assert.match(errObj.hint, /cry-scan/);
+
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.PYTHON;
+  const pyCandidate =
+    process.platform === "win32"
+      ? existsSync(join(ROOT, ".venv", "Scripts", "python.exe"))
+        ? join(ROOT, ".venv", "Scripts", "python.exe")
+        : "python"
+      : existsSync(join(ROOT, ".venv", "bin", "python"))
+        ? join(ROOT, ".venv", "bin", "python")
+        : "python3";
+  const depProbe = spawnSync(pyCandidate, ["-c", "import numpy, scipy"], {
+    stdio: "ignore",
+    shell: false,
+  });
+  if (depProbe.status === 0) {
+    const outDir = mkdtempSync(join(tmpdir(), "dv-s39-cli-"));
+    try {
+      const vocalWav = join(outDir, "vocal.wav");
+      const backingWav = join(outDir, "backing.wav");
+      const gen = spawnSync(
+        pyCandidate,
+        [
+          "-c",
+          `import wave, numpy as np; sr=16000; t=np.arange(sr)/sr; wv=lambda p,y:(lambda w:(w.setnchannels(1),w.setsampwidth(2),w.setframerate(sr),w.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()),w.close()))(wave.open(p,'wb')); wv(${JSON.stringify(backingWav)}, 0.1*np.sin(2*np.pi*600*t)); wv(${JSON.stringify(vocalWav)}, 0.1*(10**(5/20))*np.sin(2*np.pi*600*t))`,
+        ],
+        { encoding: "utf8", shell: false },
+      );
+      assert.equal(gen.status, 0, `stderr: ${gen.stderr}`);
+
+      const pRes = spawnSync(
+        process.execPath,
+        [CLI, "pocket-scan", "--vocal", vocalWav, "--backing", backingWav, "--json"],
+        { cwd: ROOT, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.equal(pRes.status, 0, `stderr: ${pRes.stderr}`);
+      const pPayload = JSON.parse(pRes.stdout);
+      assert.equal(pPayload.verdict, "PASS");
+
+      const cRes = spawnSync(
+        process.execPath,
+        [CLI, "cry-scan", vocalWav, "--f0", "600", "--json"],
+        { cwd: ROOT, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+      assert.ok(cRes.status === 0 || cRes.status === 1, `unexpected exit ${cRes.status}: ${cRes.stderr}`);
+      const cPayload = JSON.parse(cRes.stdout);
+      assert.equal(typeof cPayload.verdict, "string");
+      assert.equal(typeof cPayload.h1_minus_h2_db, "number");
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }
+});
+

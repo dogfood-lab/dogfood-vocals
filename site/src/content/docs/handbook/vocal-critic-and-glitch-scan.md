@@ -68,19 +68,28 @@ For white-box phrasing polish without black-box neural re-synthesis, `vocal_crit
 - **`synthesize_natural_breath_intake(duration_sec=0.28, *, sr=44100, target_rms_db=-33.0, breath_intensity=1.0, seed=0)`** — Generates strictly unvoiced, zero-$F_0$ physiological oral/nasal inhalation noise (`1/f` pink noise shaped through `850 / 2300 / 4600 Hz` formant resonators, a 4th-order `290 Hz` high-pass filter, an asymmetric `62%` envelope, and exact zero edges), guaranteeing zero Gate 3 `orphan_chirp` FAILs.
 - **`place_pre_phrase_breaths(audio, score, *, sr=44100, target_rms_db=-33.0, min_gap_sec=0.45, lead_offset_sec=0.055, seed=2026)`** — Places varied `0.22–0.31 s` unvoiced intakes ending `55 ms` before phrase onset in gaps `>= 0.45 s` (`+2.0 dB` lift on climax Phrase 3), never mutating the input array or overlapping sung syllables.
 - **`audit_vocal_expressiveness(audio, sr=44100, score=None)` / `ExpressivenessReport`** — Reports `phrase_rms_db`, `phrase_rms_range_db`, `climax_lift_db`, `mean_swell_db`, `glare_to_warmth_db`, `cpps_median_db`, and a structured verdict (`"EXPRESSIVE"`, `"MODERATE"`, or `"FLAT_OR_METALLIC"`).
+- **`classify_vocal_break_event(*, duration_ms, f0_jump_semitones, cpps_dip_db, recovery_ms, on_climax_syllable)` (`PAT-026`)** — Deterministic bounded emotional-crack classifier distinguishing `EXPRESSIVE_CRACK` (`60–180 ms`, `<= 12 st`, `4–10 dB` CPPS dip, `<= 200 ms` recovery on climax syllables) and `SUBTLE_CATCH` (`40–140 ms`, `<= 4 st`, `2–4 dB` dip) from unaccented or prolonged `CODEC_GLITCH` artifacts.
+- **`audit_cry_warmth(audio, sr, *, f0_hz=None)` (`PAT-027`)** — Measures `low_to_high_tilt_db` (`120–500 Hz` vs `2–5 kHz`), `glare_2p5_3p5_ratio_db` (`2.5–3.5 kHz` vs `200–1200 Hz`), and `h1_minus_h2_db` (`±8%` around `f0` and `2*f0`). For multi-note clips (`f0_hz is None` and `len > 0.8s`), tracks pitch frame-wise via `extract_f0_yin_10ms` across active voiced `60 ms` Hann frames (`30 ms` hop, `RMS > 0.15 * peak`) and applies an F1-crossing warmth guard against false `PRESSED_STRAIN` (`WARM_SOB` / `BALANCED` / `PRESSED_STRAIN`).
+- **`audit_mix_vocal_pocket(vocal_audio, backing_audio, sr)` (`PAT-030`)** — Measures `vocal_mid_db` and `backing_mid_db` (`200–3000 Hz`), `mid_pocket_delta_db`, and `backing_sub_55_130_db` -> `PASS` (`3.5–7.0 dB`), `TOO_HOT_MASKING` (`> 7.0 dB`), or `BURIED_VOCAL` (`< 3.5 dB`).
 
-### Running `expression-scan` CLI (Python & Node)
+### Running `expression-scan`, `cry-scan` & `pocket-scan` CLIs (Python & Node)
 
 ```bash
 # Python CLI
 vocal-critic expression-scan dry_vocal.wav --score score.json --json
+vocal-critic cry-scan dry_vocal.wav [--f0 220] --json
+vocal-critic pocket-scan --vocal dry_vocal.wav --backing backing.wav --json
 
 # Node cross-runtime bridge
 dogfood-vocals expression-scan dry_vocal.wav --score score.json --json
+dogfood-vocals cry-scan dry_vocal.wav --json
+dogfood-vocals pocket-scan --vocal dry_vocal.wav --backing backing.wav --json
 ```
 
-- Omit `--json` for a readable human summary (verdict, phrase dynamic range, Phrase-3 climax lift, mean vowel swell, glare-to-warmth ratio, and median CPPS).
-- Exits with code `0` for `EXPRESSIVE` or `MODERATE`, and code `1` for `FLAT_OR_METALLIC`.
+- Omit `--json` for a readable human summary.
+- `expression-scan` exits `0` for `EXPRESSIVE` / `MODERATE`, `1` for `FLAT_OR_METALLIC`.
+- `cry-scan` exits `0` for `WARM_SOB` / `BALANCED`, `1` for `PRESSED_STRAIN`.
+- `pocket-scan` exits `0` for `PASS`, `1` for `TOO_HOT_MASKING` / `BURIED_VOCAL`.
 
 ## 6. Vibrato Mastery Auditing (`vocal_critic.vibrato`)
 

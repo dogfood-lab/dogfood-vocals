@@ -1,14 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-19 from commit 21bc0ae by Atlas 1.29.0.
+Mapped at 2026-12-19 from commit da80dfd by Atlas 1.29.0.
 
 ## What this is
 
 10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-19 (fdd2dce)
+## What changed since 2026-12-19 (21bc0ae)
 
-Nothing structural changed since 2026-12-19; 4 files changed content.
+Nothing structural changed since 2026-12-19; 8 files changed content.
 
 ## What comes in
 
@@ -61,7 +61,7 @@ CI writes nothing this map can see.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 3 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -97,7 +97,7 @@ Read those in order to follow one pull request end to end.
 - 1 write and 2 reads use paths built at run time and are not named here.
 - 3 writes go to places this repository does not track, so they are not listed as generated.
 - 23 writes and 26 reads go to a path their caller passes, not to this repository.
-- 10 commands are built at run time and not followed, 9 of them in tests.
+- 12 commands are built at run time and not followed, 11 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

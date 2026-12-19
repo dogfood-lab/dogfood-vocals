@@ -41,6 +41,16 @@ def main(argv: list[str] | None = None) -> int:
     p_sc.add_argument("--no-fcpe", action="store_true", help="Use pure-NumPy YIN pitch tracker (default, CPU-only mode).")
     p_sc.add_argument("--fcpe", action="store_true", help="Enable FCPE pitch tracker if installed.")
 
+    p_pock = sub.add_parser("pocket-scan", help="Audit PAT-030 vocal-to-backing midrange pocket separation on dry vocal + backing WAVs.")
+    p_pock.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
+    p_pock.add_argument("--backing", type=Path, required=True, help="Backing/instrumental WAV path.")
+    p_pock.add_argument("--json", action="store_true", help="Emit audit_mix_vocal_pocket JSON to stdout.")
+
+    p_cry = sub.add_parser("cry-scan", help="Audit PAT-027 cry/sob warmth vs pressed strain on a dry vocal WAV.")
+    p_cry.add_argument("wav", type=Path, help="Dry isolated vocal WAV path.")
+    p_cry.add_argument("--f0", type=float, default=None, help="Optional fixed F0 in Hz (single-note slice mode).")
+    p_cry.add_argument("--json", action="store_true", help="Emit audit_cry_warmth JSON to stdout.")
+
     p_gl = sub.add_parser("glitch-scan", help="Run 5-gate white-box hiccup, LPC-12 click, pre-chirp, voicing-flicker, and CPPS periodicity/octave-jump forensics on a dry vocal WAV.")
     p_gl.add_argument("--vocal", type=Path, required=True, help="Dry isolated vocal WAV path.")
     p_gl.add_argument("--score", type=Path, default=None, help="Optional intended score JSON path.")
@@ -295,7 +305,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
 
     from .critic import audit_vocal_performance
-    from .expression import audit_vocal_expressiveness
+    from .expression import (
+        audit_cry_warmth,
+        audit_mix_vocal_pocket,
+        audit_vocal_expressiveness,
+    )
     from .glitch_forensics import audit_vocal_glitches
     from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
     from .physics import read_wav_mono
@@ -376,6 +390,38 @@ def main(argv: list[str] | None = None) -> int:
             for item in rep.action_items:
                 print(f"  Action: {item}")
         return 0 if rep.overall_verdict != "FAIL" else 1
+
+    if args.cmd == "pocket-scan":
+        v_audio, v_sr = read_wav_mono(args.vocal)
+        b_audio, b_sr = read_wav_mono(args.backing)
+        if v_sr != b_sr:
+            print(f"Sample rate mismatch: vocal={v_sr} Hz vs backing={b_sr} Hz", file=sys.stderr)
+            return 2
+        res = audit_mix_vocal_pocket(v_audio, b_audio, v_sr)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"Mix Vocal Pocket Scan (PAT-030): {args.vocal} vs {args.backing}")
+            print(f"  Verdict:           {res['verdict']}")
+            print(f"  Mid Pocket Delta:  {res['mid_pocket_delta_db']:+.2f} dB")
+            print(f"  Vocal Mid (200-3k): {res['vocal_mid_db']:.2f} dBFS")
+            print(f"  Backing Mid:       {res['backing_mid_db']:.2f} dBFS")
+            print(f"  Backing Sub 55-130:{res['backing_sub_55_130_db']: .2f} dBFS")
+        return 0 if res["verdict"] == "PASS" else 1
+
+    if args.cmd == "cry-scan":
+        audio, sr = read_wav_mono(args.wav)
+        res = audit_cry_warmth(audio, sr, f0_hz=args.f0)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            f0_s = f"{res['f0_hz']:.1f} Hz" if res["f0_hz"] is not None else "n/a"
+            print(f"Cry/Sob Warmth Scan (PAT-027): {args.wav}")
+            print(f"  Verdict:           {res['verdict']}")
+            print(f"  H1 - H2:           {res['h1_minus_h2_db']:+.2f} dB (f0 {f0_s})")
+            print(f"  Low-to-High Tilt:  {res['low_to_high_tilt_db']:+.2f} dB")
+            print(f"  Glare 2.5-3.5 kHz: {res['glare_2p5_3p5_ratio_db']:+.2f} dB")
+        return 0 if res["verdict"] in ("WARM_SOB", "BALANCED") else 1
 
     if args.cmd == "glitch-scan":
         sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
