@@ -1,15 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit 7fa7c46 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit 2e7847e by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+11 parts, mostly Python (47 files), TypeScript (26), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-28 (165ba31)
+## What changed since 2026-12-28 (7fa7c46)
 
-- scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.
-- 1 file added, 2 removed and 18 changed content, across 3 parts.
+Nothing structural changed since 2026-12-28; 2 files added.
 
 ## What comes in
 
@@ -52,17 +51,17 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 5 commits, inside the scorescope part.
 - **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/engine/engine.test.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/dsp.ts** changed together in 5 of 6 commits, inside the scorescope part.
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 6 commits, inside the scorescope part.
+- **src/dogfood_vocals/accompaniment.py** and **tests/test_accompaniment_duo.py** changed together in 8 of 10 commits, and the tests part imports the src part.
+- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 7 commits, inside the scorescope part.
+- **scorescope/src/engine/engine.test.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 7 commits, inside the scorescope part.
+- **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 5 of 7 commits, and the tests part imports the src part.
 
 4 files changed together with their own tests, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -94,10 +93,10 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 6 imports could not be resolved: `scorescope/src/App.tsx` imports `./components/ScoreStage`, which is not in this repository; `scorescope/src/App.tsx` imports `./components/TransportBar`, which is not in this repository; `scorescope/src/playbackTimeStore.test.ts` imports `./components/TransportBar`, which is not in this repository; and 3 more.
+- 2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.
 - 1 write and 2 reads use paths built at run time and are not named here.
 - 5 writes go to places this repository does not track, so they are not listed as generated.
-- 23 writes and 23 reads go to a path their caller passes, not to this repository.
+- 23 writes and 26 reads go to a path their caller passes, not to this repository.
 - 6 reads go to the directory the command is run in (showcases/), not to this repository.
 - 15 commands are built at run time and not followed, 14 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

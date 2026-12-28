@@ -486,7 +486,9 @@
             "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/components/TopBar.tsx",
+            "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/components/ControlSidebar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/playbackTimeStore.ts"
@@ -495,7 +497,9 @@
             "scorescope/src/components/ControlSidebar.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TopBar.tsx",
+            "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
@@ -703,6 +707,60 @@
         },
         {
           "exports": [
+            "HoverProbeReadout",
+            "ScoreStage",
+            "TimelineProbeSlider"
+          ],
+          "hash": "dbbbc26c3286e80119a3c263f5b702036abada471b7442a2e37addd324ea7c1c",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                },
+                {
+                  "name": "useCallback"
+                },
+                {
+                  "name": "useLayoutEffect"
+                },
+                {
+                  "name": "useMemo"
+                },
+                {
+                  "name": "useRef"
+                },
+                {
+                  "name": "useSyncExternalStore"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/engine/musicTheory.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/components/ScoreStage.tsx"
+        },
+        {
+          "exports": [
             "TopBar"
           ],
           "hash": "dc4ae7b88919e4502491e057b17e7e594573abc2dc6d62b932a8ad89d34f4329",
@@ -755,6 +813,72 @@
             }
           ],
           "path": "scorescope/src/components/TopBar.tsx"
+        },
+        {
+          "exports": [
+            "TransportBar",
+            "TransportTimecode"
+          ],
+          "hash": "b64bd2728780752f266527c495c2731453fd71601bd506ae147560125bea8d62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                },
+                {
+                  "name": "useSyncExternalStore"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "Play"
+                },
+                {
+                  "name": "Pause"
+                },
+                {
+                  "name": "Square"
+                },
+                {
+                  "name": "Download"
+                },
+                {
+                  "name": "FileJson"
+                },
+                {
+                  "name": "Upload"
+                }
+              ],
+              "purl": "pkg:npm/lucide-react",
+              "specifier": "lucide-react",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/lucide-react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/components/TransportBar.tsx"
         },
         {
           "exports": [
@@ -1121,11 +1245,15 @@
           ],
           "importOrder": [
             "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/types.ts"
           ],
           "importsFiles": [
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/types.ts",
@@ -1224,34 +1352,17 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 3,
+          "reads": 6,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 3,
+      "outsideReads": 6,
       "role": "code",
       "testedBy": 2,
-      "unresolvedNamed": [
-        {
-          "path": "scorescope/src/App.tsx",
-          "specifier": "./components/TransportBar",
-          "why": "missing"
-        },
-        {
-          "path": "scorescope/src/App.tsx",
-          "specifier": "./components/ScoreStage",
-          "why": "missing"
-        },
-        {
-          "path": "scorescope/src/playbackTimeStore.test.ts",
-          "specifier": "./components/TransportBar",
-          "why": "missing"
-        }
-      ],
-      "unresolvedSites": 4
+      "unresolvedSites": 0
     },
     {
       "dynamicReads": 0,
@@ -4702,7 +4813,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -4982,7 +5093,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "site",
@@ -5301,7 +5412,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -5635,8 +5746,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "7fa7c467296d116e33190e89d53d8426f5a37028",
-    "tracked": 160
+    "commit": "2e7847e6b276d208deefd7d72ce7885c4cdf364f",
+    "tracked": 162
   },
   "landings": [
     {
