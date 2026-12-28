@@ -80,9 +80,13 @@ onExportJson,
 onOpenImport,
 }) => {
 return (
-<div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0f172a] border-b border-slate-800">
+<div
+role="region"
+aria-label="Playback transport and export controls"
+className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0f172a] border-b border-slate-800"
+>
 {/* Left: Transport & Monospace Timecode */}
-<div className="flex items-center gap-2 min-w-0">
+<div className="flex flex-wrap items-center gap-2 min-w-0">
 <div className="flex items-center gap-1">
 <button
 type="button"
@@ -116,6 +120,7 @@ totalDurationSec={score.totalDurationSec}
 key={rate}
 type="button"
 onClick={() => onChangeRate(rate)}
+aria-pressed={playbackRate === rate}
 className={`px-2 py-1 text-xs font-mono tabular-nums rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 playbackRate === rate
 ? 'bg-slate-700 text-cyan-300 font-semibold'
@@ -140,7 +145,7 @@ playbackRate === rate
 </div>
 
 {/* Right: Zoom, Clef, Import & High-Res Exports */}
-<div className="flex items-center gap-1.5">
+<div className="flex flex-wrap items-center gap-1.5">
 <div role="group" aria-label="Horizontal score zoom" className="flex items-center p-0.5 bg-[#0b1120] border border-ui-border rounded">
 {(
 [
@@ -153,6 +158,7 @@ playbackRate === rate
 key={z.id}
 type="button"
 onClick={() => onChangeZoom(z.id)}
+aria-pressed={zoom === z.id}
 className={`px-2 py-1 text-xs font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 zoom === z.id
 ? 'bg-slate-700 text-slate-100'
