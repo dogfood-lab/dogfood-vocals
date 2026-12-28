@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildBijectionMap } from './bijection';
 import { buildCalibrationBenchmarkScore } from './benchmarkSynth';
-import { estimatePitchMPM, fftInPlace } from './dsp';
+import { analyzeStemAudio, estimatePitchMPM, fftInPlace } from './dsp';
 import { parseMusicXml, parseScoreJson } from './parsers';
 import { exportHighResSvg, resolveSvgTokenVariables } from './exportUtils';
 import {
@@ -189,6 +192,170 @@ test('resolveSvgTokenVariables replaces --color-svg-axis CSS variables with conc
   const resolved = resolveSvgTokenVariables(input);
   assert.equal(resolved.includes('var(--color-svg-axis'), false);
   assert.equal(resolved, '<svg><text fill="#94a3b8">m.1</text><text fill="#94a3b8">+50c</text></svg>');
+});
+
+test('parseScoreJson filters <SP> rest markers from showcase 001-porch-light-still-on/score.json', () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const showcasePath = resolve(here, '../../../showcases/001-porch-light-still-on/score.json');
+  const raw = readFileSync(showcasePath, 'utf8');
+  const parsed = parseScoreJson(raw);
+
+  assert.equal(parsed.syllables.length, 149);
+  for (const syl of parsed.syllables) {
+    assert.ok(syl.pitch > 0, `Expected pitch > 0, got ${syl.pitch} for ${syl.word}`);
+    assert.notEqual(syl.word.trim().toLowerCase(), '<sp>');
+    assert.notEqual(syl.syl_text.trim().toLowerCase(), '<sp>');
+  }
+
+  let phraseSylCount = 0;
+  for (const phrase of parsed.phrases) {
+    for (const syl of phrase.syllables) {
+      assert.ok(syl.pitch > 0);
+      assert.notEqual(syl.word.trim().toLowerCase(), '<sp>');
+      phraseSylCount++;
+    }
+  }
+  assert.equal(phraseSylCount, 149);
+});
+
+test('parseScoreJson filters synthetic rest markers while preserving empty-lyric pitched notes and trailing rest span', () => {
+  const raw = JSON.stringify({
+    schema_version: 'dogfood-vocals-score/v1',
+    title: 'Synthetic Rest Filter Test',
+    key: 'C',
+    bpm: 60,
+    meter: '4/4',
+    phrases: [
+      {
+        pid: 'p1',
+        lyrics: 'one two',
+        syllables: [
+          { word: 'one', pitch: 60, start_sec: 0.0, duration_sec: 1.0, note_type: 2 },
+          { word: '<SP>', pitch: 0, start_sec: 1.0, duration_sec: 0.13, note_type: 1 },
+          { word: ' <sp> ', pitch: 62, start_sec: 1.13, duration_sec: 0.2, note_type: 2 },
+          { word: 'rest_by_syl', syl_text: '<Sp>', pitch: 64, start_sec: 1.33, duration_sec: 0.2, note_type: 2 },
+          { word: 'rest_by_type', pitch: 65, start_sec: 1.53, duration_sec: 0.2, note_type: 1 },
+          { word: 'rest_by_pitch', pitch: -1, start_sec: 1.73, duration_sec: 0.2, note_type: 2 },
+          { word: '', syl_text: '', pitch: 62, start_sec: 2.0, duration_sec: 1.0, note_type: 2 },
+          { word: '<SP>', pitch: 0, start_sec: 3.0, duration_sec: 1.5, note_type: 1 },
+        ],
+      },
+    ],
+  });
+
+  const parsed = parseScoreJson(raw);
+  assert.equal(parsed.syllables.length, 2);
+  assert.equal(parsed.phrases[0].syllables.length, 2);
+  assert.equal(parsed.syllables[0].word, 'one');
+  assert.equal(parsed.syllables[0].pitch, 60);
+  // Real pitched syllable with empty lyric must not be stripped
+  assert.equal(parsed.syllables[1].word, '');
+  assert.equal(parsed.syllables[1].syl_text, '');
+  assert.equal(parsed.syllables[1].pitch, 62);
+  // Trailing rest (3.0s..4.5s at 60 BPM = 4.5 beats) must preserve totalBeats and totalDurationSec
+  assert.ok(parsed.totalDurationSec >= 4.5 - 1e-6, `Expected totalDurationSec >= 4.5, got ${parsed.totalDurationSec}`);
+  assert.ok(parsed.totalBeats >= 4.5 - 1e-6, `Expected totalBeats >= 4.5, got ${parsed.totalBeats}`);
+});
+
+test('analyzeStemAudio skips programmatically injected pitch <= 0 rest entries in DSP metrics', () => {
+  const sampleRate = 44100;
+  const durSec = 2.0;
+  const n = Math.floor(sampleRate * durSec);
+  // Synthesize a steady vocal tone +40 cents sharp of F4 (MIDI 65) across the entire 2.0s buffer
+  const targetMidi = 65;
+  const sharpHz = 440 * Math.pow(2, (targetMidi + 0.4 - 69) / 12);
+  const audio = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    audio[i] =
+      0.45 * Math.sin(2 * Math.PI * sharpHz * t) +
+      0.2 * Math.sin(4 * Math.PI * sharpHz * t) +
+      0.1 * Math.sin(6 * Math.PI * sharpHz * t);
+  }
+
+  const pitchedOnlyScore = {
+    title: 'DSP Rest Guard Test',
+    key: 'F',
+    bpm: 60,
+    time_signature: '4/4',
+    beatsPerBar: 4,
+    beatUnit: 4,
+    chords: [],
+    phrases: [],
+    syllables: [
+      {
+        id: 'syl_0',
+        pid: 1,
+        index: 0,
+        word: 'nights',
+        syl_text: 'nights',
+        bar: 1,
+        beat: 1,
+        duration_beats: 0.8,
+        start_sec: 0.0,
+        duration_sec: 0.8,
+        pitch: targetMidi,
+        stress: 1,
+        phi_start: 0,
+        phi_end: 0.8,
+      },
+      {
+        id: 'syl_2',
+        pid: 1,
+        index: 2,
+        word: 'I',
+        syl_text: 'I',
+        bar: 1,
+        beat: 2,
+        duration_beats: 0.8,
+        start_sec: 1.0,
+        duration_sec: 0.8,
+        pitch: targetMidi,
+        stress: 1,
+        phi_start: 1.0,
+        phi_end: 1.8,
+      },
+    ],
+    totalBeats: 2,
+    totalDurationSec: durSec,
+    startBar: 1,
+    endBar: 1,
+  };
+
+  const withProgrammaticRest = {
+    ...pitchedOnlyScore,
+    syllables: [
+      pitchedOnlyScore.syllables[0],
+      {
+        id: 'syl_sp',
+        pid: 1,
+        index: 1,
+        word: '<SP>',
+        syl_text: '<SP>',
+        bar: 1,
+        beat: 1.8,
+        duration_beats: 0.2,
+        start_sec: 0.8,
+        duration_sec: 0.2,
+        pitch: 0,
+        stress: 0,
+        phi_start: 0.8,
+        phi_end: 1.0,
+      },
+      pitchedOnlyScore.syllables[1],
+    ],
+  };
+
+  const cleanRes = analyzeStemAudio('clean', audio, sampleRate, pitchedOnlyScore);
+  const guardedRes = analyzeStemAudio('guarded', audio, sampleRate, withProgrammaticRest);
+
+  assert.equal(guardedRes.syllableMetrics.length, 2);
+  assert.ok(!guardedRes.syllableMetrics.some((m) => m.syllableId === 'syl_sp'));
+  assert.equal(guardedRes.summary.meanAbsCentError, cleanRes.summary.meanAbsCentError);
+  assert.equal(guardedRes.summary.pctWithin25c, cleanRes.summary.pctWithin25c);
+  // Both notes are +40c sharp, so pctWithin25c must remain 0% (not inflated by a 0c rest)
+  assert.equal(guardedRes.summary.pctWithin25c, 0);
+  assert.ok(guardedRes.summary.meanAbsCentError > 30);
 });
 
 test('exportHighResSvg strips .notehead-focus-ring elements from cloned SVG without mutating live DOM', async () => {

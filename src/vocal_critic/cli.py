@@ -515,8 +515,10 @@ def main(argv: list[str] | None = None) -> int:
         if not args.manifest and not args.vocal:
             parser.error("shape-atlas requires either --manifest or --vocal.")
         args.out_dir.mkdir(parents=True, exist_ok=True)
+        manifest_dir: Path | None = None
         items = []
         if args.manifest:
+            manifest_dir = args.manifest.parent
             items = json.loads(args.manifest.read_text(encoding="utf-8"))
         else:
             items = [{
@@ -532,11 +534,17 @@ def main(argv: list[str] | None = None) -> int:
         profiles = []
         audio_map: dict[str, str] = {}
         for it in items:
-            sc_obj = json.loads(Path(it["score"]).read_text(encoding="utf-8")) if it.get("score") else None
+            raw_wav = Path(it["wav"])
+            wav_path = raw_wav if (raw_wav.is_absolute() or manifest_dir is None) else (manifest_dir / raw_wav)
+            sc_obj = None
+            if it.get("score"):
+                raw_score = Path(it["score"])
+                score_path = raw_score if (raw_score.is_absolute() or manifest_dir is None) else (manifest_dir / raw_score)
+                sc_obj = json.loads(score_path.read_text(encoding="utf-8"))
             prof = profile_vocal_recording(
-                it["wav"],
-                recording_id=str(it.get("id", Path(it["wav"]).stem)),
-                title=str(it.get("title", Path(it["wav"]).stem)),
+                wav_path,
+                recording_id=str(it.get("id", wav_path.stem)),
+                title=str(it.get("title", wav_path.stem)),
                 tier=str(it.get("tier", "tier1_full_physics")),
                 style_archetype=str(it.get("style_archetype", "gospel_soul")),
                 license_tag=str(it.get("license", "Public Domain")),
@@ -567,12 +575,19 @@ def main(argv: list[str] | None = None) -> int:
         if not args.no_png:
             try:
                 import resvg_py
-
+            except ImportError:
+                resvg_py = None
+            if resvg_py is not None:
                 png_p = args.out_dir / "vocal_shape_atlas.png"
-                png_p.write_bytes(bytes(resvg_py.svg_to_bytes(svg_str)))
+                try:
+                    png_p.write_bytes(bytes(resvg_py.svg_to_bytes(svg_str)))
+                except Exception as exc:
+                    print(
+                        f"Error: failed to rasterize or write shape-atlas PNG '{png_p}': {exc}",
+                        file=sys.stderr,
+                    )
+                    return 1
                 payload_d["png_path"] = str(png_p)
-            except Exception:
-                pass
         json_p.write_text(json.dumps(payload_d, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({
             "schema_version": payload_d["schema_version"],

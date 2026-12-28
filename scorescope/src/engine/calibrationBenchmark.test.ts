@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import process from 'node:process';
 import { getCalibrationFixture } from './calibrationFixture';
 import { analyzeStemAudio } from './dsp';
 
 test('Full Amazing Grace Calibration Benchmark DSP cleanly separates Human Physics from Dead-Flat Synthetic', () => {
   const { humanAnalysis: human, synthAnalysis: synth, benchmarkElapsedMs } = getCalibrationFixture();
 
-  // 1. Performance sanity (relaxed ceiling to avoid flakes under parallel worker CPU contention)
-  assert.ok(
-    Number.isFinite(benchmarkElapsedMs) && benchmarkElapsedMs < 15000,
-    `DSP took too long: ${benchmarkElapsedMs.toFixed(0)}ms`
-  );
+  // 1. Performance sanity (opt-in wall-clock ceiling behind RUN_PERF_BENCHMARKS=1 to avoid CI contention flakes)
+  assert.ok(Number.isFinite(benchmarkElapsedMs), `Expected finite benchmarkElapsedMs, got ${benchmarkElapsedMs}`);
+  if (process.env.RUN_PERF_BENCHMARKS === '1') {
+    assert.ok(benchmarkElapsedMs < 4000, `DSP took too long: ${benchmarkElapsedMs.toFixed(0)}ms`);
+  }
 
   // 2. Human has tighter pitch accuracy than synthetic
   assert.ok(

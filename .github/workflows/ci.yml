@@ -36,8 +36,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Verify Node CLI, SDK & catalog
-        run: npm run verify
+      - name: Verify pure-Node CLI, SDK & catalog
+        run: npm run test:unit
 
       - name: Verify ScoreScope 5-lens TypeScript engine & Vite build
         if: matrix.node-version == 22
@@ -87,3 +87,132 @@ jobs:
         run: |
           .venv/bin/python -m pytest -n auto --dist loadscope -v --cov=dogfood_vocals --cov=vocal_composer --cov=vocal_critic --cov-report=term-missing
           .venv/bin/python -m dogfood_vocals list --json >/dev/null
+
+  cross-runtime:
+    name: Cross-Runtime Node 22 + Python 3.12 CLI Bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - run: npm ci
+
+      - name: Install Python package & test dependencies
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Run strict cross-runtime Node-to-Python CLI integration tests
+        env:
+          REQUIRE_CROSS_RUNTIME: "1"
+        run: npm run test:integration
+
+  site:
+    name: Site build, audit & WCAG2AA a11y
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            site/package-lock.json
+            scorescope/package-lock.json
+
+      - name: Build & mount 5-Lens ScoreScope into site/public/scorescope
+        working-directory: scorescope
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../site/public/scorescope
+          cp -R dist/* ../site/public/scorescope/
+
+      - name: Install & audit site dependencies
+        working-directory: site
+        run: |
+          npm ci
+          npm audit --audit-level=high
+
+      - name: Build landing page & Starlight handbook
+        working-directory: site
+        run: npm run build
+
+      - name: pa11y accessibility audit (WCAG2AA against local preview)
+        working-directory: site
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/astro preview --host 127.0.0.1 --port 4321 >/tmp/astro-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+
+          base="http://127.0.0.1:4321/dogfood-vocals/"
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null "$base"; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::astro preview did not become ready at $base"
+            cat /tmp/astro-preview.log
+            exit 1
+          fi
+
+          targets=(
+            "${base}"
+            "${base}listen/"
+            "${base}handbook/"
+            "${base}handbook/drills-and-standards/"
+            "${base}handbook/vocal-critic-and-glitch-scan/"
+            "${base}handbook/scorescope/"
+            "${base}handbook/reference/"
+          )
+          cat > /tmp/pa11y-ci.json <<'EOF'
+          {
+            "chromeLaunchConfig": {
+              "args": ["--no-sandbox", "--disable-setuid-sandbox"]
+            }
+          }
+          EOF
+          failures=()
+          for target in "${targets[@]}"; do
+            ok=0
+            for attempt in 1 2 3; do
+              if npx -y pa11y@9.1.1 --standard WCAG2AA --reporter cli --threshold 0 --config /tmp/pa11y-ci.json "$target"; then
+                ok=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+            if [ "$ok" -eq 0 ]; then
+              failures+=("$target")
+            fi
+          done
+          if [ "${#failures[@]}" -gt 0 ]; then
+            echo "::error::pa11y failed on ${#failures[@]} page(s)"
+            exit 1
+          fi

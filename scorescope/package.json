@@ -4,6 +4,9 @@
   "version": "0.3.0",
   "type": "module",
   "description": "5-lens client-side electroacoustic and sheet-music scientific instrument for dogfood-vocals",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=127.0.0.1",
     "build": "vite build",
