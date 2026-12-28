@@ -327,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     from .scorecard import audit_vocal_scorecard, render_scorecard_markdown
     from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
     from .shape_profiler import profile_vocal_recording
-    from .sheet_diff import run_sheet_diff_audit
+    from .sheet_diff import _validate_output_stem, run_sheet_diff_audit
     from .vibrato import audit_vocal_vibrato
 
     if args.cmd == "preflight":
@@ -586,6 +586,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if all(p.gate_a_verdict != "FAIL" for p in profiles) else 1
 
     if args.cmd == "sheet-diff":
+        try:
+            _validate_output_stem(args.stem)
+        except ValueError as exc:
+            parser.error(f"Invalid --stem {args.stem!r}: {exc}")
         sc = json.loads(args.score.read_text(encoding="utf-8"))
         rep = run_sheet_diff_audit(
             vocal_wav=args.vocal,
