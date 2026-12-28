@@ -609,7 +609,7 @@
           "exports": [
             "ImportModal"
           ],
-          "hash": "8372bfbe426bd578e6b45a95d3dd2037f0e1cd0928020e123446a955face05dd",
+          "hash": "7a23d2f9737581ac9bffe9c78ab1f7f363372d55d7994ea07039d56d6250a493",
           "importNames": [
             {
               "form": "import",
@@ -654,6 +654,9 @@
               "typeOnly": false
             }
           ],
+          "importsFiles": [
+            "scorescope/src/hooks/useFocusTrap.ts"
+          ],
           "packages": [
             {
               "manifest": "scorescope/package.json",
@@ -670,7 +673,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "dd796331dc83fa61f721d73e43373167f5dee27f170d709fd9073ae65348d1ee",
+          "hash": "e9b04ca2fce61604c8cafc531fcc1982a53777fab7099d1df1ad8b43714a3cb5",
           "importNames": [
             {
               "form": "import",
@@ -727,7 +730,7 @@
           "exports": [
             "ScoreStage"
           ],
-          "hash": "86a074669a29371192b58eeddb895a2b3cfce8fe3a798f3549d2a18de3b95e43",
+          "hash": "f0eba185bd2aeb17931c4c8ad56e1a23eddaf21c009277a28e030709a4d0687a",
           "importNames": [
             {
               "form": "import",
@@ -795,7 +798,7 @@
           "exports": [
             "TransportBar"
           ],
-          "hash": "7c2e6daf2e5b8c8910d2063d5b4be02405ee44664b15b3c7c1a5ff7a98bd94bd",
+          "hash": "d62e417a9aadfd88b24251e2531ae0aa4e9e4b9b24f11d12b3fb7e731a2b51bc",
           "importNames": [
             {
               "form": "import",
@@ -1019,7 +1022,41 @@
           "path": "scorescope/src/engine/types.ts"
         },
         {
-          "hash": "59294d5e26897346e7053c63e0551b9410e10820b39c8767b38ca3f2c4f25289",
+          "exports": [
+            "getFocusableElements",
+            "useFocusTrap"
+          ],
+          "hash": "c0e55048df4a372dc5655a2991d1425cc2905565d569406e7c57730a4c68a304",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "RefObject"
+                },
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useRef"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/hooks/useFocusTrap.ts"
+        },
+        {
+          "hash": "4edf2aebd0b837fe3c2f101cc31f6b17719a26e9ddb7fbee80ac3a2564ffa8e8",
           "path": "scorescope/src/index.css"
         },
         {
@@ -4376,7 +4413,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 20
         },
         {
           "boundary": "tests",
@@ -4656,7 +4693,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 20
         },
         {
           "boundary": "site",
@@ -4975,7 +5012,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 20
         },
         {
           "boundary": "tests",
@@ -5309,8 +5346,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
-    "tracked": 158
+    "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
+    "tracked": 159
   },
   "landings": [
     {

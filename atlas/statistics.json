@@ -199,13 +199,13 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 2,
-        "lines": 105,
+        "commits": 3,
+        "lines": 107,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 1,
-        "lines": 153,
+        "commits": 2,
+        "lines": 157,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -214,8 +214,8 @@
         "path": ".github/workflows/release.yml"
       },
       {
-        "commits": 5,
-        "lines": 34,
+        "commits": 6,
+        "lines": 37,
         "path": ".gitignore"
       },
       {
@@ -294,28 +294,28 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 40,
-        "lines": 549,
+        "commits": 41,
+        "lines": 583,
         "path": "atlas/README.md"
       },
       {
-        "commits": 1,
-        "lines": 42,
+        "commits": 2,
+        "lines": 46,
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 40,
-        "lines": 1660,
+        "commits": 41,
+        "lines": 1837,
         "path": "atlas/page.json"
       },
       {
-        "commits": 40,
-        "lines": 4545,
+        "commits": 41,
+        "lines": 4855,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 40,
-        "lines": 8350,
+        "commits": 41,
+        "lines": 9024,
         "path": "atlas/structure.json"
       },
       {
@@ -384,8 +384,8 @@
         "path": "scorescope/package.json"
       },
       {
-        "commits": 1,
-        "lines": 521,
+        "commits": 2,
+        "lines": 617,
         "path": "scorescope/src/App.tsx"
       },
       {
@@ -409,8 +409,8 @@
         "path": "scorescope/src/components/ScoreStage.tsx"
       },
       {
-        "commits": 1,
-        "lines": 89,
+        "commits": 2,
+        "lines": 95,
         "path": "scorescope/src/components/TopBar.tsx"
       },
       {
@@ -439,8 +439,8 @@
         "path": "scorescope/src/engine/dsp.ts"
       },
       {
-        "commits": 5,
-        "lines": 443,
+        "commits": 6,
+        "lines": 474,
         "path": "scorescope/src/engine/engine.test.ts"
       },
       {
@@ -454,8 +454,8 @@
         "path": "scorescope/src/engine/musicTheory.ts"
       },
       {
-        "commits": 1,
-        "lines": 409,
+        "commits": 2,
+        "lines": 466,
         "path": "scorescope/src/engine/parsers.ts"
       },
       {
@@ -484,18 +484,168 @@
         "path": "scorescope/vite.config.ts"
       },
       {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/001-porch-light-still-on/backing_duo.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/001-porch-light-still-on/dry_vocal.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/001-porch-light-still-on/full_mix.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 74,
+        "path": "showcases/001-porch-light-still-on/manifest.json"
+      },
+      {
+        "commits": 1,
+        "lines": 3580,
+        "path": "showcases/001-porch-light-still-on/score.json"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/001-porch-light-still-on/spectrogram.png"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/002-last-call-on-cellar-glass/backing_duo.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/002-last-call-on-cellar-glass/dry_vocal.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/002-last-call-on-cellar-glass/full_mix.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 72,
+        "path": "showcases/002-last-call-on-cellar-glass/manifest.json"
+      },
+      {
+        "commits": 1,
+        "lines": 4646,
+        "path": "showcases/002-last-call-on-cellar-glass/score.json"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/002-last-call-on-cellar-glass/spectrogram.png"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/003-amazing-grace-sirwill-v46/backing_duo.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/003-amazing-grace-sirwill-v46/dry_vocal.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/003-amazing-grace-sirwill-v46/full_mix.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 73,
+        "path": "showcases/003-amazing-grace-sirwill-v46/manifest.json"
+      },
+      {
+        "commits": 1,
+        "lines": 4946,
+        "path": "showcases/003-amazing-grace-sirwill-v46/score.json"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/003-amazing-grace-sirwill-v46/spectrogram.png"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/004-amazing-grace-elena-v44/backing_duo.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/004-amazing-grace-elena-v44/dry_vocal.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/004-amazing-grace-elena-v44/full_mix.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 72,
+        "path": "showcases/004-amazing-grace-elena-v44/manifest.json"
+      },
+      {
+        "commits": 1,
+        "lines": 2462,
+        "path": "showcases/004-amazing-grace-elena-v44/score.json"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/004-amazing-grace-elena-v44/spectrogram.png"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/backing_duo.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/dry_vocal.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/full_mix.mp3"
+      },
+      {
+        "commits": 1,
+        "lines": 71,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/manifest.json"
+      },
+      {
+        "commits": 1,
+        "lines": 5059,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/score.json"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "showcases/005-house-of-the-rising-sun-celeste/spectrogram.png"
+      },
+      {
         "commits": 2,
         "lines": 49,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 2,
-        "lines": 6601,
+        "commits": 3,
+        "lines": 6711,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 21,
+        "commits": 3,
+        "lines": 31,
         "path": "site/package.json"
       },
       {
@@ -505,8 +655,18 @@
       },
       {
         "commits": 1,
+        "lines": 54,
+        "path": "site/scripts/stage-media.mjs"
+      },
+      {
+        "commits": 1,
         "lines": 0,
         "path": "site/src/assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 1127,
+        "path": "site/src/components/VocalsListeningRoom.astro"
       },
       {
         "commits": 1,
@@ -560,12 +720,27 @@
       },
       {
         "commits": 1,
-        "lines": 35,
+        "lines": 134,
+        "path": "site/src/lib/showcases.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 41,
+        "path": "site/src/pages/404.astro"
+      },
+      {
+        "commits": 2,
+        "lines": 48,
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 8,
-        "lines": 253,
+        "commits": 1,
+        "lines": 83,
+        "path": "site/src/pages/listen.astro"
+      },
+      {
+        "commits": 9,
+        "lines": 267,
         "path": "site/src/site-config.ts"
       },
       {
@@ -844,9 +1019,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-28T17:35:58.625Z",
+  "generatedAt": "2026-12-28T20:10:40.562Z",
   "generatedFrom": {
-    "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80"
+    "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1069,7 +1244,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 40.75,
+    "appliedChangesetLimit": 41,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1078,8 +1253,8 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-19T08:54:55-05:00",
-    "inScopeFiles": 163,
+    "headDate": "2026-12-28T12:50:02-05:00",
+    "inScopeFiles": 164,
     "pinnedStart": null,
     "priorFloor": "fallen",
     "qualifyingCommits": 63,
@@ -1087,7 +1262,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-22T13:54:55.000Z",
+    "since": "2026-07-01T17:50:02.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

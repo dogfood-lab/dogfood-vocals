@@ -138,7 +138,7 @@ id="clef-select"
 value={clef}
 onChange={(e) => onChangeClef(e.target.value as ClefType)}
 aria-label="Staff Clef"
-className="h-8 px-2 text-xs font-medium bg-[#0b1120] text-slate-200 border border-slate-800 rounded focus:outline-none focus:border-cyan-500 cursor-pointer"
+className="h-8 px-2 text-xs font-medium bg-[#0b1120] text-slate-200 border border-slate-800 rounded focus:border-cyan-500 cursor-pointer"
 >
 <option value="treble">Treble Clef</option>
 <option value="treble8vb">Treble 8vb</option>

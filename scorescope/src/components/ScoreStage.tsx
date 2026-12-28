@@ -390,6 +390,28 @@ return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
 
 const playheadX = bijection.timeToX(currentTimeSec);
 const keySigSteps = getKeySigAccidentalSteps(keyInfo, clef);
+const probeTimeSec =
+hoverX !== null
+? Math.max(0, Math.min(score.totalDurationSec, bijection.xToTime(hoverX)))
+: currentTimeSec;
+const probeValueText = hoverProbe
+? `Bar ${hoverProbe.bar}.${hoverProbe.beat.toFixed(1)}, ${hoverProbe.t.toFixed(2)} seconds, ${
+hoverProbe.frame?.isVoiced
+? `F0 ${hoverProbe.frame.f0Hz.toFixed(1)} Hz${
+Number.isFinite(hoverProbe.frame.centError)
+? `, ${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)} cents`
+: ''
+}`
+: 'unvoiced'
+}`
+: `${probeTimeSec.toFixed(2)} seconds`;
+
+const handleTimelineProbeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+const sec = parseFloat(e.target.value);
+if (!Number.isFinite(sec)) return;
+setHoverX(bijection.timeToX(sec));
+onSeekTime(sec);
+};
 
 const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
 const rect = e.currentTarget.getBoundingClientRect();
@@ -412,9 +434,9 @@ onSeekTime(Math.max(0, bijection.xToTime(x)));
 };
 
 return (
-<div id="stage-section" className="bg-[#0b1120] border-b border-slate-800">
+<div id="stage-section" className="scroll-mt-14 bg-[#0b1120] border-b border-slate-800">
 {/* Compact Precision Crosshair Probe Bar (Zero-layout-shift fixed height) */}
-<div className="flex flex-wrap items-center justify-between gap-4 px-4 h-9 bg-[#0f172a]/70 border-b border-slate-800 text-[11px] font-mono tabular-nums">
+<div className="flex flex-wrap items-center justify-between gap-4 px-4 min-h-9 py-1.5 bg-[#0f172a]/70 border-b border-slate-800 text-[11px] font-mono tabular-nums">
 <div className="flex items-center gap-3 text-slate-400">
 <span className="text-slate-300 font-semibold">Bijection x = J(φ) ↔ t(φ)</span>
 <span aria-hidden="true">·</span>
@@ -457,10 +479,41 @@ Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFi
 </>
 ) : (
 <span className="text-slate-500">
-Hover stage to probe · Click any notehead to seek & inspect
+Hover stage or use timeline slider to probe · Select any notehead to seek &amp; inspect
 </span>
 )}
 </div>
+</div>
+
+{/* Keyboard-Accessible Timeline Probe & Seek Control */}
+<div className="flex items-center gap-3 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
+<label
+htmlFor="timeline-probe-slider"
+className="text-slate-400 whitespace-nowrap shrink-0"
+>
+Timeline Probe &amp; Seek
+</label>
+<input
+id="timeline-probe-slider"
+type="range"
+min={0}
+max={Math.max(0.05, score.totalDurationSec)}
+step={0.05}
+value={probeTimeSec}
+onChange={handleTimelineProbeChange}
+onFocus={() => {
+if (hoverX === null) {
+setHoverX(bijection.timeToX(currentTimeSec));
+}
+}}
+onBlur={() => setHoverX(null)}
+aria-label="Timeline probe and playback seek"
+aria-valuetext={probeValueText}
+className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
+/>
+<span className="text-cyan-300 whitespace-nowrap shrink-0">
+{probeTimeSec.toFixed(2)}s / {score.totalDurationSec.toFixed(2)}s
+</span>
 </div>
 
 {/* Horizontally Scrollable Unified Multi-Lens SVG Container */}
@@ -474,7 +527,7 @@ className="block select-none cursor-crosshair"
 onMouseMove={handleSvgMouseMove}
 onMouseLeave={() => setHoverX(null)}
 onClick={handleSvgClick}
-role="img"
+role="group"
 aria-label={`Synchronized multi-lens musical score and vocal physics display for ${score.title}`}
 >
 {/* Master Dark Laboratory Canvas Background */}
@@ -749,6 +802,7 @@ data-notehead="true"
 role="button"
 tabIndex={0}
 aria-label={noteLabel}
+aria-pressed={isSelected}
 onClick={(e) => {
 e.stopPropagation();
 onSelectSyllable(syl);
@@ -759,7 +813,7 @@ e.preventDefault();
 onSelectSyllable(syl);
 }
 }}
-className="cursor-pointer focus:outline-none"
+className="cursor-pointer notehead-btn"
 >
 {/* Generous transparent hit target spanning notehead, stem, sustain bar, and lyric column */}
 <rect
@@ -769,6 +823,12 @@ width={Math.max(26, xEnd - x + 8)}
 height={Math.max(36, layout.staffY + 174 - (Math.min(y, stemY2) - 8))}
 fill="transparent"
 />
+
+{/* Keyboard focus ring (visible on :focus-visible) */}
+<g className="notehead-focus-ring" aria-hidden="true">
+<circle cx={x} cy={y} r={14.5} fill="none" stroke="#0b1120" strokeWidth={4.2} />
+<circle cx={x} cy={y} r={14.5} fill="none" stroke="#38bdf8" strokeWidth={2.2} />
+</g>
 
 {/* Subtle sustain region bar behind notehead strictly color-coded by cent accuracy */}
 <rect
