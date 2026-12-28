@@ -4,7 +4,7 @@ import { buildBijectionMap } from './bijection';
 import { buildCalibrationBenchmarkScore } from './benchmarkSynth';
 import { estimatePitchMPM, fftInPlace } from './dsp';
 import { parseMusicXml, parseScoreJson } from './parsers';
-import { resolveSvgTokenVariables } from './exportUtils';
+import { exportHighResSvg, resolveSvgTokenVariables } from './exportUtils';
 import {
   evaluateVerticalConsonance,
   getJustIntonationTarget,
@@ -189,4 +189,161 @@ test('resolveSvgTokenVariables replaces --color-svg-axis CSS variables with conc
   const resolved = resolveSvgTokenVariables(input);
   assert.equal(resolved.includes('var(--color-svg-axis'), false);
   assert.equal(resolved, '<svg><text fill="#94a3b8">m.1</text><text fill="#94a3b8">+50c</text></svg>');
+});
+
+test('exportHighResSvg strips .notehead-focus-ring elements from cloned SVG without mutating live DOM', async () => {
+  class MockNode {
+    tag: string;
+    attrs: Record<string, string>;
+    children: MockNode[];
+    parent: MockNode | null = null;
+    textContent = '';
+
+    constructor(tag: string, attrs: Record<string, string> = {}, children: MockNode[] = []) {
+      this.tag = tag;
+      this.attrs = { ...attrs };
+      this.children = [];
+      for (const child of children) this.appendChild(child);
+    }
+
+    appendChild(child: MockNode) {
+      child.parent = this;
+      this.children.push(child);
+      return child;
+    }
+
+    insertBefore(newChild: MockNode, refChild: MockNode | null) {
+      newChild.parent = this;
+      const idx = refChild ? this.children.indexOf(refChild) : -1;
+      if (idx >= 0) this.children.splice(idx, 0, newChild);
+      else this.children.unshift(newChild);
+      return newChild;
+    }
+
+    get firstChild(): MockNode | null {
+      return this.children[0] ?? null;
+    }
+
+    setAttribute(k: string, v: string) {
+      this.attrs[k] = v;
+    }
+
+    remove() {
+      if (!this.parent) return;
+      const idx = this.parent.children.indexOf(this);
+      if (idx >= 0) this.parent.children.splice(idx, 1);
+      this.parent = null;
+    }
+
+    cloneNode(deep = false): MockNode {
+      const copy = new MockNode(this.tag, this.attrs);
+      copy.textContent = this.textContent;
+      if (deep) {
+        for (const child of this.children) {
+          copy.appendChild(child.cloneNode(true));
+        }
+      }
+      return copy;
+    }
+
+    querySelectorAll(selector: string): MockNode[] {
+      const cls = selector.startsWith('.') ? selector.slice(1) : '';
+      const out: MockNode[] = [];
+      const walk = (node: MockNode) => {
+        for (const child of node.children) {
+          const classes = (child.attrs.class ?? '').split(/\s+/).filter(Boolean);
+          if (cls && classes.includes(cls)) out.push(child);
+          walk(child);
+        }
+      };
+      walk(this);
+      return out;
+    }
+
+    serialize(): string {
+      const attrStr = Object.entries(this.attrs)
+        .map(([k, v]) => ` ${k}="${v}"`)
+        .join('');
+      const inner = this.textContent + this.children.map((c) => c.serialize()).join('');
+      return `<${this.tag}${attrStr}>${inner}</${this.tag}>`;
+    }
+  }
+
+  const liveSvg = new MockNode('svg', {}, [
+    new MockNode('text', { fill: 'var(--color-svg-axis, #94a3b8)' }),
+    new MockNode('g', { class: 'cursor-pointer notehead-btn' }, [
+      new MockNode('g', { class: 'notehead-focus-ring', 'aria-hidden': 'true' }, [
+        new MockNode('circle', { cx: '100', cy: '50', r: '14.5', stroke: '#38bdf8' }),
+      ]),
+      new MockNode('ellipse', { cx: '100', cy: '50', rx: '7', ry: '5', fill: '#10b981' }),
+    ]),
+  ]);
+
+  let capturedBlob: Blob | null = null;
+  const g = globalThis as Record<string, unknown>;
+  const prevDocument = g.document;
+  const prevSerializer = g.XMLSerializer;
+  const prevCreateObjectURL = URL.createObjectURL;
+  const prevRevokeObjectURL = URL.revokeObjectURL;
+  const scheduledTimers: ReturnType<typeof setTimeout>[] = [];
+  const prevSetTimeout = g.setTimeout;
+
+  g.document = {
+    createElementNS: (_ns: string, tag: string) => new MockNode(tag),
+    createElement: () => ({ href: '', download: '', click: () => {} }),
+    body: { appendChild: () => {}, removeChild: () => {} },
+  };
+  g.XMLSerializer = class {
+    serializeToString(node: MockNode) {
+      return node.serialize();
+    }
+  };
+  URL.createObjectURL = ((blob: Blob) => {
+    capturedBlob = blob;
+    return 'blob:mock-svg';
+  }) as typeof URL.createObjectURL;
+  URL.revokeObjectURL = (() => {}) as typeof URL.revokeObjectURL;
+  g.setTimeout = ((fn: () => void, ms?: number) => {
+    const t = (prevSetTimeout as typeof setTimeout)(fn, ms);
+    t.unref?.();
+    scheduledTimers.push(t);
+    return t;
+  }) as unknown as typeof setTimeout;
+
+  try {
+    const ok = exportHighResSvg(liveSvg as unknown as SVGSVGElement, 'Amazing Grace');
+    assert.equal(ok, true);
+    assert.ok(capturedBlob, 'Expected exportHighResSvg to create an SVG Blob');
+    const exportedText = await (capturedBlob as Blob).text();
+    assert.equal(
+      exportedText.includes('notehead-focus-ring'),
+      false,
+      'Exported SVG must strip .notehead-focus-ring elements'
+    );
+    assert.equal(
+      exportedText.includes('r="14.5"'),
+      false,
+      'Exported SVG must not contain focus ring circles'
+    );
+    assert.match(exportedText, /<ellipse[^>]+fill="#10b981"/, 'Notehead geometry must remain intact');
+    assert.equal(
+      exportedText.includes('var(--color-svg-axis'),
+      false,
+      'Axis CSS variables must remain resolved in exported SVG'
+    );
+    assert.equal(
+      liveSvg.querySelectorAll('.notehead-focus-ring').length,
+      1,
+      'Original live SVG DOM must retain its .notehead-focus-ring elements'
+    );
+  } finally {
+    for (const t of scheduledTimers) clearTimeout(t);
+    if (prevDocument === undefined) delete g.document;
+    else g.document = prevDocument;
+    if (prevSerializer === undefined) delete g.XMLSerializer;
+    else g.XMLSerializer = prevSerializer;
+    URL.createObjectURL = prevCreateObjectURL;
+    URL.revokeObjectURL = prevRevokeObjectURL;
+    g.setTimeout = prevSetTimeout;
+  }
 });

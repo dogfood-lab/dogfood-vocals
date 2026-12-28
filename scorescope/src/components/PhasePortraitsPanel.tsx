@@ -127,7 +127,7 @@ const bx = (pct: number) => padL + (pct / 100) * innerW;
 const by = (cents: number) => padT + innerH - (Math.min(maxBloomCents, cents) / maxBloomCents) * innerH;
 
 return (
-<section id="portraits-section" className="p-5 space-y-6 bg-[#0b1120]">
+<section id="portraits-section" className="scroll-mt-14 p-5 space-y-6 bg-[#0b1120]">
 {/* Section Header + Multi-Engine KPI Comparison Strip */}
 <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 border-b border-slate-800 pb-3">
 <div>
@@ -561,7 +561,7 @@ return (
 </div>
 
 {/* Sortable Note-by-Note Metrology Table */}
-<div id="metrology-table-section" className="bg-[#0f172a] border border-slate-800 rounded overflow-hidden">
+<div id="metrology-table-section" className="scroll-mt-14 bg-[#0f172a] border border-slate-800 rounded overflow-hidden">
 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
 <div>
 <h3 className="text-sm font-semibold text-slate-100">
@@ -593,7 +593,12 @@ Showing primary inspection stem <span className="font-mono text-slate-200">{acti
 { key: 'ringMinusGlareDb', label: 'Ring–Glare' },
 ] as Array<{ key: SortKey; label: string }>
 ).map((col) => (
-<th key={col.key} className="px-3 py-2.5 font-medium whitespace-nowrap">
+<th
+key={col.key}
+scope="col"
+aria-sort={sortKey === col.key ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+className="px-3 py-2.5 font-medium whitespace-nowrap"
+>
 <button
 type="button"
 onClick={() => handleSort(col.key)}
@@ -602,16 +607,17 @@ sortKey === col.key ? 'text-cyan-300 font-semibold' : ''
 }`}
 >
 <span>{col.label}</span>
-<ArrowUpDown className="w-3 h-3 opacity-60" />
+<ArrowUpDown className="w-3 h-3 opacity-60" aria-hidden="true" />
 </button>
 </th>
 ))}
-<th className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
+<th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
 </tr>
 </thead>
 <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
 {sortedRows.map(({ metric, syllable }) => {
 const isSelected = selectedSyllableId === syllable.id;
+const noteName = midiToNoteName(metric.targetMidi, keyInfo.useFlats);
 return (
 <tr
 key={metric.syllableId}
@@ -626,10 +632,21 @@ isSelected
 {metric.bar}.{metric.beat}
 </td>
 <td className="px-3 py-2 font-sans font-medium text-slate-100 whitespace-nowrap">
+<button
+type="button"
+onClick={(e) => {
+e.stopPropagation();
+onSelectSyllable(syllable);
+}}
+aria-pressed={isSelected}
+aria-label={`Select syllable "${metric.sylText}" at Bar ${metric.bar} Beat ${metric.beat}, target ${noteName}`}
+className="text-left font-sans font-medium text-slate-100 hover:text-cyan-300 rounded-xs cursor-pointer"
+>
 {metric.sylText}
+</button>
 </td>
 <td className="px-3 py-2 whitespace-nowrap text-slate-300">
-{midiToNoteName(metric.targetMidi, keyInfo.useFlats)}
+{noteName}
 </td>
 <td
 className={`px-3 py-2 whitespace-nowrap font-semibold ${
