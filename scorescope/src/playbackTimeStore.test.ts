@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createHoverStore, createPlaybackTimeStore } from './playbackTimeStore';
 import { TransportTimecode } from './components/TransportBar';
-import { HoverProbeReadout, ScoreStage } from './components/ScoreStage';
+import { HoverProbeReadout, ScoreStage, TimelineProbeSlider } from './components/ScoreStage';
 import { buildBijectionMap } from './engine/bijection';
 import { buildCalibrationBenchmarkScore } from './engine/benchmarkSynth';
 import type { StemTrack } from './engine/types';
@@ -170,6 +170,57 @@ test('App and ScoreStage isolate playback time and hover coordinates from React 
   assert.doesNotMatch(stageSrc, /setHoverX\]/, 'ScoreStage.tsx must not store hoverX in React state');
   assert.match(stageSrc, /createHoverStore/, 'ScoreStage.tsx must use a local HoverStore ref');
   assert.match(stageSrc, /playbackTimeStore\.subscribe/, 'ScoreStage.tsx must subscribe to PlaybackTimeStore imperatively');
+
+  // Verify ScoreStage main component body preserves 0 React store subscriptions during 60 Hz playback & hover
+  const scoreStageBodyIdx = stageSrc.indexOf('export const ScoreStage:');
+  assert.ok(scoreStageBodyIdx > 0, 'Expected exported ScoreStage component');
+  const scoreStageBody = stageSrc.slice(scoreStageBodyIdx);
+  assert.doesNotMatch(
+    scoreStageBody,
+    /useSyncExternalStore/,
+    'ScoreStage main body must not call useSyncExternalStore (isolated inside HoverProbeReadout & TimelineProbeSlider)'
+  );
+  assert.match(
+    scoreStageBody,
+    /<TimelineProbeSlider\b/,
+    'ScoreStage must render extracted TimelineProbeSlider subcomponent'
+  );
+});
+
+test('TimelineProbeSlider subscribes to playbackTimeStore and hoverStore in isolation', () => {
+  const score = buildCalibrationBenchmarkScore();
+  const bijection = buildBijectionMap(score, '8bars', 1120);
+  const playbackStore = createPlaybackTimeStore(1.25);
+  const hoverStore = createHoverStore(null);
+
+  const htmlPlayhead = renderToStaticMarkup(
+    React.createElement(TimelineProbeSlider, {
+      hoverStore,
+      playbackTimeStore: playbackStore,
+      activeStem: null,
+      bijection,
+      beatsPerBar: score.beatsPerBar,
+      totalDurationSec: score.totalDurationSec,
+      onSeekTime: () => {},
+    })
+  );
+  assert.match(htmlPlayhead, /id="timeline-probe-slider"/);
+  assert.match(htmlPlayhead, /value="1\.25"/);
+  assert.match(htmlPlayhead, /1\.25s \//);
+
+  hoverStore.setHoverX(bijection.timeToX(2.5));
+  const htmlHover = renderToStaticMarkup(
+    React.createElement(TimelineProbeSlider, {
+      hoverStore,
+      playbackTimeStore: playbackStore,
+      activeStem: null,
+      bijection,
+      beatsPerBar: score.beatsPerBar,
+      totalDurationSec: score.totalDurationSec,
+      onSeekTime: () => {},
+    })
+  );
+  assert.match(htmlHover, /2\.50s \//);
 });
 
 test('ScoreStage ignores pitch <= 0 rest entries when rendering beams, ties, and noteheads', () => {
