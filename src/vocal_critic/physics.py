@@ -18,13 +18,14 @@ and against the actual acoustic backing track:
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 import math
 from pathlib import Path
 from typing import Any
 import wave
 
 import numpy as np
-from scipy.signal import resample_poly, stft
+from scipy.signal import butter, resample_poly, sosfiltfilt, stft
 
 SR_DEFAULT = 44_100
 
@@ -133,8 +134,10 @@ def extract_f0_yin_10ms(mono: np.ndarray, sr: int, fmin: float = 65.0, fmax: flo
     return f0
 
 
-def extract_f0_10ms(mono: np.ndarray, sr: int, use_fcpe: bool = True) -> np.ndarray:
-    """Extract 10 ms F0 contour (prefers CUDA torchfcpe when installed, falls back cleanly to pure-NumPy YIN)."""
+def _extract_f0_10ms_with_source(
+    mono: np.ndarray, sr: int, use_fcpe: bool = True
+) -> tuple[np.ndarray, str]:
+    """Extract 10 ms F0 contour and return (f0_10ms, source) where source is 'fcpe' or 'yin'."""
     if use_fcpe:
         try:
             import torch
@@ -152,10 +155,127 @@ def extract_f0_10ms(mono: np.ndarray, sr: int, use_fcpe: bool = True) -> np.ndar
                         wt, sr=16_000, decoder_mode="local_argmax",
                         threshold=0.006, f0_min=65.0, f0_max=900.0, interp_uv=False,
                     )
-                return f0.squeeze().detach().cpu().numpy().astype(np.float64)
+                return f0.squeeze().detach().cpu().numpy().astype(np.float64), "fcpe"
         except Exception:
             pass
-    return extract_f0_yin_10ms(mono, sr)
+    return extract_f0_yin_10ms(mono, sr), "yin"
+
+
+def extract_f0_10ms(mono: np.ndarray, sr: int, use_fcpe: bool = True) -> np.ndarray:
+    """Extract 10 ms F0 contour (prefers CUDA torchfcpe when installed, falls back cleanly to pure-NumPy YIN)."""
+    f0, _ = _extract_f0_10ms_with_source(mono, sr, use_fcpe=use_fcpe)
+    return f0
+
+
+@dataclass(frozen=True)
+class F0FeatureEntry:
+    """Cached 10 ms F0 contour with extraction provenance."""
+
+    f0_10ms: np.ndarray
+    f0_source: str  # "yin" | "fcpe"
+    bandlimited: bool
+    is_raw_extracted: bool = True
+
+
+@dataclass
+class AudioFeatureBundle:
+    """Per-call shared mono audio and lazy DSP feature cache for scorecard sub-auditors."""
+
+    audio: np.ndarray
+    sr: int
+    cpps_10ms: np.ndarray | None = None
+    f0_entries: dict[tuple[bool, bool], F0FeatureEntry] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        arr = np.asarray(self.audio, dtype=np.float64)
+        if arr.ndim > 1:
+            arr = arr.mean(axis=1)
+        self.audio = arr.reshape(-1).copy()
+        self.sr = int(self.sr)
+        if self.cpps_10ms is not None:
+            self.cpps_10ms = np.asarray(self.cpps_10ms, dtype=np.float64).copy()
+
+    def get_cpps_10ms(self) -> np.ndarray:
+        """Return a copy of the 10 ms CPPS contour, computing it at most once."""
+        if self.cpps_10ms is None:
+            from . import glitch_forensics
+
+            self.cpps_10ms = np.asarray(
+                glitch_forensics._compute_cpps_10ms(self.audio, self.sr),
+                dtype=np.float64,
+            )
+        return self.cpps_10ms.copy()
+
+    def get_f0_entry(
+        self,
+        *,
+        use_fcpe: bool = False,
+        archival_bandlimit: bool = False,
+        bandlimited_audio: np.ndarray | None = None,
+    ) -> F0FeatureEntry:
+        """Return a cached 10 ms F0 entry (with a copied array) for the requested DSP settings."""
+        req_fcpe = bool(use_fcpe)
+        bandlimited = bool(archival_bandlimit and self.sr >= 8000)
+        key = (req_fcpe, bandlimited)
+        cached = self.f0_entries.get(key)
+        if cached is not None:
+            return F0FeatureEntry(
+                f0_10ms=cached.f0_10ms.copy(),
+                f0_source=cached.f0_source,
+                bandlimited=cached.bandlimited,
+                is_raw_extracted=cached.is_raw_extracted,
+            )
+
+        if bandlimited:
+            if bandlimited_audio is not None:
+                sig = np.asarray(bandlimited_audio, dtype=np.float64).reshape(-1)
+            else:
+                nyq = 0.5 * float(self.sr)
+                sos_bp = butter(
+                    3,
+                    [110.0 / nyq, min(0.94, 3000.0 / nyq)],
+                    btype="bandpass",
+                    output="sos",
+                )
+                sig = np.asarray(sosfiltfilt(sos_bp, self.audio), dtype=np.float64)
+        else:
+            sig = self.audio
+
+        if req_fcpe:
+            f0_raw, source = _extract_f0_10ms_with_source(sig, self.sr, use_fcpe=True)
+        else:
+            f0_raw = extract_f0_yin_10ms(sig, self.sr)
+            source = "yin"
+
+        entry = F0FeatureEntry(
+            f0_10ms=np.asarray(f0_raw, dtype=np.float64).reshape(-1).copy(),
+            f0_source=source,
+            bandlimited=bandlimited,
+            is_raw_extracted=True,
+        )
+        self.f0_entries[key] = entry
+        if req_fcpe and source == "yin" and (False, bandlimited) not in self.f0_entries:
+            self.f0_entries[(False, bandlimited)] = entry
+        return F0FeatureEntry(
+            f0_10ms=entry.f0_10ms.copy(),
+            f0_source=entry.f0_source,
+            bandlimited=entry.bandlimited,
+            is_raw_extracted=entry.is_raw_extracted,
+        )
+
+    def get_f0_10ms(
+        self,
+        *,
+        use_fcpe: bool = False,
+        archival_bandlimit: bool = False,
+        bandlimited_audio: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Return a copy of the cached 10 ms F0 contour for the requested DSP settings."""
+        return self.get_f0_entry(
+            use_fcpe=use_fcpe,
+            archival_bandlimit=archival_bandlimit,
+            bandlimited_audio=bandlimited_audio,
+        ).f0_10ms
 
 
 def _dtw_sakoe_chiba(real_c: np.ndarray, ref_c: np.ndarray, band_frames: int = 16) -> tuple[np.ndarray, float]:
