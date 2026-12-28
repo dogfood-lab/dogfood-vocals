@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,11 +8,13 @@ import {
   VocalsCliError,
   getCatalogItem,
   getPackageVersion,
+  getReferenceStudy,
   getScoreScopeUrls,
   listAllBenchmarks,
   listDrills,
   listLaws,
   listMonographs,
+  listReferenceStudies,
   listSingers,
   listStandards,
 } from "../src/index.mjs";
@@ -87,19 +89,101 @@ function emitError(err, asJson, debug) {
   process.exitCode = structured.exitCode;
 }
 
-function parseFlag(args, flag, fallback) {
-  const idx = args.indexOf(flag);
-  if (idx === -1) return fallback;
-  if (idx + 1 >= args.length || args[idx + 1].startsWith("--")) {
+function parseNodeArgs(args, { valueFlags = [], booleanFlags = [], maxPositionals = 0, commandName = "" } = {}) {
+  const valueSet = new Set(valueFlags);
+  const boolSet = new Set(["--json", "--debug", "--help", "-h", ...booleanFlags]);
+  const flags = new Set();
+  const values = Object.create(null);
+  const positionals = [];
+
+  for (let i = 0; i < args.length; i += 1) {
+    const token = args[i];
+    if (token === "--") {
+      positionals.push(...args.slice(i + 1));
+      break;
+    }
+    if (token.startsWith("-") && token !== "-") {
+      const eqIdx = token.indexOf("=");
+      if (eqIdx !== -1) {
+        const flag = token.slice(0, eqIdx);
+        const val = token.slice(eqIdx + 1);
+        if (valueSet.has(flag)) {
+          if (val === "") {
+            throw new VocalsCliError(
+              "INPUT_MISSING_FLAG_VALUE",
+              `Flag ${flag} requires a value.`,
+              "Run `dogfood-vocals --help` for flag syntax.",
+              false,
+              2,
+            );
+          }
+          values[flag] = val;
+          continue;
+        }
+        if (boolSet.has(flag)) {
+          throw new VocalsCliError(
+            "INPUT_INVALID_FLAG",
+            `Flag ${flag} does not accept a value.`,
+            "Run `dogfood-vocals --help` for flag syntax.",
+            false,
+            2,
+          );
+        }
+        throw new VocalsCliError(
+          "INPUT_UNKNOWN_FLAG",
+          `Unknown option '${flag}'.`,
+          "Run `dogfood-vocals --help` for valid options.",
+          false,
+          2,
+        );
+      }
+      if (boolSet.has(token)) {
+        flags.add(token);
+        continue;
+      }
+      if (valueSet.has(token)) {
+        if (i + 1 >= args.length || args[i + 1].startsWith("-")) {
+          throw new VocalsCliError(
+            "INPUT_MISSING_FLAG_VALUE",
+            `Flag ${token} requires a value.`,
+            "Run `dogfood-vocals --help` for flag syntax.",
+            false,
+            2,
+          );
+        }
+        values[token] = args[i + 1];
+        i += 1;
+        continue;
+      }
+      throw new VocalsCliError(
+        "INPUT_UNKNOWN_FLAG",
+        `Unknown option '${token}'.`,
+        "Run `dogfood-vocals --help` for valid options.",
+        false,
+        2,
+      );
+    }
+    positionals.push(token);
+  }
+
+  const help = flags.has("--help") || flags.has("-h");
+  if (!help && positionals.length > maxPositionals) {
     throw new VocalsCliError(
-      "INPUT_MISSING_FLAG_VALUE",
-      `Flag ${flag} requires a value.`,
-      "Run `dogfood-vocals --help` for flag syntax.",
+      "INPUT_UNEXPECTED_ARG",
+      `Unexpected argument '${positionals[maxPositionals]}'${commandName ? ` for '${commandName}'` : ""}.`,
+      "Run `dogfood-vocals --help` for usage details.",
       false,
       2,
     );
   }
-  return args[idx + 1];
+
+  return {
+    help,
+    asJson: flags.has("--json"),
+    flags,
+    values,
+    positionals,
+  };
 }
 
 function resolvePythonBin() {
@@ -143,21 +227,25 @@ function runPythonBridge(pyModule, pyArgs) {
 }
 
 function run(argv) {
-  const asJson = argv.includes("--json");
-  if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
+  if (argv.length === 0 || argv[0] === "--help" || argv[0] === "-h") {
     process.stdout.write(HELP_TEXT);
     return;
   }
-  if (argv.includes("--version") || argv.includes("-v")) {
+  if (argv[0] === "--version" || argv[0] === "-v") {
     process.stdout.write(`${getPackageVersion()}\n`);
     return;
   }
 
   const cmd = argv[0];
-  const rest = argv.slice(1).filter((a) => a !== "--json" && a !== "--debug");
+  const cmdArgs = argv.slice(1);
 
   if (cmd === "list") {
-    const kind = parseFlag(rest, "--kind", "all");
+    const parsed = parseNodeArgs(cmdArgs, { valueFlags: ["--kind"], commandName: "list" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
+    const kind = parsed.values["--kind"] ?? "all";
     if (!["all", "drill", "standard"].includes(kind)) {
       throw new VocalsCliError(
         "INPUT_INVALID_KIND",
@@ -173,7 +261,7 @@ function run(argv) {
         : kind === "standard"
           ? listStandards()
           : listAllBenchmarks();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(items, null, 2)}\n`);
       return;
     }
@@ -184,8 +272,13 @@ function run(argv) {
   }
 
   if (cmd === "drills") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "drills" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const drills = listDrills();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(drills, null, 2)}\n`);
       return;
     }
@@ -196,8 +289,13 @@ function run(argv) {
   }
 
   if (cmd === "standards") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "standards" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const standards = listStandards();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(standards, null, 2)}\n`);
       return;
     }
@@ -208,8 +306,13 @@ function run(argv) {
   }
 
   if (cmd === "singers") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "singers" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const singers = listSingers();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(singers, null, 2)}\n`);
       return;
     }
@@ -222,8 +325,13 @@ function run(argv) {
   }
 
   if (cmd === "laws") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "laws" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const laws = listLaws();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(laws, null, 2)}\n`);
       return;
     }
@@ -234,8 +342,13 @@ function run(argv) {
   }
 
   if (cmd === "papers") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "papers" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const papers = listMonographs();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(papers, null, 2)}\n`);
       return;
     }
@@ -246,8 +359,13 @@ function run(argv) {
   }
 
   if (cmd === "scorescope") {
+    const parsed = parseNodeArgs(cmdArgs, { commandName: "scorescope" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
     const info = getScoreScopeUrls();
-    if (asJson) {
+    if (parsed.asJson) {
       process.stdout.write(`${JSON.stringify(info, null, 2)}\n`);
       return;
     }
@@ -258,28 +376,54 @@ function run(argv) {
   }
 
   if (cmd === "show") {
-    const item = getCatalogItem(rest[0]);
+    const parsed = parseNodeArgs(cmdArgs, { maxPositionals: 1, commandName: "show" });
+    if (parsed.help) {
+      process.stdout.write(HELP_TEXT);
+      return;
+    }
+    const item = getCatalogItem(parsed.positionals[0]);
     process.stdout.write(`${JSON.stringify(item, null, 2)}\n`);
     return;
   }
 
   if (cmd === "preview") {
-    const forward = argv.slice(1).filter((a) => a !== "--debug");
+    const forward = cmdArgs.filter((a) => a !== "--debug");
     runPythonBridge("dogfood_vocals", ["preview", ...forward]);
     return;
   }
 
   if (cmd === "studies") {
-    const subCmd = rest[0] || "list";
-    if (subCmd === "analyze") {
-      const forward = argv.slice(1).filter((a) => a !== "--debug");
+    if (cmdArgs[0] === "analyze") {
+      const forward = cmdArgs.filter((a) => a !== "--debug");
       runPythonBridge("dogfood_vocals.cli", [cmd, ...forward]);
       return;
     }
-    const studiesPath = join(PKG_ROOT, "catalog", "reference_studies.json");
-    const studies = JSON.parse(readFileSync(studiesPath, "utf8")).studies;
+    if (cmdArgs.length === 0 || cmdArgs[0].startsWith("-")) {
+      const parsed = parseNodeArgs(cmdArgs, { commandName: "studies" });
+      if (parsed.help) {
+        process.stdout.write(HELP_TEXT);
+        return;
+      }
+      const studies = listReferenceStudies();
+      if (parsed.asJson) {
+        process.stdout.write(`${JSON.stringify(studies, null, 2)}\n`);
+        return;
+      }
+      for (const s of studies) {
+        process.stdout.write(`${s.study_id}  ${s.title.padEnd(28)} [${s.meter}, ${s.mode}, key ${s.recommended_key}]\n`);
+      }
+      return;
+    }
+    const subCmd = cmdArgs[0];
+    const subArgs = cmdArgs.slice(1);
     if (subCmd === "list") {
-      if (asJson) {
+      const parsed = parseNodeArgs(subArgs, { commandName: "studies list" });
+      if (parsed.help) {
+        process.stdout.write(HELP_TEXT);
+        return;
+      }
+      const studies = listReferenceStudies();
+      if (parsed.asJson) {
         process.stdout.write(`${JSON.stringify(studies, null, 2)}\n`);
         return;
       }
@@ -289,22 +433,13 @@ function run(argv) {
       return;
     }
     if (subCmd === "show") {
-      const target = String(rest[1] || "").trim().toLowerCase();
-      const hit = studies.find((s) => {
-        const slug = s.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        return s.study_id.toLowerCase() === target || slug === target;
-      });
-      if (!hit) {
-        const valid = studies.map((s) => `${s.study_id} (${s.title})`).join(", ");
-        throw new VocalsCliError(
-          "INPUT_UNKNOWN_STUDY",
-          `No reference study matched '${rest[1] || ""}'.`,
-          `Valid study IDs: ${valid}`,
-          false,
-          2,
-        );
+      const parsed = parseNodeArgs(subArgs, { maxPositionals: 1, commandName: "studies show" });
+      if (parsed.help) {
+        process.stdout.write(HELP_TEXT);
+        return;
       }
-      if (asJson) {
+      const hit = getReferenceStudy(parsed.positionals[0]);
+      if (parsed.asJson) {
         process.stdout.write(`${JSON.stringify(hit, null, 2)}\n`);
         return;
       }
