@@ -71,6 +71,8 @@ export function resolveSvgTokenVariables(
 export function exportHighResSvg(svgEl: SVGSVGElement | null, title: string): boolean {
 if (!svgEl) return false;
 const clone = svgEl.cloneNode(true) as SVGSVGElement;
+// Strip interactive keyboard focus rings so standalone SVGs never render hidden focus halos
+clone.querySelectorAll('.notehead-focus-ring').forEach((el) => el.remove());
 clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
 

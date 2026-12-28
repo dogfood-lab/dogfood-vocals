@@ -1,16 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit 53999c0 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit 2e7847e by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+11 parts, mostly Python (47 files), TypeScript (26), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-28 (7746eb1)
+## What changed since 2026-12-28 (7fa7c46)
 
-- scorescope/src/App.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
-- scorescope/src/components/ScoreStage.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
-- 2 files added and 4 changed content, across 1 part.
+Nothing structural changed since 2026-12-28; 2 files added.
 
 ## What comes in
 
@@ -53,17 +51,17 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/dsp.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 5 commits, inside the scorescope part.
 - **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
+- **src/dogfood_vocals/accompaniment.py** and **tests/test_accompaniment_duo.py** changed together in 8 of 10 commits, and the tests part imports the src part.
+- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 7 commits, inside the scorescope part.
+- **scorescope/src/engine/engine.test.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 7 commits, inside the scorescope part.
+- **src/dogfood_vocals/standards.py** and **tests/test_dogfood_vocals.py** changed together in 5 of 7 commits, and the tests part imports the src part.
 
 4 files changed together with their own tests, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -89,7 +87,7 @@ People write .github/, papers/, the repository root and site/. The data in asset
 
 ## Where to start
 
-.github/workflows/ci.yml → scorescope/src/engine/benchmarkSynth.ts → scorescope/src/engine/parsers.ts → scorescope/src/engine/types.ts
+.github/workflows/ci.yml → scorescope/src/engine/assetLoader.ts → scorescope/src/engine/dsp.ts → scorescope/src/engine/musicTheory.ts → scorescope/src/engine/types.ts
 
 Read those in order to follow one pull request end to end.
 

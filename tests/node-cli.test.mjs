@@ -475,3 +475,68 @@ test("Sprint 48: scorecard --scat-groove appears in help", () => {
   assert.equal(help.status, 0);
   assert.match(help.stdout, /scorecard.*--scat-groove/);
 });
+
+test("CLI regressions: subcommand --help forwarding, strict flag parsing, hyphenated study slugs, and read-only patterns DB guard", () => {
+  // 1. Subcommand --help forwards to Python parser instead of top-level HELP_TEXT
+  const prevHelp = runCli(["preview", "--help"]);
+  assert.equal(prevHelp.status, 0, `stderr: ${prevHelp.stderr}`);
+  assert.match(prevHelp.stdout, /usage: dogfood-vocals preview/i);
+  assert.match(prevHelp.stdout, /swung_jazz_blues/);
+  assert.doesNotMatch(prevHelp.stdout, /Exit Codes:/);
+
+  const preflightHelp = runCli(["preflight", "-h"]);
+  assert.equal(preflightHelp.status, 0, `stderr: ${preflightHelp.stderr}`);
+  assert.match(preflightHelp.stdout, /usage: vocal-critic preflight/i);
+
+  // 2. Strict flag parser: --flag=value works, unknown flags and extra positionals exit 2
+  const drillsEq = runCli(["list", "--kind=drill", "--json"]);
+  assert.equal(drillsEq.status, 0, `stderr: ${drillsEq.stderr}`);
+  assert.equal(JSON.parse(drillsEq.stdout).length, 7);
+
+  const bogusList = runCli(["list", "--bogus", "--json"]);
+  assert.equal(bogusList.status, 2);
+  assert.equal(JSON.parse(bogusList.stderr).code, "INPUT_UNKNOWN_FLAG");
+
+  const bogusEq = runCli(["list", "--bogus=1", "--json"]);
+  assert.equal(bogusEq.status, 2);
+  assert.equal(JSON.parse(bogusEq.stderr).code, "INPUT_UNKNOWN_FLAG");
+
+  const emptyEq = runCli(["list", "--kind=", "--json"]);
+  assert.equal(emptyEq.status, 2);
+  assert.equal(JSON.parse(emptyEq.stderr).code, "INPUT_MISSING_FLAG_VALUE");
+
+  const extraPos = runCli(["list", "unexpected-positional", "--json"]);
+  assert.equal(extraPos.status, 2);
+  assert.equal(JSON.parse(extraPos.stderr).code, "INPUT_UNEXPECTED_ARG");
+
+  const bogusDrills = runCli(["drills", "--bogus", "--json"]);
+  assert.equal(bogusDrills.status, 2);
+  assert.equal(JSON.parse(bogusDrills.stderr).code, "INPUT_UNKNOWN_FLAG");
+
+  const extraShow = runCli(["show", "S01", "extra", "--json"]);
+  assert.equal(extraShow.status, 2);
+  assert.equal(JSON.parse(extraShow.stderr).code, "INPUT_UNEXPECTED_ARG");
+
+  // 3. studies show accepts hyphenated slugs via getReferenceStudy()
+  const hyphenSlug = runCli(["studies", "show", "wayfaring-stranger", "--json"]);
+  assert.equal(hyphenSlug.status, 0, `stderr: ${hyphenSlug.stderr}`);
+  assert.equal(JSON.parse(hyphenSlug.stdout).study_id, "REF-003");
+
+  const studiesBogus = runCli(["studies", "list", "--bogus", "--json"]);
+  assert.equal(studiesBogus.status, 2);
+  assert.equal(JSON.parse(studiesBogus.stderr).code, "INPUT_UNKNOWN_FLAG");
+
+  // 6. Read-only patterns query with missing --db exits 2 without creating parent dir or DB file
+  const tmpBase = mkdtempSync(join(tmpdir(), "dv-missing-db-"));
+  try {
+    const missingDir = join(tmpBase, "does-not-exist");
+    const missingDb = join(missingDir, "test.db");
+    const patRes = runCli(["patterns", "list", "--db", missingDb]);
+    assert.equal(patRes.status, 2, `stdout: ${patRes.stdout}, stderr: ${patRes.stderr}`);
+    assert.match(patRes.stderr, /not found/i);
+    assert.equal(existsSync(missingDb), false);
+    assert.equal(existsSync(missingDir), false);
+  } finally {
+    rmSync(tmpBase, { recursive: true, force: true });
+  }
+});
