@@ -37,6 +37,18 @@ def _clamp(v: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, v))
 
 
+def _json_for_html_script(value: Any) -> str:
+    """Serialize JSON safely for embedding inside an HTML <script> tag."""
+    return (
+        json.dumps(value)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
 def _polyline(xs: list[float], ys: list[float], x0: float, x1: float, y0: float, y1: float, vmin: float, vmax: float) -> str:
     if not xs or not ys or len(xs) != len(ys):
         return ""
@@ -176,7 +188,7 @@ def render_shape_atlas_svg(
         corr_s = "N/A(T2)" if prof.tier == "tier2_pitch_rubato" else f"{m.get('rms_alpha_corr', 0.0):+.2f}"
         parts.append(f'<circle cx="{RX0 + 16}" cy="{row_y - 4:.1f}" r="4.5" fill="{col}"/>')
         parts.append(f'<text x="{RX0 + 26}" y="{row_y:.1f}" fill="#e2e8f0" font-size="11.2" font-weight="600">{html.escape(prof.title[:26])}</text>')
-        parts.append(f'<text x="{RX0 + 226}" y="{row_y:.1f}" fill="{ga_col}" font-size="11.2" font-weight="700">{prof.gate_a_verdict}</text>')
+        parts.append(f'<text x="{RX0 + 226}" y="{row_y:.1f}" fill="{ga_col}" font-size="11.2" font-weight="700">{html.escape(prof.gate_a_verdict)}</text>')
         parts.append(f'<text x="{RX0 + 282}" y="{row_y:.1f}" fill="#cbd5e1" font-size="11.2">{corr_s}</text>')
         parts.append(f'<text x="{RX0 + 346}" y="{row_y:.1f}" fill="#cbd5e1" font-size="11.2">{m.get("mean_vib_extent_holds_c", 0.0):.1f}c</text>')
         parts.append(f'<text x="{RX0 + 404}" y="{row_y:.1f}" fill="#cbd5e1" font-size="11.2">{m.get("cadence_rubato_stretch", 1.0):.2f}x</text>')
@@ -207,7 +219,7 @@ def render_interactive_atlas_html(
               <div style="font-weight:700;color:#f8fafc;font-size:14px">{html.escape(p.title)}</div>
               <div style="color:#94a3b8;font-size:11.5px;margin-top:2px">Tier: <code>{html.escape(p.tier)}</code> · License: {html.escape(p.license)}</div>
               <div style="color:#cbd5e1;font-size:12px;margin-top:6px">
-                Gate A: <b>{p.gate_a_verdict}</b> · Score: <b>{p.overall_human_score_0_100:.1f}/100</b> ·
+                Gate A: <b>{html.escape(p.gate_a_verdict)}</b> · Score: <b>{p.overall_human_score_0_100:.1f}/100</b> ·
                 Drift σ: <b>{m.get('intra_note_pitch_std_c')}c</b> · Hold Vib: <b>{m.get('mean_vib_extent_holds_c')}c</b> ·
                 r(RMS,α): <b>{m.get('rms_alpha_corr')}</b> · P3 Swell: <b>{m.get('phrase3_swell_db'):+.1f} dB</b> ·
                 Cadence Rubato: <b>{m.get('cadence_rubato_stretch')}x</b> · Breaths: <b>{m.get('breath_count')}</b>
@@ -215,7 +227,7 @@ def render_interactive_atlas_html(
               {aud_tag}
             </div>"""
         )
-    data_json = json.dumps([p.to_dict() for p in profiles])
+    data_json = _json_for_html_script([p.to_dict() for p in profiles])
     return f"""<!doctype html>
 <html lang="en">
 <head>

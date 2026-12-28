@@ -410,7 +410,7 @@
           "path": "scorescope/package-lock.json"
         },
         {
-          "hash": "590fb452f95ae3f1a85f090b235741187e32189605866bd680ac189b144db77b",
+          "hash": "ed3be44956dfc3d062c480100b15e2d7a7cc9e29da38c43561cf5e86e4d70f83",
           "path": "scorescope/package.json"
         },
         {
@@ -421,60 +421,60 @@
             {
               "in": "App",
               "kind": "throw",
-              "line": 134
+              "line": 135
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 175
+              "line": 176
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 192
+              "line": 193
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 213
+              "line": 214
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 226
+              "line": 227
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 232
+              "line": 233
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 271
+              "line": 272
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 413
+              "line": 416
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 427
+              "line": 430
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 436
+              "line": 439
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 459
+              "line": 462
             }
           ],
-          "hash": "9fb5db69cd0714a7c5a638cf3a2dabca7cb8bdf97758977b9835fba63d3ac65d",
+          "hash": "485df231248b08db30c288bd42ebe81863e1484ebc7485cf4aef4de6bcfe9586",
           "importNames": [
             {
               "form": "import",
@@ -512,15 +512,14 @@
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/components/ControlSidebar.tsx",
-            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
-            "scorescope/src/components/ImportModal.tsx"
+            "scorescope/src/components/ImportModal.tsx",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "importsFiles": [
             "scorescope/src/components/ControlSidebar.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
-            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/audioPlayer.ts",
@@ -529,7 +528,8 @@
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/engine/parsers.ts",
-            "scorescope/src/engine/types.ts"
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -728,47 +728,6 @@
         },
         {
           "exports": [
-            "ScoreStage"
-          ],
-          "hash": "f0eba185bd2aeb17931c4c8ad56e1a23eddaf21c009277a28e030709a4d0687a",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 1,
-              "names": [
-                {
-                  "name": "default"
-                },
-                {
-                  "name": "useMemo"
-                },
-                {
-                  "name": "useState"
-                }
-              ],
-              "purl": "pkg:npm/react",
-              "specifier": "react",
-              "typeOnly": false
-            }
-          ],
-          "importOrder": [
-            "scorescope/src/engine/types.ts",
-            "scorescope/src/engine/musicTheory.ts"
-          ],
-          "importsFiles": [
-            "scorescope/src/engine/musicTheory.ts",
-            "scorescope/src/engine/types.ts"
-          ],
-          "packages": [
-            {
-              "manifest": "scorescope/package.json",
-              "purl": "pkg:npm/react"
-            }
-          ],
-          "path": "scorescope/src/components/ScoreStage.tsx"
-        },
-        {
-          "exports": [
             "TopBar"
           ],
           "hash": "36ec8cee4299ecb83074ccf62d0a1d258d37acf93dbe4ba223b33d7571607426",
@@ -796,9 +755,10 @@
         },
         {
           "exports": [
-            "TransportBar"
+            "TransportBar",
+            "TransportTimecode"
           ],
-          "hash": "d62e417a9aadfd88b24251e2531ae0aa4e9e4b9b24f11d12b3fb7e731a2b51bc",
+          "hash": "e2633a1945ee70720881f557b1b2380781c727eec07771fda3ad8c1770f64619",
           "importNames": [
             {
               "form": "import",
@@ -806,6 +766,9 @@
               "names": [
                 {
                   "name": "default"
+                },
+                {
+                  "name": "useSyncExternalStore"
                 }
               ],
               "purl": "pkg:npm/react",
@@ -841,7 +804,8 @@
             }
           ],
           "importsFiles": [
-            "scorescope/src/engine/types.ts"
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -1088,6 +1052,72 @@
           "path": "scorescope/src/main.tsx"
         },
         {
+          "hash": "e5264d6998bbc15052f2a24aa4db6dd67284f07db287eb98a3cf0be956e117b2",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "renderToStaticMarkup"
+                }
+              ],
+              "purl": "pkg:npm/react-dom",
+              "specifier": "react-dom/server",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react-dom"
+            }
+          ],
+          "path": "scorescope/src/playbackTimeStore.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "exports": [
+            "createHoverStore",
+            "createPlaybackTimeStore"
+          ],
+          "hash": "3f3855eaf545fc16d5105ef9c54c3558c8c4af0637d8d0e6ad043e379661420a",
+          "path": "scorescope/src/playbackTimeStore.ts"
+        },
+        {
           "hash": "1da556a6bb7636efeac28084e3708ffe662b1a2f0c9a98bf8749551ae9fd756f",
           "path": "scorescope/tsconfig.json"
         },
@@ -1156,17 +1186,29 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 6,
+          "reads": 3,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 6,
+      "outsideReads": 3,
       "role": "code",
-      "testedBy": 1,
-      "unresolvedSites": 0
+      "testedBy": 2,
+      "unresolvedNamed": [
+        {
+          "path": "scorescope/src/App.tsx",
+          "specifier": "./components/ScoreStage",
+          "why": "missing"
+        },
+        {
+          "path": "scorescope/src/playbackTimeStore.test.ts",
+          "specifier": "./components/ScoreStage",
+          "why": "missing"
+        }
+      ],
+      "unresolvedSites": 2
     },
     {
       "dynamicReads": 0,
@@ -1392,7 +1434,7 @@
           "path": "site/src/assets/logo.png"
         },
         {
-          "hash": "9da3edf0f3f9b7cb06e167558a57ae31669159f9d5e90d9e89ad830aefea655a",
+          "hash": "84c801527dae139df47f15909833b6850f3865f7db3100ca78a0f3ac1187cbff",
           "importsFiles": [
             "site/src/lib/showcases.ts"
           ],
@@ -1479,7 +1521,7 @@
           "path": "site/src/lib/showcases.ts"
         },
         {
-          "hash": "383d464224b72cc9c7b27658bdbc952fda3d059d0272c67f8a1a22d6cacc7931",
+          "hash": "fceb5f4b31e089792d98407e1ac70ad14ec53c33be3ffe3c49c7bd8d5b3f8c48",
           "importNames": [
             {
               "form": "import",
@@ -1617,7 +1659,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "41d01d2aaf2c3b5009fe7d27a6a55e695c7a8558bda58c2877ca54c4f83a695c",
+          "hash": "c0281bbd411861cf6e2d5ce7aaac0576fccd5ddd3790bdc3a4becb136f7f7acf",
           "importNames": [
             {
               "form": "import",
@@ -1998,6 +2040,14 @@
                   }
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 1189,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_ensure_within_dir"
+                    }
+                  ],
                   "line": 218,
                   "name": "engrave_musicxml",
                   "target": {
@@ -2761,14 +2811,19 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 619
+              "line": 591
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 623
             },
             {
               "kind": "raise",
-              "line": 649
+              "line": 653
             }
           ],
-          "hash": "5287af3a80525441f86735de6e2507cf8bb5eb2cbee370d86eeade5e81257f92",
+          "hash": "2918c04be636de4ec790a78d1205fc16cdd8f3f5557f528ad73a220cfb5eef61",
           "importsFiles": [
             "src/vocal_critic/critic.py",
             "src/vocal_critic/expression.py",
@@ -3127,6 +3182,14 @@
                 },
                 {
                   "branch": "args.cmd == \"sheet-diff\"",
+                  "line": 590,
+                  "name": "_validate_output_stem",
+                  "target": {
+                    "file": "src/vocal_critic/sheet_diff.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"sheet-diff\"",
                   "inner": [
                     {
                       "line": 366,
@@ -3143,20 +3206,18 @@
                         "file": "src/vocal_critic/physics.py"
                       },
                       "via": "transcribe_vocal_stem"
+                    },
+                    {
+                      "line": 1189,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_ensure_within_dir"
                     }
                   ],
-                  "line": 590,
+                  "line": 594,
                   "name": "run_sheet_diff_audit",
                   "target": {
                     "file": "src/vocal_critic/sheet_diff.py"
-                  }
-                },
-                {
-                  "branch": "args.cmd == \"sheet-diff\"",
-                  "line": 601,
-                  "name": "append_sheet_diff_to_ledger",
-                  "target": {
-                    "file": "src/vocal_critic/lever_ledger.py"
                   }
                 }
               ],
@@ -3601,7 +3662,7 @@
             "render_interactive_atlas_html",
             "render_shape_atlas_svg"
           ],
-          "hash": "aaab15c98b9bb7f73825cb703307f41c7edfdfd257636671e10c3e437f4b8a5e",
+          "hash": "b7d29731050573b011c8d3aa59ee7624a37bd4ecc441ae6cce1bce3de2dc53d7",
           "importsFiles": [
             "src/vocal_critic/shape_profiler.py"
           ],
@@ -3770,7 +3831,7 @@
           ]
         },
         {
-          "entry": "transcribe_vocal_stem",
+          "entry": "run_sheet_diff_audit",
           "entryRule": 4,
           "exports": [
             "align_and_score_diff",
@@ -3792,17 +3853,47 @@
               "line": 433
             },
             {
-              "in": "engrave_musicxml",
-              "kind": "except",
-              "line": 1201
+              "in": "_validate_output_stem",
+              "kind": "raise",
+              "line": 1174
+            },
+            {
+              "in": "_validate_output_stem",
+              "kind": "raise",
+              "line": 1176
+            },
+            {
+              "in": "_validate_output_stem",
+              "kind": "raise",
+              "line": 1178
+            },
+            {
+              "in": "_validate_output_stem",
+              "kind": "raise",
+              "line": 1180
+            },
+            {
+              "in": "_validate_output_stem",
+              "kind": "raise",
+              "line": 1183
+            },
+            {
+              "in": "_ensure_within_dir",
+              "kind": "raise",
+              "line": 1191
             },
             {
               "in": "engrave_musicxml",
               "kind": "except",
-              "line": 1237
+              "line": 1229
+            },
+            {
+              "in": "engrave_musicxml",
+              "kind": "except",
+              "line": 1265
             }
           ],
-          "hash": "bc850836033fc7f801a8d840f18df8b7462998daaed8c8905d6b7b7f358b0c6a",
+          "hash": "e7d9a497c7984e941a2899167f27d86cf7d2b472d88bcb3abc80a9833ac16094",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -3833,6 +3924,33 @@
             {
               "calls": [
                 {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_ensure_within_dir"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_ensure_within_dir"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "engrave_musicxml"
+            },
+            {
+              "calls": [
+                {
                   "line": 366,
                   "name": "read_wav_mono",
                   "target": {
@@ -3847,6 +3965,12 @@
                     "file": "src/vocal_critic/physics.py"
                   },
                   "via": "transcribe_vocal_stem"
+                },
+                {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_ensure_within_dir"
                 }
               ],
               "exported": true,
@@ -4147,13 +4271,21 @@
             "test_from_dict_zero_breaths_and_validation_edges",
             "test_markdown_comparison_report_export",
             "test_outlier_resilience_in_consensus",
+            "test_render_interactive_atlas_html_escapes_script_json_and_verdict",
             "test_requires_at_least_two_recordings",
             "test_robust_stats_math_and_agreement",
             "test_robust_stats_validation_errors"
           ],
-          "hash": "8b88cbf9d47f30af81de0d94ec0ab28c8c7e4503ef3203802ef09f22ff276160",
+          "hash": "c77485deb3ad34117e20db12a13676bf0901e528a273498131c955b73d11042e",
+          "importOrder": [
+            "src/vocal_critic/shape_patterns.py",
+            "src/vocal_critic/shape_atlas_viz.py",
+            "src/vocal_critic/shape_profiler.py"
+          ],
           "importsFiles": [
-            "src/vocal_critic/shape_patterns.py"
+            "src/vocal_critic/shape_atlas_viz.py",
+            "src/vocal_critic/shape_patterns.py",
+            "src/vocal_critic/shape_profiler.py"
           ],
           "path": "tests/test_shape_patterns.py",
           "pytestStyle": true,
@@ -4249,7 +4381,7 @@
             "test_vowel_onset_alignment_and_mid_note_step_break_detector",
             "test_zero_bias_subtraction_catches_75c_flat_major_singing"
           ],
-          "hash": "7a5cf2f4275db44eb5faf9521b5ffddc82d7981caced46f3006974590761cdc8",
+          "hash": "57c9920d952afc0ce8119eb04f064426c6479c539dbe27975b1aff93c2b6b1ad",
           "importOrder": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/lever_ledger.py",
@@ -4413,7 +4545,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 20
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -4693,7 +4825,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 20
+          "files": 21
         },
         {
           "boundary": "site",
@@ -5012,7 +5144,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 20
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -5346,8 +5478,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
-    "tracked": 159
+    "commit": "29c08ea58f4b5181212e04b91d2a0a1df3dcc17a",
+    "tracked": 160
   },
   "landings": [
     {
@@ -5545,12 +5677,36 @@
     {
       "readers": [
         {
+          "by": "scorescope/src/playbackTimeStore.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scorescope/src/App.tsx",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "scorescope/vite.config.ts",
           "call": "existsSync",
           "confidence": "ast"
         }
       ],
       "target": "scorescope/src/assets",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scorescope/src/playbackTimeStore.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scorescope/src/components/ScoreStage.tsx",
       "writers": []
     },
     {
@@ -6134,6 +6290,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 16,
+  "testFiles": 17,
   "unassigned": []
 }

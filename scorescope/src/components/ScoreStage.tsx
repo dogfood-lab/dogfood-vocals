@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
 BijectionMap,
 ClefType,
@@ -8,6 +8,11 @@ ScoreData,
 StemTrack,
 SyllableNote,
 } from '../engine/types';
+import {
+createHoverStore,
+HoverStore,
+PlaybackTimeStore,
+} from '../playbackTimeStore';
 import {
 accuracyColorHex,
 continuousMidiToStaffStep,
@@ -26,11 +31,192 @@ stems: StemTrack[];
 activeStemId: string;
 clef: ClefType;
 lenses: LensVisibility;
-currentTimeSec: number;
+playbackTimeStore: PlaybackTimeStore;
 selectedSyllableId: string | null;
 onSelectSyllable: (syl: SyllableNote) => void;
 onSeekTime: (sec: number) => void;
 }
+
+function computeHoverProbe(
+hoverX: number | null,
+activeStem: StemTrack | null,
+bijection: BijectionMap,
+beatsPerBar: number
+) {
+if (hoverX === null || !activeStem) return null;
+const t = bijection.xToTime(hoverX);
+const phi = bijection.xToPhi(hoverX);
+const bar = Math.floor(phi / beatsPerBar) + 1;
+const beat = (phi - (bar - 1) * beatsPerBar) + 1;
+const frameIdx = Math.max(
+0,
+Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
+);
+const frame = activeStem.analysis.frames[frameIdx];
+return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
+}
+
+interface HoverProbeReadoutProps {
+hoverStore: HoverStore;
+activeStem: StemTrack | null;
+bijection: BijectionMap;
+beatsPerBar: number;
+}
+
+export const HoverProbeReadout: React.FC<HoverProbeReadoutProps> = ({
+hoverStore,
+activeStem,
+bijection,
+beatsPerBar,
+}) => {
+const hoverX = useSyncExternalStore(
+hoverStore.subscribe,
+hoverStore.getHoverX,
+hoverStore.getHoverX
+);
+
+const hoverProbe = useMemo(
+() => computeHoverProbe(hoverX, activeStem, bijection, beatsPerBar),
+[hoverX, activeStem, bijection, beatsPerBar]
+);
+
+return (
+<div className="flex items-center gap-3 text-slate-300">
+{hoverProbe ? (
+<>
+<span>
+Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
+</span>
+<span className="text-slate-600">·</span>
+<span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
+<span className="text-slate-600">·</span>
+<span>{hoverProbe.bpm.toFixed(1)} BPM</span>
+<span className="text-slate-600">·</span>
+<span>
+F0{' '}
+{hoverProbe.frame?.isVoiced
+? `${hoverProbe.frame.f0Hz.toFixed(1)} Hz (${
+Number.isFinite(hoverProbe.frame.centError)
+? `${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)}c`
+: '—'
+})`
+: 'unvoiced'}
+</span>
+{hoverProbe.frame?.isVoiced && (
+<>
+<span className="text-slate-600">·</span>
+<span>
+Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
+</span>
+</>
+)}
+</>
+) : (
+<span className="text-slate-500">
+Hover stage to probe · Use timeline slider or select any notehead to seek &amp; inspect
+</span>
+)}
+</div>
+);
+};
+
+interface TimelineProbeSliderProps {
+hoverStore: HoverStore;
+playbackTimeStore: PlaybackTimeStore;
+activeStem: StemTrack | null;
+bijection: BijectionMap;
+beatsPerBar: number;
+totalDurationSec: number;
+onSeekTime: (sec: number) => void;
+}
+
+const TimelineProbeSlider: React.FC<TimelineProbeSliderProps> = ({
+hoverStore,
+playbackTimeStore,
+activeStem,
+bijection,
+beatsPerBar,
+totalDurationSec,
+onSeekTime,
+}) => {
+const hoverX = useSyncExternalStore(
+hoverStore.subscribe,
+hoverStore.getHoverX,
+hoverStore.getHoverX
+);
+const currentTimeSec = useSyncExternalStore(
+playbackTimeStore.subscribe,
+playbackTimeStore.getTime,
+playbackTimeStore.getTime
+);
+
+const hoverProbe = useMemo(
+() => computeHoverProbe(hoverX, activeStem, bijection, beatsPerBar),
+[hoverX, activeStem, bijection, beatsPerBar]
+);
+
+const probeTimeSec =
+hoverX !== null
+? Math.max(0, Math.min(totalDurationSec, bijection.xToTime(hoverX)))
+: currentTimeSec;
+
+const probeValueText = hoverProbe
+? `Bar ${hoverProbe.bar}.${hoverProbe.beat.toFixed(1)}, ${hoverProbe.t.toFixed(2)} seconds, ${
+hoverProbe.frame?.isVoiced
+? `F0 ${hoverProbe.frame.f0Hz.toFixed(1)} Hz${
+Number.isFinite(hoverProbe.frame.centError)
+? `, ${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)} cents`
+: ''
+}`
+: 'unvoiced'
+}`
+: `${probeTimeSec.toFixed(2)} seconds`;
+
+const clampX = (sec: number) =>
+Math.max(
+bijection.leftMarginPx,
+Math.min(bijection.totalWidthPx - bijection.rightMarginPx, bijection.timeToX(sec))
+);
+
+const handleTimelineProbeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+const sec = parseFloat(e.target.value);
+if (!Number.isFinite(sec)) return;
+hoverStore.setHoverX(clampX(sec));
+onSeekTime(sec);
+};
+
+return (
+<div className="flex items-center gap-3 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
+<label
+htmlFor="timeline-probe-slider"
+className="text-slate-400 whitespace-nowrap shrink-0"
+>
+Timeline Probe &amp; Seek
+</label>
+<input
+id="timeline-probe-slider"
+type="range"
+min={0}
+max={Math.max(0.05, totalDurationSec)}
+step={0.05}
+value={probeTimeSec}
+onChange={handleTimelineProbeChange}
+onFocus={() => {
+if (hoverStore.getHoverX() === null) {
+hoverStore.setHoverX(clampX(playbackTimeStore.getTime()));
+}
+}}
+onBlur={() => hoverStore.setHoverX(null)}
+aria-label="Timeline probe and playback seek"
+aria-valuetext={probeValueText}
+className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
+/>
+<span className="text-cyan-300 whitespace-nowrap shrink-0">
+{probeTimeSec.toFixed(2)}s / {totalDurationSec.toFixed(2)}s
+</span>
+</div>
+);
+};
 
 const STAFF_HEIGHT = 186;
 const LENS1_HEIGHT = 154;
@@ -124,12 +310,20 @@ stems,
 activeStemId,
 clef,
 lenses,
-currentTimeSec,
+playbackTimeStore,
 selectedSyllableId,
 onSelectSyllable,
 onSeekTime,
 }) => {
-const [hoverX, setHoverX] = useState<number | null>(null);
+const hoverStoreRef = useRef<HoverStore | null>(null);
+if (!hoverStoreRef.current) {
+hoverStoreRef.current = createHoverStore(null);
+}
+const hoverStore = hoverStoreRef.current;
+const hoverLineRef = useRef<SVGLineElement | null>(null);
+const playheadGroupRef = useRef<SVGGElement | null>(null);
+const playheadLineRef = useRef<SVGLineElement | null>(null);
+const playheadTriangleRef = useRef<SVGPolygonElement | null>(null);
 
 const keyInfo = useMemo(() => parseKeySignature(score.key), [score.key]);
 const visibleStems = useMemo(() => stems.filter((s) => s.visible), [stems]);
@@ -373,54 +567,85 @@ role: curRole,
 return runs.filter((r) => r.x1 - r.x0 >= 1.2);
 }, [activeStem, bijection, layout.lens4Y]);
 
-// Hover probe readout (live crosshair inspection across all 5 lenses)
-const hoverProbe = useMemo(() => {
-if (hoverX === null || !activeStem) return null;
-const t = bijection.xToTime(hoverX);
-const phi = bijection.xToPhi(hoverX);
-const bar = Math.floor(phi / score.beatsPerBar) + 1;
-const beat = (phi - (bar - 1) * score.beatsPerBar) + 1;
-const frameIdx = Math.max(
-0,
-Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
+const syncPlayhead = useCallback(() => {
+const group = playheadGroupRef.current;
+const line = playheadLineRef.current;
+const triangle = playheadTriangleRef.current;
+if (!group || !line || !triangle) return;
+const x = bijection.timeToX(playbackTimeStore.getTime());
+const isVisible = x >= bijection.leftMarginPx - 4 && x <= bijection.totalWidthPx;
+if (!isVisible) {
+group.setAttribute('display', 'none');
+return;
+}
+group.removeAttribute('display');
+const xStr = String(x);
+line.setAttribute('x1', xStr);
+line.setAttribute('x2', xStr);
+line.setAttribute('y2', String(layout.totalHeight));
+triangle.setAttribute('points', `${x - 5},0 ${x + 5},0 ${x},8`);
+}, [bijection, layout.totalHeight, playbackTimeStore]);
+
+useLayoutEffect(() => {
+syncPlayhead();
+return playbackTimeStore.subscribe(syncPlayhead);
+}, [syncPlayhead, playbackTimeStore, score]);
+
+const syncHoverLine = useCallback(
+(x: number | null) => {
+const line = hoverLineRef.current;
+if (!line) return;
+if (x === null) {
+line.setAttribute('display', 'none');
+return;
+}
+line.removeAttribute('display');
+const xStr = String(x);
+line.setAttribute('x1', xStr);
+line.setAttribute('x2', xStr);
+line.setAttribute('y2', String(layout.totalHeight));
+},
+[layout.totalHeight]
 );
-const frame = activeStem.analysis.frames[frameIdx];
-return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
-}, [hoverX, activeStem, bijection, score.beatsPerBar]);
 
-const playheadX = bijection.timeToX(currentTimeSec);
-const keySigSteps = getKeySigAccidentalSteps(keyInfo, clef);
-const probeTimeSec =
-hoverX !== null
-? Math.max(0, Math.min(score.totalDurationSec, bijection.xToTime(hoverX)))
-: currentTimeSec;
-const probeValueText = hoverProbe
-? `Bar ${hoverProbe.bar}.${hoverProbe.beat.toFixed(1)}, ${hoverProbe.t.toFixed(2)} seconds, ${
-hoverProbe.frame?.isVoiced
-? `F0 ${hoverProbe.frame.f0Hz.toFixed(1)} Hz${
-Number.isFinite(hoverProbe.frame.centError)
-? `, ${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)} cents`
-: ''
-}`
-: 'unvoiced'
-}`
-: `${probeTimeSec.toFixed(2)} seconds`;
-
-const handleTimelineProbeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-const sec = parseFloat(e.target.value);
-if (!Number.isFinite(sec)) return;
-setHoverX(bijection.timeToX(sec));
-onSeekTime(sec);
+useLayoutEffect(() => {
+const syncFromStore = () => {
+const currentHoverX = hoverStore.getHoverX();
+if (
+currentHoverX !== null &&
+(currentHoverX < bijection.leftMarginPx ||
+currentHoverX > bijection.totalWidthPx - bijection.rightMarginPx)
+) {
+hoverStore.setHoverX(null);
+syncHoverLine(null);
+} else {
+syncHoverLine(currentHoverX);
+}
 };
+syncFromStore();
+return hoverStore.subscribe(syncFromStore);
+}, [bijection, layout.totalHeight, hoverStore, syncHoverLine]);
+
+const initialPlayheadX = bijection.timeToX(playbackTimeStore.getTime());
+const isInitialPlayheadVisible =
+initialPlayheadX >= bijection.leftMarginPx - 4 && initialPlayheadX <= bijection.totalWidthPx;
+const initialHoverX = hoverStore.getHoverX();
+const keySigSteps = getKeySigAccidentalSteps(keyInfo, clef);
 
 const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
 const rect = e.currentTarget.getBoundingClientRect();
 const x = e.clientX - rect.left;
-if (x >= bijection.leftMarginPx && x <= bijection.totalWidthPx - bijection.rightMarginPx) {
-setHoverX(x);
-} else {
-setHoverX(null);
-}
+const nextHoverX =
+x >= bijection.leftMarginPx && x <= bijection.totalWidthPx - bijection.rightMarginPx
+? x
+: null;
+hoverStore.setHoverX(nextHoverX);
+syncHoverLine(nextHoverX);
+};
+
+const handleSvgMouseLeave = () => {
+hoverStore.setHoverX(null);
+syncHoverLine(null);
 };
 
 const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -447,74 +672,24 @@ Accuracy: <span className="text-emerald-400">≤25c</span> /{' '}
 </span>
 </div>
 
-<div className="flex items-center gap-3 text-slate-300">
-{hoverProbe ? (
-<>
-<span>
-Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
-</span>
-<span className="text-slate-600">·</span>
-<span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
-<span className="text-slate-600">·</span>
-<span>{hoverProbe.bpm.toFixed(1)} BPM</span>
-<span className="text-slate-600">·</span>
-<span>
-F0{' '}
-{hoverProbe.frame?.isVoiced
-? `${hoverProbe.frame.f0Hz.toFixed(1)} Hz (${
-Number.isFinite(hoverProbe.frame.centError)
-? `${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)}c`
-: '—'
-})`
-: 'unvoiced'}
-</span>
-{hoverProbe.frame?.isVoiced && (
-<>
-<span className="text-slate-600">·</span>
-<span>
-Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
-</span>
-</>
-)}
-</>
-) : (
-<span className="text-slate-500">
-Hover stage or use timeline slider to probe · Select any notehead to seek &amp; inspect
-</span>
-)}
-</div>
+<HoverProbeReadout
+hoverStore={hoverStore}
+activeStem={activeStem}
+bijection={bijection}
+beatsPerBar={score.beatsPerBar}
+/>
 </div>
 
 {/* Keyboard-Accessible Timeline Probe & Seek Control */}
-<div className="flex items-center gap-3 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
-<label
-htmlFor="timeline-probe-slider"
-className="text-slate-400 whitespace-nowrap shrink-0"
->
-Timeline Probe &amp; Seek
-</label>
-<input
-id="timeline-probe-slider"
-type="range"
-min={0}
-max={Math.max(0.05, score.totalDurationSec)}
-step={0.05}
-value={probeTimeSec}
-onChange={handleTimelineProbeChange}
-onFocus={() => {
-if (hoverX === null) {
-setHoverX(bijection.timeToX(currentTimeSec));
-}
-}}
-onBlur={() => setHoverX(null)}
-aria-label="Timeline probe and playback seek"
-aria-valuetext={probeValueText}
-className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
+<TimelineProbeSlider
+hoverStore={hoverStore}
+playbackTimeStore={playbackTimeStore}
+activeStem={activeStem}
+bijection={bijection}
+beatsPerBar={score.beatsPerBar}
+totalDurationSec={score.totalDurationSec}
+onSeekTime={onSeekTime}
 />
-<span className="text-cyan-300 whitespace-nowrap shrink-0">
-{probeTimeSec.toFixed(2)}s / {score.totalDurationSec.toFixed(2)}s
-</span>
-</div>
 
 {/* Horizontally Scrollable Unified Multi-Lens SVG Container */}
 <div className="overflow-x-auto overflow-y-hidden" data-testid="score-stage-scroll">
@@ -525,7 +700,7 @@ height={layout.totalHeight}
 viewBox={`0 0 ${bijection.totalWidthPx} ${layout.totalHeight}`}
 className="block select-none cursor-crosshair"
 onMouseMove={handleSvgMouseMove}
-onMouseLeave={() => setHoverX(null)}
+onMouseLeave={handleSvgMouseLeave}
 onClick={handleSvgClick}
 role="group"
 aria-label={`Synchronized multi-lens musical score and vocal physics display for ${score.title}`}
@@ -1664,35 +1839,39 @@ className="mono"
 {/* ================================================================
 SYNCHRONIZED HOVER HAIRLINE & LIVE SAMPLE-ACCURATE PLAYHEAD
 ================================================================ */}
-{hoverX !== null && (
 <line
-x1={hoverX}
+ref={hoverLineRef}
+x1={initialHoverX ?? 0}
 y1={0}
-x2={hoverX}
+x2={initialHoverX ?? 0}
 y2={layout.totalHeight}
 stroke="#38bdf8"
 strokeWidth={1}
 strokeDasharray="3 3"
 pointerEvents="none"
+display={initialHoverX === null ? 'none' : undefined}
 />
-)}
 
-{playheadX >= bijection.leftMarginPx - 4 && playheadX <= bijection.totalWidthPx && (
-<g pointerEvents="none">
+<g
+ref={playheadGroupRef}
+pointerEvents="none"
+display={isInitialPlayheadVisible ? undefined : 'none'}
+>
 <line
-x1={playheadX}
+ref={playheadLineRef}
+x1={initialPlayheadX}
 y1={0}
-x2={playheadX}
+x2={initialPlayheadX}
 y2={layout.totalHeight}
 stroke="#f8fafc"
 strokeWidth={1.6}
 />
 <polygon
-points={`${playheadX - 5},0 ${playheadX + 5},0 ${playheadX},8`}
+ref={playheadTriangleRef}
+points={`${initialPlayheadX - 5},0 ${initialPlayheadX + 5},0 ${initialPlayheadX},8`}
 fill="#22d3ee"
 />
 </g>
-)}
 </svg>
 </div>
 </div>

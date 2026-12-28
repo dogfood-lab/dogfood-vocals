@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "scorescope",
-      "qualifyingSourceCommits": 5,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     },
     {
@@ -294,8 +294,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 41,
-        "lines": 583,
+        "commits": 42,
+        "lines": 598,
         "path": "atlas/README.md"
       },
       {
@@ -304,18 +304,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 41,
-        "lines": 1837,
+        "commits": 42,
+        "lines": 1914,
         "path": "atlas/page.json"
       },
       {
-        "commits": 41,
-        "lines": 4855,
+        "commits": 42,
+        "lines": 5104,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 41,
-        "lines": 9024,
+        "commits": 42,
+        "lines": 9081,
         "path": "atlas/structure.json"
       },
       {
@@ -394,18 +394,18 @@
         "path": "scorescope/src/components/ControlSidebar.tsx"
       },
       {
-        "commits": 1,
-        "lines": 193,
+        "commits": 2,
+        "lines": 199,
         "path": "scorescope/src/components/ImportModal.tsx"
       },
       {
-        "commits": 5,
-        "lines": 710,
+        "commits": 6,
+        "lines": 728,
         "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
       },
       {
-        "commits": 1,
-        "lines": 1640,
+        "commits": 2,
+        "lines": 1710,
         "path": "scorescope/src/components/ScoreStage.tsx"
       },
       {
@@ -414,8 +414,8 @@
         "path": "scorescope/src/components/TopBar.tsx"
       },
       {
-        "commits": 1,
-        "lines": 177,
+        "commits": 2,
+        "lines": 179,
         "path": "scorescope/src/components/TransportBar.tsx"
       },
       {
@@ -465,7 +465,12 @@
       },
       {
         "commits": 1,
-        "lines": 33,
+        "lines": 108,
+        "path": "scorescope/src/hooks/useFocusTrap.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 48,
         "path": "scorescope/src/index.css"
       },
       {
@@ -1019,9 +1024,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-28T20:10:40.562Z",
+  "generatedAt": "2026-12-28T21:06:21.320Z",
   "generatedFrom": {
-    "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24"
+    "commit": "29c08ea58f4b5181212e04b91d2a0a1df3dcc17a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1035,43 +1040,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 39,
-      "shared": 39,
+      "either": 40,
+      "shared": 40,
       "strength": 1
     },
     {
@@ -1112,30 +1117,23 @@
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/dsp.ts",
-      "either": 5,
+      "either": 6,
       "shared": 5,
-      "strength": 1
+      "strength": 0.833333
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/engine.test.ts",
-      "either": 5,
+      "either": 6,
       "shared": 5,
-      "strength": 1
+      "strength": 0.833333
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/types.ts",
-      "either": 5,
+      "either": 6,
       "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
+      "strength": 0.833333
     },
     {
       "a": "scorescope/src/engine/dsp.ts",
@@ -1244,7 +1242,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 41,
+    "appliedChangesetLimit": 44,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1253,16 +1251,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-28T12:50:02-05:00",
-    "inScopeFiles": 164,
+    "headDate": "2026-12-28T20:11:05Z",
+    "inScopeFiles": 176,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 63,
+    "qualifyingCommits": 64,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-01T17:50:02.000Z",
+    "since": "2026-07-01T20:11:05.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
