@@ -159,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
             promote_proven=args.promote_proven,
             song_title=song_title,
             license_class=license_class,
+            base_dir=args.manifest.parent,
         )
         if args.json:
             print(json.dumps(result, indent=2))
