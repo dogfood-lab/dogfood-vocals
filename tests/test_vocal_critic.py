@@ -1564,3 +1564,58 @@ class TestSheetDiffStemContainment:
         assert not (tmp_path / "inert-abs-marker.musicxml").exists()
         assert not out_dir.exists()
 
+
+def test_cli_preflight_runs_without_numpy(tmp_path: Path) -> None:
+    """Verify `python -m vocal_critic preflight --score` executes with pure stdlib and no NumPy."""
+    score = {
+        "title": "Stdlib Preflight Check",
+        "key": "F major",
+        "bpm": 72,
+        "time_signature": "4/4",
+        "total_sec": 8.0,
+        "phrases": [
+            {
+                "pid": "V1",
+                "singer": "solomon",
+                "role": "solo",
+                "start_sec": 0.5,
+                "end_sec": 4.5,
+                "lyrics": "Warm light falls",
+                "sembridge_notes": [
+                    {"text": "warm", "pitch": 57, "duration": 1.0, "note_type": 2},
+                    {"text": "light", "pitch": 58, "duration": 0.5, "note_type": 2},
+                    {"text": "falls", "pitch": 53, "duration": 2.0, "note_type": 2},
+                ],
+            }
+        ],
+    }
+    score_path = tmp_path / "score.json"
+    score_path.write_text(json.dumps(score), encoding="utf-8")
+
+    env_path = str(Path(__file__).resolve().parents[1] / "src")
+    runner = (
+        "import sys\n"
+        "class _BlockNumpy:\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name == 'numpy' or name.startswith('numpy.'):\n"
+        "            raise ModuleNotFoundError(\"No module named 'numpy'\")\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _BlockNumpy())\n"
+        "from vocal_critic.cli import main\n"
+        f"rc = main(['preflight', '--score', {str(score_path)!r}])\n"
+        "assert 'numpy' not in sys.modules\n"
+        "raise SystemExit(rc)\n"
+    )
+    res = subprocess.run(
+        [sys.executable, "-c", runner],
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+        timeout=30,
+    )
+    assert res.returncode in (0, 1), f"stderr: {res.stderr}"
+    payload = json.loads(res.stdout)
+    assert payload["verdict"] in ("PASS", "WARN", "FAIL")
+    assert isinstance(payload["score_0_100"], (int, float))
+
