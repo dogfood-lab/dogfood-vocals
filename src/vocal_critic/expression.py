@@ -33,6 +33,7 @@ from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, iirpeak, sosfilt, sosfiltfilt, tf2sos
 
 from .glitch_forensics import _compute_cpps_10ms
+from .physics import AudioFeatureBundle
 
 WEAK_FUNCTION_WORDS: frozenset[str] = frozenset(
     {
@@ -470,6 +471,8 @@ def audit_vocal_expressiveness(
     audio: np.ndarray,
     sr: int = 44100,
     score: dict[str, Any] | None = None,
+    *,
+    features: AudioFeatureBundle | None = None,
 ) -> ExpressivenessReport:
     """Audit vocal dynamic shaping, sustained-vowel bloom, glare ratio, and CPPS."""
     y = np.asarray(audio, dtype=np.float64).reshape(-1)
@@ -559,8 +562,8 @@ def audit_vocal_expressiveness(
     p_glare = float(np.sum(spec_pow[glare_mask])) if np.any(glare_mask) else 0.0
     glare_to_warmth_db = 10.0 * math.log10((p_glare + 1e-18) / (p_warmth + 1e-18))
 
-    # 4. Frame-synchronous CPPS median (reuses glitch_forensics pure NumPy/SciPy helper)
-    cpps = _compute_cpps_10ms(y, sr)
+    # 4. Frame-synchronous CPPS median (reuses shared feature bundle or glitch_forensics helper)
+    cpps = features.get_cpps_10ms() if features is not None else _compute_cpps_10ms(y, sr)
     finite_cpps = cpps[np.isfinite(cpps)]
     cpps_median_db = float(np.median(finite_cpps)) if len(finite_cpps) > 0 else None
 
@@ -923,6 +926,7 @@ def audit_cry_warmth(
     sr: int,
     *,
     f0_hz: float | None = None,
+    features: AudioFeatureBundle | None = None,
 ) -> dict[str, Any]:
     """Audit cry/sob warmth vs pressed strain under PAT-027.
 
@@ -961,9 +965,12 @@ def audit_cry_warmth(
     h1_minus_h2_db: float | None = None
 
     if f0_hz is None and len(y) > int(0.8 * int(sr)):
-        from .physics import extract_f0_yin_10ms
+        if features is not None:
+            f0_10ms = features.get_f0_10ms(use_fcpe=False, archival_bandlimit=False)
+        else:
+            from .physics import extract_f0_yin_10ms
 
-        f0_10ms = extract_f0_yin_10ms(y, int(sr))
+            f0_10ms = extract_f0_yin_10ms(y, int(sr))
         frame_len = max(int(round(0.060 * int(sr))), 64)
         hop_len = max(int(round(0.030 * int(sr))), 32)
         if frame_len <= len(y) and len(f0_10ms) > 0:

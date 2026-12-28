@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
 BijectionMap,
 ClefType,
@@ -8,6 +8,11 @@ ScoreData,
 StemTrack,
 SyllableNote,
 } from '../engine/types';
+import {
+createHoverStore,
+HoverStore,
+PlaybackTimeStore,
+} from '../playbackTimeStore';
 import {
 accuracyColorHex,
 continuousMidiToStaffStep,
@@ -26,11 +31,84 @@ stems: StemTrack[];
 activeStemId: string;
 clef: ClefType;
 lenses: LensVisibility;
-currentTimeSec: number;
+playbackTimeStore: PlaybackTimeStore;
 selectedSyllableId: string | null;
 onSelectSyllable: (syl: SyllableNote) => void;
 onSeekTime: (sec: number) => void;
 }
+
+interface HoverProbeReadoutProps {
+hoverStore: HoverStore;
+activeStem: StemTrack | null;
+bijection: BijectionMap;
+beatsPerBar: number;
+}
+
+export const HoverProbeReadout: React.FC<HoverProbeReadoutProps> = ({
+hoverStore,
+activeStem,
+bijection,
+beatsPerBar,
+}) => {
+const hoverX = useSyncExternalStore(
+hoverStore.subscribe,
+hoverStore.getHoverX,
+hoverStore.getHoverX
+);
+
+const hoverProbe = useMemo(() => {
+if (hoverX === null || !activeStem) return null;
+const t = bijection.xToTime(hoverX);
+const phi = bijection.xToPhi(hoverX);
+const bar = Math.floor(phi / beatsPerBar) + 1;
+const beat = (phi - (bar - 1) * beatsPerBar) + 1;
+const frameIdx = Math.max(
+0,
+Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
+);
+const frame = activeStem.analysis.frames[frameIdx];
+return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
+}, [hoverX, activeStem, bijection, beatsPerBar]);
+
+return (
+<div className="flex items-center gap-3 text-slate-300">
+{hoverProbe ? (
+<>
+<span>
+Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
+</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
+<span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
+<span>{hoverProbe.bpm.toFixed(1)} BPM</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
+<span>
+F0{' '}
+{hoverProbe.frame?.isVoiced
+? `${hoverProbe.frame.f0Hz.toFixed(1)} Hz (${
+Number.isFinite(hoverProbe.frame.centError)
+? `${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)}c`
+: '—'
+})`
+: 'unvoiced'}
+</span>
+{hoverProbe.frame?.isVoiced && (
+<>
+<span className="text-text-muted" aria-hidden="true">·</span>
+<span>
+Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
+</span>
+</>
+)}
+</>
+) : (
+<span className="text-text-muted">
+Hover stage to probe · Click any notehead to seek & inspect
+</span>
+)}
+</div>
+);
+};
 
 const STAFF_HEIGHT = 186;
 const LENS1_HEIGHT = 154;
@@ -124,12 +202,20 @@ stems,
 activeStemId,
 clef,
 lenses,
-currentTimeSec,
+playbackTimeStore,
 selectedSyllableId,
 onSelectSyllable,
 onSeekTime,
 }) => {
-const [hoverX, setHoverX] = useState<number | null>(null);
+const hoverStoreRef = useRef<HoverStore | null>(null);
+if (!hoverStoreRef.current) {
+hoverStoreRef.current = createHoverStore(null);
+}
+const hoverStore = hoverStoreRef.current;
+const hoverLineRef = useRef<SVGLineElement | null>(null);
+const playheadGroupRef = useRef<SVGGElement | null>(null);
+const playheadLineRef = useRef<SVGLineElement | null>(null);
+const playheadTriangleRef = useRef<SVGPolygonElement | null>(null);
 
 const keyInfo = useMemo(() => parseKeySignature(score.key), [score.key]);
 const visibleStems = useMemo(() => stems.filter((s) => s.visible), [stems]);
@@ -373,32 +459,81 @@ role: curRole,
 return runs.filter((r) => r.x1 - r.x0 >= 1.2);
 }, [activeStem, bijection, layout.lens4Y]);
 
-// Hover probe readout (live crosshair inspection across all 5 lenses)
-const hoverProbe = useMemo(() => {
-if (hoverX === null || !activeStem) return null;
-const t = bijection.xToTime(hoverX);
-const phi = bijection.xToPhi(hoverX);
-const bar = Math.floor(phi / score.beatsPerBar) + 1;
-const beat = (phi - (bar - 1) * score.beatsPerBar) + 1;
-const frameIdx = Math.max(
-0,
-Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
-);
-const frame = activeStem.analysis.frames[frameIdx];
-return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
-}, [hoverX, activeStem, bijection, score.beatsPerBar]);
+const syncPlayhead = useCallback(() => {
+const group = playheadGroupRef.current;
+const line = playheadLineRef.current;
+const triangle = playheadTriangleRef.current;
+if (!group || !line || !triangle) return;
+const x = bijection.timeToX(playbackTimeStore.getTime());
+const isVisible = x >= bijection.leftMarginPx - 4 && x <= bijection.totalWidthPx;
+if (!isVisible) {
+group.setAttribute('display', 'none');
+return;
+}
+group.removeAttribute('display');
+const xStr = String(x);
+line.setAttribute('x1', xStr);
+line.setAttribute('x2', xStr);
+line.setAttribute('y2', String(layout.totalHeight));
+triangle.setAttribute('points', `${x - 5},0 ${x + 5},0 ${x},8`);
+}, [bijection, layout.totalHeight, playbackTimeStore]);
 
-const playheadX = bijection.timeToX(currentTimeSec);
+useLayoutEffect(() => {
+syncPlayhead();
+return playbackTimeStore.subscribe(syncPlayhead);
+}, [syncPlayhead, playbackTimeStore, score]);
+
+const syncHoverLine = useCallback(
+(x: number | null) => {
+const line = hoverLineRef.current;
+if (!line) return;
+if (x === null) {
+line.setAttribute('display', 'none');
+return;
+}
+line.removeAttribute('display');
+const xStr = String(x);
+line.setAttribute('x1', xStr);
+line.setAttribute('x2', xStr);
+line.setAttribute('y2', String(layout.totalHeight));
+},
+[layout.totalHeight]
+);
+
+useLayoutEffect(() => {
+const currentHoverX = hoverStore.getHoverX();
+if (
+currentHoverX !== null &&
+(currentHoverX < bijection.leftMarginPx ||
+currentHoverX > bijection.totalWidthPx - bijection.rightMarginPx)
+) {
+hoverStore.setHoverX(null);
+syncHoverLine(null);
+} else {
+syncHoverLine(currentHoverX);
+}
+}, [bijection, layout.totalHeight, hoverStore, syncHoverLine]);
+
+const initialPlayheadX = bijection.timeToX(playbackTimeStore.getTime());
+const isInitialPlayheadVisible =
+initialPlayheadX >= bijection.leftMarginPx - 4 && initialPlayheadX <= bijection.totalWidthPx;
+const initialHoverX = hoverStore.getHoverX();
 const keySigSteps = getKeySigAccidentalSteps(keyInfo, clef);
 
 const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
 const rect = e.currentTarget.getBoundingClientRect();
 const x = e.clientX - rect.left;
-if (x >= bijection.leftMarginPx && x <= bijection.totalWidthPx - bijection.rightMarginPx) {
-setHoverX(x);
-} else {
-setHoverX(null);
-}
+const nextHoverX =
+x >= bijection.leftMarginPx && x <= bijection.totalWidthPx - bijection.rightMarginPx
+? x
+: null;
+hoverStore.setHoverX(nextHoverX);
+syncHoverLine(nextHoverX);
+};
+
+const handleSvgMouseLeave = () => {
+hoverStore.setHoverX(null);
+syncHoverLine(null);
 };
 
 const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -425,42 +560,12 @@ Accuracy: <span className="text-emerald-400">≤25c</span> /{' '}
 </span>
 </div>
 
-<div className="flex items-center gap-3 text-slate-300">
-{hoverProbe ? (
-<>
-<span>
-Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
-</span>
-<span className="text-slate-600">·</span>
-<span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
-<span className="text-slate-600">·</span>
-<span>{hoverProbe.bpm.toFixed(1)} BPM</span>
-<span className="text-slate-600">·</span>
-<span>
-F0{' '}
-{hoverProbe.frame?.isVoiced
-? `${hoverProbe.frame.f0Hz.toFixed(1)} Hz (${
-Number.isFinite(hoverProbe.frame.centError)
-? `${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)}c`
-: '—'
-})`
-: 'unvoiced'}
-</span>
-{hoverProbe.frame?.isVoiced && (
-<>
-<span className="text-slate-600">·</span>
-<span>
-Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
-</span>
-</>
-)}
-</>
-) : (
-<span className="text-slate-500">
-Hover stage to probe · Click any notehead to seek & inspect
-</span>
-)}
-</div>
+<HoverProbeReadout
+hoverStore={hoverStore}
+activeStem={activeStem}
+bijection={bijection}
+beatsPerBar={score.beatsPerBar}
+/>
 </div>
 
 {/* Horizontally Scrollable Unified Multi-Lens SVG Container */}
@@ -472,7 +577,7 @@ height={layout.totalHeight}
 viewBox={`0 0 ${bijection.totalWidthPx} ${layout.totalHeight}`}
 className="block select-none cursor-crosshair"
 onMouseMove={handleSvgMouseMove}
-onMouseLeave={() => setHoverX(null)}
+onMouseLeave={handleSvgMouseLeave}
 onClick={handleSvgClick}
 role="img"
 aria-label={`Synchronized multi-lens musical score and vocal physics display for ${score.title}`}
@@ -525,7 +630,7 @@ BAND 0: PUBLICATION-GRADE SVG MUSICAL STAFF + F0(t) OVERLAY
 <text
 x={10}
 y={layout.staffY + 18}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 fontWeight={600}
 className="mono"
@@ -616,7 +721,7 @@ strokeWidth={1.2}
 <text
 x={b.x + 4}
 y={layout.staffY + 28}
-fill="#64748b"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 className="mono"
 >
@@ -860,7 +965,7 @@ strokeWidth={isHollow ? 2.2 : 1.2}
 x={x}
 y={layout.staffY + 168}
 textAnchor="middle"
-fill={syl.syl_text === '—' ? '#64748b' : isSelected ? '#22d3ee' : '#e2e8f0'}
+fill={syl.syl_text === '—' ? 'var(--color-svg-axis, #94a3b8)' : isSelected ? '#22d3ee' : '#e2e8f0'}
 fontSize={syl.syl_text === '—' ? 10 : 12}
 fontWeight={isSelected ? 700 : 500}
 >
@@ -899,7 +1004,7 @@ fillOpacity={0.55}
 <text x={10} y={layout.lens1Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 1 · VERNIER
 </text>
-<text x={10} y={layout.lens1Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens1Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 ±100c · 4.2–8.2Hz
 </text>
 
@@ -931,7 +1036,7 @@ strokeDasharray={c === 0 ? '4 3' : undefined}
 x={bijection.leftMarginPx - 10}
 y={gy + 3}
 textAnchor="end"
-fill={c === 0 ? '#cbd5e1' : '#64748b'}
+fill={c === 0 ? '#cbd5e1' : 'var(--color-svg-axis, #94a3b8)'}
 fontSize={9}
 className="mono"
 >
@@ -1061,16 +1166,16 @@ LENS 2: P-CENTER PHONETIC & AGOGIC PROSODY RULER
 <text x={10} y={layout.lens2Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 2 · PROSODY
 </text>
-<text x={10} y={layout.lens2Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 P-Center · CVR
 </text>
-<text x={10} y={layout.lens2Y + 42} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 42} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 Breaths & Gaps
 </text>
-<text x={10} y={layout.lens2Y + 114} fill="#94a3b8" fontSize={9.5} fontWeight={600} className="mono">
+<text x={10} y={layout.lens2Y + 114} fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} fontWeight={600} className="mono">
 BPM_inst(φ)
 </text>
-<text x={10} y={layout.lens2Y + 127} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens2Y + 127} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 Nom {score.bpm} BPM
 </text>
 
@@ -1158,7 +1263,7 @@ className="mono"
 x={bx0 + bw * 0.5}
 y={layout.lens2Y + 68}
 textAnchor="middle"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.5}
 className="mono"
 >
@@ -1233,7 +1338,7 @@ strokeWidth={0.8}
 <text
 x={Math.min(preStartX, pCenterX - 4)}
 y={layout.lens2Y + 37}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.8}
 className="mono"
 >
@@ -1350,7 +1455,7 @@ strokeDasharray="4 4"
 x={bijection.leftMarginPx - 10}
 y={rubatoCurve.nominalY + 3}
 textAnchor="end"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={8.5}
 className="mono"
 >
@@ -1487,7 +1592,7 @@ LENS 4: RUBATO-AWARE VERTICAL HARMONIC CONSONANCE STRIP
 <text x={10} y={layout.lens4Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 4 · HARMONY
 </text>
-<text x={10} y={layout.lens4Y + 30} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens4Y + 30} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 R · 3 · 5 · EXT
 </text>
 <text x={10} y={layout.lens4Y + 42} fill="#f59e0b" fontSize={8.5} className="mono">
@@ -1604,35 +1709,39 @@ className="mono"
 {/* ================================================================
 SYNCHRONIZED HOVER HAIRLINE & LIVE SAMPLE-ACCURATE PLAYHEAD
 ================================================================ */}
-{hoverX !== null && (
 <line
-x1={hoverX}
+ref={hoverLineRef}
+x1={initialHoverX ?? 0}
 y1={0}
-x2={hoverX}
+x2={initialHoverX ?? 0}
 y2={layout.totalHeight}
 stroke="#38bdf8"
 strokeWidth={1}
 strokeDasharray="3 3"
 pointerEvents="none"
+display={initialHoverX === null ? 'none' : undefined}
 />
-)}
 
-{playheadX >= bijection.leftMarginPx - 4 && playheadX <= bijection.totalWidthPx && (
-<g pointerEvents="none">
+<g
+ref={playheadGroupRef}
+pointerEvents="none"
+display={isInitialPlayheadVisible ? undefined : 'none'}
+>
 <line
-x1={playheadX}
+ref={playheadLineRef}
+x1={initialPlayheadX}
 y1={0}
-x2={playheadX}
+x2={initialPlayheadX}
 y2={layout.totalHeight}
 stroke="#f8fafc"
 strokeWidth={1.6}
 />
 <polygon
-points={`${playheadX - 5},0 ${playheadX + 5},0 ${playheadX},8`}
+ref={playheadTriangleRef}
+points={`${initialPlayheadX - 5},0 ${initialPlayheadX + 5},0 ${initialPlayheadX},8`}
 fill="#22d3ee"
 />
 </g>
-)}
 </svg>
 </div>
 </div>

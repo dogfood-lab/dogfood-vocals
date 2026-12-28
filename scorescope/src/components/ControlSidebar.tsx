@@ -111,7 +111,7 @@ onClick={() => onToggleStemVisible(stem.id)}
 aria-label={`Toggle ${stem.name} overlay`}
 aria-pressed={stem.visible}
 className={`p-1 rounded transition-colors cursor-pointer ${
-stem.visible ? 'text-slate-200 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-800'
+stem.visible ? 'text-slate-200 hover:bg-slate-800' : 'text-ui-icon-muted hover:bg-slate-800'
 }`}
 >
 {stem.visible ? (
@@ -128,7 +128,7 @@ aria-pressed={stem.solo}
 className={`w-6 h-6 text-[11px] font-mono font-semibold rounded border transition-colors cursor-pointer ${
 stem.solo
 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-: 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+: 'bg-slate-900 text-slate-400 border-ui-border hover:text-slate-200'
 }`}
 >
 S
@@ -141,7 +141,7 @@ aria-pressed={stem.muted}
 className={`w-6 h-6 text-[11px] font-mono font-semibold rounded border transition-colors cursor-pointer ${
 stem.muted
 ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
-: 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+: 'bg-slate-900 text-slate-400 border-ui-border hover:text-slate-200'
 }`}
 >
 M
@@ -151,7 +151,7 @@ M
 type="button"
 onClick={() => onRemoveStem(stem.id)}
 aria-label={`Remove ${stem.name}`}
-className="p-1 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+className="p-1 text-ui-icon-muted hover:text-rose-400 transition-colors cursor-pointer"
 >
 <Trash2 className="w-3.5 h-3.5" />
 </button>
@@ -184,7 +184,7 @@ className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-sl
 {backingEnabled ? (
 <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
 ) : (
-<VolumeX className="w-3.5 h-3.5 text-slate-500" />
+<VolumeX className="w-3.5 h-3.5 text-ui-icon-muted" />
 )}
 <span>Backing Chords</span>
 </button>
@@ -233,7 +233,7 @@ item.indent ? 'pl-4 text-slate-400' : 'text-slate-200 font-medium'
 type="checkbox"
 checked={active}
 onChange={() => onToggleLens(item.key)}
-className="w-3.5 h-3.5 rounded border-slate-600 bg-slate-900 accent-cyan-400 cursor-pointer"
+className="w-3.5 h-3.5 rounded border-ui-border bg-slate-900 accent-cyan-400 cursor-pointer"
 />
 </label>
 );
@@ -286,7 +286,7 @@ selectedMetric.absCentError <= 25
 {selectedMetric.meanCentError >= 0 ? '+' : ''}
 {selectedMetric.meanCentError.toFixed(1)}c
 </dd>
-<dd className="text-[10px] text-slate-500">
+<dd className="text-[10px] text-text-muted">
 {selectedMetric.absCentError <= 25
 ? 'Accurate (<=25c)'
 : selectedMetric.absCentError <= 50
@@ -300,7 +300,7 @@ selectedMetric.absCentError <= 25
 <dd className="font-mono font-semibold text-slate-200 tabular-nums mt-0.5">
 {selectedMetric.jiLabel ?? 'Non-chord'}
 </dd>
-<dd className="text-[10px] font-mono text-slate-500 tabular-nums">
+<dd className="text-[10px] font-mono text-text-muted tabular-nums">
 Local {selectedMetric.localBpm.toFixed(1)} BPM
 </dd>
 </div>
@@ -310,7 +310,7 @@ Local {selectedMetric.localBpm.toFixed(1)} BPM
 <dd className="font-mono font-semibold text-slate-200 tabular-nums mt-0.5">
 ±{selectedMetric.vibratoExtentCents.toFixed(1)}c
 </dd>
-<dd className="text-[10px] font-mono text-slate-500 tabular-nums">
+<dd className="text-[10px] font-mono text-text-muted tabular-nums">
 {selectedMetric.vibratoRateHz > 0
 ? `${selectedMetric.vibratoRateHz.toFixed(1)} Hz · Bloom ${selectedMetric.vibratoBloomRatio.toFixed(2)}x`
 : 'Straight tone'}
@@ -323,7 +323,7 @@ Local {selectedMetric.localBpm.toFixed(1)} BPM
 Δt {selectedMetric.pCenterDeltaMs >= 0 ? '+' : ''}
 {selectedMetric.pCenterDeltaMs} ms
 </dd>
-<dd className="text-[10px] font-mono text-slate-500 tabular-nums">
+<dd className="text-[10px] font-mono text-text-muted tabular-nums">
 Pre-C {selectedMetric.preConsonantLeadMs} ms
 </dd>
 </div>
@@ -333,7 +333,7 @@ Pre-C {selectedMetric.preConsonantLeadMs} ms
 <dd
 className={`font-mono font-semibold tabular-nums mt-0.5 ${
 selectedMetric.codaCvrDb === null
-? 'text-slate-500'
+? 'text-text-muted'
 : selectedMetric.codaDropped
 ? 'text-rose-400'
 : 'text-emerald-400'
@@ -343,7 +343,7 @@ selectedMetric.codaCvrDb === null
 ? `${selectedMetric.codaCvrDb.toFixed(1)} dB`
 : 'Open vowel'}
 </dd>
-<dd className="text-[10px] text-slate-500">
+<dd className="text-[10px] text-text-muted">
 {selectedMetric.codaCvrDb === null
 ? 'No coda obstruent'
 : selectedMetric.codaDropped
@@ -365,7 +365,7 @@ selectedMetric.hasSustainedClash
 >
 {selectedMetric.hasSustainedClash ? 'CLASH >180ms' : selectedMetric.dominantConsonance}
 </dd>
-<dd className="text-[10px] text-slate-500">
+<dd className="text-[10px] text-text-muted">
 {selectedMetric.hasDiphthongOffglide ? 'Diphthong glide' : 'Steady nucleus'}
 </dd>
 </div>
@@ -375,7 +375,7 @@ selectedMetric.hasSustainedClash
 <dd className="font-mono font-semibold text-slate-200 tabular-nums mt-0.5">
 {selectedMetric.meanSpectralTiltAlpha.toFixed(1)} dB
 </dd>
-<dd className="text-[10px] font-mono text-slate-500 tabular-nums">
+<dd className="text-[10px] font-mono text-text-muted tabular-nums">
 H1–H2: {selectedMetric.meanH1MinusH2Db >= 0 ? '+' : ''}
 {selectedMetric.meanH1MinusH2Db.toFixed(1)} dB
 </dd>
@@ -391,14 +391,14 @@ selectedMetric.ringMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 {selectedMetric.ringMinusGlareDb >= 0 ? '+' : ''}
 {selectedMetric.ringMinusGlareDb.toFixed(1)} dB
 </dd>
-<dd className="text-[10px] font-mono text-slate-500 tabular-nums">
+<dd className="text-[10px] font-mono text-text-muted tabular-nums">
 R {selectedMetric.meanRingDb.toFixed(0)} / G {selectedMetric.meanGlareDb.toFixed(0)} dB
 </dd>
 </div>
 </dl>
 </div>
 ) : (
-<p className="text-xs text-slate-500">
+<p className="text-xs text-text-muted">
 Click any notehead on the score to inspect its acoustic metrology.
 </p>
 )}
