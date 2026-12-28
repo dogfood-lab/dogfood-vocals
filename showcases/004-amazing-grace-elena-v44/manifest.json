@@ -1,0 +1,72 @@
+{
+  "schema_version": "dogfood-vocals-showcase/v1",
+  "id": "004",
+  "slug": "004-amazing-grace-elena-v44",
+  "title": "Amazing Grace \u2014 Vibrato Mastery (Elena v4.4)",
+  "subtitle": "Standard S01 \u00b7 VocalSet Female2 Delayed-Bloom Study (Db Major)",
+  "kind": "Public-Domain Standard (S01)",
+  "key": "Db Major",
+  "meter": "3/4",
+  "bpm": 82,
+  "singer": "Elena (VocalSet female2 \u00b7 CC BY 4.0)",
+  "engine": "SemBridge 44.1 kHz White-Box v4.1 (Apache-2.0)",
+  "license": "Worldwide Public Domain \u00b7 Apache-2.0 SVS \u00b7 CC BY 4.0 VocalSet Prompt",
+  "verdict_note": "Wave 8 vibrato bloom benchmark achieving 0.0% WER, 45.8c @ 5.33 Hz natural vibrato extent, and MixPQ 7.892 over the Salamander Piano + Upright Bass studio duo.",
+  "patterns": [
+    "PAT-006",
+    "PAT-007",
+    "PAT-008",
+    "PAT-011"
+  ],
+  "audio": {
+    "duration_sec": 88.27,
+    "sample_rate": 44100,
+    "peak_dbfs": -0.72,
+    "rms_dbfs": -20.26,
+    "crest_db": 19.54,
+    "clipped_samples": 0
+  },
+  "scorecard": {
+    "overall_verdict": "FAIL",
+    "composite_score_0_100": 39.0,
+    "glitch_health_0_100": 0.0,
+    "vibrato_score_0_100": 85.9,
+    "expression_score_0_100": 53.1,
+    "glitch_fail_count": 20,
+    "glitch_warn_count": 3,
+    "cpps_median_db": 12.39,
+    "vibrato_verdict": "IRREGULAR",
+    "vibrato_rate_hz": 5.332,
+    "vibrato_extent_cents": 36.194,
+    "expression_verdict": "MODERATE",
+    "glare_to_warmth_db": -4.445,
+    "phrase_rms_range_db": 4.749,
+    "mix_pocket_verdict": "BURIED_VOCAL",
+    "mix_pocket_delta_db": 2.99,
+    "breath_swoosh_verdict": "PASS",
+    "scat_groove_verdict": null,
+    "action_items": [
+      "Glitch Forensics FAIL (20 event(s)): inspect failing gate timestamps (voicing_flicker @ 3.55s, f0_accel_spike @ 8.29s, voicing_flicker @ 14.26s, voicing_flicker @ 14.35s) and re-render, de-click, or crossfade affected splices.",
+      "Excessive vibrato wobble (15 hold(s)): switch to a Straight->Vibrato hybrid prompt to keep modulation within 4.8-6.2 Hz and <= 38c.",
+      "Dead-flat sustained hold(s) (3): use a real human reference prompt (Wave 19 Law X) to restore natural delayed vibrato bloom.",
+      "High upper-mid glare (-4.4 dB > -10.0 dB): verify Zero-IMD settings (second_harmonic_mix=0.0, Wave 19 Law IX) and spectral tilt."
+    ]
+  },
+  "lyrics_preview": [
+    "Amazing grace, how sweet the sound",
+    "That saved a wretch like me",
+    "I once was lost, but now am found",
+    "Was blind, but now I see",
+    "'Twas grace that taught my heart to fear",
+    "And grace my fears relieved",
+    "How precious did that grace appear",
+    "The hour I first believed"
+  ],
+  "files": {
+    "full_mix": "full_mix.mp3",
+    "dry_vocal": "dry_vocal.mp3",
+    "backing_duo": "backing_duo.mp3",
+    "spectrogram": "spectrogram.png",
+    "score": "score.json"
+  }
+}

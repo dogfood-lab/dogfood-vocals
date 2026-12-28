@@ -441,3 +441,34 @@ test('Sprint 14 Studio Readiness Scorecard classifies STUDIO_READY, NEEDS_POLISH
   assert.ok(glitchCard.compositeScore0To100 <= 49, `Expected hard-capped <= 49, got ${glitchCard.compositeScore0To100}`);
   assert.ok(glitchCard.glitchHealth0To100 < 100);
 });
+
+test('parseScoreJson derives bar/beat/phi coordinates for dogfood-vocals-score/v1 time-only syllables', () => {
+  const raw = JSON.stringify({
+    schema_version: 'dogfood-vocals-score/v1',
+    title: 'Porch Light Still On',
+    key: 'Bb Major',
+    bpm: 75,
+    meter: '3/4',
+    phrases: [
+      {
+        pid: 'v1_p1',
+        lyrics: 'Midnight chill',
+        syllables: [
+          { word: 'Midnight', pitch: 62, start_sec: 4.8, duration_sec: 1.2 },
+          { word: 'chill', pitch: 58, start_sec: 6.4, duration_sec: 0.8 },
+        ],
+      },
+    ],
+  });
+  const parsed = parseScoreJson(raw);
+  assert.equal(parsed.time_signature, '3/4');
+  assert.equal(parsed.beatsPerBar, 3);
+  assert.equal(parsed.syllables.length, 2);
+  // At 75 BPM, secPerBeat = 0.8s -> 4.8s = phi 6.0 (Bar 3 Beat 1), 6.4s = phi 8.0 (Bar 3 Beat 3)
+  assert.equal(parsed.syllables[0].bar, 3);
+  assert.equal(parsed.syllables[0].beat, 1);
+  assert.equal(parsed.syllables[0].phi_start, 6);
+  assert.equal(parsed.syllables[1].bar, 3);
+  assert.equal(parsed.syllables[1].beat, 3);
+  assert.ok(parsed.totalBeats > 8);
+});

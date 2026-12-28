@@ -31,6 +31,12 @@ ScoreScope
 
 {/* Zone 2: Concise single-line navigation links */}
 <nav aria-label="Primary sections" className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+<a
+href="../listen/"
+className="text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+>
+← Listening Room
+</a>
 <button
 type="button"
 onClick={() => onNavigateSection('stage-section')}

@@ -5,6 +5,7 @@
     "catalog/",
     "papers/",
     "root",
+    "showcases/",
     "site/"
   ],
   "breaks": [
@@ -39,102 +40,153 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 35,
       "assigned": 0,
-      "changed": 7,
+      "changed": 25,
       "moved": 0,
-      "parts": 3,
+      "parts": 8,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages's push trigger now also names `showcases/**`.",
+        "subjects": [
+          ".github/workflows/pages.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages now also runs site/scripts/stage-media.mjs.",
+        "subjects": [
+          ".github/workflows/pages.yml",
+          "site/scripts/stage-media.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/public/media is now written by site/scripts/stage-media.mjs.",
+        "subjects": [
+          "site/public/media",
+          "site/scripts/stage-media.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/public/media/* is now written by site/scripts/stage-media.mjs.",
+        "subjects": [
+          "site/public/media/*",
+          "site/scripts/stage-media.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "showcases/ is now read by site/scripts/stage-media.mjs.",
+        "subjects": [
+          "showcases/",
+          "site/scripts/stage-media.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 25 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "showcases is a new part, drawn from `showcases/**`.",
+        "subjects": [
+          "showcases"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-19; 7 files changed content.",
+        "sentence": "35 files added and 25 changed content, across 8 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "3a21870a31775d3c7667f7ab1b146c9fc1f7e520",
-      "generatedAt": "2026-12-19T12:31:04.595Z"
+      "commit": "059c7b43a49616ce474a71d2a9270bb532359f4f",
+      "generatedAt": "2026-12-19T12:49:41.682Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
-      "a": "src/dogfood_vocals/accompaniment.py",
-      "b": "tests/test_accompaniment_duo.py",
-      "either": 9,
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/dsp.ts",
+      "either": 5,
       "partLabels": [
-        "src",
-        "tests"
+        "scorescope",
+        "scorescope"
       ],
       "parts": [
-        "src",
-        "tests"
-      ],
-      "relation": "b-imports-a",
-      "shared": 8
-    },
-    {
-      "a": "src/dogfood_vocals/standards.py",
-      "b": "tests/test_dogfood_vocals.py",
-      "either": 6,
-      "partLabels": [
-        "src",
-        "tests"
-      ],
-      "parts": [
-        "src",
-        "tests"
-      ],
-      "relation": "b-imports-a",
-      "shared": 4
-    },
-    {
-      "a": "bin/dogfood-vocals.mjs",
-      "b": "src/vocal_critic/cli.py",
-      "either": 20,
-      "partLabels": [
-        "bin",
-        "src"
-      ],
-      "parts": [
-        "bin",
-        "src"
-      ],
-      "relation": "a-imports-b",
-      "shared": 12
-    },
-    {
-      "a": "tests/node-cli.test.mjs",
-      "b": "tests/test_pattern_db.py",
-      "either": 21,
-      "partLabels": [
-        "tests",
-        "tests"
-      ],
-      "parts": [
-        "tests",
-        "tests"
+        "scorescope",
+        "scorescope"
       ],
       "relation": "inside",
-      "shared": 11
+      "shared": 5
     },
     {
-      "a": "bin/dogfood-vocals.mjs",
-      "b": "tests/node-cli.test.mjs",
-      "either": 25,
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 5,
       "partLabels": [
-        "bin",
-        "tests"
+        "scorescope",
+        "scorescope"
       ],
       "parts": [
-        "bin",
-        "tests"
+        "scorescope",
+        "scorescope"
       ],
-      "relation": "none",
-      "shared": 13
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/types.ts",
+      "either": 5,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "scorescope/src/engine/dsp.ts",
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 5,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "scorescope/src/engine/dsp.ts",
+      "b": "scorescope/src/engine/types.ts",
+      "either": 5,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
     }
   ],
   "changesTogetherNote": [
@@ -143,9 +195,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "059c7b43a49616ce474a71d2a9270bb532359f4f",
+  "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (47 files), TypeScript (21), JavaScript (4), CSS (3), Astro (1) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (22), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -260,27 +312,28 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 10
         }
       ],
       "runs": [
         "scorescope/src/engine/engine.test.ts",
+        "site/scripts/stage-media.mjs",
         "scorescope/src/",
         "scorescope/vite.config.ts",
         "site/astro.config.mjs",
         "site/src/"
       ],
-      "runsCount": 5,
-      "runsMore": 3,
+      "runsCount": 6,
+      "runsMore": 5,
       "sends": [
         "deploys the site"
       ],
       "stages": [],
       "triggers": [
-        "on a push to main touching 3 paths",
+        "on a push to main touching 4 paths",
         "or by hand"
       ],
-      "untracked": "site/public/scorescope, which is not tracked"
+      "untracked": "site/public/media/ and site/public/scorescope, which are not tracked"
     },
     {
       "checks": [],
@@ -405,12 +458,13 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-19T12:49:41.682Z",
+  "generatedAt": "2026-12-28T17:35:58.625Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
-    "3 writes go to places this repository does not track, so they are not listed as generated.",
+    "5 writes go to places this repository does not track, so they are not listed as generated.",
     "23 writes and 26 reads go to a path their caller passes, not to this repository.",
+    "6 reads go to the directory the command is run in (showcases/), not to this repository.",
     "15 commands are built at run time and not followed, 14 of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -423,11 +477,12 @@
     "papers": "papers",
     "root": "the repository root",
     "scorescope": "scorescope",
+    "showcases": "showcases",
     "site": "the site",
     "src": "src",
     "tests": "tests"
   },
-  "parts": 10,
+  "parts": 11,
   "readers": [],
   "repo": "dogfood-lab/dogfood-vocals",
   "sequences": [],

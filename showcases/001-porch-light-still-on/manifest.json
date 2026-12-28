@@ -1,0 +1,74 @@
+{
+  "schema_version": "dogfood-vocals-showcase/v1",
+  "id": "001",
+  "slug": "001-porch-light-still-on",
+  "title": "Porch Light Still On (v4.1)",
+  "subtitle": "Original Homecoming Ballad \u00b7 PAT-035 Zero-Swoosh + PAT-036 Wooden Chamber",
+  "kind": "Original Composition",
+  "key": "Bb Major",
+  "meter": "3/4",
+  "bpm": 76,
+  "singer": "SirWill (Jazz Baritone \u00b7 CC BY 3.0)",
+  "engine": "SemBridge 44.1 kHz White-Box v4.1 (Apache-2.0)",
+  "license": "MIT VocalScoreIR \u00b7 Apache-2.0 SVS \u00b7 CC BY 3.0 Vocal Prompt \u00b7 CC-BY-3.0 Salamander Grand",
+  "verdict_note": "Official Director PASS (crit_f8f3cc29bb77): elastic rubato (PAT-028), pre-contour RMS leveling (PAT-032), sparse homecoming V4 pullback (PAT-033), zero-swoosh breath floor (PAT-035), and wooden chamber de-glare (PAT-036).",
+  "patterns": [
+    "PAT-024",
+    "PAT-028",
+    "PAT-032",
+    "PAT-033",
+    "PAT-035",
+    "PAT-036"
+  ],
+  "audio": {
+    "duration_sec": 167.92,
+    "sample_rate": 44100,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -18.74,
+    "crest_db": 17.24,
+    "clipped_samples": 0
+  },
+  "scorecard": {
+    "overall_verdict": "FAIL",
+    "composite_score_0_100": 27.2,
+    "glitch_health_0_100": 0.0,
+    "vibrato_score_0_100": 83.9,
+    "expression_score_0_100": 80.3,
+    "glitch_fail_count": 111,
+    "glitch_warn_count": 14,
+    "cpps_median_db": 13.26,
+    "vibrato_verdict": "IRREGULAR",
+    "vibrato_rate_hz": 5.537,
+    "vibrato_extent_cents": 34.294,
+    "expression_verdict": "MODERATE",
+    "glare_to_warmth_db": -16.224,
+    "phrase_rms_range_db": 3.202,
+    "mix_pocket_verdict": "TOO_HOT_MASKING",
+    "mix_pocket_delta_db": 11.006,
+    "breath_swoosh_verdict": "SYNTHETIC_SWOOSH_EXPOSED",
+    "scat_groove_verdict": null,
+    "action_items": [
+      "Glitch Forensics FAIL (111 event(s)): inspect failing gate timestamps (f0_accel_spike @ 5.19s, f0_accel_spike @ 6.69s, f0_accel_spike @ 6.92s, f0_accel_spike @ 7.87s) and re-render, de-click, or crossfade affected splices.",
+      "Excessive vibrato wobble (36 hold(s)): switch to a Straight->Vibrato hybrid prompt to keep modulation within 4.8-6.2 Hz and <= 38c.",
+      "Dead-flat sustained hold(s) (11): use a real human reference prompt (Wave 19 Law X) to restore natural delayed vibrato bloom.",
+      "Vocal sits too hot over backing (PAT-030, delta=+11.01 dB > +7.0 dB): pull vocal level down or add shared chamber glue into the +3.5..+7.0 dB pocket."
+    ]
+  },
+  "lyrics_preview": [
+    "Midnight chill on the gravel road",
+    "Window shades that I thought were drawn",
+    "Years too late for an open door",
+    "You left the porch light on",
+    "Cold, wet hand on the iron gate",
+    "Reckless miles till my pride was gone",
+    "Bitter words when I walked uh way",
+    "You left the porch light on"
+  ],
+  "files": {
+    "full_mix": "full_mix.mp3",
+    "dry_vocal": "dry_vocal.mp3",
+    "backing_duo": "backing_duo.mp3",
+    "spectrogram": "spectrogram.png",
+    "score": "score.json"
+  }
+}

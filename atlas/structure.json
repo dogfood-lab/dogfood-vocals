@@ -13,11 +13,11 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "5487d83df7024ee0b46bc72ce8b021b1db78c9a8b50cb285590d7b6fd061d5f7",
+          "hash": "4e58bdd18150ddf0100b3c7833bc03f763d4895eaf488add9a9c362dc2d2c674",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "3cddb546f9cc1bebeb7fcff32c362616b3ceb92add3c66077b3babfa38375739",
+          "hash": "be3a9112bfb79afc42a37b6a0dace50e3aa466617d0b2a985b72d322b131c9c0",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -253,7 +253,7 @@
           "path": "catalog/catalog.json"
         },
         {
-          "hash": "9b959654bec21567a087884d9fe65be7a53bf26bd1864431be27a9c04fd37c46",
+          "hash": "cf06e7a94eadcc76f81263e52ee5197698a807e54740ab2fb7b11621642d00f1",
           "path": "catalog/patterns.json"
         },
         {
@@ -307,7 +307,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "9e424412ed07a1b2f6093c2b79759c1a0ec9f535b8e878ee4ab5256806d8f0f5",
+          "hash": "dfa652392ec3138cfb24a49d2b1f2aec9000b140ab16d1477a1762e1d55da1ec",
           "path": ".gitignore"
         },
         {
@@ -315,7 +315,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "18e6b1f3c74a9dfd6bb7e32f459b510d1ea3a4e6ff0f157704b3c12ae56a58ef",
+          "hash": "14a857bc73ba60c5b0845d580f4a5476be31bec5c535a2d226439c9f154774ff",
           "path": "CHANGELOG.md"
         },
         {
@@ -343,7 +343,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "a469406fe1dab05e9e97481dc8cebbac43d691d7f16a99bc3c6bd50fd6670ee3",
+          "hash": "a173809d6b997b1e3c92495732dd7e047e96df9614811f574771b283eec54430",
           "path": "README.md"
         },
         {
@@ -363,19 +363,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "71bf56e26cb9737576d04348cce1a918f7dca0974a6aef9fb38261ef1cb3e08f",
+          "hash": "c84d7489eeabe0efba5ae31c7d6b0a11362e3055bce0ea779a7f44108bb6fd31",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "06efcfd3a3e1047b0be85cf67449276c23348c1f61bc09f438aeda21910cec78",
+          "hash": "e046270d739719ca86a663d18cc03e8a7a7d8f4252ccb92b5b924d9840a76d6c",
           "path": "package-lock.json"
         },
         {
-          "hash": "ce886104276b7aa54a33ba321bdc023b05cd11a5c1ec3eca7da345ff223b9797",
+          "hash": "33589878f4c6d41b5e244576addfe488e1fa909873526257d7556458a7c7917c",
           "path": "package.json"
         },
         {
-          "hash": "21ab8cc38651d629ade6a260c8a0bde6339df57934d47ca2480ffec8e1b72518",
+          "hash": "7704a9c582d4282eea4ef730abf4f248d4b9fd5543a7cec06340375bbc1c6ac0",
           "path": "pyproject.toml"
         }
       ],
@@ -406,11 +406,11 @@
           "path": "scorescope/metadata.json"
         },
         {
-          "hash": "313e07c021af1c5dc6a83e2602ac96f00211e5b6d2237935b7f334dd66772508",
+          "hash": "3e6809c789e28855868050ba0d7d90d7550490d0881013b460a0e58ec347f14c",
           "path": "scorescope/package-lock.json"
         },
         {
-          "hash": "6776373d459cbcce57bebb261936da2b5cc692059d88cffa4f615f95f0753f3e",
+          "hash": "590fb452f95ae3f1a85f090b235741187e32189605866bd680ac189b144db77b",
           "path": "scorescope/package.json"
         },
         {
@@ -435,26 +435,46 @@
             },
             {
               "in": "App",
-              "kind": "catch",
-              "line": 323
-            },
-            {
-              "in": "App",
               "kind": "throw",
-              "line": 337
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 346
+              "line": 213
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 369
+              "line": 226
+            },
+            {
+              "in": "App",
+              "kind": "throw",
+              "line": 232
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 271
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 413
+            },
+            {
+              "in": "App",
+              "kind": "throw",
+              "line": 427
+            },
+            {
+              "in": "App",
+              "kind": "throw",
+              "line": 436
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 459
             }
           ],
-          "hash": "9dcc681739c3e0fdcfcf31193297f9a108a5aac44ef219a556e942c9ba329f71",
+          "hash": "9fb5db69cd0714a7c5a638cf3a2dabca7cb8bdf97758977b9835fba63d3ac65d",
           "importNames": [
             {
               "form": "import",
@@ -748,7 +768,7 @@
           "exports": [
             "TopBar"
           ],
-          "hash": "f92f899254089681b3934a5d3873acf845f3ffbfc7668680aed1f3b8dcf60b0c",
+          "hash": "36ec8cee4299ecb83074ccf62d0a1d258d37acf93dbe4ba223b33d7571607426",
           "importNames": [
             {
               "form": "import",
@@ -894,7 +914,7 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "hash": "d1275bd6dc134a018b9c096b79e4b9da25ba743c0de95909e18c8c92dd2636ea",
+          "hash": "60ec736e1d926f9664af261c6af22e8345a6730a042df59b91dc77f8140ce400",
           "importOrder": [
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
@@ -970,25 +990,25 @@
             {
               "in": "parseScoreJson",
               "kind": "throw",
-              "line": 89
+              "line": 94
             },
             {
               "in": "parseScoreJson",
               "kind": "throw",
-              "line": 167
+              "line": 202
             },
             {
               "in": "parseMusicXml",
               "kind": "throw",
-              "line": 233
+              "line": 268
             },
             {
               "in": "parseMusicXml",
               "kind": "throw",
-              "line": 361
+              "line": 396
             }
           ],
-          "hash": "e7943fe4037871bb56893f0004c52ab6a30565c8722e3dd2f5b21337bba68664",
+          "hash": "b04c0071b42d3b8126ce2d61dfdc99666bce42040c034fb794516f59b506c6ca",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1120,6 +1140,145 @@
       "externals": 0,
       "files": [
         {
+          "hash": "21de13708c60cb6db0622c7b8d2bad56ac2c45e0d79f4316193ed2fad36d0c70",
+          "path": "showcases/001-porch-light-still-on/backing_duo.mp3"
+        },
+        {
+          "hash": "301cd166cf7eb74baf4c9993cade50c6cda29e1e4e7bfd5d0a1bee82ff624357",
+          "path": "showcases/001-porch-light-still-on/dry_vocal.mp3"
+        },
+        {
+          "hash": "385aceb5815e222e25d7b4451b4b3ede66a8ebb018bec170920f1983c258eaeb",
+          "path": "showcases/001-porch-light-still-on/full_mix.mp3"
+        },
+        {
+          "hash": "46ac2cd2aada74ddf04f6d74e56b029174fe2c27482391b5e897034eaed307dd",
+          "path": "showcases/001-porch-light-still-on/manifest.json"
+        },
+        {
+          "hash": "dc8ec44ba67bd83ec9563b98882fdb6d4511761702db8c4ec58a96dee77c2d9f",
+          "path": "showcases/001-porch-light-still-on/score.json"
+        },
+        {
+          "hash": "3cfd63d300e8f6f603f9965105b3abc4a829300ea44d6b3a3b270e5300aa1425",
+          "path": "showcases/001-porch-light-still-on/spectrogram.png"
+        },
+        {
+          "hash": "93225d2465c246f6b9b69d461f9d5d8e9e9fc7001c24cce6c90b5cd149e7a23a",
+          "path": "showcases/002-last-call-on-cellar-glass/backing_duo.mp3"
+        },
+        {
+          "hash": "5b54c08fcd27bf50673a2a26f218790c4502fe444894b8bb8be766d55dd2e948",
+          "path": "showcases/002-last-call-on-cellar-glass/dry_vocal.mp3"
+        },
+        {
+          "hash": "fd515d7f736202a1a8f53e600154a1e3e6b5c36638d58165529085832243eee7",
+          "path": "showcases/002-last-call-on-cellar-glass/full_mix.mp3"
+        },
+        {
+          "hash": "9b7555c3ae602339846e45491cddf50ae3cbc777db53be2e6c28d91f051f9fa8",
+          "path": "showcases/002-last-call-on-cellar-glass/manifest.json"
+        },
+        {
+          "hash": "c9c29afa0e9c92b00f84544721a62bae57c561eed3ea4f4966d0c17daef50d40",
+          "path": "showcases/002-last-call-on-cellar-glass/score.json"
+        },
+        {
+          "hash": "1409e0cd4087d51b4b46211fb11d0ebe4bcdfd1de5bfb5cea110e30ea5388e11",
+          "path": "showcases/002-last-call-on-cellar-glass/spectrogram.png"
+        },
+        {
+          "hash": "20e0e5fe66516df9b0e9d3a3b51b1cd2ab1f6ca45eac586afff5ecce3d2e0eb0",
+          "path": "showcases/003-amazing-grace-sirwill-v46/backing_duo.mp3"
+        },
+        {
+          "hash": "d2f75db060e329f6e89f6babf8da352f4a8ccf97658c68b05c04659c17c1a312",
+          "path": "showcases/003-amazing-grace-sirwill-v46/dry_vocal.mp3"
+        },
+        {
+          "hash": "15f25349335567fe324b0fedc861fa55e272b9fe9808461f88fc26d0384e95ae",
+          "path": "showcases/003-amazing-grace-sirwill-v46/full_mix.mp3"
+        },
+        {
+          "hash": "93f6f2f79fe2606740c9e68f76c227e763266cf6f9f5b141eea3dc7525aef366",
+          "path": "showcases/003-amazing-grace-sirwill-v46/manifest.json"
+        },
+        {
+          "hash": "2ca595b2848da900facba9aa00f4431b61d8bec46a66e7a842814689c81f0759",
+          "path": "showcases/003-amazing-grace-sirwill-v46/score.json"
+        },
+        {
+          "hash": "2c2ab3226754aae5a0a483656bc28c5d39b1af41705187b6c080ab536f294a2f",
+          "path": "showcases/003-amazing-grace-sirwill-v46/spectrogram.png"
+        },
+        {
+          "hash": "e18695806180b6d8bc057ecc18e33286a2014cd3d83563be5813b42b539358d6",
+          "path": "showcases/004-amazing-grace-elena-v44/backing_duo.mp3"
+        },
+        {
+          "hash": "84cfb6e719fa069ce14279f0a6ded7780054073c2a87d4a4f2727eae0a1f565c",
+          "path": "showcases/004-amazing-grace-elena-v44/dry_vocal.mp3"
+        },
+        {
+          "hash": "c09c0208f585dd494dd8e3a9120a21bbb98759e4f11ac5c0c13636ae5cd7b613",
+          "path": "showcases/004-amazing-grace-elena-v44/full_mix.mp3"
+        },
+        {
+          "hash": "4ede145cff3c36ccb2df5c3c7da6a01edbbb1f24e500d8b10a9acba4949dbc7c",
+          "path": "showcases/004-amazing-grace-elena-v44/manifest.json"
+        },
+        {
+          "hash": "6a344898eb92cf0b6d6a002d42285cf8501cc11e6fdb231ee97c05277b71be66",
+          "path": "showcases/004-amazing-grace-elena-v44/score.json"
+        },
+        {
+          "hash": "20318b43a73b5eb61d0194d869013db6b3798d1b6965dede7650218b9795ae57",
+          "path": "showcases/004-amazing-grace-elena-v44/spectrogram.png"
+        },
+        {
+          "hash": "a9f0dc9089476624133d41966948d9f849ea736aa237a827d48ec37de25185fa",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/backing_duo.mp3"
+        },
+        {
+          "hash": "e732d248c3f8d30b114a39cc81affcde8d74e048adfa0a3f36f473b36e892dac",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/dry_vocal.mp3"
+        },
+        {
+          "hash": "6d61d496e2ab7b964268a83a8a1307e1ca62494614c2f7193b0c61b49eb2ca7d",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/full_mix.mp3"
+        },
+        {
+          "hash": "205bbc0b5ba72b9239d704cea0c128fcadbd32a764374ac49b6308b6c9a118a2",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/manifest.json"
+        },
+        {
+          "hash": "c54beb2cab20207583d69cf91b994af7834db4a128a1b4ef4bb8afdf0b0aec32",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/score.json"
+        },
+        {
+          "hash": "36f05906f5ee40fba4cf66a2a09754300cf2c42930648612a6f97fe644e11160",
+          "path": "showcases/005-house-of-the-rising-sun-celeste/spectrogram.png"
+        }
+      ],
+      "globs": [
+        "showcases/**"
+      ],
+      "importConfidence": "full",
+      "name": "showcases",
+      "origin": "authored",
+      "role": "data",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
           "hash": "4d917d114d18e2f0a138707ee063a0c40937ea1718eb0231ecca44f5ae7cc091",
           "importNames": [
             {
@@ -1176,11 +1335,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "1c93ce8445660831b8e4c9e81d50e43008ad497545b4cdbbd3864ba1f15cbec7",
+          "hash": "e37ae703adce5b816f9d1f7194a19f5b4146c45d3c013e26a2dfa452514ccaa1",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "0a6acd6a8e0c6bd652f48783595a55d6f6d7fc4acfd650ca806621df30e2debe",
+          "hash": "0533f9f64ae0a3f003ba81bc60f69d028bb56f92987a16ea514ab07b493fe825",
           "path": "site/package.json"
         },
         {
@@ -1188,8 +1347,19 @@
           "path": "site/public/favicon.svg"
         },
         {
+          "hash": "ebacb3e8fed40edf1a7d668ed12413f797697ca4925ab5017414204207e0aae8",
+          "path": "site/scripts/stage-media.mjs"
+        },
+        {
           "hash": "2315b88a019d404f5c52133f11b28ad314540384aa8381a19ffdb152f5c2c00f",
           "path": "site/src/assets/logo.png"
+        },
+        {
+          "hash": "9da3edf0f3f9b7cb06e167558a57ae31669159f9d5e90d9e89ad830aefea655a",
+          "importsFiles": [
+            "site/src/lib/showcases.ts"
+          ],
+          "path": "site/src/components/VocalsListeningRoom.astro"
         },
         {
           "constantOnly": true,
@@ -1245,7 +1415,7 @@
           "path": "site/src/content/docs/handbook/monographs.md"
         },
         {
-          "hash": "05f2b68b91bb61e3c6645d5232663ac1c5bb607c5906822f8aaebbbc1dfaa54c",
+          "hash": "e3d30ce695f6bfc9ca8060d6e026775d4f0956bb0efe9672d81b3670b2f5e672",
           "path": "site/src/content/docs/handbook/pattern-database.md"
         },
         {
@@ -1265,7 +1435,46 @@
           "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
         },
         {
-          "hash": "4fb84a646c4d833c33f4058e1ed1775849e855c65e5adb7e45d2a633674bd603",
+          "exports": [
+            "loadVocalShowcases"
+          ],
+          "hash": "3fcd807abc25c081f001ab2ff18c51756a84e98f2573e7e6da831eed39aa4ca3",
+          "path": "site/src/lib/showcases.ts"
+        },
+        {
+          "hash": "383d464224b72cc9c7b27658bdbc952fda3d059d0272c67f8a1a22d6cacc7931",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "site/src/styles/global.css",
+            "site/src/site-config.ts"
+          ],
+          "importsFiles": [
+            "site/src/site-config.ts",
+            "site/src/styles/global.css"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
+          "path": "site/src/pages/404.astro"
+        },
+        {
+          "hash": "748a9af5b7f5fd86808613dbcd14e32ffaf893cad201bf1519998c359872d53c",
           "importNames": [
             {
               "form": "import",
@@ -1354,9 +1563,11 @@
           ],
           "importOrder": [
             "site/src/styles/global.css",
+            "site/src/components/VocalsListeningRoom.astro",
             "site/src/site-config.ts"
           ],
           "importsFiles": [
+            "site/src/components/VocalsListeningRoom.astro",
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
@@ -1369,8 +1580,42 @@
           "path": "site/src/pages/index.astro"
         },
         {
+          "hash": "41d01d2aaf2c3b5009fe7d27a6a55e695c7a8558bda58c2877ca54c4f83a695c",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "site/src/styles/global.css",
+            "site/src/components/VocalsListeningRoom.astro",
+            "site/src/site-config.ts"
+          ],
+          "importsFiles": [
+            "site/src/components/VocalsListeningRoom.astro",
+            "site/src/site-config.ts",
+            "site/src/styles/global.css"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
+          "path": "site/src/pages/listen.astro"
+        },
+        {
           "constantOnly": true,
-          "hash": "ea4c9a4f8e4b2391fa0753b946c22a7d514cc53d038bfec72eda8a5462f29174",
+          "hash": "0d2e11167ec8e2f27b1ba9133362bacf311cd20cefdc7c490f94e6e0df1d1134",
           "importNames": [
             {
               "form": "import",
@@ -1413,6 +1658,23 @@
       "importConfidence": "full",
       "name": "site",
       "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 3,
+          "where": [
+            "cwd:showcases"
+          ],
+          "writes": 0
+        },
+        {
+          "reads": 3,
+          "where": [
+            "cwd:showcases/"
+          ],
+          "writes": 0
+        }
+      ],
+      "outsideReads": 6,
       "role": "site",
       "testedBy": 0,
       "unresolvedSites": 0
@@ -1939,7 +2201,7 @@
               "line": 198
             }
           ],
-          "hash": "3d28c654573fdf08d7f8b019c4889987606f693739eadebc2e4500fc16f84710",
+          "hash": "b4c4f15ebf282f901c44f60b294501be0b90ffb89877191429a341ea62739ec1",
           "path": "src/dogfood_vocals/salamander_piano.py"
         },
         {
@@ -3650,7 +3912,7 @@
         {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "01071fdac340bd143d5a7a0c4dfb9e21f7f5a2b2934e1d50aa37ec56747e3d6c",
+          "hash": "f2a91500b62033709bd1cd0e15cfd4b1c5f5e2e38e1a95ad99ffc04bbb05fa50",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3667,6 +3929,7 @@
             "test_build_studio_piano_bass_stanza_pyramid_v1_to_v4",
             "test_diatonic_scale_lock_slash_chords_bm7_and_sp_guide_filter",
             "test_pat033_homecoming_ballad_v4_pullback_and_sparse_fills",
+            "test_pat045_salamander_release_noise_gated_to_long_sustains",
             "test_render_clean_vocal_guide_bass_gain_db_scales_low_end",
             "test_render_clean_vocal_guide_studio_piano_bass_wav",
             "test_render_clean_vocal_guide_tail_sec_and_smooth_fadeout",
@@ -3674,10 +3937,17 @@
             "test_sprint32_lh_lift_v3_arpeggio_and_walking_bass",
             "test_swung_jazz_blues_walking_bass_and_charleston_comping"
           ],
-          "hash": "17ee1baceacfeec023519c894e721782844f46aa7c8c031797d09f1ae7cdbd02",
+          "hash": "19fb39163e3843a50317e8940ecf4d251754b323032f62d2d619630ce2cb7fe1",
+          "importOrder": [
+            "src/dogfood_vocals/__init__.py",
+            "src/dogfood_vocals/accompaniment.py",
+            "src/dogfood_vocals/upright_bass.py",
+            "src/dogfood_vocals/salamander_piano.py"
+          ],
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
+            "src/dogfood_vocals/salamander_piano.py",
             "src/dogfood_vocals/upright_bass.py"
           ],
           "path": "tests/test_accompaniment_duo.py",
@@ -3814,7 +4084,7 @@
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "b975090eebab50b9891c17dc2c1f605e6010c2aef6c1096058418bbf28eb42e9",
+          "hash": "75325c41a229f0666346a8eaa6fdd4593929346c4d88ff5a3f1afd10a3d7b097",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -4391,7 +4661,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 10
         }
       ],
       "readers": [],
@@ -4432,6 +4702,11 @@
           "via": "astro build"
         },
         {
+          "job": "build",
+          "path": "site/scripts/stage-media.mjs",
+          "runKind": "executes"
+        },
+        {
           "directory": true,
           "job": "build",
           "matched": true,
@@ -4440,7 +4715,7 @@
           "via": "astro build"
         }
       ],
-      "runsCount": 6,
+      "runsCount": 7,
       "secrets": [],
       "sends": {
         "deploysPages": true,
@@ -4462,6 +4737,7 @@
           "paths": [
             ".github/workflows/pages.yml",
             "scorescope/**",
+            "showcases/**",
             "site/**"
           ]
         },
@@ -4470,6 +4746,7 @@
         }
       ],
       "untrackedLandings": [
+        "site/public/media/",
         "site/public/scorescope"
       ],
       "uses": [
@@ -5032,8 +5309,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "059c7b43a49616ce474a71d2a9270bb532359f4f",
-    "tracked": 123
+    "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
+    "tracked": 158
   },
   "landings": [
     {
@@ -5240,6 +5517,319 @@
       "writers": []
     },
     {
+      "readers": [
+        {
+          "by": "site/scripts/stage-media.mjs",
+          "call": "existsSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "site/scripts/stage-media.mjs",
+          "call": "readdirSync",
+          "confidence": "ast"
+        }
+      ],
+      "target": "showcases",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/001-porch-light-still-on/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/001-porch-light-still-on/backing_duo.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/001-porch-light-still-on/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/001-porch-light-still-on/dry_vocal.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/001-porch-light-still-on/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/001-porch-light-still-on/full_mix.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/001-porch-light-still-on/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/001-porch-light-still-on/score.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/001-porch-light-still-on/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/001-porch-light-still-on/spectrogram.png",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/002-last-call-on-cellar-glass/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/002-last-call-on-cellar-glass/backing_duo.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/002-last-call-on-cellar-glass/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/002-last-call-on-cellar-glass/dry_vocal.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/002-last-call-on-cellar-glass/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/002-last-call-on-cellar-glass/full_mix.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/002-last-call-on-cellar-glass/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/002-last-call-on-cellar-glass/score.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/002-last-call-on-cellar-glass/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/002-last-call-on-cellar-glass/spectrogram.png",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/003-amazing-grace-sirwill-v46/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/003-amazing-grace-sirwill-v46/backing_duo.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/003-amazing-grace-sirwill-v46/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/003-amazing-grace-sirwill-v46/dry_vocal.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/003-amazing-grace-sirwill-v46/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/003-amazing-grace-sirwill-v46/full_mix.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/003-amazing-grace-sirwill-v46/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/003-amazing-grace-sirwill-v46/score.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/003-amazing-grace-sirwill-v46/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/003-amazing-grace-sirwill-v46/spectrogram.png",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/004-amazing-grace-elena-v44/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/004-amazing-grace-elena-v44/backing_duo.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/004-amazing-grace-elena-v44/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/004-amazing-grace-elena-v44/dry_vocal.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/004-amazing-grace-elena-v44/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/004-amazing-grace-elena-v44/full_mix.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/004-amazing-grace-elena-v44/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/004-amazing-grace-elena-v44/score.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/004-amazing-grace-elena-v44/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/004-amazing-grace-elena-v44/spectrogram.png",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/005-house-of-the-rising-sun-celeste/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/005-house-of-the-rising-sun-celeste/backing_duo.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/005-house-of-the-rising-sun-celeste/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/005-house-of-the-rising-sun-celeste/dry_vocal.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/005-house-of-the-rising-sun-celeste/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/005-house-of-the-rising-sun-celeste/full_mix.mp3",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/005-house-of-the-rising-sun-celeste/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/005-house-of-the-rising-sun-celeste/score.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "showcases/005-house-of-the-rising-sun-celeste/manifest.json",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "showcases/005-house-of-the-rising-sun-celeste/spectrogram.png",
+      "writers": []
+    },
+    {
+      "readers": [],
+      "target": "site/public/media",
+      "tracked": false,
+      "writers": [
+        {
+          "by": "site/scripts/stage-media.mjs",
+          "confidence": "ast"
+        }
+      ]
+    },
+    {
+      "readers": [],
+      "target": "site/public/media/*",
+      "tracked": false,
+      "writers": [
+        {
+          "by": "site/scripts/stage-media.mjs",
+          "confidence": "ast"
+        }
+      ]
+    },
+    {
       "readers": [],
       "target": "site/public/scorescope",
       "tracked": false,
@@ -5279,7 +5869,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "name": "scorescope",
@@ -5287,7 +5877,7 @@
       "private": true,
       "role": "installed",
       "roleFrom": "door CI, job node, step Verify ScoreScope 5-lens TypeScript engine & Vite build: npm ci in scorescope",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "name": "site",
@@ -5456,8 +6046,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.3.0",
-      "version": "2.3.0",
+      "range": "^2.4.0",
+      "version": "2.4.0",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -5502,7 +6092,7 @@
       "name": "@dogfood-lab/dogfood-vocals",
       "purl": "pkg:npm/%40dogfood-lab/dogfood-vocals",
       "repository": "https://github.com/dogfood-lab/dogfood-vocals",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ],
   "submodules": [],

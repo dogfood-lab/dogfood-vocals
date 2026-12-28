@@ -1,0 +1,72 @@
+{
+  "schema_version": "dogfood-vocals-showcase/v1",
+  "id": "002",
+  "slug": "002-last-call-on-cellar-glass",
+  "title": "Last Call on Cellar Glass",
+  "subtitle": "Original Swung Jazz-Blues \u00b7 4-to-the-Bar Walking Bass + PAT-040 Tail Fall-Off",
+  "kind": "Original Composition",
+  "key": "G Minor",
+  "meter": "4/4 (1.67 Swing)",
+  "bpm": 90,
+  "singer": "SirWill (Jazz Baritone \u00b7 CC BY 3.0)",
+  "engine": "SemBridge 44.1 kHz White-Box v4.1 (Apache-2.0)",
+  "license": "MIT VocalScoreIR \u00b7 Apache-2.0 SVS \u00b7 CC BY 3.0 Vocal Prompt \u00b7 CC-BY-3.0 Salamander Grand",
+  "verdict_note": "Swung jazz-blues study pairing 4-to-the-bar woody upright bass and Charleston comping with PAT-038 swing pocket profiling, PAT-040 phrase-tail fall-offs, and PAT-036 wooden chamber de-glare.",
+  "patterns": [
+    "PAT-035",
+    "PAT-036",
+    "PAT-038",
+    "PAT-040",
+    "PAT-045"
+  ],
+  "audio": {
+    "duration_sec": 154.33,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.15,
+    "rms_dbfs": -16.37,
+    "crest_db": 13.22,
+    "clipped_samples": 0
+  },
+  "scorecard": {
+    "overall_verdict": "FAIL",
+    "composite_score_0_100": 40.9,
+    "glitch_health_0_100": 0.0,
+    "vibrato_score_0_100": 86.4,
+    "expression_score_0_100": 59.8,
+    "glitch_fail_count": 41,
+    "glitch_warn_count": 7,
+    "cpps_median_db": 13.2,
+    "vibrato_verdict": "IRREGULAR",
+    "vibrato_rate_hz": 5.87,
+    "vibrato_extent_cents": 39.025,
+    "expression_verdict": "MODERATE",
+    "glare_to_warmth_db": -21.634,
+    "phrase_rms_range_db": 3.076,
+    "mix_pocket_verdict": "TOO_HOT_MASKING",
+    "mix_pocket_delta_db": 10.463,
+    "breath_swoosh_verdict": "PASS",
+    "scat_groove_verdict": "SWING_SCAT_GROOVE",
+    "action_items": [
+      "Glitch Forensics FAIL (41 event(s)): inspect failing gate timestamps (f0_accel_spike @ 12.23s, f0_accel_spike @ 12.60s, f0_accel_spike @ 12.84s, f0_accel_spike @ 12.97s) and re-render, de-click, or crossfade affected splices.",
+      "Excessive vibrato wobble (7 hold(s)): switch to a Straight->Vibrato hybrid prompt to keep modulation within 4.8-6.2 Hz and <= 38c.",
+      "Vocal sits too hot over backing (PAT-030, delta=+10.46 dB > +7.0 dB): pull vocal level down or add shared chamber glue into the +3.5..+7.0 dB pocket."
+    ]
+  },
+  "lyrics_preview": [
+    "Rain on the cellar window",
+    "copper penny on the bar",
+    "bass walking in the corner",
+    "no one asks me who you are",
+    "Two steps below the sidewalk",
+    "velvet shadow soft and low",
+    "each chord from that piano",
+    "knows the place you used to go"
+  ],
+  "files": {
+    "full_mix": "full_mix.mp3",
+    "dry_vocal": "dry_vocal.mp3",
+    "backing_duo": "backing_duo.mp3",
+    "spectrogram": "spectrogram.png",
+    "score": "score.json"
+  }
+}

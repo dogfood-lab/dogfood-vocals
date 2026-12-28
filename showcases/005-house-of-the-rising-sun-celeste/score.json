@@ -1,0 +1,5059 @@
+{
+  "schema_version": "vocal-score-ir/v3",
+  "title": "Standard S02: The House of the Rising Sun \u2014 Full 4 Verses (Celeste, F Minor) [Calibrated G Minor]",
+  "composer": "Traditional American Folk Ballad (pre-1925 text) \u00b7 Worldwide PD",
+  "voice": "celeste",
+  "key": "G Minor",
+  "is_modal": false,
+  "is_drill": false,
+  "license_note": "Worldwide Public Domain (traditional pre-1925 folk lyrics & tune) \u2014 original MIT VocalScoreIR",
+  "accompaniment_style": "arpeggio_68",
+  "bpm": 108.0,
+  "time_signature": "6/8",
+  "swing_ratio": 1.0,
+  "n_bars": 69,
+  "t0_sec": 0.5,
+  "total_sec": 118.0,
+  "spoken_pickup": null,
+  "chords": [
+    {
+      "bar": 1,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 0.5,
+      "end_sec": 2.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 2,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 2.1667,
+      "end_sec": 3.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 3,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 3.8333,
+      "end_sec": 5.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 4,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 5.5,
+      "end_sec": 7.1667,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 5,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 7.1667,
+      "end_sec": 8.8333,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 6,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 8.8333,
+      "end_sec": 10.5,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 7,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 10.5,
+      "end_sec": 12.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 8,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 12.1667,
+      "end_sec": 13.8333,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 9,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": "imperfect",
+      "start_sec": 13.8333,
+      "end_sec": 15.5,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 10,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 15.5,
+      "end_sec": 17.1667,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 11,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 17.1667,
+      "end_sec": 18.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 12,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 18.8333,
+      "end_sec": 20.5,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 13,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 20.5,
+      "end_sec": 22.1667,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 14,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 22.1667,
+      "end_sec": 23.8333,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 15,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 23.8333,
+      "end_sec": 25.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 16,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 25.5,
+      "end_sec": 27.1667,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 17,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": "perfect",
+      "start_sec": 27.1667,
+      "end_sec": 28.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 18,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 28.8333,
+      "end_sec": 30.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 19,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 30.5,
+      "end_sec": 32.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 20,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 32.1667,
+      "end_sec": 33.8333,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 21,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 33.8333,
+      "end_sec": 35.5,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 22,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 35.5,
+      "end_sec": 37.1667,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 23,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 37.1667,
+      "end_sec": 38.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 24,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 38.8333,
+      "end_sec": 40.5,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 25,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": "imperfect",
+      "start_sec": 40.5,
+      "end_sec": 42.1667,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 26,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 42.1667,
+      "end_sec": 43.8333,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 27,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 43.8333,
+      "end_sec": 45.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 28,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 45.5,
+      "end_sec": 47.1667,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 29,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 47.1667,
+      "end_sec": 48.8333,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 30,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 48.8333,
+      "end_sec": 50.5,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 31,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 50.5,
+      "end_sec": 52.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 32,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 52.1667,
+      "end_sec": 53.8333,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 33,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": "perfect",
+      "start_sec": 53.8333,
+      "end_sec": 55.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 34,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 55.5,
+      "end_sec": 57.1667,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 35,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 57.1667,
+      "end_sec": 58.8333,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 36,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 58.8333,
+      "end_sec": 60.5,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 37,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 60.5,
+      "end_sec": 62.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 38,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 62.1667,
+      "end_sec": 63.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 39,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 63.8333,
+      "end_sec": 65.5,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 40,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 65.5,
+      "end_sec": 67.1667,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 41,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 67.1667,
+      "end_sec": 68.8333,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 42,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 68.8333,
+      "end_sec": 70.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 43,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 70.5,
+      "end_sec": 72.1667,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 44,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": "imperfect",
+      "start_sec": 72.1667,
+      "end_sec": 73.8333,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 45,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 73.8333,
+      "end_sec": 75.5,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 46,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 75.5,
+      "end_sec": 77.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 47,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 77.1667,
+      "end_sec": 78.8333,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 48,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 78.8333,
+      "end_sec": 80.5,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 49,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 80.5,
+      "end_sec": 82.1667,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 50,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 82.1667,
+      "end_sec": 83.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 51,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 83.8333,
+      "end_sec": 85.5,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 52,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": "perfect",
+      "start_sec": 85.5,
+      "end_sec": 87.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 53,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 87.1667,
+      "end_sec": 88.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 54,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 88.8333,
+      "end_sec": 90.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 55,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 90.5,
+      "end_sec": 92.1667,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 56,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 92.1667,
+      "end_sec": 93.8333,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 57,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 93.8333,
+      "end_sec": 95.5,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 58,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 95.5,
+      "end_sec": 97.1667,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 59,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 97.1667,
+      "end_sec": 98.8333,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 60,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": "imperfect",
+      "start_sec": 98.8333,
+      "end_sec": 100.5,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 61,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 100.5,
+      "end_sec": 102.1667,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 62,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 102.1667,
+      "end_sec": 103.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 63,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Ab",
+      "roman": "III",
+      "cadence": null,
+      "start_sec": 103.8333,
+      "end_sec": 105.5,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "pitches": [
+        44,
+        51,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 64,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Bb",
+      "roman": "IV",
+      "cadence": null,
+      "start_sec": 105.5,
+      "end_sec": 107.1667,
+      "bass_midi": 48,
+      "voicing_midis": [
+        52,
+        55,
+        60
+      ],
+      "pitches": [
+        46,
+        50,
+        53,
+        58
+      ]
+    },
+    {
+      "bar": 65,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Db",
+      "roman": "VI",
+      "cadence": null,
+      "start_sec": 107.1667,
+      "end_sec": 108.8333,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "pitches": [
+        37,
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "bar": 66,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 108.8333,
+      "end_sec": 110.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 67,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "C7",
+      "roman": "V7",
+      "cadence": null,
+      "start_sec": 110.5,
+      "end_sec": 112.1667,
+      "bass_midi": 50,
+      "voicing_midis": [
+        54,
+        57,
+        60
+      ],
+      "pitches": [
+        48,
+        52,
+        55,
+        58
+      ]
+    },
+    {
+      "bar": 68,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": "perfect",
+      "start_sec": 112.1667,
+      "end_sec": 113.8333,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    },
+    {
+      "bar": 69,
+      "beat": 1.0,
+      "duration_beats": 6.0,
+      "name": "Fm",
+      "roman": "i",
+      "cadence": null,
+      "start_sec": 113.8333,
+      "end_sec": 115.5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        55,
+        58,
+        62
+      ],
+      "pitches": [
+        41,
+        53,
+        56,
+        60
+      ]
+    }
+  ],
+  "phrases": [
+    {
+      "pid": "v1_p1",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse1",
+      "motif_role": "A",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 0,
+      "start_beat_global": 9.0,
+      "start_sec": 3.0,
+      "end_sec": 6.8889,
+      "active_dur_sec": 3.8889,
+      "lyrics": "There is a house in New Orleans",
+      "syllables": [
+        {
+          "word": "there",
+          "syl_text": "There",
+          "pitch": 55,
+          "bar": 2,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.0,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "is",
+          "syl_text": "is",
+          "pitch": 55,
+          "bar": 2,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.2778,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 55,
+          "bar": 2,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "house",
+          "syl_text": "house",
+          "pitch": 58,
+          "bar": 3,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 3.8333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "in",
+          "syl_text": "in",
+          "pitch": 58,
+          "bar": 3,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 4.6667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "new",
+          "syl_text": "New",
+          "pitch": 58,
+          "bar": 3,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 5.2222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "Or-",
+          "pitch": 62,
+          "bar": 4,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 5.5,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "-leans",
+          "pitch": 62,
+          "bar": 4,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 6.0556,
+          "duration_sec": 0.8333,
+          "note_type": 3
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "there",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 2,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.0
+        },
+        {
+          "text": "is",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 2,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.2778
+        },
+        {
+          "text": "a",
+          "pitch": 55,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 2,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 3.5556
+        },
+        {
+          "text": "house",
+          "pitch": 58,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 3,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 3.8333
+        },
+        {
+          "text": "in",
+          "pitch": 58,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 3,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 4.6667
+        },
+        {
+          "text": "new",
+          "pitch": 58,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 3,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 5.2222
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 4,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 5.5
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.8333,
+          "note_type": 3,
+          "bar": 4,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 6.0556
+        }
+      ]
+    },
+    {
+      "pid": "v1_p2",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse1",
+      "motif_role": "A_peak",
+      "anacrusis_beats": 3.0,
+      "cadence": "imperfect",
+      "chunk_idx": 1,
+      "start_beat_global": 27.0,
+      "start_sec": 8.0,
+      "end_sec": 11.6111,
+      "active_dur_sec": 3.6111,
+      "lyrics": "They call the Rising Sun",
+      "syllables": [
+        {
+          "word": "they",
+          "syl_text": "They",
+          "pitch": 60,
+          "bar": 5,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 8.0,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "call",
+          "syl_text": "call",
+          "pitch": 64,
+          "bar": 5,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 8.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 63,
+          "bar": 6,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 8.8333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "rising",
+          "syl_text": "Ri-",
+          "pitch": 67,
+          "bar": 6,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 9.1111,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "rising",
+          "syl_text": "-sing",
+          "pitch": 67,
+          "bar": 6,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 9.6667,
+          "duration_sec": 0.8333,
+          "note_type": 3
+        },
+        {
+          "word": "sun",
+          "syl_text": "Sun",
+          "pitch": 67,
+          "bar": 7,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 10.5,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "they",
+          "pitch": 60,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 5,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 8.0
+        },
+        {
+          "text": "call",
+          "pitch": 64,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 5,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 8.5556
+        },
+        {
+          "text": "the",
+          "pitch": 63,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 6,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 8.8333
+        },
+        {
+          "text": "rising",
+          "pitch": 67,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 6,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 9.1111
+        },
+        {
+          "text": "rising",
+          "pitch": 67,
+          "duration": 0.8333,
+          "note_type": 3,
+          "bar": 6,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 9.6667
+        },
+        {
+          "text": "sun",
+          "pitch": 67,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 7,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 10.5
+        }
+      ]
+    },
+    {
+      "pid": "v1_p3",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse1",
+      "motif_role": "B_descend",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 2,
+      "start_beat_global": 57.0,
+      "start_sec": 16.3333,
+      "end_sec": 21.3333,
+      "active_dur_sec": 5.0,
+      "lyrics": "And it's been the ruin of many a poor boy",
+      "syllables": [
+        {
+          "word": "and",
+          "syl_text": "And",
+          "pitch": 62,
+          "bar": 10,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.3333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "it's",
+          "syl_text": "it's",
+          "pitch": 62,
+          "bar": 10,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.6111,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "been",
+          "syl_text": "been",
+          "pitch": 62,
+          "bar": 10,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 67,
+          "bar": 11,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 17.1667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "ruin",
+          "syl_text": "ru-",
+          "pitch": 67,
+          "bar": 11,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 17.7222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "ruin",
+          "syl_text": "-in",
+          "pitch": 65,
+          "bar": 11,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 18.0,
+          "duration_sec": 0.5556,
+          "note_type": 3
+        },
+        {
+          "word": "of",
+          "syl_text": "of",
+          "pitch": 62,
+          "bar": 11,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 18.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "many",
+          "syl_text": "man-",
+          "pitch": 62,
+          "bar": 12,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 18.8333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "many",
+          "syl_text": "-y",
+          "pitch": 62,
+          "bar": 12,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 19.3889,
+          "duration_sec": 0.2778,
+          "note_type": 3
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 60,
+          "bar": 12,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 19.6667,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "poor",
+          "syl_text": "poor",
+          "pitch": 58,
+          "bar": 12,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 19.9444,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "boy",
+          "syl_text": "boy",
+          "pitch": 60,
+          "bar": 13,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 20.5,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "and",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 10,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.3333
+        },
+        {
+          "text": "it's",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 10,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.6111
+        },
+        {
+          "text": "been",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 10,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 16.8889
+        },
+        {
+          "text": "the",
+          "pitch": 67,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 11,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 17.1667
+        },
+        {
+          "text": "ruin",
+          "pitch": 67,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 11,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 17.7222
+        },
+        {
+          "text": "ruin",
+          "pitch": 65,
+          "duration": 0.5556,
+          "note_type": 3,
+          "bar": 11,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 18.0
+        },
+        {
+          "text": "of",
+          "pitch": 62,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 11,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 18.5556
+        },
+        {
+          "text": "many",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 12,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 18.8333
+        },
+        {
+          "text": "many",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 3,
+          "bar": 12,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 19.3889
+        },
+        {
+          "text": "a",
+          "pitch": 60,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 12,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 19.6667
+        },
+        {
+          "text": "poor",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 12,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 19.9444
+        },
+        {
+          "text": "boy",
+          "pitch": 60,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 13,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 20.5
+        }
+      ]
+    },
+    {
+      "pid": "v1_p4",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse1",
+      "motif_role": "A2_cadence",
+      "anacrusis_beats": 3.0,
+      "cadence": "perfect",
+      "chunk_idx": 3,
+      "start_beat_global": 81.0,
+      "start_sec": 23.0,
+      "end_sec": 28.8333,
+      "active_dur_sec": 5.8333,
+      "lyrics": "And God I know I'm one",
+      "syllables": [
+        {
+          "word": "and",
+          "syl_text": "And",
+          "pitch": 58,
+          "bar": 14,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 23.0,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "god",
+          "syl_text": "God",
+          "pitch": 58,
+          "bar": 14,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 23.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "i",
+          "syl_text": "I",
+          "pitch": 58,
+          "bar": 15,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 23.8333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "know",
+          "syl_text": "know",
+          "pitch": 55,
+          "bar": 15,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 24.6667,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "i'm",
+          "syl_text": "I'm",
+          "pitch": 57,
+          "bar": 16,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 25.5,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        },
+        {
+          "word": "one",
+          "syl_text": "one",
+          "pitch": 55,
+          "bar": 17,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 27.1667,
+          "duration_sec": 1.6666,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "and",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 14,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 23.0
+        },
+        {
+          "text": "god",
+          "pitch": 58,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 14,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 23.5556
+        },
+        {
+          "text": "i",
+          "pitch": 58,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 15,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 23.8333
+        },
+        {
+          "text": "know",
+          "pitch": 55,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 15,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 24.6667
+        },
+        {
+          "text": "i'm",
+          "pitch": 57,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 16,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 25.5
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.5556,
+          "note_type": 1
+        },
+        {
+          "text": "one",
+          "pitch": 55,
+          "duration": 1.6666,
+          "note_type": 2,
+          "bar": 17,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 27.1667
+        }
+      ]
+    },
+    {
+      "pid": "v2_p1",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse2",
+      "motif_role": "A",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 4,
+      "start_beat_global": 105.0,
+      "start_sec": 29.6667,
+      "end_sec": 33.5556,
+      "active_dur_sec": 3.8889,
+      "lyrics": "My mother was a tailor",
+      "syllables": [
+        {
+          "word": "my",
+          "syl_text": "My",
+          "pitch": 55,
+          "bar": 18,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 29.6667,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "mother",
+          "syl_text": "moth-",
+          "pitch": 55,
+          "bar": 18,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 29.9444,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "mother",
+          "syl_text": "-er",
+          "pitch": 55,
+          "bar": 18,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 30.2222,
+          "duration_sec": 0.2778,
+          "note_type": 3
+        },
+        {
+          "word": "was",
+          "syl_text": "was",
+          "pitch": 58,
+          "bar": 19,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 30.5,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 58,
+          "bar": 19,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 31.3333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "tailor",
+          "syl_text": "tai-",
+          "pitch": 62,
+          "bar": 20,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 32.1667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "tailor",
+          "syl_text": "-lor",
+          "pitch": 62,
+          "bar": 20,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 32.7222,
+          "duration_sec": 0.8334,
+          "note_type": 3
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "my",
+          "pitch": 55,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 18,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 29.6667
+        },
+        {
+          "text": "mother",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 18,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 29.9444
+        },
+        {
+          "text": "mother",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 3,
+          "bar": 18,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 30.2222
+        },
+        {
+          "text": "was",
+          "pitch": 58,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 19,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 30.5
+        },
+        {
+          "text": "a",
+          "pitch": 58,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 19,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 31.3333
+        },
+        {
+          "text": "tailor",
+          "pitch": 62,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 20,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 32.1667
+        },
+        {
+          "text": "tailor",
+          "pitch": 62,
+          "duration": 0.8334,
+          "note_type": 3,
+          "bar": 20,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 32.7222
+        }
+      ]
+    },
+    {
+      "pid": "v2_p2",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse2",
+      "motif_role": "A_peak",
+      "anacrusis_beats": 3.0,
+      "cadence": "imperfect",
+      "chunk_idx": 5,
+      "start_beat_global": 123.0,
+      "start_sec": 34.6667,
+      "end_sec": 38.2778,
+      "active_dur_sec": 3.6111,
+      "lyrics": "She sewed my new blue jeans",
+      "syllables": [
+        {
+          "word": "she",
+          "syl_text": "She",
+          "pitch": 60,
+          "bar": 21,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 34.6667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "sewed",
+          "syl_text": "sewed",
+          "pitch": 64,
+          "bar": 21,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 35.2222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "my",
+          "syl_text": "my",
+          "pitch": 63,
+          "bar": 22,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 35.5,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "new",
+          "syl_text": "new",
+          "pitch": 67,
+          "bar": 22,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 35.7778,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "blue",
+          "syl_text": "blue",
+          "pitch": 67,
+          "bar": 22,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 36.3333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "jeans",
+          "syl_text": "jeans",
+          "pitch": 67,
+          "bar": 23,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 37.1667,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "she",
+          "pitch": 60,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 21,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 34.6667
+        },
+        {
+          "text": "sewed",
+          "pitch": 64,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 21,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 35.2222
+        },
+        {
+          "text": "my",
+          "pitch": 63,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 22,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 35.5
+        },
+        {
+          "text": "new",
+          "pitch": 67,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 22,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 35.7778
+        },
+        {
+          "text": "blue",
+          "pitch": 67,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 22,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 36.3333
+        },
+        {
+          "text": "jeans",
+          "pitch": 67,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 23,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 37.1667
+        }
+      ]
+    },
+    {
+      "pid": "v2_p3",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse2",
+      "motif_role": "B_descend",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 6,
+      "start_beat_global": 153.0,
+      "start_sec": 43.0,
+      "end_sec": 48.0,
+      "active_dur_sec": 5.0,
+      "lyrics": "My father was a gambling man down in old town",
+      "syllables": [
+        {
+          "word": "my",
+          "syl_text": "My",
+          "pitch": 62,
+          "bar": 26,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.0,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "father",
+          "syl_text": "fa-",
+          "pitch": 62,
+          "bar": 26,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.2778,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "father",
+          "syl_text": "-ther",
+          "pitch": 62,
+          "bar": 26,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.5556,
+          "duration_sec": 0.2777,
+          "note_type": 3
+        },
+        {
+          "word": "was",
+          "syl_text": "was",
+          "pitch": 67,
+          "bar": 27,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 43.8333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 67,
+          "bar": 27,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 44.3889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "gambling",
+          "syl_text": "gam-",
+          "pitch": 65,
+          "bar": 27,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 44.6667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "gambling",
+          "syl_text": "-bling",
+          "pitch": 62,
+          "bar": 27,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 45.2222,
+          "duration_sec": 0.2778,
+          "note_type": 3
+        },
+        {
+          "word": "man",
+          "syl_text": "man",
+          "pitch": 62,
+          "bar": 28,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 45.5,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "down",
+          "syl_text": "down",
+          "pitch": 62,
+          "bar": 28,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 46.0556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "in",
+          "syl_text": "in",
+          "pitch": 60,
+          "bar": 28,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 46.3333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "old",
+          "syl_text": "old",
+          "pitch": 58,
+          "bar": 28,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 46.6111,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "town",
+          "syl_text": "town",
+          "pitch": 60,
+          "bar": 29,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 47.1667,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "my",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 26,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.0
+        },
+        {
+          "text": "father",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 26,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.2778
+        },
+        {
+          "text": "father",
+          "pitch": 62,
+          "duration": 0.2777,
+          "note_type": 3,
+          "bar": 26,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 43.5556
+        },
+        {
+          "text": "was",
+          "pitch": 67,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 27,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 43.8333
+        },
+        {
+          "text": "a",
+          "pitch": 67,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 27,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 44.3889
+        },
+        {
+          "text": "gambling",
+          "pitch": 65,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 27,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 44.6667
+        },
+        {
+          "text": "gambling",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 3,
+          "bar": 27,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 45.2222
+        },
+        {
+          "text": "man",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 28,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 45.5
+        },
+        {
+          "text": "down",
+          "pitch": 62,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 28,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 46.0556
+        },
+        {
+          "text": "in",
+          "pitch": 60,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 28,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 46.3333
+        },
+        {
+          "text": "old",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 28,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 46.6111
+        },
+        {
+          "text": "town",
+          "pitch": 60,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 29,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 47.1667
+        }
+      ]
+    },
+    {
+      "pid": "v2_p4",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse2",
+      "motif_role": "A2_cadence",
+      "anacrusis_beats": 3.0,
+      "cadence": "perfect",
+      "chunk_idx": 7,
+      "start_beat_global": 177.0,
+      "start_sec": 49.6667,
+      "end_sec": 55.5,
+      "active_dur_sec": 5.8333,
+      "lyrics": "Way down in New Orleans",
+      "syllables": [
+        {
+          "word": "way",
+          "syl_text": "Way",
+          "pitch": 58,
+          "bar": 30,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 49.6667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "down",
+          "syl_text": "down",
+          "pitch": 58,
+          "bar": 30,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 50.2222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "in",
+          "syl_text": "in",
+          "pitch": 58,
+          "bar": 31,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 50.5,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "new",
+          "syl_text": "New",
+          "pitch": 55,
+          "bar": 31,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 51.3333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "Or-",
+          "pitch": 57,
+          "bar": 32,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 52.1667,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "-leans",
+          "pitch": 55,
+          "bar": 33,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 53.8333,
+          "duration_sec": 1.6667,
+          "note_type": 3
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "way",
+          "pitch": 58,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 30,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 49.6667
+        },
+        {
+          "text": "down",
+          "pitch": 58,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 30,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 50.2222
+        },
+        {
+          "text": "in",
+          "pitch": 58,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 31,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 50.5
+        },
+        {
+          "text": "new",
+          "pitch": 55,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 31,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 51.3333
+        },
+        {
+          "text": "orleans",
+          "pitch": 57,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 32,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 52.1667
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.5555,
+          "note_type": 1
+        },
+        {
+          "text": "orleans",
+          "pitch": 55,
+          "duration": 1.6667,
+          "note_type": 3,
+          "bar": 33,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 53.8333
+        }
+      ]
+    },
+    {
+      "pid": "v3_p1",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse3",
+      "motif_role": "A",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 8,
+      "start_beat_global": 219.0,
+      "start_sec": 61.3333,
+      "end_sec": 65.2222,
+      "active_dur_sec": 3.8889,
+      "lyrics": "Well I got one foot on the train",
+      "syllables": [
+        {
+          "word": "well",
+          "syl_text": "Well",
+          "pitch": 55,
+          "bar": 37,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.3333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "i",
+          "syl_text": "I",
+          "pitch": 55,
+          "bar": 37,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.6111,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "got",
+          "syl_text": "got",
+          "pitch": 55,
+          "bar": 37,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "one",
+          "syl_text": "one",
+          "pitch": 58,
+          "bar": 38,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 62.1667,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "foot",
+          "syl_text": "foot",
+          "pitch": 58,
+          "bar": 38,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 63.0,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "syl_text": "on",
+          "pitch": 58,
+          "bar": 38,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 63.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 62,
+          "bar": 39,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 63.8333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "train",
+          "syl_text": "train",
+          "pitch": 62,
+          "bar": 39,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 64.3889,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "well",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 37,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.3333
+        },
+        {
+          "text": "i",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 37,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.6111
+        },
+        {
+          "text": "got",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 37,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 61.8889
+        },
+        {
+          "text": "one",
+          "pitch": 58,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 38,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 62.1667
+        },
+        {
+          "text": "foot",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 38,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 63.0
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 38,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 63.5556
+        },
+        {
+          "text": "the",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 39,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 63.8333
+        },
+        {
+          "text": "train",
+          "pitch": 62,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 39,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 64.3889
+        }
+      ]
+    },
+    {
+      "pid": "v3_p2",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse3",
+      "motif_role": "A_peak",
+      "anacrusis_beats": 3.0,
+      "cadence": "imperfect",
+      "chunk_idx": 9,
+      "start_beat_global": 237.0,
+      "start_sec": 66.3333,
+      "end_sec": 69.9444,
+      "active_dur_sec": 3.6111,
+      "lyrics": "The other on the track",
+      "syllables": [
+        {
+          "word": "the",
+          "syl_text": "The",
+          "pitch": 60,
+          "bar": 40,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 66.3333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "other",
+          "syl_text": "oth-",
+          "pitch": 64,
+          "bar": 40,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 66.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "other",
+          "syl_text": "-er",
+          "pitch": 63,
+          "bar": 41,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 67.1667,
+          "duration_sec": 0.2777,
+          "note_type": 3
+        },
+        {
+          "word": "on",
+          "syl_text": "on",
+          "pitch": 67,
+          "bar": 41,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 67.4444,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 67,
+          "bar": 41,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 68.0,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "track",
+          "syl_text": "track",
+          "pitch": 67,
+          "bar": 42,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 68.8333,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "the",
+          "pitch": 60,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 40,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 66.3333
+        },
+        {
+          "text": "other",
+          "pitch": 64,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 40,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 66.8889
+        },
+        {
+          "text": "other",
+          "pitch": 63,
+          "duration": 0.2777,
+          "note_type": 3,
+          "bar": 41,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 67.1667
+        },
+        {
+          "text": "on",
+          "pitch": 67,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 41,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 67.4444
+        },
+        {
+          "text": "the",
+          "pitch": 67,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 41,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 68.0
+        },
+        {
+          "text": "track",
+          "pitch": 67,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 42,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 68.8333
+        }
+      ]
+    },
+    {
+      "pid": "v3_p3",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse3",
+      "motif_role": "B_descend",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 10,
+      "start_beat_global": 267.0,
+      "start_sec": 74.6667,
+      "end_sec": 79.6667,
+      "active_dur_sec": 5.0,
+      "lyrics": "I'm going back to New Orleans to wear that chain",
+      "syllables": [
+        {
+          "word": "i'm",
+          "syl_text": "I'm",
+          "pitch": 62,
+          "bar": 45,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 74.6667,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "going",
+          "syl_text": "go-",
+          "pitch": 62,
+          "bar": 45,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 74.9444,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "going",
+          "syl_text": "-ing",
+          "pitch": 62,
+          "bar": 45,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 75.2222,
+          "duration_sec": 0.2778,
+          "note_type": 3
+        },
+        {
+          "word": "back",
+          "syl_text": "back",
+          "pitch": 67,
+          "bar": 46,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 75.5,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "to",
+          "syl_text": "to",
+          "pitch": 67,
+          "bar": 46,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 76.0556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "new",
+          "syl_text": "New",
+          "pitch": 65,
+          "bar": 46,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 76.3333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "Or-",
+          "pitch": 62,
+          "bar": 46,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 76.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "-leans",
+          "pitch": 62,
+          "bar": 47,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 77.1667,
+          "duration_sec": 0.5555,
+          "note_type": 3
+        },
+        {
+          "word": "to",
+          "syl_text": "to",
+          "pitch": 62,
+          "bar": 47,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 77.7222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "wear",
+          "syl_text": "wear",
+          "pitch": 60,
+          "bar": 47,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 78.0,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "that",
+          "syl_text": "that",
+          "pitch": 58,
+          "bar": 47,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 78.2778,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "chain",
+          "syl_text": "chain",
+          "pitch": 60,
+          "bar": 48,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 78.8333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "i'm",
+          "pitch": 62,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 45,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 74.6667
+        },
+        {
+          "text": "going",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 45,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 74.9444
+        },
+        {
+          "text": "going",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 3,
+          "bar": 45,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 75.2222
+        },
+        {
+          "text": "back",
+          "pitch": 67,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 46,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 75.5
+        },
+        {
+          "text": "to",
+          "pitch": 67,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 46,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 76.0556
+        },
+        {
+          "text": "new",
+          "pitch": 65,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 46,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 76.3333
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 46,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 76.8889
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.5555,
+          "note_type": 3,
+          "bar": 47,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 77.1667
+        },
+        {
+          "text": "to",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 47,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 77.7222
+        },
+        {
+          "text": "wear",
+          "pitch": 60,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 47,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 78.0
+        },
+        {
+          "text": "that",
+          "pitch": 58,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 47,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 78.2778
+        },
+        {
+          "text": "chain",
+          "pitch": 60,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 48,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 78.8333
+        }
+      ]
+    },
+    {
+      "pid": "v3_p4",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse3",
+      "motif_role": "A2_cadence",
+      "anacrusis_beats": 3.0,
+      "cadence": "perfect",
+      "chunk_idx": 11,
+      "start_beat_global": 291.0,
+      "start_sec": 81.3333,
+      "end_sec": 87.1667,
+      "active_dur_sec": 5.8334,
+      "lyrics": "To wear that ball and chain",
+      "syllables": [
+        {
+          "word": "to",
+          "syl_text": "To",
+          "pitch": 58,
+          "bar": 49,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 81.3333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "wear",
+          "syl_text": "wear",
+          "pitch": 58,
+          "bar": 49,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 81.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "that",
+          "syl_text": "that",
+          "pitch": 58,
+          "bar": 50,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 82.1667,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "ball",
+          "syl_text": "ball",
+          "pitch": 55,
+          "bar": 50,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 83.0,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "and",
+          "syl_text": "and",
+          "pitch": 57,
+          "bar": 51,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 83.8333,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        },
+        {
+          "word": "chain",
+          "syl_text": "chain",
+          "pitch": 55,
+          "bar": 52,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 85.5,
+          "duration_sec": 1.6667,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "to",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 49,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 81.3333
+        },
+        {
+          "text": "wear",
+          "pitch": 58,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 49,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 81.8889
+        },
+        {
+          "text": "that",
+          "pitch": 58,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 50,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 82.1667
+        },
+        {
+          "text": "ball",
+          "pitch": 55,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 50,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 83.0
+        },
+        {
+          "text": "and",
+          "pitch": 57,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 51,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 83.8333
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.5556,
+          "note_type": 1
+        },
+        {
+          "text": "chain",
+          "pitch": 55,
+          "duration": 1.6667,
+          "note_type": 2,
+          "bar": 52,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 85.5
+        }
+      ]
+    },
+    {
+      "pid": "v4_p1",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse4",
+      "motif_role": "A",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 12,
+      "start_beat_global": 315.0,
+      "start_sec": 88.0,
+      "end_sec": 91.8889,
+      "active_dur_sec": 3.8889,
+      "lyrics": "There is a house in New Orleans",
+      "syllables": [
+        {
+          "word": "there",
+          "syl_text": "There",
+          "pitch": 55,
+          "bar": 53,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.0,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "is",
+          "syl_text": "is",
+          "pitch": 55,
+          "bar": 53,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.2778,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 55,
+          "bar": 53,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "house",
+          "syl_text": "house",
+          "pitch": 58,
+          "bar": 54,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 88.8333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "in",
+          "syl_text": "in",
+          "pitch": 58,
+          "bar": 54,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 89.6667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "new",
+          "syl_text": "New",
+          "pitch": 58,
+          "bar": 54,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 90.2222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "Or-",
+          "pitch": 62,
+          "bar": 55,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 90.5,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "orleans",
+          "syl_text": "-leans",
+          "pitch": 62,
+          "bar": 55,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 91.0556,
+          "duration_sec": 0.8333,
+          "note_type": 3
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "there",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 53,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.0
+        },
+        {
+          "text": "is",
+          "pitch": 55,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 53,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.2778
+        },
+        {
+          "text": "a",
+          "pitch": 55,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 53,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 88.5556
+        },
+        {
+          "text": "house",
+          "pitch": 58,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 54,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 88.8333
+        },
+        {
+          "text": "in",
+          "pitch": 58,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 54,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 89.6667
+        },
+        {
+          "text": "new",
+          "pitch": 58,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 54,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 90.2222
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 55,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 90.5
+        },
+        {
+          "text": "orleans",
+          "pitch": 62,
+          "duration": 0.8333,
+          "note_type": 3,
+          "bar": 55,
+          "beat": 3.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 91.0556
+        }
+      ]
+    },
+    {
+      "pid": "v4_p2",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse4",
+      "motif_role": "A_peak",
+      "anacrusis_beats": 3.0,
+      "cadence": "imperfect",
+      "chunk_idx": 13,
+      "start_beat_global": 333.0,
+      "start_sec": 93.0,
+      "end_sec": 96.6111,
+      "active_dur_sec": 3.6111,
+      "lyrics": "They call the Rising Sun",
+      "syllables": [
+        {
+          "word": "they",
+          "syl_text": "They",
+          "pitch": 60,
+          "bar": 56,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 93.0,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "call",
+          "syl_text": "call",
+          "pitch": 64,
+          "bar": 56,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 93.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 63,
+          "bar": 57,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 93.8333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "rising",
+          "syl_text": "Ri-",
+          "pitch": 67,
+          "bar": 57,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 94.1111,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "rising",
+          "syl_text": "-sing",
+          "pitch": 67,
+          "bar": 57,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 94.6667,
+          "duration_sec": 0.8333,
+          "note_type": 3
+        },
+        {
+          "word": "sun",
+          "syl_text": "Sun",
+          "pitch": 67,
+          "bar": 58,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 95.5,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "they",
+          "pitch": 60,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 56,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 93.0
+        },
+        {
+          "text": "call",
+          "pitch": 64,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 56,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 93.5556
+        },
+        {
+          "text": "the",
+          "pitch": 63,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 57,
+          "beat": 1.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 93.8333
+        },
+        {
+          "text": "rising",
+          "pitch": 67,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 57,
+          "beat": 2.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 94.1111
+        },
+        {
+          "text": "rising",
+          "pitch": 67,
+          "duration": 0.8333,
+          "note_type": 3,
+          "bar": 57,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 94.6667
+        },
+        {
+          "text": "sun",
+          "pitch": 67,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 58,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 95.5
+        }
+      ]
+    },
+    {
+      "pid": "v4_p3",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse4",
+      "motif_role": "B_descend",
+      "anacrusis_beats": 3.0,
+      "cadence": null,
+      "chunk_idx": 14,
+      "start_beat_global": 363.0,
+      "start_sec": 101.3333,
+      "end_sec": 106.3333,
+      "active_dur_sec": 5.0,
+      "lyrics": "And it's been the ruin of many a poor boy",
+      "syllables": [
+        {
+          "word": "and",
+          "syl_text": "And",
+          "pitch": 62,
+          "bar": 61,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.3333,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "it's",
+          "syl_text": "it's",
+          "pitch": 62,
+          "bar": 61,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.6111,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "been",
+          "syl_text": "been",
+          "pitch": 62,
+          "bar": 61,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.8889,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "syl_text": "the",
+          "pitch": 67,
+          "bar": 62,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 102.1667,
+          "duration_sec": 0.5555,
+          "note_type": 2
+        },
+        {
+          "word": "ruin",
+          "syl_text": "ru-",
+          "pitch": 67,
+          "bar": 62,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 102.7222,
+          "duration_sec": 0.2778,
+          "note_type": 2
+        },
+        {
+          "word": "ruin",
+          "syl_text": "-in",
+          "pitch": 65,
+          "bar": 62,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 103.0,
+          "duration_sec": 0.5556,
+          "note_type": 3
+        },
+        {
+          "word": "of",
+          "syl_text": "of",
+          "pitch": 62,
+          "bar": 62,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 103.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "many",
+          "syl_text": "man-",
+          "pitch": 62,
+          "bar": 63,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 103.8333,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "many",
+          "syl_text": "-y",
+          "pitch": 62,
+          "bar": 63,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 104.3889,
+          "duration_sec": 0.2778,
+          "note_type": 3
+        },
+        {
+          "word": "a",
+          "syl_text": "a",
+          "pitch": 60,
+          "bar": 63,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 104.6667,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "poor",
+          "syl_text": "poor",
+          "pitch": 58,
+          "bar": 63,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 104.9444,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "boy",
+          "syl_text": "boy",
+          "pitch": 60,
+          "bar": 64,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 105.5,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "and",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 61,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.3333
+        },
+        {
+          "text": "it's",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 61,
+          "beat": 5.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.6111
+        },
+        {
+          "text": "been",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 61,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 101.8889
+        },
+        {
+          "text": "the",
+          "pitch": 67,
+          "duration": 0.5555,
+          "note_type": 2,
+          "bar": 62,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 102.1667
+        },
+        {
+          "text": "ruin",
+          "pitch": 67,
+          "duration": 0.2778,
+          "note_type": 2,
+          "bar": 62,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 102.7222
+        },
+        {
+          "text": "ruin",
+          "pitch": 65,
+          "duration": 0.5556,
+          "note_type": 3,
+          "bar": 62,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 103.0
+        },
+        {
+          "text": "of",
+          "pitch": 62,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 62,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 103.5556
+        },
+        {
+          "text": "many",
+          "pitch": 62,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 63,
+          "beat": 1.0,
+          "duration_beats": 2.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 103.8333
+        },
+        {
+          "text": "many",
+          "pitch": 62,
+          "duration": 0.2778,
+          "note_type": 3,
+          "bar": 63,
+          "beat": 3.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 104.3889
+        },
+        {
+          "text": "a",
+          "pitch": 60,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 63,
+          "beat": 4.0,
+          "duration_beats": 1.0,
+          "stress": "unstressed",
+          "role": "passing",
+          "start_sec": 104.6667
+        },
+        {
+          "text": "poor",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 63,
+          "beat": 5.0,
+          "duration_beats": 2.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 104.9444
+        },
+        {
+          "text": "boy",
+          "pitch": 60,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 64,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 105.5
+        }
+      ]
+    },
+    {
+      "pid": "v4_p4",
+      "singer": "celeste",
+      "role": "solo",
+      "harmony_of": null,
+      "section": "Verse4",
+      "motif_role": "A2_cadence",
+      "anacrusis_beats": 3.0,
+      "cadence": "perfect",
+      "chunk_idx": 15,
+      "start_beat_global": 387.0,
+      "start_sec": 108.0,
+      "end_sec": 113.8333,
+      "active_dur_sec": 5.8333,
+      "lyrics": "And God I know I'm one",
+      "syllables": [
+        {
+          "word": "and",
+          "syl_text": "And",
+          "pitch": 58,
+          "bar": 65,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 108.0,
+          "duration_sec": 0.5556,
+          "note_type": 2
+        },
+        {
+          "word": "god",
+          "syl_text": "God",
+          "pitch": 58,
+          "bar": 65,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 108.5556,
+          "duration_sec": 0.2777,
+          "note_type": 2
+        },
+        {
+          "word": "i",
+          "syl_text": "I",
+          "pitch": 58,
+          "bar": 66,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 108.8333,
+          "duration_sec": 0.8334,
+          "note_type": 2
+        },
+        {
+          "word": "know",
+          "syl_text": "know",
+          "pitch": 55,
+          "bar": 66,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 109.6667,
+          "duration_sec": 0.8333,
+          "note_type": 2
+        },
+        {
+          "word": "i'm",
+          "syl_text": "I'm",
+          "pitch": 57,
+          "bar": 67,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 110.5,
+          "duration_sec": 1.1111,
+          "note_type": 2
+        },
+        {
+          "word": "one",
+          "syl_text": "one",
+          "pitch": 55,
+          "bar": 68,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 112.1667,
+          "duration_sec": 1.6666,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "and",
+          "pitch": 58,
+          "duration": 0.5556,
+          "note_type": 2,
+          "bar": 65,
+          "beat": 4.0,
+          "duration_beats": 2.0,
+          "stress": "unstressed",
+          "role": "chord_tone",
+          "start_sec": 108.0
+        },
+        {
+          "text": "god",
+          "pitch": 58,
+          "duration": 0.2777,
+          "note_type": 2,
+          "bar": 65,
+          "beat": 6.0,
+          "duration_beats": 1.0,
+          "stress": "secondary",
+          "role": "chord_tone",
+          "start_sec": 108.5556
+        },
+        {
+          "text": "i",
+          "pitch": 58,
+          "duration": 0.8334,
+          "note_type": 2,
+          "bar": 66,
+          "beat": 1.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 108.8333
+        },
+        {
+          "text": "know",
+          "pitch": 55,
+          "duration": 0.8333,
+          "note_type": 2,
+          "bar": 66,
+          "beat": 4.0,
+          "duration_beats": 3.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 109.6667
+        },
+        {
+          "text": "i'm",
+          "pitch": 57,
+          "duration": 1.1111,
+          "note_type": 2,
+          "bar": 67,
+          "beat": 1.0,
+          "duration_beats": 4.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 110.5
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.5556,
+          "note_type": 1
+        },
+        {
+          "text": "one",
+          "pitch": 55,
+          "duration": 1.6666,
+          "note_type": 2,
+          "bar": 68,
+          "beat": 1.0,
+          "duration_beats": 6.0,
+          "stress": "primary",
+          "role": "chord_tone",
+          "start_sec": 112.1667
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,10 @@ boundaries:
     globs:
       - scorescope/**
     role: code
+  - name: showcases
+    globs:
+      - showcases/**
+    role: data
   - name: site
     globs:
       - site/**

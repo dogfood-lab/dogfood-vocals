@@ -1,0 +1,1127 @@
+---
+import { loadVocalShowcases } from '../lib/showcases';
+
+interface Props {
+  mode?: 'embedded' | 'full';
+  defaultTrack?: string;
+}
+
+const { mode = 'embedded', defaultTrack = '001' } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const tracks = loadVocalShowcases(base);
+const initial = tracks.find((t) => t.id === defaultTrack) ?? tracks[0];
+const uid = mode === 'full' ? 'vlr-full' : 'vlr-home';
+
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}
+---
+
+<div
+  class:list={['vlr-shell', mode === 'full' ? 'vlr-full' : 'vlr-embedded']}
+  data-vlr-root={uid}
+  data-initial-track={initial?.id ?? '001'}
+>
+  <script type="application/json" data-vlr-tracks set:html={JSON.stringify(tracks)} />
+
+  <div class="vlr-grid">
+    <aside class="vlr-rail" aria-label="Audited vocal showcases">
+      <div class="vlr-rail-head">
+        <span class="vlr-kicker">MEASURED SHOWCASES · {tracks.length} TRACKS</span>
+        {mode === 'embedded' && (
+          <a class="vlr-expand-link" href={`${base}listen/`}>
+            Full Room →
+          </a>
+        )}
+      </div>
+
+      <div class="vlr-track-list" role="list">
+        {tracks.map((t) => {
+          const active = t.id === initial?.id;
+          return (
+            <button
+              type="button"
+              role="listitem"
+              class:list={['vlr-track-btn', active && 'is-active']}
+              data-track-btn={t.id}
+              aria-pressed={active ? 'true' : 'false'}
+            >
+              <span class="vlr-track-num">{t.id}</span>
+              <span class="vlr-track-meta">
+                <span class="vlr-track-title">{t.title}</span>
+                <span class="vlr-track-sub">
+                  {t.key} · {t.meter} · {fmtTime(t.audio.durationSec)}
+                </span>
+              </span>
+              <span
+                class:list={[
+                  'vlr-verdict-dot',
+                  t.scorecard.overallVerdict === 'STUDIO_READY'
+                    ? 'dot-ready'
+                    : t.scorecard.overallVerdict === 'NEEDS_POLISH'
+                      ? 'dot-warn'
+                      : 'dot-audit',
+                ]}
+                aria-hidden="true"
+              ></span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="vlr-rail-note">
+        <strong>Honest metrology:</strong> every take exposes its raw dry vocal stem alongside the full studio mix and live CPU YIN (<code>use_fcpe=False</code>) 5-gate <code>vocal-critic scorecard</code> numbers—never cherry-picked or hidden.
+      </div>
+    </aside>
+
+    {initial && (
+      <div class="vlr-deck">
+        <div class="vlr-deck-top">
+          <div class="vlr-title-block">
+            <div class="vlr-badges-row">
+              <span class="vlr-pill vlr-pill-cyan" data-vlr-kind>{initial.kind}</span>
+              <span class="vlr-pill" data-vlr-key>{initial.key} · {initial.meter} · {initial.bpm} BPM</span>
+              <span class="vlr-pill vlr-pill-score" data-vlr-verdict>
+                Scorecard {initial.scorecard.compositeScore.toFixed(1)}/100 ({initial.scorecard.overallVerdict})
+              </span>
+            </div>
+            {mode === 'full' ? (
+              <h2 class="vlr-now-title" data-vlr-title>{initial.title}</h2>
+            ) : (
+              <h3 class="vlr-now-title" data-vlr-title>{initial.title}</h3>
+            )}
+            <p class="vlr-subtitle" data-vlr-subtitle>{initial.subtitle}</p>
+            <p class="vlr-singer" data-vlr-singer>{initial.singer} · {initial.engine}</p>
+          </div>
+
+          <div class="vlr-deck-actions">
+            <div class="vlr-stem-switch" role="group" aria-label="Stem mix selection">
+              <button type="button" class="vlr-stem-btn is-active" data-stem-btn="fullMix" aria-pressed="true">
+                Full Mix
+              </button>
+              <button type="button" class="vlr-stem-btn" data-stem-btn="dryVocal" aria-pressed="false">
+                Dry Vocal
+              </button>
+              <button type="button" class="vlr-stem-btn" data-stem-btn="backingDuo" aria-pressed="false">
+                Backing Duo
+              </button>
+            </div>
+            <a class="vlr-scorescope-link" data-vlr-scorescope href={initial.scorescopeUrl}>
+              Inspect in 5-Lens ScoreScope →
+            </a>
+          </div>
+        </div>
+
+        <div class="vlr-transport">
+          <audio
+            data-vlr-audio
+            preload="metadata"
+            src={initial.stems.fullMix}
+            aria-label={`Audio player for ${initial.title}`}
+          />
+
+          <div class="vlr-transport-controls">
+            <button type="button" class="vlr-play-btn" data-vlr-play aria-label="Play track">
+              <span data-vlr-play-icon aria-hidden="true">▶</span>
+              <span data-vlr-play-label>Play</span>
+            </button>
+            <button type="button" class="vlr-step-btn" data-vlr-skip="-15" aria-label="Skip back 15 seconds">
+              -15s
+            </button>
+            <button type="button" class="vlr-step-btn" data-vlr-skip="15" aria-label="Skip forward 15 seconds">
+              +15s
+            </button>
+
+            <div class="vlr-scrubber-wrap">
+              <input
+                type="range"
+                class="vlr-scrubber"
+                data-vlr-seek
+                min="0"
+                max={String(Math.round(initial.audio.durationSec))}
+                step="0.1"
+                value="0"
+                aria-label="Seek audio position"
+              />
+              <div class="vlr-time-row">
+                <span data-vlr-cur>0:00</span>
+                <span class="vlr-stem-caption" data-vlr-stem-caption>Full Studio Mix · 44.1 kHz</span>
+                <span data-vlr-dur>{fmtTime(initial.audio.durationSec)}</span>
+              </div>
+            </div>
+
+            <div class="vlr-vol-wrap">
+              <button type="button" class="vlr-step-btn" data-vlr-mute aria-label="Mute or unmute audio" aria-pressed="false">
+                Vol
+              </button>
+              <input
+                type="range"
+                class="vlr-vol"
+                data-vlr-vol
+                min="0"
+                max="1"
+                step="0.02"
+                value="0.92"
+                aria-label="Playback volume"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="vlr-telemetry" aria-label="Measured vocal scorecard and audio telemetry">
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">Vibrato Mastery (30%)</span>
+            <strong class="vlr-stat-val" data-vstat="vibrato">
+              {initial.scorecard.vibratoScore.toFixed(1)}/100 · {initial.scorecard.vibratoExtentCents.toFixed(1)}c @ {initial.scorecard.vibratoRateHz.toFixed(2)} Hz
+            </strong>
+          </div>
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">Expression (25%)</span>
+            <strong class="vlr-stat-val" data-vstat="expression">
+              {initial.scorecard.expressionScore.toFixed(1)}/100 · {initial.scorecard.expressionVerdict}
+            </strong>
+          </div>
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">5-Gate Glitch Audit (45%)</span>
+            <strong class="vlr-stat-val" data-vstat="glitch">
+              {initial.scorecard.glitchHealth.toFixed(1)}/100 · {initial.scorecard.glitchFailCount} FAIL / {initial.scorecard.glitchWarnCount} WARN
+            </strong>
+          </div>
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">CPPS &amp; Glare Balance</span>
+            <strong class="vlr-stat-val" data-vstat="cpps">
+              {initial.scorecard.cppsMedianDb.toFixed(2)} dB CPPS · {initial.scorecard.glareToWarmthDb.toFixed(1)} dB glare
+            </strong>
+          </div>
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">Mix Pocket (PAT-030)</span>
+            <strong class="vlr-stat-val" data-vstat="pocket">
+              {initial.scorecard.mixPocketVerdict
+                ? `${initial.scorecard.mixPocketVerdict} (${initial.scorecard.mixPocketDeltaDb !== null ? `${initial.scorecard.mixPocketDeltaDb >= 0 ? '+' : ''}${initial.scorecard.mixPocketDeltaDb.toFixed(1)} dB` : 'n/a'})`
+                : 'Dry vocal audited'}
+            </strong>
+          </div>
+          <div class="vlr-stat">
+            <span class="vlr-stat-label">Master Peak / Clips</span>
+            <strong class="vlr-stat-val vlr-stat-good" data-vstat="audio">
+              {initial.audio.peakDbfs.toFixed(2)} dBFS · {initial.audio.crestDb.toFixed(1)} dB crest · {initial.audio.clippedSamples} clips
+            </strong>
+          </div>
+        </div>
+
+        <div class="vlr-inspector">
+          <div class="vlr-tabs" role="tablist" aria-label="Track analysis views">
+            <button
+              type="button"
+              role="tab"
+              id={`${uid}-tab-spec`}
+              class="vlr-tab is-active"
+              aria-selected="true"
+              aria-controls={`${uid}-panel-spec`}
+              data-vlr-tab="spec"
+            >
+              Magma Spectrogram
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id={`${uid}-tab-notes`}
+              class="vlr-tab"
+              aria-selected="false"
+              aria-controls={`${uid}-panel-notes`}
+              data-vlr-tab="notes"
+            >
+              Scorecard &amp; Patterns
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id={`${uid}-tab-lyrics`}
+              class="vlr-tab"
+              aria-selected="false"
+              aria-controls={`${uid}-panel-lyrics`}
+              data-vlr-tab="lyrics"
+            >
+              Lyrics &amp; Provenance
+            </button>
+          </div>
+
+          <div
+            id={`${uid}-panel-spec`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-spec`}
+            class="vlr-panel"
+            data-vlr-panel="spec"
+          >
+            <div class="vlr-spec-stage" data-vlr-spec-stage>
+              {initial.spectrogram && (
+                <img
+                  src={initial.spectrogram}
+                  alt={`Log-frequency Magma spectrogram for ${initial.title}`}
+                  class="vlr-spec-img"
+                  data-vlr-spec-img
+                  loading="lazy"
+                />
+              )}
+              <div class="vlr-playhead" data-vlr-playhead aria-hidden="true"></div>
+            </div>
+            <p class="vlr-panel-hint">
+              Click anywhere on the spectrogram to seek, or flip between <strong>Full Mix</strong>, <strong>Dry Vocal</strong>, and <strong>Backing Duo</strong> without losing your playhead.
+            </p>
+          </div>
+
+          <div
+            id={`${uid}-panel-notes`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-notes`}
+            class="vlr-panel"
+            data-vlr-panel="notes"
+            hidden
+          >
+            <p class="vlr-verdict-note" data-vlr-note>{initial.verdictNote}</p>
+            <div class="vlr-patterns" data-vlr-patterns>
+              {initial.patterns.map((p) => (
+                <span class="vlr-pat-chip">{p}</span>
+              ))}
+            </div>
+            <div class="vlr-actions-block">
+              <span class="vlr-kicker">LIVE SCORECARD DIAGNOSTICS</span>
+              <ul class="vlr-action-list" data-vlr-actions>
+                {initial.scorecard.actionItems.length > 0 ? (
+                  initial.scorecard.actionItems.map((item) => <li>{item}</li>)
+                ) : (
+                  <li>No open scorecard remediation items on this render.</li>
+                )}
+              </ul>
+            </div>
+          </div>
+
+          <div
+            id={`${uid}-panel-lyrics`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-lyrics`}
+            class="vlr-panel"
+            data-vlr-panel="lyrics"
+            hidden
+          >
+            <div class="vlr-lyrics-box" data-vlr-lyrics>
+              {initial.lyricsPreview.map((line) => (
+                <p>{line}</p>
+              ))}
+            </div>
+            <p class="vlr-license" data-vlr-license>
+              <strong>Open License Chain:</strong> {initial.license}
+            </p>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vlr-root]').forEach((root) => {
+    const dataEl = root.querySelector<HTMLScriptElement>('script[data-vlr-tracks]');
+    if (!dataEl?.textContent) return;
+    const tracks = JSON.parse(dataEl.textContent) as Array<{
+      id: string;
+      slug: string;
+      title: string;
+      subtitle: string;
+      kind: string;
+      key: string;
+      meter: string;
+      bpm: number;
+      singer: string;
+      engine: string;
+      license: string;
+      verdictNote: string;
+      patterns: string[];
+      audio: { durationSec: number; peakDbfs: number; crestDb: number; clippedSamples: number };
+      scorecard: {
+        overallVerdict: string;
+        compositeScore: number;
+        glitchHealth: number;
+        vibratoScore: number;
+        expressionScore: number;
+        glitchFailCount: number;
+        glitchWarnCount: number;
+        cppsMedianDb: number;
+        vibratoRateHz: number;
+        vibratoExtentCents: number;
+        expressionVerdict: string;
+        glareToWarmthDb: number;
+        mixPocketVerdict: string | null;
+        mixPocketDeltaDb: number | null;
+        actionItems: string[];
+      };
+      lyricsPreview: string[];
+      stems: { fullMix: string; dryVocal: string; backingDuo: string };
+      spectrogram: string | null;
+      scorescopeUrl: string;
+    }>;
+
+    const audio = root.querySelector<HTMLAudioElement>('[data-vlr-audio]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-vlr-play]');
+    const playIcon = root.querySelector<HTMLElement>('[data-vlr-play-icon]');
+    const playLabel = root.querySelector<HTMLElement>('[data-vlr-play-label]');
+    const seekInput = root.querySelector<HTMLInputElement>('[data-vlr-seek]');
+    const curEl = root.querySelector<HTMLElement>('[data-vlr-cur]');
+    const durEl = root.querySelector<HTMLElement>('[data-vlr-dur]');
+    const stemCapEl = root.querySelector<HTMLElement>('[data-vlr-stem-caption]');
+    const muteBtn = root.querySelector<HTMLButtonElement>('[data-vlr-mute]');
+    const volInput = root.querySelector<HTMLInputElement>('[data-vlr-vol]');
+    const playhead = root.querySelector<HTMLElement>('[data-vlr-playhead]');
+    const specStage = root.querySelector<HTMLElement>('[data-vlr-spec-stage]');
+    if (!audio || !playBtn || !seekInput) return;
+
+    const STEM_LABELS: Record<'fullMix' | 'dryVocal' | 'backingDuo', string> = {
+      fullMix: 'Full Studio Mix · 44.1 kHz',
+      dryVocal: 'Isolated Dry Vocal Stem · Audited by vocal-critic',
+      backingDuo: 'Acoustic Salamander Piano + Upright Bass Duo',
+    };
+
+    const fmtTime = (sec: number): string => {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      return `${m}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    let currentTrack = tracks.find((t) => t.id === root.dataset.initialTrack) ?? tracks[0];
+    let currentStem: 'fullMix' | 'dryVocal' | 'backingDuo' = 'fullMix';
+
+    const syncPlayUi = () => {
+      const playing = !audio.paused && !audio.ended;
+      if (playIcon) playIcon.textContent = playing ? '❚❚' : '▶';
+      if (playLabel) playLabel.textContent = playing ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-label', playing ? 'Pause track' : 'Play track');
+    };
+
+    const renderTrack = (track: typeof currentTrack, autoplay = false) => {
+      currentTrack = track;
+
+      root.querySelectorAll<HTMLButtonElement>('[data-track-btn]').forEach((b) => {
+        const active = b.dataset.trackBtn === track.id;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const setText = (sel: string, txt: string) => {
+        const el = root.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = txt;
+      };
+      setText('[data-vlr-kind]', track.kind);
+      setText('[data-vlr-key]', `${track.key} · ${track.meter} · ${track.bpm} BPM`);
+      setText('[data-vlr-verdict]', `Scorecard ${track.scorecard.compositeScore.toFixed(1)}/100 (${track.scorecard.overallVerdict})`);
+      setText('[data-vlr-title]', track.title);
+      setText('[data-vlr-subtitle]', track.subtitle);
+      setText('[data-vlr-singer]', `${track.singer} · ${track.engine}`);
+      setText(
+        '[data-vstat="vibrato"]',
+        `${track.scorecard.vibratoScore.toFixed(1)}/100 · ${track.scorecard.vibratoExtentCents.toFixed(1)}c @ ${track.scorecard.vibratoRateHz.toFixed(2)} Hz`,
+      );
+      setText(
+        '[data-vstat="expression"]',
+        `${track.scorecard.expressionScore.toFixed(1)}/100 · ${track.scorecard.expressionVerdict}`,
+      );
+      setText(
+        '[data-vstat="glitch"]',
+        `${track.scorecard.glitchHealth.toFixed(1)}/100 · ${track.scorecard.glitchFailCount} FAIL / ${track.scorecard.glitchWarnCount} WARN`,
+      );
+      setText(
+        '[data-vstat="cpps"]',
+        `${track.scorecard.cppsMedianDb.toFixed(2)} dB CPPS · ${track.scorecard.glareToWarmthDb.toFixed(1)} dB glare`,
+      );
+      setText(
+        '[data-vstat="pocket"]',
+        track.scorecard.mixPocketVerdict
+          ? `${track.scorecard.mixPocketVerdict} (${track.scorecard.mixPocketDeltaDb !== null ? `${track.scorecard.mixPocketDeltaDb >= 0 ? '+' : ''}${track.scorecard.mixPocketDeltaDb.toFixed(1)} dB` : 'n/a'})`
+          : 'Dry vocal audited',
+      );
+      setText(
+        '[data-vstat="audio"]',
+        `${track.audio.peakDbfs.toFixed(2)} dBFS · ${track.audio.crestDb.toFixed(1)} dB crest · ${track.audio.clippedSamples} clips`,
+      );
+      setText('[data-vlr-note]', track.verdictNote);
+
+      const ssLink = root.querySelector<HTMLAnchorElement>('[data-vlr-scorescope]');
+      if (ssLink) ssLink.href = track.scorescopeUrl;
+
+      const specImg = root.querySelector<HTMLImageElement>('[data-vlr-spec-img]');
+      if (specImg && track.spectrogram) {
+        specImg.src = track.spectrogram;
+        specImg.alt = `Log-frequency Magma spectrogram for ${track.title}`;
+      }
+
+      const patEl = root.querySelector<HTMLElement>('[data-vlr-patterns]');
+      if (patEl) {
+        patEl.innerHTML = '';
+        for (const p of track.patterns) {
+          const sp = document.createElement('span');
+          sp.className = 'vlr-pat-chip';
+          sp.textContent = p;
+          patEl.append(sp);
+        }
+      }
+
+      const actEl = root.querySelector<HTMLElement>('[data-vlr-actions]');
+      if (actEl) {
+        actEl.innerHTML = '';
+        const list = track.scorecard.actionItems.length > 0
+          ? track.scorecard.actionItems
+          : ['No open scorecard remediation items on this render.'];
+        for (const line of list) {
+          const li = document.createElement('li');
+          li.textContent = line;
+          actEl.append(li);
+        }
+      }
+
+      const lyrEl = root.querySelector<HTMLElement>('[data-vlr-lyrics]');
+      if (lyrEl) {
+        lyrEl.innerHTML = '';
+        for (const line of track.lyricsPreview) {
+          const p = document.createElement('p');
+          p.textContent = line;
+          lyrEl.append(p);
+        }
+      }
+
+      const licEl = root.querySelector<HTMLElement>('[data-vlr-license]');
+      if (licEl) {
+        licEl.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = 'Open License Chain: ';
+        licEl.append(strong, document.createTextNode(track.license));
+      }
+
+      audio.src = track.stems[currentStem];
+      audio.setAttribute('aria-label', `Audio player for ${track.title}`);
+      seekInput.max = String(Math.max(1, Math.round(track.audio.durationSec)));
+      seekInput.value = '0';
+      if (curEl) curEl.textContent = '0:00';
+      if (durEl) durEl.textContent = fmtTime(track.audio.durationSec);
+      if (stemCapEl) stemCapEl.textContent = STEM_LABELS[currentStem];
+      if (playhead) playhead.style.left = '0%';
+
+      if (autoplay) audio.play().catch(() => {});
+      else syncPlayUi();
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const qTrack = params.get('track');
+    if (qTrack) {
+      const matched = tracks.find((t) => t.id === qTrack || t.slug === qTrack);
+      if (matched && matched.id !== currentTrack.id) renderTrack(matched, false);
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-track-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = tracks.find((t) => t.id === btn.dataset.trackBtn);
+        if (!found) return;
+        const wasPlaying = !audio.paused;
+        renderTrack(found, wasPlaying);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('track', found.id);
+          window.history.replaceState({}, '', url);
+        } catch {}
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-stem-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.stemBtn as 'fullMix' | 'dryVocal' | 'backingDuo';
+        if (key === currentStem) return;
+        const pos = audio.currentTime;
+        const wasPlaying = !audio.paused;
+        currentStem = key;
+        root.querySelectorAll<HTMLButtonElement>('[data-stem-btn]').forEach((b) => {
+          const active = b.dataset.stemBtn === key;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (stemCapEl) stemCapEl.textContent = STEM_LABELS[key];
+        audio.src = currentTrack.stems[key];
+        audio.addEventListener(
+          'loadedmetadata',
+          () => {
+            audio.currentTime = Math.min(pos, audio.duration || pos);
+            if (wasPlaying) audio.play().catch(() => {});
+          },
+          { once: true },
+        );
+      });
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-vlr-skip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.vlrSkip ?? '0');
+        const dur = Number.isFinite(audio.duration) ? audio.duration : currentTrack.audio.durationSec;
+        audio.currentTime = Math.max(0, Math.min(dur, audio.currentTime + delta));
+      });
+    });
+
+    seekInput.addEventListener('input', () => {
+      audio.currentTime = Number(seekInput.value);
+    });
+
+    if (volInput) {
+      audio.volume = Number(volInput.value);
+      volInput.addEventListener('input', () => {
+        audio.volume = Number(volInput.value);
+        if (audio.muted && audio.volume > 0) {
+          audio.muted = false;
+          muteBtn?.setAttribute('aria-pressed', 'false');
+        }
+      });
+    }
+
+    muteBtn?.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
+      muteBtn.textContent = audio.muted ? 'Muted' : 'Vol';
+    });
+
+    specStage?.addEventListener('click', (ev) => {
+      const rect = specStage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentTrack.audio.durationSec;
+      audio.currentTime = frac * dur;
+      audio.play().catch(() => {});
+    });
+
+    audio.addEventListener('play', syncPlayUi);
+    audio.addEventListener('pause', syncPlayUi);
+    audio.addEventListener('ended', syncPlayUi);
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        seekInput.max = String(audio.duration);
+        if (durEl) durEl.textContent = fmtTime(audio.duration);
+      }
+    });
+    audio.addEventListener('timeupdate', () => {
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentTrack.audio.durationSec;
+      seekInput.value = String(audio.currentTime);
+      if (curEl) curEl.textContent = fmtTime(audio.currentTime);
+      if (playhead && dur > 0) playhead.style.left = `${Math.min(100, (audio.currentTime / dur) * 100)}%`;
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-vlr-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.vlrTab;
+        root.querySelectorAll<HTMLButtonElement>('[data-vlr-tab]').forEach((t) => {
+          const active = t.dataset.vlrTab === key;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        root.querySelectorAll<HTMLElement>('[data-vlr-panel]').forEach((p) => {
+          p.hidden = p.dataset.vlrPanel !== key;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .vlr-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    color: #f8fafc;
+    font-family: inherit;
+  }
+
+  .vlr-grid {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .vlr-rail,
+  .vlr-deck {
+    background: #10141f;
+    border: 1px solid #253047;
+    border-radius: 14px;
+  }
+
+  .vlr-rail {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .vlr-rail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .vlr-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    text-transform: uppercase;
+  }
+
+  .vlr-expand-link {
+    font-size: 0.78rem;
+    color: #bae6fd;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .vlr-track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .vlr-track-btn {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 10px;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #222c42;
+    background: #151b2b;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .vlr-track-btn:hover {
+    border-color: #38bdf8;
+    background: #192238;
+  }
+
+  .vlr-track-btn.is-active {
+    border-color: #38bdf8;
+    background: #13253b;
+  }
+
+  .vlr-track-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+
+  .vlr-track-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .vlr-track-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vlr-track-sub {
+    font-size: 0.74rem;
+    color: #cbd5e1;
+  }
+
+  .vlr-verdict-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+  }
+
+  .dot-ready {
+    background: #34d399;
+  }
+
+  .dot-warn {
+    background: #fbbf24;
+  }
+
+  .dot-audit {
+    background: #c084fc;
+  }
+
+  .vlr-rail-note {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+    background: #0c101a;
+    border: 1px solid #222c42;
+    border-radius: 10px;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .vlr-deck {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .vlr-deck-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .vlr-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .vlr-pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: #1b2436;
+    border: 1px solid #31405e;
+    color: #e2e8f0;
+  }
+
+  .vlr-pill-cyan {
+    background: #0e2a3b;
+    border-color: #0284c7;
+    color: #bae6fd;
+  }
+
+  .vlr-pill-score {
+    background: #231a3a;
+    border-color: #7c3aed;
+    color: #ddd6fe;
+  }
+
+  .vlr-now-title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+
+  .vlr-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+  }
+
+  .vlr-singer {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+
+  .vlr-deck-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .vlr-stem-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    background: #0b0e17;
+    border: 1px solid #253047;
+    border-radius: 10px;
+    padding: 0.25rem;
+  }
+
+  .vlr-stem-btn {
+    padding: 0.42rem 0.75rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .vlr-stem-btn.is-active {
+    background: #38bdf8;
+    color: #08101c;
+  }
+
+  .vlr-scorescope-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.42rem 0.8rem;
+    border-radius: 8px;
+    background: #231a3a;
+    border: 1px solid #8b5cf6;
+    color: #ede9fe;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .vlr-scorescope-link:hover {
+    background: #312352;
+  }
+
+  .vlr-transport {
+    background: #0b0e17;
+    border: 1px solid #253047;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+  }
+
+  .vlr-transport-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .vlr-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    border: 0;
+    border-radius: 999px;
+    background: #38bdf8;
+    color: #08101c;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .vlr-play-btn:hover {
+    background: #7dd3fc;
+  }
+
+  .vlr-step-btn {
+    padding: 0.42rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid #31405e;
+    background: #151b2b;
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .vlr-scrubber-wrap {
+    flex: 1 1 240px;
+    min-width: 180px;
+  }
+
+  .vlr-scrubber,
+  .vlr-vol {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .vlr-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    margin-top: 0.2rem;
+  }
+
+  .vlr-stem-caption {
+    font-family: inherit;
+    color: #bae6fd;
+  }
+
+  .vlr-vol-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 130px;
+  }
+
+  .vlr-telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .vlr-stat {
+    background: #141a29;
+    border: 1px solid #253047;
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .vlr-stat-label {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+
+  .vlr-stat-val {
+    font-size: 0.84rem;
+    color: #f8fafc;
+  }
+
+  .vlr-stat-good {
+    color: #6ee7b7;
+  }
+
+  .vlr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    border-bottom: 1px solid #253047;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .vlr-tab {
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #2b3854;
+    background: #151b2b;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .vlr-tab.is-active {
+    background: #0e2a3b;
+    border-color: #38bdf8;
+    color: #bae6fd;
+  }
+
+  .vlr-spec-stage {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #253047;
+    background: #06050e;
+    cursor: pointer;
+  }
+
+  .vlr-spec-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .vlr-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0%;
+    width: 2px;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    pointer-events: none;
+  }
+
+  .vlr-panel-hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+
+  .vlr-verdict-note {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+
+  .vlr-patterns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .vlr-pat-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: #1a2338;
+    border: 1px solid #31405e;
+    color: #bae6fd;
+  }
+
+  .vlr-action-list {
+    margin: 0.45rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  .vlr-lyrics-box {
+    background: #0c101a;
+    border: 1px solid #253047;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .vlr-lyrics-box p {
+    margin: 0.25rem 0;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+  }
+
+  .vlr-license {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+
+  .vlr-shell button:focus-visible,
+  .vlr-shell a:focus-visible,
+  .vlr-shell input:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 880px) {
+    .vlr-grid {
+      grid-template-columns: 1fr;
+    }
+    .vlr-deck-actions {
+      align-items: flex-start;
+    }
+    .vlr-telemetry {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -196,14 +196,104 @@ export default function App() {
     }
   }, [showTransientNotice]);
 
-  // Run Calibration Benchmark immediately on initial boot so all 5 lenses are verifiable right away
+  // Load a staged Vocal Listening Room showcase from ../media/<slug>/ when linked via ?showcase=<slug>
+  const loadShowcaseFromMedia = useCallback(
+    async (slug: string): Promise<boolean> => {
+      const player = playerRef.current;
+      if (!player || !/^[a-z0-9-]+$/i.test(slug)) return false;
+      player.stop();
+      setIsPlaying(false);
+      setCurrentTimeSec(0);
+      setIsAnalyzing(true);
+      setImportError(null);
+      try {
+        const baseMedia = `../media/${slug}`;
+        const scoreResp = await fetch(`${baseMedia}/score.json`, { cache: 'no-store' });
+        if (!scoreResp.ok) {
+          throw new Error(`Showcase score.json not found at ${baseMedia}/score.json`);
+        }
+        const parsedScore = parseScoreJson(await scoreResp.text());
+        let stemLabel = `${slug} · Dry Vocal`;
+        try {
+          const manifestResp = await fetch(`${baseMedia}/manifest.json`, { cache: 'no-store' });
+          if (manifestResp.ok) {
+            const meta = (await manifestResp.json()) as { title?: string; singer?: string; engine?: string };
+            if (meta.title) parsedScore.title = meta.title;
+            if (meta.singer || meta.engine) {
+              stemLabel = [meta.singer, meta.engine].filter(Boolean).join(' · ');
+            }
+          }
+        } catch {
+          // Optional manifest metadata; proceed with score.json defaults.
+        }
+
+        const vocalResp = await fetch(`${baseMedia}/dry_vocal.mp3`, { cache: 'no-store' });
+        if (!vocalResp.ok) {
+          throw new Error(`Showcase dry vocal not found at ${baseMedia}/dry_vocal.mp3`);
+        }
+        const vBlob = await vocalResp.blob();
+        const vFile = new File([vBlob], `${slug}_dry_vocal.mp3`, { type: 'audio/mpeg' });
+        const { samples, sampleRate } = await player.decodeAudioFile(vFile);
+        const stemId = `stem_showcase_${slug}`;
+        const analysis = analyzeStemAudio(stemId, samples, sampleRate, parsedScore);
+        const showcaseStem: StemTrack = {
+          id: stemId,
+          name: stemLabel,
+          color: STEM_PALETTE[0],
+          visible: true,
+          muted: false,
+          solo: false,
+          gain: 0.92,
+          samples,
+          sampleRate,
+          analysis,
+        };
+
+        const backResp = await fetch(`${baseMedia}/backing_duo.mp3`, { cache: 'no-store' });
+        if (backResp.ok) {
+          const bBlob = await backResp.blob();
+          const bFile = new File([bBlob], `${slug}_backing_duo.mp3`, { type: 'audio/mpeg' });
+          const bDec = await player.decodeAudioFile(bFile);
+          setBackingAudio(bDec);
+          setBackingEnabled(true);
+        } else {
+          setBackingAudio(null);
+        }
+
+        setScore(parsedScore);
+        setStems([showcaseStem]);
+        setActiveStemId(stemId);
+        setSelectedSyllableId(parsedScore.syllables[3]?.id ?? parsedScore.syllables[0]?.id ?? null);
+        showTransientNotice(
+          `Loaded showcase "${parsedScore.title}" (${parsedScore.syllables.length} syllables) from Listening Room.`
+        );
+        return true;
+      } catch (err) {
+        showTransientNotice(`Showcase load fallback: ${(err as Error).message}`);
+        return false;
+      } finally {
+        setIsAnalyzing(false);
+      }
+    },
+    [showTransientNotice]
+  );
+
+  // Boot with ?showcase=<slug> when linked from the Vocal Listening Room, else Calibration Benchmark
   useEffect(() => {
-    loadCalibrationBenchmark();
+    const params = new URLSearchParams(window.location.search);
+    const showcase = params.get('showcase')?.trim() ?? '';
+    if (showcase && /^[a-z0-9-]+$/i.test(showcase)) {
+      void loadShowcaseFromMedia(showcase).then((ok) => {
+        if (!ok) loadCalibrationBenchmark();
+      });
+    } else {
+      loadCalibrationBenchmark();
+    }
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       playerRef.current?.dispose();
     };
-  }, [loadCalibrationBenchmark]);
+  }, [loadCalibrationBenchmark, loadShowcaseFromMedia]);
   // Synchronized requestAnimationFrame playhead loop
   useEffect(() => {
     if (!isPlaying) {
