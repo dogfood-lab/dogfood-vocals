@@ -43,9 +43,11 @@
     "provenance": true
   },
   "scripts": {
-    "test": "node --test tests/node-cli.test.mjs",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test tests/node-cli.test.mjs",
+    "test:integration": "node --test tests/node-cli-integration.test.mjs",
     "pack:check": "npm pack --dry-run",
-    "verify": "node --test tests/node-cli.test.mjs"
+    "verify": "npm run test:unit && npm run test:integration"
   },
   "keywords": [
     "singing-voice-synthesis",

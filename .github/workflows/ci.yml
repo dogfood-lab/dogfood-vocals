@@ -36,8 +36,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Verify Node CLI, SDK & catalog
-        run: npm run verify
+      - name: Verify pure-Node CLI, SDK & catalog
+        run: npm run test:unit
 
       - name: Verify ScoreScope 5-lens TypeScript engine & Vite build
         if: matrix.node-version == 22
@@ -87,3 +87,35 @@ jobs:
         run: |
           .venv/bin/python -m pytest -v --cov=dogfood_vocals --cov=vocal_composer --cov=vocal_critic --cov-report=term-missing
           .venv/bin/python -m dogfood_vocals list --json >/dev/null
+
+  cross-runtime:
+    name: Cross-Runtime Node 22 + Python 3.12 CLI Bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - run: npm ci
+
+      - name: Install Python package & test dependencies
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Run strict cross-runtime Node-to-Python CLI integration tests
+        env:
+          REQUIRE_CROSS_RUNTIME: "1"
+        run: npm run test:integration
