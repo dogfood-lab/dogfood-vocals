@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createHoverStore, createPlaybackTimeStore } from './playbackTimeStore';
 import { TransportTimecode } from './components/TransportBar';
-import { HoverProbeReadout } from './components/ScoreStage';
+import { HoverProbeReadout, ScoreStage } from './components/ScoreStage';
 import { buildBijectionMap } from './engine/bijection';
 import { buildCalibrationBenchmarkScore } from './engine/benchmarkSynth';
 import type { StemTrack } from './engine/types';
@@ -170,4 +170,107 @@ test('App and ScoreStage isolate playback time and hover coordinates from React 
   assert.doesNotMatch(stageSrc, /setHoverX\]/, 'ScoreStage.tsx must not store hoverX in React state');
   assert.match(stageSrc, /createHoverStore/, 'ScoreStage.tsx must use a local HoverStore ref');
   assert.match(stageSrc, /playbackTimeStore\.subscribe/, 'ScoreStage.tsx must subscribe to PlaybackTimeStore imperatively');
+});
+
+test('ScoreStage ignores pitch <= 0 rest entries when rendering beams, ties, and noteheads', () => {
+  const scoreWithRests = {
+    title: 'ScoreStage Rest Guard',
+    key: 'C',
+    bpm: 60,
+    time_signature: '4/4',
+    beatsPerBar: 4,
+    beatUnit: 4,
+    chords: [],
+    phrases: [],
+    syllables: [
+      {
+        id: 'syl_1',
+        pid: 1,
+        index: 0,
+        word: 'nights',
+        syl_text: 'nights',
+        bar: 1,
+        beat: 1,
+        duration_beats: 0.5,
+        start_sec: 0,
+        duration_sec: 0.5,
+        pitch: 65,
+        stress: 1,
+        phi_start: 0,
+        phi_end: 0.5,
+        tieStart: true,
+      },
+      {
+        id: 'syl_sp',
+        pid: 1,
+        index: 1,
+        word: '<SP>',
+        syl_text: '<SP>',
+        bar: 1,
+        beat: 1.5,
+        duration_beats: 0.5,
+        start_sec: 0.5,
+        duration_sec: 0.5,
+        pitch: 0,
+        stress: 0,
+        phi_start: 0.5,
+        phi_end: 1.0,
+        tieStart: true,
+      },
+      {
+        id: 'syl_2',
+        pid: 1,
+        index: 2,
+        word: 'I',
+        syl_text: 'I',
+        bar: 1,
+        beat: 2,
+        duration_beats: 1,
+        start_sec: 1.0,
+        duration_sec: 1.0,
+        pitch: 62,
+        stress: 1,
+        phi_start: 1.0,
+        phi_end: 2.0,
+      },
+    ],
+    totalBeats: 2,
+    totalDurationSec: 2,
+    startBar: 1,
+    endBar: 1,
+  };
+
+  const bijection = buildBijectionMap(scoreWithRests, '8bars', 800);
+  const store = createPlaybackTimeStore(0);
+  const html = renderToStaticMarkup(
+    React.createElement(ScoreStage, {
+      svgRef: { current: null },
+      score: scoreWithRests,
+      bijection,
+      stems: [],
+      activeStemId: '',
+      clef: 'treble',
+      lenses: {
+        lens1Vernier: false,
+        lens2Prosody: false,
+        lens3Spectral: false,
+        lens4Consonance: false,
+        lens5Portraits: false,
+        showStaffF0Overlay: false,
+        showJustIntonation: false,
+        showVibratoRibbon: false,
+      },
+      playbackTimeStore: store,
+      selectedSyllableId: null,
+      onSelectSyllable: () => {},
+      onSeekTime: () => {},
+    })
+  );
+
+  const noteheadCount = (html.match(/data-notehead="true"/g) ?? []).length;
+  assert.equal(noteheadCount, 2, `Expected 2 pitched noteheads, got ${noteheadCount}`);
+  assert.doesNotMatch(html, /&lt;SP&gt;|<SP>/);
+  assert.doesNotMatch(html, /C-1/);
+  // No tie should be drawn into or out of the pitch-0 rest
+  assert.doesNotMatch(html, /stroke="#94a3b8" stroke-width="1\.6"/);
 });
