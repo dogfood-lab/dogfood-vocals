@@ -435,3 +435,80 @@ def test_from_dict_zero_breaths_and_validation_edges() -> None:
                 ),
             ],
         )
+
+
+def test_render_interactive_atlas_html_escapes_script_json_and_verdict() -> None:
+    from html.parser import HTMLParser
+
+    from vocal_critic.shape_atlas_viz import (
+        render_interactive_atlas_html,
+        render_shape_atlas_svg,
+    )
+    from vocal_critic.shape_profiler import VocalShapeProfile
+
+    class _TelemetryParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=False)
+            self.in_telemetry_script = False
+            self.telemetry_chunks: list[str] = []
+            self.comments_outside_script: list[str] = []
+            self.in_any_script = False
+            self.injected_tags: list[str] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            attr_map = dict(attrs)
+            if tag == "script":
+                self.in_any_script = True
+                if attr_map.get("id") == "vocal-shape-telemetry":
+                    self.in_telemetry_script = True
+            elif tag == "img":
+                self.injected_tags.append(tag)
+
+        def handle_endtag(self, tag: str) -> None:
+            if tag == "script":
+                self.in_any_script = False
+                self.in_telemetry_script = False
+
+        def handle_data(self, data: str) -> None:
+            if self.in_telemetry_script:
+                self.telemetry_chunks.append(data)
+
+        def handle_comment(self, data: str) -> None:
+            if not self.in_any_script:
+                self.comments_outside_script.append(data)
+
+    payload = "</script><!-- INERT_XSS_MARKER -->"
+    mixed_case_payload = "</SCRIPT><img src=x onerror=alert(1)>&\u2028\u2029"
+    profile = VocalShapeProfile(
+        recording_id=f"rec-inert-{payload}",
+        title=payload,
+        license=mixed_case_payload,
+        gate_a_verdict="<b>PASS</b>",
+        summary_metrics={"phrase3_swell_db": 0.0},
+    )
+    html_out = render_interactive_atlas_html([profile], render_shape_atlas_svg([profile]))
+
+    parser = _TelemetryParser()
+    parser.feed(html_out)
+
+    assert parser.comments_outside_script == []
+    assert parser.injected_tags == []
+
+    telemetry_text = "".join(parser.telemetry_chunks)
+    assert telemetry_text
+    assert "<" not in telemetry_text
+    assert ">" not in telemetry_text
+    assert "&" not in telemetry_text
+    assert "\u2028" not in telemetry_text
+    assert "\u2029" not in telemetry_text
+
+    decoded = json.loads(telemetry_text)
+    assert len(decoded) == 1
+    assert decoded[0]["title"] == payload
+    assert decoded[0]["recording_id"] == f"rec-inert-{payload}"
+    assert decoded[0]["license"] == mixed_case_payload
+    assert decoded[0]["gate_a_verdict"] == "<b>PASS</b>"
+
+    # gate_a_verdict is also HTML-escaped in the card and SVG text
+    assert "<b>&lt;b&gt;PASS&lt;/b&gt;</b>" in html_out
+

@@ -8,9 +8,9 @@
     "dev": "vite --port=3000 --host=127.0.0.1",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "tsx --test src/engine/engine.test.ts",
+    "test": "tsx --test src/engine/engine.test.ts src/playbackTimeStore.test.ts",
     "lint": "tsc --noEmit",
-    "verify": "tsc --noEmit && tsx --test src/engine/engine.test.ts && vite build"
+    "verify": "tsc --noEmit && tsx --test src/engine/engine.test.ts src/playbackTimeStore.test.ts && vite build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

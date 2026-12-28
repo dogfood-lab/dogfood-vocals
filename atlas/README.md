@@ -1,14 +1,16 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit 53999c0 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit 40d44c2 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (47 files), TypeScript (23), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-28 (7746eb1)
+## What changed since 2026-12-28 (53999c0)
 
-Nothing structural changed since 2026-12-28; 1 file added and 3 changed content.
+- scorescope/src/App.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
+- scorescope/src/components/ScoreStage.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
+- 2 files added, 1 removed and 11 changed content, across 4 parts.
 
 ## What comes in
 
@@ -52,10 +54,10 @@ CI writes nothing this map can see.
 ## What tends to change together
 
 - **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/dsp.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 5 commits, inside the scorescope part.
 - **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
-- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 5 commits, inside the scorescope part.
 - **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/types.ts** changed together in 5 of 5 commits, inside the scorescope part.
+- **scorescope/src/components/PhasePortraitsPanel.tsx** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 6 commits, inside the scorescope part.
+- **scorescope/src/engine/dsp.ts** and **scorescope/src/engine/engine.test.ts** changed together in 5 of 6 commits, inside the scorescope part.
 
 4 files changed together with their own tests, as expected.
 
@@ -93,7 +95,7 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.
+- 3 imports could not be resolved: `scorescope/src/main.tsx` imports `./App.tsx`, which is not in this repository; `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.
 - 1 write and 2 reads use paths built at run time and are not named here.
 - 5 writes go to places this repository does not track, so they are not listed as generated.
 - 23 writes and 26 reads go to a path their caller passes, not to this repository.
