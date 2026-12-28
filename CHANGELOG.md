@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added & Changed
+
+- **Vocal Listening Room, ScoreScope Showcase & WCAG 2.2 Accessibility (`#58`, `#59`, `#64`, `#66`, `#69`, `#79`):**
+  - Added the interactive Vocal Listening Room and ScoreScope showcase loader (`#58`), defined semantic dark-theme contrast tokens (`#64`), added landmarks, mobile nav, ARIA states, live status, shared focus traps, focus-visible styles, and accessible canvas controls (`#59`, `#66`, `#69`), and added PR-gated `site` CI validation mounting `scorescope/dist` with local `pa11y@9.1.1` (`#79`).
+- **DSP, Scorecard & ScoreScope Performance (`#60`, `#61`, `#62`, `#67`):**
+  - Vectorized `extract_f0_yin_10ms` with chunked 2D NumPy FFTs (`#62`), shared `AudioFeatureBundle` across `audit_vocal_scorecard` sub-auditors (`#61`), isolated playback clock and hover overlays from the React render tree (`#60`), and parallelized ScoreScope asset fetch/decode with deferred backing audio (`#67`).
+- **Security, Packaging, CLI & Test Hardening (`#63`, `#65`, `#70`–`#78`, `#80`, `#81`):**
+  - Escaped embedded JSON in `shape-atlas` HTML output against XSS (`#63`) and validated `sheet-diff` filename stems/output-dir confinement (`#65`).
+  - Migrated `pyproject.toml` to PEP 639 SPDX `license = "MIT"`, declared `[ml]` and `[critic]` extras, dropped unused `music21`, bundled catalog package-data JSONs with `importlib.resources` fallback, enforced strict CLI flag parsing + read-only `--db` guard + zero-NumPy lazy DSP imports, and filtered `<SP>` micro-rest markers cleanly across ScoreScope (`#70`–`#75`).
+  - Adopted universal `uv.lock` + `uv sync --frozen`, split strict `REQUIRE_CROSS_RUNTIME=1` cross-runtime integration tests, gated timing benchmarks behind `RUN_PERF_BENCHMARKS=1`, parallelized `pytest -n auto` + ScoreScope runners, and added Vitest `jsdom` suites for ScoreScope and the Astro listening room controller (`#76`–`#78`, `#80`, `#81`).
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
