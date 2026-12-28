@@ -474,7 +474,7 @@ className="block select-none cursor-crosshair"
 onMouseMove={handleSvgMouseMove}
 onMouseLeave={() => setHoverX(null)}
 onClick={handleSvgClick}
-role="img"
+role="group"
 aria-label={`Synchronized multi-lens musical score and vocal physics display for ${score.title}`}
 >
 {/* Master Dark Laboratory Canvas Background */}
@@ -759,7 +759,7 @@ e.preventDefault();
 onSelectSyllable(syl);
 }
 }}
-className="cursor-pointer focus:outline-none"
+className="cursor-pointer"
 >
 {/* Generous transparent hit target spanning notehead, stem, sustain bar, and lyric column */}
 <rect

@@ -626,7 +626,18 @@ isSelected
 {metric.bar}.{metric.beat}
 </td>
 <td className="px-3 py-2 font-sans font-medium text-slate-100 whitespace-nowrap">
+<button
+type="button"
+onClick={(e) => {
+e.stopPropagation();
+onSelectSyllable(syllable);
+}}
+aria-pressed={isSelected}
+aria-label={`Select syllable ${metric.sylText} (Bar ${metric.bar}.${metric.beat})`}
+className="text-left hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 rounded-xs cursor-pointer"
+>
 {metric.sylText}
+</button>
 </td>
 <td className="px-3 py-2 whitespace-nowrap text-slate-300">
 {midiToNoteName(metric.targetMidi, keyInfo.useFlats)}

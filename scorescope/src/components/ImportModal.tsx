@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Upload, X, FileText, Music, AlertCircle } from 'lucide-react';
 
 interface ImportModalProps {
@@ -25,8 +26,14 @@ const [localError, setLocalError] = useState<string | null>(null);
 const scoreInputRef = useRef<HTMLInputElement>(null);
 const vocalInputRef = useRef<HTMLInputElement>(null);
 const backingInputRef = useRef<HTMLInputElement>(null);
+const prevOpenRef = useRef(false);
+const openerRef = useRef<HTMLElement | null>(null);
 
-if (!isOpen) return null;
+if (isOpen && !prevOpenRef.current) {
+openerRef.current =
+document.activeElement instanceof HTMLElement ? document.activeElement : null;
+}
+prevOpenRef.current = isOpen;
 
 const handleFiles = async (files: FileList | null) => {
 if (!files || files.length === 0) return;
@@ -48,25 +55,40 @@ setLocalError(
 const displayError = localError || errorMsg;
 
 return (
-<div
-className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs"
-role="dialog"
-aria-modal="true"
-aria-labelledby="import-dialog-title"
+<Dialog.Root
+open={isOpen}
+onOpenChange={(open) => {
+if (!open) {
+setLocalError(null);
+onClose();
+}
+}}
 >
-<div className="w-full max-w-xl bg-[#0f172a] border border-slate-700 rounded-md overflow-hidden">
+<Dialog.Portal>
+<Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs" />
+<Dialog.Content
+onCloseAutoFocus={(event) => {
+if (openerRef.current && openerRef.current.isConnected) {
+event.preventDefault();
+openerRef.current.focus();
+openerRef.current = null;
+}
+}}
+className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-xl max-h-[calc(100vh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 bg-[#0f172a] border border-slate-700 rounded-md focus:outline-none"
+>
 <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
-<h2 id="import-dialog-title" className="text-sm font-semibold text-slate-100">
+<Dialog.Title className="text-sm font-semibold text-slate-100">
 Import Symbolic Score & Audio Stems
-</h2>
+</Dialog.Title>
+<Dialog.Close asChild>
 <button
 type="button"
-onClick={onClose}
 aria-label="Close import dialog"
-className="p-1 text-slate-400 hover:text-slate-100 rounded transition-colors cursor-pointer"
+className="p-1 text-slate-400 hover:text-slate-100 rounded transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
 >
 <X className="w-4 h-4" />
 </button>
+</Dialog.Close>
 </div>
 
 <div className="p-5 space-y-4">
@@ -92,9 +114,9 @@ isDragging
 <p className="text-sm font-medium text-slate-200">
 Drag and drop score.json, MusicXML, or vocal .wav/.mp3 stems here
 </p>
-<p className="text-xs text-slate-400 mt-1">
+<Dialog.Description className="text-xs text-slate-400 mt-1">
 All decoding, 2048-pt Hann FFT spectral integration, and 5 ms MPM pitch tracking execute locally in your browser.
-</p>
+</Dialog.Description>
 </div>
 
 {displayError && (
@@ -113,7 +135,7 @@ className="flex items-start gap-2 p-3 bg-rose-950/60 border border-rose-700/70 r
 type="button"
 disabled={isProcessing}
 onClick={() => scoreInputRef.current?.click()}
-className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50"
+className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
 >
 <FileText className="w-4 h-4 text-cyan-400" />
 <span className="text-xs font-semibold text-slate-200">Load Score</span>
@@ -124,7 +146,7 @@ className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-80
 type="button"
 disabled={isProcessing || stemCount >= 4}
 onClick={() => vocalInputRef.current?.click()}
-className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50"
+className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
 >
 <Music className="w-4 h-4 text-emerald-400" />
 <span className="text-xs font-semibold text-slate-200">
@@ -137,7 +159,7 @@ Add Vocal Stem ({stemCount}/4)
 type="button"
 disabled={isProcessing}
 onClick={() => backingInputRef.current?.click()}
-className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50"
+className="flex flex-col items-center gap-1.5 p-3 bg-[#0b1120] hover:bg-slate-800/70 border border-slate-800 rounded text-center transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
 >
 <Music className="w-4 h-4 text-amber-400" />
 <span className="text-xs font-semibold text-slate-200">Backing Mix</span>
@@ -187,7 +209,8 @@ e.target.value = '';
 Schema: <span className="text-slate-300">{'{title, key, bpm, time_signature, chords:[...], phrases:[{pid, lyrics, syllables:[...]}]}'}</span> or standard Partwise MusicXML.
 </div>
 </div>
-</div>
-</div>
+</Dialog.Content>
+</Dialog.Portal>
+</Dialog.Root>
 );
 };
