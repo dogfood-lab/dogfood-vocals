@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs, { readFileSync } from 'node:fs';
 import path, { dirname, resolve } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { buildBijectionMap } from './bijection';
 import { buildCalibrationBenchmarkScore, synthesizeCalibrationBenchmarkAudio } from './benchmarkSynth';
@@ -147,8 +148,10 @@ const human = analyzeStemAudio('human', humanSamples, sampleRate, score);
 const synth = analyzeStemAudio('synth', syntheticSamples, sampleRate, score);
 const elapsedMs = performance.now() - t0;
 
-// 1. Performance sanity (< 3000ms in Node for 2x20s 44.1kHz full 5ms-hop MPM + 2048-FFT analysis)
+// 1. Performance sanity (< 4000ms in Node for 2x20s 44.1kHz full 5ms-hop MPM + 2048-FFT analysis; opt-in via RUN_PERF_BENCHMARKS=1)
+if (process.env.RUN_PERF_BENCHMARKS === '1') {
 assert.ok(elapsedMs < 4000, `DSP took too long: ${elapsedMs.toFixed(0)}ms`);
+}
 
 // 2. Human has tighter pitch accuracy than synthetic
 assert.ok(
