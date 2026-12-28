@@ -1,16 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit 53999c0 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit d582e70 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-28 (7746eb1)
+## What changed since 2026-12-28 (53999c0)
 
-- scorescope/src/App.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
-- scorescope/src/components/ScoreStage.tsx is now read by scorescope/src/playbackTimeStore.test.ts.
-- 2 files added and 4 changed content, across 1 part.
+Nothing structural changed since 2026-12-28; 1 file added and 12 changed content.
 
 ## What comes in
 

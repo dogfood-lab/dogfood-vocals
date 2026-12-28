@@ -40,42 +40,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 1,
       "assigned": 0,
-      "changed": 4,
+      "changed": 12,
       "moved": 0,
-      "parts": 1,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "scorescope/src/App.tsx is now read by scorescope/src/playbackTimeStore.test.ts.",
-        "subjects": [
-          "scorescope/src/App.tsx",
-          "scorescope/src/playbackTimeStore.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "scorescope/src/components/ScoreStage.tsx is now read by scorescope/src/playbackTimeStore.test.ts.",
-        "subjects": [
-          "scorescope/src/components/ScoreStage.tsx",
-          "scorescope/src/playbackTimeStore.test.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 4 changed content, across 1 part.",
+        "sentence": "Nothing structural changed since 2026-12-28; 1 file added and 12 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
-      "generatedAt": "2026-12-28T17:35:58.625Z"
+      "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
+      "generatedAt": "2026-12-28T20:13:31.152Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -160,7 +144,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
+  "commit": "d582e7088e69fba87b7a6ee04efb6af85820f501",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
@@ -423,7 +407,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T20:13:31.152Z",
+  "generatedAt": "2026-12-28T21:16:32.865Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",

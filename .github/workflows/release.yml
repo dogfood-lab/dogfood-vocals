@@ -73,8 +73,7 @@ jobs:
           npm ci
           npm run verify
           (cd scorescope && npm ci && npm run verify)
-          uv venv --python 3.12 .venv
-          uv pip install --python .venv/bin/python build twine -e ".[dev]"
+          uv sync --frozen --python 3.12 --extra dev --group release
           .venv/bin/python -m pytest -q
           .venv/bin/python -m dogfood_vocals list --json >/dev/null
           .venv/bin/python -m build
