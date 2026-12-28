@@ -339,3 +339,83 @@ def test_sprint28_auto_resolve_catalog_study_title(tmp_path: Path) -> None:
     assert res["n_candidates"] >= 1
     assert all(c["title"].startswith("Shenandoah —") for c in res["candidates"])
 
+
+def test_packaged_reference_studies_matches_repo_catalog_and_fallback(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import importlib.resources
+    from dogfood_vocals.study_runner import _resolve_catalog_study_title
+
+    repo_root = Path(__file__).resolve().parents[1]
+    repo_catalog = repo_root / "catalog" / "reference_studies.json"
+    packaged_catalog = repo_root / "src" / "dogfood_vocals" / "data" / "reference_studies.json"
+    assert packaged_catalog.exists()
+    assert json.loads(packaged_catalog.read_text(encoding="utf-8")) == json.loads(
+        repo_catalog.read_text(encoding="utf-8")
+    )
+
+    # Custom importlib.resources location (simulating non-editable wheel install).
+    wheel_pkg = tmp_path / "site_packages_dogfood_vocals"
+    wheel_data = wheel_pkg / "data" / "reference_studies.json"
+    wheel_data.parent.mkdir(parents=True)
+    wheel_data.write_text(
+        json.dumps({"studies": [{"study_id": "REF-901", "title": "Packaged Study Title"}]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(importlib.resources, "files", lambda _pkg: wheel_pkg)
+    assert _resolve_catalog_study_title("REF-901") == "Packaged Study Title"
+
+    # Missing packaged resource falls back to repository catalog/reference_studies.json.
+    empty_pkg = tmp_path / "empty_pkg"
+    empty_pkg.mkdir()
+    monkeypatch.setattr(importlib.resources, "files", lambda _pkg: empty_pkg)
+    assert _resolve_catalog_study_title("REF-004") == "Shenandoah"
+
+
+def test_cli_studies_analyze_resolves_manifest_relative_paths_from_other_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bundle_dir = tmp_path / "study_bundle"
+    rel_wav = _write_synth_vocal_wav(bundle_dir / "audio" / "a.wav", base_hz=220.0, vib_cents=30.0)
+    abs_wav = _write_synth_vocal_wav(tmp_path / "elsewhere" / "b.wav", base_hz=240.0, vib_cents=36.0)
+    assert rel_wav.exists() and abs_wav.exists()
+
+    manifest = bundle_dir / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "license_class": "Public Domain",
+                "recordings": [
+                    {"wav_path": "audio/a.wav", "recording_id": "a", "title": "Singer A"},
+                    {"wav_path": str(abs_wav), "recording_id": "b", "title": "Singer B"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    other_cwd = tmp_path / "other_cwd"
+    other_cwd.mkdir()
+    monkeypatch.chdir(other_cwd)
+
+    out_dir = tmp_path / "out_rel"
+    rc = dv_main(
+        [
+            "studies",
+            "analyze",
+            "--study-id",
+            "REF-004",
+            "--manifest",
+            str(manifest),
+            "--out-dir",
+            str(out_dir),
+            "--json",
+        ]
+    )
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["study_id"] == "REF-004"
+    assert payload["song_title"] == "Shenandoah"
+    assert payload["n_recordings"] == 2
+
+

@@ -10,7 +10,9 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+import importlib.resources
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -25,7 +27,15 @@ _FTS_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 
 
 def default_patterns_seed_path() -> Path:
-    """Return the path to the bundled ``catalog/patterns.json`` seed catalog."""
+    """Return the path to the bundled ``patterns.json`` seed catalog."""
+    try:
+        resource = importlib.resources.files("vocal_critic").joinpath("data", "patterns.json")
+        if resource.is_file():
+            if isinstance(resource, os.PathLike):
+                return Path(os.fspath(resource))
+            return Path(str(resource))
+    except (FileNotFoundError, ModuleNotFoundError, OSError, TypeError):
+        pass
     return Path(__file__).resolve().parents[2] / "catalog" / "patterns.json"
 
 

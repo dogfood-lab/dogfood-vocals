@@ -1,0 +1,896 @@
+{
+  "schema_version": "vocal-patterns/v1",
+  "description": "Empirical vocal synthesis, composition, mixing, and evaluation patterns distilled from Waves 1-23.",
+  "patterns": [
+    {
+      "pattern_id": "PAT-001",
+      "title": "Pentatonic/Scale-Locked Ornaments",
+      "domain": "melody",
+      "status": "PROVEN",
+      "wave": "Waves 1-18",
+      "summary": "Lock all melodic ornaments and passing tones to scale_pitch_classes with out_of_scale=0, and forbid melismas on function words or DIPHTHONG_HAZARD_WORDS = {\"now\",\"how\",\"our\",\"hour\"}.",
+      "evidence": "Eliminated accidental chromaticism and vowel-smearing dips across PD standards and original ballad phrasing.",
+      "actionable_rule": "Validate ornament pitches against scale_pitch_classes (out_of_scale=0) and exclude function words plus {\"now\",\"how\",\"our\",\"hour\"} from melismatic splits.",
+      "tags": [
+        "melody",
+        "pentatonic",
+        "scale-lock",
+        "ornaments",
+        "diphthongs",
+        "melisma"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-002",
+      "title": "SVS G2P Hazard Sanitization",
+      "domain": "diction",
+      "status": "PROVEN",
+      "wave": "Waves 1-18",
+      "summary": "Pre-sanitize known SVS G2P hazards (\"appear\" -> \"uh\"+\"peer\", \"hour\" -> \"our\", \"we'd\" -> \"weed\") and enforce a strict 0% WER Best-of-K selection gate.",
+      "evidence": "Removed swallowed schwa onsets and spurious hard /h/ artifacts while keeping total duration and pitch contour invariant.",
+      "actionable_rule": "Respell G2P hazard words before synthesis (preserving pitch, note_type, and exact duration) and retain only takes clearing strict 0% WER.",
+      "tags": [
+        "diction",
+        "g2p",
+        "appear",
+        "hour",
+        "wer",
+        "best-of-k"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-003",
+      "title": "Whisper-Only WER Blind Spot",
+      "domain": "evaluation",
+      "status": "FALSIFIED",
+      "wave": "Waves 1-18",
+      "summary": "Relying solely on Whisper WER misses slurred or stretched R&B phrasing because Whisper's language model auto-corrects garbled onsets into 0% WER.",
+      "evidence": "Slurred takes with audibly stretched starts scored 0% WER under Whisper alone until caught by syllable-stretch timing checks and blind audio ear audits.",
+      "actionable_rule": "Never accept a take on Whisper WER alone; always pair 0% WER with syllable-stretch timing checks and blind audio ear audits.",
+      "tags": [
+        "evaluation",
+        "whisper",
+        "wer",
+        "blind-spot",
+        "ear-audit"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-004",
+      "title": "Wave 19 Law IX \u2014 Synthetic Self-Bootstrap Collapse",
+      "domain": "prompting",
+      "status": "FALSIFIED",
+      "wave": "Wave 19",
+      "summary": "Re-prompting an SVS model on its own synthetic output degrades Naturalness by -1.8, Expression by -2.6, and flattens vibrato to 14.9 cents.",
+      "evidence": "Controlled A/B Wave 19 Law IX trials showed progressive prosodic collapse and dead-flat vibrato whenever synthetic audio replaced human prompts.",
+      "actionable_rule": "Do not bootstrap SVS voice prompts from prior synthetic renders; always anchor prompting in verified human vocal recordings.",
+      "tags": [
+        "prompting",
+        "law-ix",
+        "self-bootstrap",
+        "collapse",
+        "vibrato",
+        "wave-19"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-005",
+      "title": "Wave 19 Law X \u2014 Real Human Reference Prosody & Diction Transfer",
+      "domain": "prompting",
+      "status": "PROVEN",
+      "wave": "Wave 19",
+      "summary": "Apache-2.0, CC BY 4.0, and CC BY 3.0 human prompts lift Naturalness by +1.8 and Expression by +2.6. Match prompt style to genre: melismatic R&B prompts like Michelle Noel transfer stretched starts onto ballads, so use clean crooner/classical-soul prompts like SirWillPerkins, Marcus, or Elena for ballads.",
+      "evidence": "Cross-singer Wave 19 Law X benchmarks confirmed human prompt prosody transfer dominates synthetic conditioning, with prompt style dictating onset tightness.",
+      "actionable_rule": "Condition SVS on permissively licensed human stems (Apache-2.0 / CC BY 4.0 / CC BY 3.0) matched to the target phrasing style (SirWillPerkins / Marcus / Elena for intimate ballads).",
+      "tags": [
+        "prompting",
+        "law-x",
+        "human-reference",
+        "prosody",
+        "diction",
+        "cc-by",
+        "wave-19"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-006",
+      "title": "Prompt-Blended Vibrato Control",
+      "domain": "vibrato",
+      "status": "PROVEN",
+      "wave": "Wave 18-19",
+      "summary": "Concatenating female2 Straight + Vibrato human phrases cut Elena's opera wobble from 75.9c down to 36.6c and jumped vibrato-scan from 37.1 to 81.9 / 100 with 2.03x delayed bloom, while monitoring glare <= -10 dB.",
+      "evidence": "Prompt-blended conditioning reduced excessive oscillation without flattening expression, doubling delayed bloom ratio.",
+      "actionable_rule": "Blend Straight and Vibrato human reference phrases in the prompt to tame wobble toward 30-45c with delayed bloom; verify glare-to-warmth <= -10 dB.",
+      "tags": [
+        "vibrato",
+        "prompt-blend",
+        "elena",
+        "wobble",
+        "delayed-bloom",
+        "glare"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-007",
+      "title": "Wave 19 Law XII \u2014 \"Less Is More\" Progressive Vibrato Arc",
+      "domain": "vibrato",
+      "status": "PROVEN",
+      "wave": "Wave 19",
+      "summary": "Shape vibrato progressively across the song: intimate 20-28c opening Verse 1, expressive 38-48c Verse 3-4 emotional climax, and 24-30c tender cadence resolution with a 220 ms smooth exponential release taper.",
+      "evidence": "Wave 19 Law XII listener audits favored restrained straight-tone Verse 1 entries that bloom only at emotional peaks and taper cleanly without abrupt cutoffs.",
+      "actionable_rule": "Keep Verse 1 opening lines at 20-28c, bloom Verse 3-4 climaxes to 38-48c, resolve cadences at 24-30c, and apply a 220 ms exponential release taper.",
+      "tags": [
+        "vibrato",
+        "law-xii",
+        "progressive-arc",
+        "less-is-more",
+        "release-taper",
+        "wave-19"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-008",
+      "title": "Reference Prompt Tessitura Matching",
+      "domain": "tessitura",
+      "status": "PROVEN",
+      "wave": "Wave 18-19",
+      "summary": "Keep the song's peak note within prompt_high_midi + 4 semitones; transposing low alto Michelle to Ab4 caused upper-mid formant sheen, whereas Marcus and SirWillPerkins in A Major sat natively inside their reference tessitura.",
+      "evidence": "Comparing stretched alto renders at Ab4 against native baritone/tenor keys in A Major isolated formant sheen to prompt-ceiling overshoot.",
+      "actionable_rule": "Check song_high_midi <= prompt_high_midi + 4 st before rendering; transpose the arrangement into the singer's native resonance envelope when exceeded.",
+      "tags": [
+        "tessitura",
+        "transposition",
+        "midi",
+        "formant-sheen",
+        "michelle",
+        "marcus",
+        "sirwillperkins"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-009",
+      "title": "Zero-IMD Rule",
+      "domain": "mixing",
+      "status": "FALSIFIED",
+      "wave": "Waves 1-18",
+      "summary": "Quadratic y * y waveshaping (second_harmonic_mix > 0) generates formant intermodulation distortion (f_i +/- f_j) across multi-formant singing; keep second_harmonic_mix=0.0 by default.",
+      "evidence": "Spectral inspection showed sum/difference sidebands cluttering the vocal midrange whenever quadratic harmonic saturation was engaged.",
+      "actionable_rule": "Leave second_harmonic_mix=0.0 by default on vocal stems and reject quadratic waveshapers that introduce f_i +/- f_j intermodulation distortion.",
+      "tags": [
+        "mixing",
+        "zero-imd",
+        "waveshaping",
+        "distortion",
+        "formants"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-010",
+      "title": "Identical High-Band Synthetic Breath Trap",
+      "domain": "breaths",
+      "status": "FALSIFIED",
+      "wave": "Wave 19",
+      "summary": "Fixed -35 dBFS 4.6 kHz synthetic breath inserts were caught 8-for-8 identically by human ears and Blind AI Studio as repetitive hissy artifacts.",
+      "evidence": "Director ear review and Blind AI Studio independently flagged every repeated 4.6 kHz breath burst as robotic and unnatural.",
+      "actionable_rule": "Never reuse identical high-band (-35 dBFS, 4.6 kHz) synthetic breath samples across phrase boundaries.",
+      "tags": [
+        "breaths",
+        "artifact",
+        "4.6-khz",
+        "hiss",
+        "repetitive",
+        "wave-19"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-011",
+      "title": "Wave 19 Law XI \u2014 Warm Varied Physiological Breaths or Clean Natural Gaps",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 19",
+      "summary": "Replace hissy fixed breaths with warm, varied physiological breaths (< 2.8 kHz LPF, -44 to -46 dBFS / -24..-26 dB relative to phrase RMS, per-phrase formant/duration/peak/lead jitter, skipping phrase 1) or clean -55 dBFS natural gaps.",
+      "evidence": "Wave 19 Law XI eliminated the 8-for-8 repetitive breath tell while keeping intimate acoustic continuity between ballad phrases.",
+      "actionable_rule": "Use LPF < 2.8 kHz breaths at -44 to -46 dBFS (-24..-26 dB rel RMS) with per-phrase jitter and skip phrase 1, or leave clean -55 dBFS natural gaps.",
+      "tags": [
+        "breaths",
+        "law-xi",
+        "lpf",
+        "jitter",
+        "natural-gaps",
+        "wave-19"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-012",
+      "title": "Zero-Mud studio_piano_bass Duo",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 19",
+      "summary": "Pair a 16-layer Salamander Concert Grand (gospel add9 voicings, cadence fills, 120 Hz HPF, -2.5 dB @ 250 Hz mud carve, -2.2 dB @ 1800 Hz vocal pocket) with a Karplus-Strong Acoustic Upright Double Bass and ZERO synth drums.",
+      "evidence": "Acoustic duo renders carved a clear vocal pocket without low-mid congestion; Director verdict: \"Fantastic!!\".",
+      "actionable_rule": "Use accompaniment_style=\"studio_piano_bass\" (Concert Grand + Upright Bass, 120 Hz HPF, -2.5 dB @ 250 Hz, -2.2 dB @ 1800 Hz, zero synth drums) for intimate ballads.",
+      "tags": [
+        "accompaniment",
+        "studio-piano-bass",
+        "salamander",
+        "upright-bass",
+        "zero-mud",
+        "eq",
+        "ballad"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-013",
+      "title": "Synth Drums in Intimate Ballads",
+      "domain": "accompaniment",
+      "status": "FALSIFIED",
+      "wave": "Wave 19",
+      "summary": "Even subtle synth brushed drums detracted from acoustic realism compared to the pure Concert Grand + Upright Bass Duo.",
+      "evidence": "A/B listening against the studio_piano_bass duo confirmed acoustic warmth and vocal intimacy dropped when synthetic percussion was added.",
+      "actionable_rule": "Omit synthetic drums and brushed percussion from intimate ballad arrangements; rely on piano voicings and upright bass pulse for groove.",
+      "tags": [
+        "accompaniment",
+        "drums",
+        "synth",
+        "ballad",
+        "realism"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-014",
+      "title": "Closed-Loop Eyes + Ears + Reference Shape Atlas Flywheel",
+      "domain": "workflow",
+      "status": "PROVEN",
+      "wave": "Waves 1-19",
+      "summary": "Run a closed-loop flywheel combining 5-Gate Glitch Forensics, vibrato-scan, scorecard, Blind AI Studio, Director Ears, and PD/CC-BY multi-recording shape-atlas -> Original Song -> Critique -> Database Update.",
+      "evidence": "Every major naturalness and realism leap across Waves 1-19 came from feeding timestamped white-box + ear critiques back into the pattern ledger.",
+      "actionable_rule": "Before composing, export the pattern songwriting brief; after rendering, record scorecard + Blind AI Studio + Director critiques into PatternDatabase to evolve future runs.",
+      "tags": [
+        "workflow",
+        "flywheel",
+        "glitch-scan",
+        "vibrato-scan",
+        "scorecard",
+        "shape-atlas",
+        "critique"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-015",
+      "title": "V1->V4 Stanza Arrangement & Dynamic Pyramid",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Build multi-verse arrangements progressively instead of repeating static V1-V4 backing density: V1 sparse piano-only, V2 warm upright bass enters, V3 lifted piano register with arpeggio movement, and V4 emotional climax with gentle chord roll.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits of v45_sirwill_full4v_master flagged stagnant V1-V4 accompaniment density.",
+      "actionable_rule": "Enable stanza_pyramid=True on multi-verse studio_piano_bass renders (V1 piano-only, V2 upright bass enters, V3 lifted register/arpeggio, V4 climax chord roll).",
+      "tags": [
+        "accompaniment",
+        "stanza-pyramid",
+        "arrangement",
+        "dynamics",
+        "multi-verse",
+        "v45"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-016",
+      "title": "Woody Upright Double Bass <= 650 Hz Thumb Excitation & 90 Hz Body Resonance",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Soften Karplus-Strong upright bass excitation with a <= 650 Hz thumb LPF, add warm 90 Hz hollow wooden body resonance, and low-pass output at <= 1.8 kHz so upper-band (> 2.0 kHz) pluck glare stays strictly low.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits flagged metallic acoustic-guitar-like bass pluck transients at 1:26-1:29 in v45_sirwill_full4v_master.",
+      "actionable_rule": "Low-pass Karplus-Strong excitation <= 650 Hz, boost hollow wooden body resonance at 90 Hz, and low-pass upright bass output <= 1.8 kHz.",
+      "tags": [
+        "accompaniment",
+        "upright-bass",
+        "karplus-strong",
+        "650hz",
+        "90hz",
+        "woody",
+        "v45"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-017",
+      "title": "Coda Consonant Preservation & 55 ms Sibilant-to-Vowel Micro-Rest",
+      "domain": "diction",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Preserve trailing phrase-final coda consonants (-s, -d, -r, -v, -m) by applying release tapers only after coda closure, and insert a 50-55 ms <SP> glottal micro-rest between sibilant word endings (-s, -ce, -sh, -z, -x) and vowel-initial next words.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits caught clipped final consonants (\"snares\", \"believed\", \"fear\", \"sound\", \"found\") and \"grace appear\" liaison (\"grace-yuh-pear\" at 1:12).",
+      "actionable_rule": "Run insert_sibilant_vowel_micro_rests(notes, gap_sec=0.055) before synthesis and apply_coda_safe_release_taper(audio, sr, fade_sec=0.14) after rendering.",
+      "tags": [
+        "diction",
+        "coda",
+        "consonants",
+        "sibilant",
+        "micro-rest",
+        "liaison",
+        "v45"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-018",
+      "title": "Natural +4.5s Cadence Chord Decay & Gentle Final Fade-Out",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Extend backing and master renders with a +4.5s natural cadence chord decay tail and a smooth final 1.5s exponential fade-out (final 0.1s RMS < -55 dBFS) so songs never chop mid-chord.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits flagged the abrupt mid-chord cutoff at 2:58 on v45_sirwill_full4v_master.",
+      "actionable_rule": "Set tail_sec=4.5 with a smooth 1.5s final exponential fade-out and verify final 0.1s RMS < -55 dBFS.",
+      "tags": [
+        "mixing",
+        "tail",
+        "fade-out",
+        "cadence",
+        "ending",
+        "v45"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-019",
+      "title": "Strict <= 15c Sustained Cadence-Note Pitch Gate",
+      "domain": "evaluation",
+      "status": "PROVEN",
+      "wave": "Wave 19-20",
+      "summary": "Enforce strict seed-selection pitch thresholds rejecting any candidate phrase above 18.0c overall MAE or any sustained cadence hold above 15.0c MAE.",
+      "evidence": "Matched Director (crit_594490c2481c) and Blind AI Studio Gemini 4 Carbon (crit_c6c53e0cba26) audits caught sustained \"me\" drifting out of tune at 25.2c MAE on v1_p2 of v45_sirwill_full4v_master.",
+      "actionable_rule": "Gate Best-of-K candidate selection with passes_cadence_pitch_gate(phrase_mae_c, final_hold_mae_c, max_phrase_c=18.0, max_cadence_c=15.0).",
+      "tags": [
+        "evaluation",
+        "pitch-gate",
+        "cadence",
+        "mae",
+        "tuning",
+        "best-of-k",
+        "v45"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-020",
+      "title": "Zero-Clash Harmony, Open Voicings & Bar-Aligned Preflight Gate",
+      "domain": "harmony",
+      "status": "PROVEN",
+      "wave": "Wave 20",
+      "summary": "Automatically run pure-Python audit_score_preflight inside compile_original_song_score with time_signature and t0_sec=0.0 to catch minor-2nd chord clashes, close-position voicing rubs, and bar-grid offsets before rendering.",
+      "evidence": "On Original Song #1 ('Porch Light Still On'), a +1.0-beat offset and close-position Dmaj7 [61,62] produced 9 minor-2nd clashes and 16 voicing rubs; fixing alignment and open voicings eliminated them to 0 clashes and 100% on-grid.",
+      "actionable_rule": "Emit time_signature and t0_sec=0.0 in compiled scores, avoid close-position minor-2nd chord voicings, and verify harmony_preflight reports 0 severe chord clashes and high on-grid alignment before SVS synthesis.",
+      "tags": [
+        "harmony",
+        "preflight",
+        "voicings",
+        "chord-clash",
+        "on-grid",
+        "bar-alignment"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-021",
+      "title": "Refined Sibilant & Explicit Comma/Semicolon 130 ms Micro-Rests (Legato -ing & t/d Safe)",
+      "domain": "diction",
+      "status": "PROVEN",
+      "wave": "Wave 21-22",
+      "summary": "Insert 130 ms <SP> micro-rests strictly after sibilants (-s, -ce, -sh, -z, -x) and explicit pause punctuation (comma/semicolon) before vowel-initial words. Never split duplicated '-ing' words into 'Shake'+'ing' or chop ordinary t/d legato transitions ('light on', 'coat on').",
+      "evidence": "Blind AI Studio (crit_5f93e957e476) falsified over-broad t/d micro-rest triggers and duplicated '-ing' two-token splits ('Shake-in', chopped 'porch light on' / 'coat on') while confirming 'set, and' benefits from a 130 ms <SP> rest.",
+      "actionable_rule": "Run insert_sibilant_vowel_micro_rests (sibilants + explicit ,/; before vowels only, gap_sec=0.130) and keep '-ing' single-note in sanitize_svs_diction_hazards (keeping _HYPHENATED_HAZARD_PAIRS and SVS_DICTION_HAZARDS intact).",
+      "tags": [
+        "diction",
+        "sibilant",
+        "comma",
+        "micro-rest",
+        "legato",
+        "wave-21",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-022",
+      "title": "Cross-Phrase Vocal Timbre & RMS Continuity Guard",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Keep adjacent phrase takes within consistent timbre and RMS bands so whisper-soft and full-belt renders are never spliced directly back-to-back across phrase boundaries.",
+      "evidence": "Original Song #1 ('Porch Light Still On') ear audit highlighted abrupt dynamic jumps when unnormalized takes differed sharply in chest weight and RMS.",
+      "actionable_rule": "Level-match and screen adjacent phrase takes for spectral tilt and RMS continuity before final vocal stem assembly.",
+      "tags": [
+        "mixing",
+        "timbre",
+        "rms",
+        "continuity",
+        "splice",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-023",
+      "title": "Psychoacoustic Upright Bass Fingerboard Definition & Continuous 3/4 Waltz Arpeggios",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Add 750-1150 Hz fingerboard snap (18 ms burst + +2.5 dB @ 800 Hz EQ, keeping 1.8 kHz 4th-order LPF), lift piano LH to MIDI 48-58 once bass enters, and drive V2-V3 with quarter-note pulse, 8th-note broken arpeggios, and independent walking bass counter-motion.",
+      "evidence": "V2-V4 stems of Original Song #1 showed bass +5.10 dB louder in RMS than piano yet perceptually fused until restoring 700-1150 Hz fingerboard wood snap and clearing piano LH below C3.",
+      "actionable_rule": "Raise Karplus-Strong thumb LPF to 1150 Hz with an 18 ms 750-1050 Hz fingerboard snap and +2.5 dB @ 800 Hz EQ, keep piano LH >= C3 with bass active, and use V3 rolling 8th-note arpeggios with walking bass counter-motion.",
+      "tags": [
+        "accompaniment",
+        "upright-bass",
+        "fingerboard",
+        "waltz",
+        "arpeggio",
+        "walking-bass",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-024",
+      "title": "Cadence Hold Restraint & A-A-B-A Contrasting Bridge Form",
+      "domain": "composition",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Reserve 2.5-3.0 beat sustained holds exclusively for emotional climaxes or final Amen cadences, keeping conversational line endings at 1.5-2.0 beats within an A-A-B-A contrasting bridge structure.",
+      "evidence": "Matched ear audits of Original Song #1 ('Porch Light Still On') rewarded natural pacing and contrasting section energy over repetitive long holds on every line.",
+      "actionable_rule": "Keep routine phrase endings at 1.5-2.0 beats, save 2.5-3.0 beat holds for peak/final cadences, and structure original ballads with a contrasting B bridge section (A-A-B-A).",
+      "tags": [
+        "composition",
+        "cadence",
+        "sustain",
+        "aaba",
+        "bridge",
+        "pacing",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-025",
+      "title": "Motif Diatonic Scale-Lock, Full-Octave LH & Guide Rest Filter",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 21",
+      "summary": "Enforce strict diatonic scale-lock on piano accompaniment and walking bass (0/707 off-key notes), filter <SP> tokens from guide melodies, and borrow inserted 130 ms micro-rest duration from the preceding non-rest note to eliminate barline drift.",
+      "evidence": "PR #37 achieved 0/707 off-key accompaniment events across full-song renders while filtering <SP> rests from guide stems; beat-locked micro-rest borrowing preserves exact phrase end_sec and chord alignment.",
+      "actionable_rule": "Use vocal_composer.motif_bridge scale-lock helpers for diatonic transposition and accompaniment generation, filter <SP> from guide stems, and borrow micro-rest gap_sec from the previous note inside compile_original_song_score.",
+      "tags": [
+        "accompaniment",
+        "scale-lock",
+        "diatonic",
+        "motif",
+        "micro-rest",
+        "bar-alignment",
+        "wave-21"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-026",
+      "title": "Bounded Emotional Crack (M1->M2) vs Codec Glitch Gate",
+      "domain": "vocology",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Distinguish a poignant, tear-jerking M1->M2 vocal break from a broken AI/codec glitch: at most 2 cracks per song, landing on accented climax words, lasting 60-180 ms with F0 jump <= 12 semitones and a 4-8 dB transient CPPS dip recovering within 200 ms.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Titze 2014; Herbst 2020; Phil. Trans. R. Soc. B 2025; PMC5414960).",
+      "actionable_rule": "Permit <= 2 intentional 60-180 ms M1->M2 breaks (<= 12 st jump, 4-8 dB transient CPPS dip recovering within 200 ms) strictly on peak confession syllables; reject sustained dips > 250 ms or unaccented breaks as glitches.",
+      "tags": [
+        "vocology",
+        "vocal-crack",
+        "m1-m2",
+        "cpps",
+        "emotion",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-027",
+      "title": "Cry/Sob Warm Spectral Tilt & Pressed-Strain Avoidance",
+      "domain": "vocology",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Convey tender cry/sob vulnerability via balanced-to-positive H1-H2 open quotient and high H1*-H5k* spectral tilt (thyroid cartilage tilt, soft onset) while avoiding pressed 2.5-3.5 kHz constriction outside climax peaks.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Estill 1982; Barone et al. 2021; JASA Express Lett. 2026; Frontiers in Psychology 2026).",
+      "actionable_rule": "Target H1-H2 >= -1 dB to +6 dB and warm high H1*-H5k* roll-off on tender/cry ballad phrases; avoid H1-H2 <= -5 dB pressed strain.",
+      "tags": [
+        "vocology",
+        "cry-voice",
+        "sob",
+        "h1-h2",
+        "spectral-tilt",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-028",
+      "title": "Agogic Ballad Micro-Timing & Behind-the-Beat Lag",
+      "domain": "prosody",
+      "status": "PROVEN",
+      "wave": "Wave 22-23",
+      "summary": "Place intimate Verse 1 vocal phrase onsets +25..+75 ms behind accompaniment downbeats (borrowing exact lag duration from the phrase tail so chord barlines stay 0.000 ms grid-locked) and narrow toward the beat into bridge swells.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (Sundberg/Friberg/Bresin Director Musices rules; Ayyildiz et al. 2025 PMC12373897).",
+      "actionable_rule": "Constant phrase-start lag alone leaves intra-phrase syllables rigidly quantized (falsified in v3 3.8/10 audit). Use apply_intra_phrase_elastic_rubato(notes, anchor_stretch=1.18, function_compress=0.86, min_note_sec=0.18, phrase_onset_lag_sec=0.045) for zero-drift elastic syllable rubato.",
+      "tags": [
+        "prosody",
+        "rubato",
+        "micro-timing",
+        "behind-the-beat",
+        "agogic",
+        "wave-22",
+        "elastic-rubato",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-029",
+      "title": "Same-Identity 3-Tier Emotional Prompt Bank",
+      "domain": "prompting",
+      "status": "CANDIDATE",
+      "wave": "Wave 22",
+      "summary": "Condition multi-emotion ballad sections using 3 energy-tiered reference prompts from the same voice identity (Intimate/Breathy, Conversational, Vulnerable/Cry-Peak), enforcing <= 1.5 dB loudness and <= 3.0 dB LTAS tilt delta across section boundaries.",
+      "evidence": "Grounded in Deep Research ho-20261219-69b191 (SoulX-Singer arXiv:2602.07803; SemBridge arXiv:2608.07462; TCSinger EMNLP 2024; GTSinger NeurIPS 2024) and PAT-022 continuity.",
+      "actionable_rule": "Match V1/V4 to Tier A (Intimate/Breathy), V2 to Tier B (Conversational), and V3/Bridge peak to Tier C (Vulnerable/Cry-Peak), level-matching within <= 1.5 dB and <= 3.0 dB LTAS tilt delta across breath boundaries.",
+      "tags": [
+        "prompting",
+        "multi-emotion",
+        "timbre",
+        "ltas",
+        "svs",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-030",
+      "title": "Acoustic Ballad Vocal Pocket (+4..+5.5 dB) & Shared Chamber Glue",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 21-22",
+      "summary": "Seat intimate ballad vocals at +4.0..+5.5 dB above the acoustic piano/upright-bass bed (eliminating detached +10.8 dB karaoke separation) inside a dark shared early-reflection chamber send (LPF <= 4.5 kHz).",
+      "evidence": "Backed by Original Song #1 v2 +10.8 dB vocal masking forensics vs the $0 room-glued remix restoring +4.6 dB upright sub-weight to 64.8 dB at a +5.8 dB vocal pocket with Law XI breaths (Deep Research ho-20261219-69b191).",
+      "actionable_rule": "Mix ballad verses at +4.0..+5.5 dB vocal-to-backing pocket (max +6.5 dB at bridge peak) with shared dark room chamber glue (0.8-1.2 s, LPF <= 4.5 kHz).",
+      "tags": [
+        "mixing",
+        "vocal-pocket",
+        "chamber-glue",
+        "ballad",
+        "sub-weight",
+        "wave-21",
+        "wave-22"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-031",
+      "title": "Sustained-Only Multi-Tier Prompt Gate",
+      "domain": "prompting",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Reject fast-patter reference prompts before multi-tier SVS conditioning. Require mean_word_dur_sec >= 0.75 s and words_per_sec <= 1.35 so sustained ballad vowels inherit relaxed, legato timbre rather than rushed speech articulation.",
+      "evidence": "Verified on Porch Light Still On v3: 13 words over 6.61 s (mean 0.51 s, 1.97 wps) triggered rushed patter FAIL; 5 words over 6.82 s (mean 1.36 s, 0.73 wps) passed cleanly.",
+      "actionable_rule": "Run audit_prompt_tier_sustained(word_spans, min_mean_word_dur_sec=0.75, max_words_per_sec=1.35) on every tier prompt before synthesis; replace any FAST_PATTER_PROMPT.",
+      "tags": [
+        "prompting",
+        "sustained",
+        "patter-gate",
+        "multi-tier",
+        "svs",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-032",
+      "title": "Pre-Contour Per-Phrase RMS Leveling",
+      "domain": "dynamics",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Normalize each synthesized phrase's baseline RMS across multi-tier prompts BEFORE applying the controlled emotional dynamic contour, preventing abrupt tier-switch loudness jumps across section boundaries.",
+      "evidence": "Porch Light Still On v3/v4 cross-tier synthesis showed raw prompt loudness offsets fighting the macro dynamic arc until pre-contour per-phrase RMS leveling was applied.",
+      "actionable_rule": "Level every phrase RMS to a uniform anchor before multiplying by the section-level emotional dynamic contour (V1 intimate -> V3 peak -> V4 homecoming pullback).",
+      "tags": [
+        "dynamics",
+        "rms-leveling",
+        "multi-tier",
+        "contour",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-033",
+      "title": "Sparse Non-Repetitive Ballad Piano & Intimate V4 Pullback",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 23",
+      "summary": "Keep ballad piano accompaniment sparse and evolving without stamping identical 2-bar fills; pull back texture and velocity into an intimate homecoming V4 outro after the V3/Bridge peak.",
+      "evidence": "Repeated 2-bar filler patterns created mechanical loop fatigue in ballad critiques; sparse varied voicings plus an intimate V4 pullback restored human acoustic narrative.",
+      "actionable_rule": "Never stamp identical 2-bar piano fills across consecutive verses; vary inner-voice motion and strip back texture/velocity in V4 for an intimate homecoming resolution.",
+      "tags": [
+        "accompaniment",
+        "piano",
+        "ballad",
+        "arrangement",
+        "v4-pullback",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-034",
+      "title": "Audible Warm Breath Floor & Lush Shared Studio Chamber",
+      "domain": "mixing",
+      "status": "FALSIFIED",
+      "wave": "Wave 23-24",
+      "summary": "Pair a warm, audible low-passed breath floor (-33..-36 dBFS, < 2.4 kHz LPF) with a lush shared studio chamber send (mix=0.24..0.28 above 120 Hz) to glue intimate vocals and acoustic accompaniment into one physical room.",
+      "evidence": "Falsified 19-for-19 in Wave 24 Director (crit_eee287e4cc8a) and Blind Gemini 4 Carbon (crit_9a12a2178ed8, 5.4/10) audits: -34 dBFS synthetic 1/f noise breaths stood out as exposed whoosh/swoosh artifacts across inter-phrase gaps (0:11.5..2:31.2).",
+      "actionable_rule": "Do NOT place audible (-33..-36 dBFS) synthetic 1/f noise breaths in exposed ballad gaps. Follow PAT-035: keep clean dry gaps or hard-clamp any fallback synthetic breath <= -48 dBFS, or use real human corpus inhalations.",
+      "tags": [
+        "mixing",
+        "breath-floor",
+        "chamber",
+        "reverb",
+        "room-glue",
+        "wave-23"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-035",
+      "title": "Zero Audible Synthetic Noise Breaths \u2014 Clean Dry Gaps or Real Corpus Inhalations",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Keep exposed inter-phrase gaps clean and dry (or use real human corpus inhalations) and hard-clamp any fallback synthetic noise breath <= -48 dBFS so no swoosh artifacts appear.",
+      "evidence": "Confirmed by 19-for-19 Director (crit_eee287e4cc8a) + Blind Gemini 4 Carbon (crit_9a12a2178ed8, 5.4/10) falsification of -34 dBFS synthetic pink-noise breaths at 0:11.5..2:31.2.",
+      "actionable_rule": "Audit dry vocal stems with audit_synthetic_breath_swooshes(audio, score, sr, max_gap_rms_db=-45.0) and pass max_breath_rms_db=-48.0 (PAT035_SAFE_SYNTHETIC_CEILING_DB) if calling place_pre_phrase_breaths.",
+      "tags": [
+        "breaths",
+        "synthetic-noise",
+        "swoosh-guard",
+        "wave-24",
+        "pat-035"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-036",
+      "title": "Sparse Acoustic Duo Pocket (+2.5..+4.0 dB), Dynamic 2.6-3.8 kHz De-Glare & 1.25s Pre-Delayed Wooden Chamber",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Test a tighter +2.5..+4.0 dB vocal-to-piano/bass pocket paired with dynamic 2.6-3.8 kHz de-glaring and a 1.25 s pre-delayed wooden chamber send for intimate acoustic ballads.",
+      "evidence": "Validated by Official Director PASS (crit_f8f3cc29bb77) on Porch Light Still On v4.1: sparse +2.5..+4.0 dB vocal pocket, dynamic 2.6-3.8 kHz de-glare, and 1.25 s pre-delayed wooden chamber integrated lead vocal and acoustic duo naturally.",
+      "actionable_rule": "Benchmark +2.5..+4.0 dB vocal pocket delta, dynamic 2.6-3.8 kHz de-glare, and 1.25 s pre-delayed wooden chamber in controlled A/B listening tests before promoting.",
+      "tags": [
+        "mixing",
+        "vocal-pocket",
+        "de-glare",
+        "wooden-chamber",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-037",
+      "title": "Piano Chord-Roll Spread (15-35 ms), Cross-Bar Pedal Sustain & Strict 0.0% Whisper WER Gate",
+      "domain": "accompaniment",
+      "status": "CANDIDATE",
+      "wave": "Wave 24",
+      "summary": "Soften piano block chords with 15-35 ms upward roll spread and cross-bar pedal sustain while enforcing a strict 0.0% Whisper WER diction gate on lead vocal takes.",
+      "evidence": "Candidate hypothesis from Wave 24 accompaniment naturalness and diction-clarity review; pending controlled multi-song A/B validation.",
+      "actionable_rule": "Trial 15-35 ms chord-roll spread and cross-bar sustain pedaling in piano ballad renders alongside a 0.0% Whisper WER check on final candidate takes.",
+      "tags": [
+        "accompaniment",
+        "piano",
+        "chord-roll",
+        "pedal-sustain",
+        "wer-gate",
+        "wave-24",
+        "candidate"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-038",
+      "title": "Triplet Swing & Syncopated Bounce Ratio (1.54x-1.87x)",
+      "domain": "timing",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Maintain swung triplet inter-onset bounce ratio in 1.54x-1.87x (~1.67x target) for scat phrases and swung jazz-blues comping instead of rigid straight 1.0x quantization.",
+      "evidence": "Measured across Wave 24 archival early jazz & scat profiling (REF-008) using profile_acapella_scat_shape with 110-3000 Hz archival bandlimiting.",
+      "actionable_rule": "Target swing_ratio=1.67 in build_swung_jazz_blues_events and apply_swing_bounce_and_pocket, verifying swing_bounce_ratio in [1.54, 1.87] via scat-scan.",
+      "tags": [
+        "timing",
+        "swing",
+        "bounce-ratio",
+        "scat",
+        "jazz-blues",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-039",
+      "title": "Generative SVS Bebop/Scat Vocables vs Human Staccato Pocket Metrics",
+      "domain": "dynamics",
+      "status": "FALSIFIED",
+      "wave": "Wave 24-26",
+      "summary": "While human scat recordings (REF-007/REF-008) exhibit >= 4.5 dB inter-syllable pocket release and +3.3..+4.4 dB attack crest, generative score-conditioned flow-matching SVS synthesizes bebop/scat vocables ('doo-dah, doo-bop') as flat, literal sung text lacking idiomatic horn-like transients and spontaneous jazz emotes.",
+      "evidence": "Falsified in Wave 26 Director audition (crit_339be27283f2: 'the skatting and bee bop don't really hit properly') and blind Gemini 4 Carbon audits (crit_4ee778db1564, crit_0e9531771d04, Swing & Scat Groove 5/10), even at 0.0% Whisper WER and 1.000 staccato_pocket_ratio.",
+      "actionable_rule": "Use profile_acapella_scat_shape (scat-scan) for analyzing human reference phrasing, but do NOT generate bebop/scat vocables with current score-conditioned flow-matching SVS; hold scat songwriting until articulation/timbre-conditioned scat synthesis is solved.",
+      "tags": [
+        "dynamics",
+        "staccato-pocket",
+        "attack-crest",
+        "scat",
+        "bebop",
+        "wave-24",
+        "wave-26",
+        "falsified"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-040",
+      "title": "Microtonal Blue-Note Onset Curl (+58..+81c) & Expressive Jazz Tail Fall-Off (-135..-184c)",
+      "domain": "melody",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Use crisp +58..+81c upward blue-note onset curls (30-110 ms) and -135..-184c downward phrase-tail jazz fall-offs (80-240 ms) to separate idiomatic jazz phrasing from flat robotic pitch.",
+      "evidence": "Measured across Wave 24 early jazz & scat archival profiling (REF-008) with 110-3000 Hz archival bandlimiting.",
+      "actionable_rule": "Audit dry stems with scat-scan for blue_scoop_count >= 2 (+35..+160c) and tail falloff_count >= 1 (80-450c drop).",
+      "tags": [
+        "melody",
+        "blue-note",
+        "scoop",
+        "fall-off",
+        "jazz",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-041",
+      "title": "Groove-Preserving Pocket Catch-Breaths (0.14-0.21 s)",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 24",
+      "summary": "Time rhythmic inter-phrase catch-breaths strictly in 0.14-0.21 s pocket windows (energy dip >= 14 dB below active p50) so singers reset cleanly without breaking swung pulse.",
+      "evidence": "Measured across Wave 24 a cappella spiritual & scat studies (REF-007/REF-008) alongside PAT-035 dry-gap hygiene.",
+      "actionable_rule": "Keep fast rhythmic inter-phrase dips in [0.12, 0.42] s (0.14-0.21 s target) and dry-clean per PAT-035.",
+      "tags": [
+        "breaths",
+        "catch-breath",
+        "groove",
+        "pocket",
+        "wave-24",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-042",
+      "title": "Mid-Phrase <SP> Catch-Breath Synthetic Swoosh Gate (>= 110 ms Unvoiced Cosine Ducking)",
+      "domain": "breaths",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Flow-matching SVS models hallucinate unvoiced synthetic breath swooshes inside mid-phrase <SP> (pitch=0) catch-breath rests that inter-phrase gap gates (PAT-035) do not scan; smoothly cosine-ducking internal FCPE-unvoiced runs >= 110 ms by -32 dB eliminates them while preserving consonant margins.",
+      "evidence": "Verified blind in Wave 26 Gemini 4 Carbon A/B (crit_4ee778db1564 -> crit_0e9531771d04): cosine-ducking 35 internal >= 110 ms <SP> runs (preserving 45 ms trailing and 55 ms leading consonant margins) eliminated all 4 periodic synthetic breath intakes (0:34, 1:06, 1:39, 2:10 -> 0 swooshes, -120.0 dBFS gap floor).",
+      "actionable_rule": "Pair inter-phrase gap gating (PAT-035) with intra-phrase >= 110 ms unvoiced <SP> cosine ducking (-32 dB over [u0+45 ms, u1-55 ms]), and enforce C1-continuous g(0)=g(1)=1.0 boundary gain on all per-syllable articulation envelopes.",
+      "tags": [
+        "breaths",
+        "sp-token",
+        "swoosh-guard",
+        "pat-035",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-043",
+      "title": "L1-Calibrated Short-Decay Velvet-Noise Club IR vs L2 Plate Boom",
+      "domain": "mixing",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Normalizing a dense stochastic Velvet-Noise room impulse response by L2 energy (sqrt(sum(h^2))=1) inflates steady-state reverb tail gain by ~10-12x into an unnatural wide plate wash; normalizing by L1 absolute sum (sum(|h|)=1) at 0.50-0.60 s RT60 preserves tight acoustic room glue.",
+      "evidence": "Wave 26 blind Gemini 4 Carbon audit (crit_0e9531771d04) caught L2-normalized 0.88 s Velvet-Noise plate wash (Mix & Room 4.0/10); L1-normalizing a 0.56 s (155-3050 Hz) club IR with higher piano send (0.32) than vocal send (0.18) restored +4.33 dB PAT-030 PASS cohesion.",
+      "actionable_rule": "Normalize dense Velvet-Noise convolution IRs by L1 absolute sum (0.5*(sum(|h_L|)+sum(|h_R|))=1), keep small-room RT60 around 0.50-0.60 s (155-3050 Hz), and send more dry acoustic piano than lead vocal.",
+      "tags": [
+        "mixing",
+        "velvet-noise",
+        "convolution",
+        "reverb",
+        "club-ir",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-044",
+      "title": "Mandatory Arrangement Breathing Space vs Wall-to-Wall 4-to-the-Bar Comping",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Continuous Bar-1-to-end 4-to-the-bar walking bass plus Beat-1/'2-and'/'4-and' Charleston stabs and inter-phrase fills suffocates SVS vocal phrasing and leaves zero room for the song to breathe.",
+      "evidence": "Director audition of Original Song #2 (crit_339be27283f2: 'It's too much without room to breathe') vs Official Director PASS on sparse stanza-pyramid Original Song #1 v4.1 (crit_f8f3cc29bb77).",
+      "actionable_rule": "Always preserve open acoustic breathing windows (sparse V1 intro, un-filled inter-phrase pauses, and V4 pullback per PAT-015/PAT-033) rather than running dense rhythmic comping and gap fills wall-to-wall.",
+      "tags": [
+        "accompaniment",
+        "arrangement",
+        "breathing-room",
+        "density",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-045",
+      "title": "SFZ Key-Release Sample Gate (>= 1.35 s) Prevents Periodic Comping Clicks",
+      "domain": "accompaniment",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Triggering SFZ trigger=release mechanical damper/key-return samples (rel*.wav) on short rhythmic chords (duration_sec >= 0.28 s across 4 chord voices) produces periodic > 900 Hz mechanical clicking throughout comping tracks.",
+      "evidence": "Director audition (crit_339be27283f2: 'there's a clicking sound throughout') traced quantitatively to 212 > 900 Hz spike frames on piano_L (0 on bass_L) from 4x stacked rel*.wav triggers on 0.35-0.73 s Charleston chords; fixed in salamander_piano.py.",
+      "actionable_rule": "Gate SFZ damper/key-release samples strictly to long sustained holds (note.duration_sec >= 1.35 s) at <= 0.006 per-voice gain so short multi-voice rhythmic chords never emit mechanical key-off clicks.",
+      "tags": [
+        "accompaniment",
+        "salamander-sfz",
+        "piano",
+        "click-artifact",
+        "release-samples",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    },
+    {
+      "pattern_id": "PAT-046",
+      "title": "Placid Crooner Prompt Monotony Ceiling on High-Emote Blues & Jazz",
+      "domain": "prompting",
+      "status": "PROVEN",
+      "wave": "Wave 26",
+      "summary": "Conditioning high-expressivity blues/jazz vocals on calm, sustained crooner reference spans achieves clean pitch (5.6c cadence MAE) and diction (2.03% WER) but hits an emotional monotony ceiling lacking raw expressive emotes.",
+      "evidence": "Director audition of Original Song #2 (crit_339be27283f2: 'the voice or the emotion is too monotone for the expressive emotes') + blind Gemini 4 Carbon critique.",
+      "actionable_rule": "Reserve placid sustained crooner prompts for intimate lyric ballads; high-emote blues/jazz requires genuinely contrasted multi-emote reference audio or dedicated expressive prosody transfer.",
+      "tags": [
+        "prompting",
+        "emotion",
+        "prosody",
+        "monotony-ceiling",
+        "wave-26",
+        "proven"
+      ],
+      "applies_to_original_songs": true
+    }
+  ]
+}
