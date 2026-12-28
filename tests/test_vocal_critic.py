@@ -1605,3 +1605,159 @@ def test_cli_preflight_runs_without_numpy(tmp_path: Path) -> None:
     assert payload["verdict"] in ("PASS", "WARN", "FAIL")
     assert isinstance(payload["score_0_100"], (int, float))
 
+
+def test_shape_atlas_manifest_relative_paths_and_direct_cli_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from vocal_critic.cli import main as vc_main
+
+    sr = 44_100
+    notes = [(0.40, 1.10, 61), (1.70, 1.10, 65)]
+    wav_data = _synth_sung_wav(notes, total_sec=3.2, sr=sr).astype(np.float32)
+    score_obj = {
+        "title": "Manifest Relative Test",
+        "key": "Db Major",
+        "total_sec": 3.2,
+        "phrases": [
+            {
+                "pid": "p1",
+                "start_sec": 0.40,
+                "end_sec": 2.80,
+                "syllables": [
+                    {"word": "grace", "syl_text": "grace", "pitch": 61, "start_sec": 0.40, "duration_sec": 1.10},
+                    {"word": "sweet", "syl_text": "sweet", "pitch": 65, "start_sec": 1.70, "duration_sec": 1.10},
+                ],
+            }
+        ],
+    }
+
+    bundle_dir = tmp_path / "atlas_bundle"
+    (bundle_dir / "audio").mkdir(parents=True)
+    (bundle_dir / "scores").mkdir(parents=True)
+    rel_wav = bundle_dir / "audio" / "rel_clip.wav"
+    rel_score = bundle_dir / "scores" / "rel_score.json"
+    _write_pcm16_wav(rel_wav, wav_data, sr=sr)
+    rel_score.write_text(json.dumps(score_obj), encoding="utf-8")
+
+    abs_dir = tmp_path / "elsewhere"
+    abs_dir.mkdir(parents=True)
+    abs_wav = abs_dir / "abs_clip.wav"
+    _write_pcm16_wav(abs_wav, wav_data, sr=sr)
+
+    manifest_p = bundle_dir / "manifest.json"
+    manifest_p.write_text(
+        json.dumps(
+            [
+                {"id": "rel_item", "wav": "audio/rel_clip.wav", "score": "scores/rel_score.json", "title": "Rel Item"},
+                {"id": "abs_item", "wav": str(abs_wav), "title": "Abs Item"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    other_cwd = tmp_path / "other_cwd"
+    other_cwd.mkdir()
+    monkeypatch.chdir(other_cwd)
+
+    out_manifest = tmp_path / "out_manifest"
+    rc = vc_main(
+        [
+            "shape-atlas",
+            "--manifest",
+            str(manifest_p),
+            "--out-dir",
+            str(out_manifest),
+            "--no-fcpe",
+            "--no-png",
+        ]
+    )
+    assert rc in (0, 1)
+    out_d = json.loads(capsys.readouterr().out)
+    assert out_d["png_path"] is None
+    assert [row["id"] for row in out_d["summary"]] == ["rel_item", "abs_item"]
+
+    # Direct --vocal and --score remain relative to CWD.
+    _write_pcm16_wav(other_cwd / "direct.wav", wav_data, sr=sr)
+    (other_cwd / "direct_score.json").write_text(json.dumps(score_obj), encoding="utf-8")
+    out_direct = tmp_path / "out_direct"
+    rc_direct = vc_main(
+        [
+            "shape-atlas",
+            "--vocal",
+            "direct.wav",
+            "--score",
+            "direct_score.json",
+            "--out-dir",
+            str(out_direct),
+            "--no-fcpe",
+            "--no-png",
+        ]
+    )
+    assert rc_direct in (0, 1)
+    direct_d = json.loads(capsys.readouterr().out)
+    assert direct_d["png_path"] is None
+    assert [row["id"] for row in direct_d["summary"]] == ["direct"]
+
+
+def test_shape_atlas_png_import_error_vs_render_and_write_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import types
+    from vocal_critic.cli import main as vc_main
+
+    sr = 44_100
+    wav_data = _synth_sung_wav([(0.40, 1.10, 61)], total_sec=2.0, sr=sr).astype(np.float32)
+    wav_p = tmp_path / "clip.wav"
+    _write_pcm16_wav(wav_p, wav_data, sr=sr)
+
+    # 1. Missing resvg_py (ImportError) skips PNG export gracefully with png_path=None.
+    monkeypatch.setitem(sys.modules, "resvg_py", None)
+    out_no_resvg = tmp_path / "out_no_resvg"
+    rc_missing = vc_main(["shape-atlas", "--vocal", str(wav_p), "--out-dir", str(out_no_resvg), "--no-fcpe"])
+    assert rc_missing in (0, 1)
+    d_missing = json.loads(capsys.readouterr().out)
+    assert d_missing["png_path"] is None
+    assert json.loads((out_no_resvg / "shape_profiles.json").read_text(encoding="utf-8"))["png_path"] is None
+
+    # 2. svg_to_bytes() failure exits non-zero with diagnostic message on stderr.
+    bad_render_mod = types.ModuleType("resvg_py")
+
+    def _boom_render(_svg: str) -> bytes:
+        raise RuntimeError("svg render exploded")
+
+    bad_render_mod.svg_to_bytes = _boom_render  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "resvg_py", bad_render_mod)
+    rc_render_err = vc_main(["shape-atlas", "--vocal", str(wav_p), "--out-dir", str(tmp_path / "out_render_err"), "--no-fcpe"])
+    captured_render = capsys.readouterr()
+    assert rc_render_err == 1
+    assert "svg render exploded" in captured_render.err
+    assert "shape-atlas PNG" in captured_render.err
+
+    # 3. write_bytes() failure exits non-zero with diagnostic message on stderr.
+    ok_mod = types.ModuleType("resvg_py")
+    ok_mod.svg_to_bytes = lambda _svg: b"\x89PNG\r\n\x1a\n"  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "resvg_py", ok_mod)
+
+    orig_write_bytes = Path.write_bytes
+
+    def _fail_png_write(self: Path, data: bytes) -> int:
+        if self.suffix == ".png":
+            raise OSError("disk full")
+        return orig_write_bytes(self, data)
+
+    monkeypatch.setattr(Path, "write_bytes", _fail_png_write)
+    rc_write_err = vc_main(["shape-atlas", "--vocal", str(wav_p), "--out-dir", str(tmp_path / "out_write_err"), "--no-fcpe"])
+    captured_write = capsys.readouterr()
+    assert rc_write_err == 1
+    assert "disk full" in captured_write.err
+    assert "shape-atlas PNG" in captured_write.err
+
+    # 4. Working resvg_py writes PNG and populates png_path.
+    monkeypatch.setattr(Path, "write_bytes", orig_write_bytes)
+    out_ok = tmp_path / "out_ok"
+    rc_ok = vc_main(["shape-atlas", "--vocal", str(wav_p), "--out-dir", str(out_ok), "--no-fcpe"])
+    assert rc_ok in (0, 1)
+    d_ok = json.loads(capsys.readouterr().out)
+    assert d_ok["png_path"] == str(out_ok / "vocal_shape_atlas.png")
+    assert (out_ok / "vocal_shape_atlas.png").read_bytes() == b"\x89PNG\r\n\x1a\n"
+
