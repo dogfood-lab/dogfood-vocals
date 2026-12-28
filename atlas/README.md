@@ -1,21 +1,14 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit 7746eb1 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit 53999c0 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (47 files), TypeScript (22), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+11 parts, mostly Python (47 files), TypeScript (23), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-19 (059c7b4)
+## What changed since 2026-12-28 (7746eb1)
 
-- Deploy site to GitHub Pages's push trigger now also names `showcases/**`.
-- Deploy site to GitHub Pages now also runs site/scripts/stage-media.mjs.
-- site/public/media is now written by site/scripts/stage-media.mjs.
-- site/public/media/* is now written by site/scripts/stage-media.mjs.
-- showcases/ is now read by site/scripts/stage-media.mjs.
-- And 25 more new writers and readers of places.
-- showcases is a new part, drawn from `showcases/**`.
-- 35 files added and 25 changed content, across 8 parts.
+Nothing structural changed since 2026-12-28; 1 file added and 3 changed content.
 
 ## What comes in
 
@@ -94,7 +87,7 @@ People write .github/, papers/, the repository root and site/. The data in asset
 
 ## Where to start
 
-.github/workflows/ci.yml → scorescope/src/engine/benchmarkSynth.ts → scorescope/src/engine/parsers.ts → scorescope/src/engine/types.ts
+.github/workflows/ci.yml → scorescope/src/engine/assetLoader.ts → scorescope/src/engine/dsp.ts → scorescope/src/engine/musicTheory.ts → scorescope/src/engine/types.ts
 
 Read those in order to follow one pull request end to end.
 
