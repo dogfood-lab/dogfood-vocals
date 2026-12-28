@@ -635,3 +635,28 @@ def test_packaged_patterns_seed_matches_repo_catalog_and_fallback(
     monkeypatch.setattr(importlib.resources, "files", lambda _pkg: empty_pkg)
     assert default_patterns_seed_path() == repo_catalog
 
+
+@pytest.mark.parametrize(
+    "argv_prefix",
+    [
+        ["patterns", "list"],
+        ["patterns", "search", "vibrato"],
+        ["patterns", "brief"],
+        ["patterns", "critiques"],
+        ["patterns", "stats"],
+    ],
+)
+def test_cli_patterns_readonly_missing_db_exits_2_without_creating_files(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    argv_prefix: list[str],
+) -> None:
+    missing_dir = tmp_path / "nonexistent_parent"
+    missing_db = missing_dir / "missing.sqlite"
+
+    rc = vc_main([*argv_prefix, "--db", str(missing_db)])
+    captured = capsys.readouterr()
+    assert rc == 2
+    assert "not found" in captured.err.lower()
+    assert not missing_db.exists()
+    assert not missing_dir.exists()

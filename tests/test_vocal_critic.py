@@ -1280,6 +1280,162 @@ class TestSprint49EvaluatePhrasePitchWithRests:
         assert unvoiced["unvoiced_note_count"] == 1
 
 
+class TestVectorizedYinPitchParity:
+    """Numerical parity and chunk-boundary regression tests for vectorized extract_f0_yin_10ms."""
+
+    @staticmethod
+    def _scalar_yin_reference(
+        mono: np.ndarray, sr: int, fmin: float = 65.0, fmax: float = 750.0
+    ) -> np.ndarray:
+        """Baseline per-frame scalar YIN reference implementation."""
+        from scipy.signal import resample_poly
+
+        if sr != 16_000:
+            g = math.gcd(sr, 16_000)
+            x = resample_poly(mono, 16_000 // g, sr // g).astype(np.float64)
+            sr_w = 16_000
+        else:
+            x = mono.astype(np.float64)
+            sr_w = sr
+
+        hop = int(sr_w * 0.010)
+        frame_len = 1024
+        tau_min = max(2, int(sr_w / fmax))
+        tau_max = min(frame_len // 2, int(sr_w / fmin))
+        n_frames = max(0, (len(x) - frame_len) // hop + 1)
+        if n_frames == 0:
+            return np.zeros(0, dtype=np.float64)
+
+        f0 = np.zeros(n_frames, dtype=np.float64)
+        n_fft = 2048
+        rms_all = np.array([
+            math.sqrt(float(np.mean(x[i * hop : i * hop + frame_len] ** 2)) + 1e-12)
+            for i in range(n_frames)
+        ])
+        rms_floor = max(1e-4, float(np.max(rms_all)) * (10.0 ** (-34.0 / 20.0)))
+
+        for idx in range(n_frames):
+            if rms_all[idx] < rms_floor:
+                continue
+            frame = x[idx * hop : idx * hop + frame_len]
+            frame = frame - np.mean(frame)
+            w = frame[: frame_len // 2]
+            e0 = float(np.dot(w, w))
+            sq = frame ** 2
+            csum = np.concatenate([[0.0], np.cumsum(sq)])
+            half = frame_len // 2
+            e_shift = csum[half : half + tau_max + 1] - csum[0 : tau_max + 1]
+            F1 = np.fft.rfft(w, n=n_fft)
+            F2 = np.fft.rfft(frame, n=n_fft)
+            corr = np.fft.irfft(np.conj(F1) * F2, n=n_fft)[: tau_max + 1]
+            d = np.maximum(0.0, e0 + e_shift - 2.0 * corr)
+            cmnd = np.ones_like(d)
+            run = np.cumsum(d[1:])
+            denom = np.where(run > 1e-12, run, 1e-12)
+            cmnd[1:] = d[1:] * np.arange(1, len(d)) / denom
+
+            sub = cmnd[tau_min : tau_max + 1]
+            below = np.where(sub < 0.18)[0]
+            if len(below) > 0:
+                best_rel = int(below[0])
+                while best_rel + 1 < len(sub) and sub[best_rel + 1] < sub[best_rel]:
+                    best_rel += 1
+                tau = tau_min + best_rel
+            else:
+                best_rel = int(np.argmin(sub))
+                if sub[best_rel] > 0.30:
+                    continue
+                tau = tau_min + best_rel
+
+            if 1 <= tau < len(cmnd) - 1:
+                s0, s1, s2 = cmnd[tau - 1], cmnd[tau], cmnd[tau + 1]
+                den = 2.0 * (2.0 * s1 - s2 - s0)
+                shift = (s2 - s0) / den if abs(den) > 1e-9 else 0.0
+                tau_f = tau + float(np.clip(shift, -0.5, 0.5))
+            else:
+                tau_f = float(tau)
+            f0[idx] = sr_w / max(1.0, tau_f)
+        return f0
+
+    def _assert_parity(
+        self, mono: np.ndarray, sr: int, fmin: float = 65.0, fmax: float = 750.0
+    ) -> np.ndarray:
+        got = extract_f0_yin_10ms(mono, sr, fmin=fmin, fmax=fmax)
+        ref = self._scalar_yin_reference(mono, sr, fmin=fmin, fmax=fmax)
+        assert got.dtype == np.float64
+        assert got.shape == ref.shape
+        assert np.array_equal(got == 0.0, ref == 0.0)
+        voiced = ref > 0.0
+        if np.any(voiced):
+            max_err = float(np.max(np.abs(got[voiced] - ref[voiced])))
+            assert max_err <= 1e-9, f"max pitch diff {max_err:.3e} Hz exceeds 1e-9 Hz"
+        return got
+
+    def test_edge_cases_empty_short_silence_and_noise(self) -> None:
+        # Empty buffer and clips shorter than 1024 samples
+        for n_samp in (0, 1, 512, 1023):
+            out = self._assert_parity(np.zeros(n_samp, dtype=np.float64), 16_000)
+            assert out.shape == (0,)
+
+        # Exact single frame (1024 samples) with a 220 Hz sine
+        t_one = np.arange(1024, dtype=np.float64) / 16_000
+        one_frame = 0.5 * np.sin(2.0 * math.pi * 220.0 * t_one)
+        out_one = self._assert_parity(one_frame, 16_000)
+        assert out_one.shape == (1,)
+        assert out_one[0] == pytest.approx(220.0, abs=1.0)
+
+        # Silence (all zeros and sub-floor hum)
+        silent = np.zeros(16_000 * 2, dtype=np.float64)
+        out_sil = self._assert_parity(silent, 16_000)
+        assert np.all(out_sil == 0.0)
+
+        subfloor = np.full(16_000, 1e-6, dtype=np.float64)
+        out_sub = self._assert_parity(subfloor, 16_000)
+        assert np.all(out_sub == 0.0)
+
+        # White noise at 16 kHz and 44.1 kHz
+        rng = np.random.default_rng(12345)
+        self._assert_parity(rng.standard_normal(16_000 * 2) * 0.2, 16_000)
+        self._assert_parity(rng.standard_normal(44_100 * 2) * 0.2, 44_100)
+
+    def test_pure_tones_harmonic_vocals_vibrato_and_custom_bounds(self) -> None:
+        # Pure tones at 16 kHz and 44.1 kHz
+        for sr in (16_000, 44_100):
+            t = np.arange(int(sr * 1.5), dtype=np.float64) / sr
+            tone = 0.4 * np.sin(2.0 * math.pi * 330.0 * t)
+            out = self._assert_parity(tone, sr)
+            assert np.median(out[out > 0.0]) == pytest.approx(330.0, abs=1.0)
+
+        # Synthetic harmonic vocals with vibrato holds and silence gaps
+        notes = [(0.15, 0.90, 57), (1.20, 1.10, 62), (2.45, 1.00, 65)]
+        voc_44k = _synth_sung_wav(notes, 3.8, sr=44_100, vib_cents=36.0)
+        voc_16k = _synth_sung_wav(notes, 3.8, sr=16_000, vib_cents=36.0)
+        self._assert_parity(voc_44k, 44_100)
+        self._assert_parity(voc_16k, 16_000)
+
+        # Custom (fmin, fmax) bounds including extreme tau_max = frame_len // 2
+        self._assert_parity(voc_16k, 16_000, fmin=80.0, fmax=500.0)
+        self._assert_parity(voc_44k, 44_100, fmin=30.0, fmax=1200.0)
+
+    def test_chunk_boundary_invariance(self) -> None:
+        """Verify signals spanning multiple 512-frame chunks match scalar reference across boundaries."""
+        sr = 16_000
+        dur_sec = 12.5  # 1,244 frames -> spans 3 chunks (512 + 512 + 220)
+        t = np.arange(int(sr * dur_sec), dtype=np.float64) / sr
+        inst_f = (196.0 + 45.0 * np.sin(2.0 * math.pi * 0.4 * t)) * (
+            2.0 ** (28.0 * np.sin(2.0 * math.pi * 5.6 * t) / 1200.0)
+        )
+        phase = 2.0 * math.pi * np.cumsum(inst_f) / sr
+        sig = 0.45 * np.sin(phase) + 0.22 * np.sin(2.0 * phase) + 0.10 * np.sin(3.0 * phase)
+        # Insert a silence gap mid-chunk to verify active-frame index remapping across chunks
+        sig[int(3.0 * sr) : int(3.4 * sr)] = 0.0
+        sig[int(8.0 * sr) : int(8.3 * sr)] = 0.0
+
+        got = self._assert_parity(sig, sr)
+        assert len(got) > 1200
+        assert int(np.sum(got > 0.0)) > 1024
+
+
 class TestSheetDiffStemContainment:
     """Regression tests for CWE-22 stem validation and out_dir containment."""
 
@@ -1393,6 +1549,61 @@ class TestSheetDiffStemContainment:
         assert not (tmp_path / "inert-traversal-marker.musicxml").exists()
         assert not (tmp_path / "inert-abs-marker.musicxml").exists()
         assert not out_dir.exists()
+
+
+def test_cli_preflight_runs_without_numpy(tmp_path: Path) -> None:
+    """Verify `python -m vocal_critic preflight --score` executes with pure stdlib and no NumPy."""
+    score = {
+        "title": "Stdlib Preflight Check",
+        "key": "F major",
+        "bpm": 72,
+        "time_signature": "4/4",
+        "total_sec": 8.0,
+        "phrases": [
+            {
+                "pid": "V1",
+                "singer": "solomon",
+                "role": "solo",
+                "start_sec": 0.5,
+                "end_sec": 4.5,
+                "lyrics": "Warm light falls",
+                "sembridge_notes": [
+                    {"text": "warm", "pitch": 57, "duration": 1.0, "note_type": 2},
+                    {"text": "light", "pitch": 58, "duration": 0.5, "note_type": 2},
+                    {"text": "falls", "pitch": 53, "duration": 2.0, "note_type": 2},
+                ],
+            }
+        ],
+    }
+    score_path = tmp_path / "score.json"
+    score_path.write_text(json.dumps(score), encoding="utf-8")
+
+    env_path = str(Path(__file__).resolve().parents[1] / "src")
+    runner = (
+        "import sys\n"
+        "class _BlockNumpy:\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name == 'numpy' or name.startswith('numpy.'):\n"
+        "            raise ModuleNotFoundError(\"No module named 'numpy'\")\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _BlockNumpy())\n"
+        "from vocal_critic.cli import main\n"
+        f"rc = main(['preflight', '--score', {str(score_path)!r}])\n"
+        "assert 'numpy' not in sys.modules\n"
+        "raise SystemExit(rc)\n"
+    )
+    res = subprocess.run(
+        [sys.executable, "-c", runner],
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+        timeout=30,
+    )
+    assert res.returncode in (0, 1), f"stderr: {res.stderr}"
+    payload = json.loads(res.stdout)
+    assert payload["verdict"] in ("PASS", "WARN", "FAIL")
+    assert isinstance(payload["score_0_100"], (int, float))
 
 
 def test_shape_atlas_manifest_relative_paths_and_direct_cli_flags(
@@ -1549,5 +1760,4 @@ def test_shape_atlas_png_import_error_vs_render_and_write_failures(
     d_ok = json.loads(capsys.readouterr().out)
     assert d_ok["png_path"] == str(out_ok / "vocal_shape_atlas.png")
     assert (out_ok / "vocal_shape_atlas.png").read_bytes() == b"\x89PNG\r\n\x1a\n"
-
 

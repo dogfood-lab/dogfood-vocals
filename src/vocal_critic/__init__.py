@@ -43,6 +43,8 @@ _LAZY_EXPORTS: dict[str, str] = {
     "audit_vocal_glitches": ".glitch_forensics",
     "append_sheet_diff_to_ledger": ".lever_ledger",
     "summarize_lever_ledger": ".lever_ledger",
+    "AudioFeatureBundle": ".physics",
+    "F0FeatureEntry": ".physics",
     "compute_backing_consonance_and_mode": ".physics",
     "compute_flow_and_timbre_tells": ".physics",
     "compute_uncorrected_pitch_truth": ".physics",
@@ -104,11 +106,13 @@ def __getattr__(name: str) -> Any:
 
 
 __all__ = [
+    "AudioFeatureBundle",
     "BreathEvent",
     "CriticReport",
     "CritiqueRecord",
     "CrossVersionConsensus",
     "ExpressivenessReport",
+    "F0FeatureEntry",
     "GlitchEvent",
     "GlitchForensicsReport",
     "NEW_BRITAIN_CANONICAL_STANZA",

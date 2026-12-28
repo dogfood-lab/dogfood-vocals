@@ -42,7 +42,7 @@
     "fileCounts": {
       "added": 2,
       "assigned": 0,
-      "changed": 4,
+      "changed": 0,
       "moved": 0,
       "parts": 1,
       "removed": 0,
@@ -50,95 +50,19 @@
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "scorescope/src/App.tsx is now read by scorescope/src/playbackTimeStore.test.ts.",
-        "subjects": [
-          "scorescope/src/App.tsx",
-          "scorescope/src/playbackTimeStore.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "scorescope/src/components/ScoreStage.tsx is now read by scorescope/src/playbackTimeStore.test.ts.",
-        "subjects": [
-          "scorescope/src/components/ScoreStage.tsx",
-          "scorescope/src/playbackTimeStore.test.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 4 changed content, across 1 part.",
+        "sentence": "Nothing structural changed since 2026-12-28; 2 files added.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
-      "generatedAt": "2026-12-28T17:35:58.625Z"
+      "commit": "7fa7c467296d116e33190e89d53d8426f5a37028",
+      "generatedAt": "2026-12-28T21:38:37.870Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/dsp.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/engine.test.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/types.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/engine/dsp.ts",
-      "b": "scorescope/src/engine/engine.test.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
       "a": "scorescope/src/engine/dsp.ts",
       "b": "scorescope/src/engine/types.ts",
       "either": 5,
@@ -151,18 +75,78 @@
         "scorescope"
       ],
       "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "src/dogfood_vocals/accompaniment.py",
+      "b": "tests/test_accompaniment_duo.py",
+      "either": 10,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 8
+    },
+    {
+      "a": "scorescope/src/engine/dsp.ts",
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 7,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "scorescope/src/engine/engine.test.ts",
+      "b": "scorescope/src/engine/types.ts",
+      "either": 7,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "src/dogfood_vocals/standards.py",
+      "b": "tests/test_dogfood_vocals.py",
+      "either": 7,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
       "shared": 5
     }
   ],
   "changesTogetherNote": [
     "4 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
+  "commit": "2e7847e6b276d208deefd7d72ce7885c4cdf364f",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (26), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -179,7 +163,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -224,7 +208,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -272,7 +256,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "site",
@@ -372,7 +356,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -398,7 +382,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 16
+          "files": 17
         }
       ],
       "runs": [
@@ -423,7 +407,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T20:13:31.152Z",
+  "generatedAt": "2026-12-28T21:41:41.002Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
@@ -457,8 +441,9 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "scorescope/src/engine/benchmarkSynth.ts",
-    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/assetLoader.ts",
+    "scorescope/src/engine/dsp.ts",
+    "scorescope/src/engine/musicTheory.ts",
     "scorescope/src/engine/types.ts"
   ],
   "summary": null,

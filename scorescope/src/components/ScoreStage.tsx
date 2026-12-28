@@ -37,6 +37,25 @@ onSelectSyllable: (syl: SyllableNote) => void;
 onSeekTime: (sec: number) => void;
 }
 
+function computeHoverProbe(
+hoverX: number | null,
+activeStem: StemTrack | null,
+bijection: BijectionMap,
+beatsPerBar: number
+) {
+if (hoverX === null || !activeStem) return null;
+const t = bijection.xToTime(hoverX);
+const phi = bijection.xToPhi(hoverX);
+const bar = Math.floor(phi / beatsPerBar) + 1;
+const beat = (phi - (bar - 1) * beatsPerBar) + 1;
+const frameIdx = Math.max(
+0,
+Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
+);
+const frame = activeStem.analysis.frames[frameIdx];
+return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
+}
+
 interface HoverProbeReadoutProps {
 hoverStore: HoverStore;
 activeStem: StemTrack | null;
@@ -56,19 +75,10 @@ hoverStore.getHoverX,
 hoverStore.getHoverX
 );
 
-const hoverProbe = useMemo(() => {
-if (hoverX === null || !activeStem) return null;
-const t = bijection.xToTime(hoverX);
-const phi = bijection.xToPhi(hoverX);
-const bar = Math.floor(phi / beatsPerBar) + 1;
-const beat = (phi - (bar - 1) * beatsPerBar) + 1;
-const frameIdx = Math.max(
-0,
-Math.min(activeStem.analysis.frames.length - 1, Math.round(t / activeStem.analysis.hopSec))
+const hoverProbe = useMemo(
+() => computeHoverProbe(hoverX, activeStem, bijection, beatsPerBar),
+[hoverX, activeStem, bijection, beatsPerBar]
 );
-const frame = activeStem.analysis.frames[frameIdx];
-return { t, bar, beat, frame, bpm: bijection.bpmAtPhi(phi) };
-}, [hoverX, activeStem, bijection, beatsPerBar]);
 
 return (
 <div className="flex items-center gap-3 text-slate-300">
@@ -77,11 +87,11 @@ return (
 <span>
 Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
 </span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>{hoverProbe.bpm.toFixed(1)} BPM</span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>
 F0{' '}
 {hoverProbe.frame?.isVoiced
@@ -94,7 +104,7 @@ Number.isFinite(hoverProbe.frame.centError)
 </span>
 {hoverProbe.frame?.isVoiced && (
 <>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>
 Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
 </span>
@@ -102,10 +112,108 @@ Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFi
 )}
 </>
 ) : (
-<span className="text-slate-500">
-Hover stage to probe · Click any notehead to seek & inspect
+<span className="text-text-muted">
+Hover stage to probe · Use timeline slider or select any notehead to seek &amp; inspect
 </span>
 )}
+</div>
+);
+};
+
+interface TimelineProbeSliderProps {
+hoverStore: HoverStore;
+playbackTimeStore: PlaybackTimeStore;
+activeStem: StemTrack | null;
+bijection: BijectionMap;
+beatsPerBar: number;
+totalDurationSec: number;
+onSeekTime: (sec: number) => void;
+}
+
+export const TimelineProbeSlider: React.FC<TimelineProbeSliderProps> = ({
+hoverStore,
+playbackTimeStore,
+activeStem,
+bijection,
+beatsPerBar,
+totalDurationSec,
+onSeekTime,
+}) => {
+const hoverX = useSyncExternalStore(
+hoverStore.subscribe,
+hoverStore.getHoverX,
+hoverStore.getHoverX
+);
+const currentTimeSec = useSyncExternalStore(
+playbackTimeStore.subscribe,
+playbackTimeStore.getTime,
+playbackTimeStore.getTime
+);
+
+const hoverProbe = useMemo(
+() => computeHoverProbe(hoverX, activeStem, bijection, beatsPerBar),
+[hoverX, activeStem, bijection, beatsPerBar]
+);
+
+const probeTimeSec =
+hoverX !== null
+? Math.max(0, Math.min(totalDurationSec, bijection.xToTime(hoverX)))
+: currentTimeSec;
+
+const probeValueText = hoverProbe
+? `Bar ${hoverProbe.bar}.${hoverProbe.beat.toFixed(1)}, ${hoverProbe.t.toFixed(2)} seconds, ${
+hoverProbe.frame?.isVoiced
+? `F0 ${hoverProbe.frame.f0Hz.toFixed(1)} Hz${
+Number.isFinite(hoverProbe.frame.centError)
+? `, ${hoverProbe.frame.centError >= 0 ? '+' : ''}${hoverProbe.frame.centError.toFixed(1)} cents`
+: ''
+}`
+: 'unvoiced'
+}`
+: `${probeTimeSec.toFixed(2)} seconds`;
+
+const clampX = (sec: number) =>
+Math.max(
+bijection.leftMarginPx,
+Math.min(bijection.totalWidthPx - bijection.rightMarginPx, bijection.timeToX(sec))
+);
+
+const handleTimelineProbeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+const sec = parseFloat(e.target.value);
+if (!Number.isFinite(sec)) return;
+hoverStore.setHoverX(clampX(sec));
+onSeekTime(sec);
+};
+
+return (
+<div className="flex items-center gap-3 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
+<label
+htmlFor="timeline-probe-slider"
+className="text-slate-400 whitespace-nowrap shrink-0"
+>
+Timeline Probe &amp; Seek
+</label>
+<input
+id="timeline-probe-slider"
+type="range"
+min={0}
+max={Math.max(0.05, totalDurationSec)}
+step={0.05}
+value={probeTimeSec}
+onChange={handleTimelineProbeChange}
+onFocus={() => {
+if (hoverStore.getHoverX() === null) {
+hoverStore.setHoverX(clampX(playbackTimeStore.getTime()));
+}
+}}
+onBlur={() => hoverStore.setHoverX(null)}
+aria-label="Timeline probe and playback seek"
+aria-valuetext={probeValueText}
+className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
+/>
+<span className="text-cyan-300 whitespace-nowrap shrink-0">
+{probeTimeSec.toFixed(2)}s / {totalDurationSec.toFixed(2)}s
+</span>
 </div>
 );
 };
@@ -501,6 +609,7 @@ line.setAttribute('y2', String(layout.totalHeight));
 );
 
 useLayoutEffect(() => {
+const syncFromStore = () => {
 const currentHoverX = hoverStore.getHoverX();
 if (
 currentHoverX !== null &&
@@ -512,6 +621,9 @@ syncHoverLine(null);
 } else {
 syncHoverLine(currentHoverX);
 }
+};
+syncFromStore();
+return hoverStore.subscribe(syncFromStore);
 }, [bijection, layout.totalHeight, hoverStore, syncHoverLine]);
 
 const initialPlayheadX = bijection.timeToX(playbackTimeStore.getTime());
@@ -547,9 +659,9 @@ onSeekTime(Math.max(0, bijection.xToTime(x)));
 };
 
 return (
-<div id="stage-section" className="bg-[#0b1120] border-b border-slate-800">
+<div id="stage-section" className="scroll-mt-14 bg-[#0b1120] border-b border-slate-800">
 {/* Compact Precision Crosshair Probe Bar (Zero-layout-shift fixed height) */}
-<div className="flex flex-wrap items-center justify-between gap-4 px-4 h-9 bg-[#0f172a]/70 border-b border-slate-800 text-[11px] font-mono tabular-nums">
+<div className="flex flex-wrap items-center justify-between gap-4 px-4 min-h-9 py-1.5 bg-[#0f172a]/70 border-b border-slate-800 text-[11px] font-mono tabular-nums">
 <div className="flex items-center gap-3 text-slate-400">
 <span className="text-slate-300 font-semibold">Bijection x = J(φ) ↔ t(φ)</span>
 <span aria-hidden="true">·</span>
@@ -568,6 +680,17 @@ beatsPerBar={score.beatsPerBar}
 />
 </div>
 
+{/* Keyboard-Accessible Timeline Probe & Seek Control */}
+<TimelineProbeSlider
+hoverStore={hoverStore}
+playbackTimeStore={playbackTimeStore}
+activeStem={activeStem}
+bijection={bijection}
+beatsPerBar={score.beatsPerBar}
+totalDurationSec={score.totalDurationSec}
+onSeekTime={onSeekTime}
+/>
+
 {/* Horizontally Scrollable Unified Multi-Lens SVG Container */}
 <div className="overflow-x-auto overflow-y-hidden" data-testid="score-stage-scroll">
 <svg
@@ -579,7 +702,7 @@ className="block select-none cursor-crosshair"
 onMouseMove={handleSvgMouseMove}
 onMouseLeave={handleSvgMouseLeave}
 onClick={handleSvgClick}
-role="img"
+role="group"
 aria-label={`Synchronized multi-lens musical score and vocal physics display for ${score.title}`}
 >
 {/* Master Dark Laboratory Canvas Background */}
@@ -630,7 +753,7 @@ BAND 0: PUBLICATION-GRADE SVG MUSICAL STAFF + F0(t) OVERLAY
 <text
 x={10}
 y={layout.staffY + 18}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 fontWeight={600}
 className="mono"
@@ -721,7 +844,7 @@ strokeWidth={1.2}
 <text
 x={b.x + 4}
 y={layout.staffY + 28}
-fill="#64748b"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 className="mono"
 >
@@ -854,6 +977,7 @@ data-notehead="true"
 role="button"
 tabIndex={0}
 aria-label={noteLabel}
+aria-pressed={isSelected}
 onClick={(e) => {
 e.stopPropagation();
 onSelectSyllable(syl);
@@ -864,7 +988,7 @@ e.preventDefault();
 onSelectSyllable(syl);
 }
 }}
-className="cursor-pointer focus:outline-none"
+className="cursor-pointer notehead-btn"
 >
 {/* Generous transparent hit target spanning notehead, stem, sustain bar, and lyric column */}
 <rect
@@ -874,6 +998,12 @@ width={Math.max(26, xEnd - x + 8)}
 height={Math.max(36, layout.staffY + 174 - (Math.min(y, stemY2) - 8))}
 fill="transparent"
 />
+
+{/* Keyboard focus ring (visible on :focus-visible) */}
+<g className="notehead-focus-ring" aria-hidden="true">
+<circle cx={x} cy={y} r={14.5} fill="none" stroke="#0b1120" strokeWidth={4.2} />
+<circle cx={x} cy={y} r={14.5} fill="none" stroke="#38bdf8" strokeWidth={2.2} />
+</g>
 
 {/* Subtle sustain region bar behind notehead strictly color-coded by cent accuracy */}
 <rect
@@ -965,7 +1095,7 @@ strokeWidth={isHollow ? 2.2 : 1.2}
 x={x}
 y={layout.staffY + 168}
 textAnchor="middle"
-fill={syl.syl_text === '—' ? '#64748b' : isSelected ? '#22d3ee' : '#e2e8f0'}
+fill={syl.syl_text === '—' ? 'var(--color-svg-axis, #94a3b8)' : isSelected ? '#22d3ee' : '#e2e8f0'}
 fontSize={syl.syl_text === '—' ? 10 : 12}
 fontWeight={isSelected ? 700 : 500}
 >
@@ -1004,7 +1134,7 @@ fillOpacity={0.55}
 <text x={10} y={layout.lens1Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 1 · VERNIER
 </text>
-<text x={10} y={layout.lens1Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens1Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 ±100c · 4.2–8.2Hz
 </text>
 
@@ -1036,7 +1166,7 @@ strokeDasharray={c === 0 ? '4 3' : undefined}
 x={bijection.leftMarginPx - 10}
 y={gy + 3}
 textAnchor="end"
-fill={c === 0 ? '#cbd5e1' : '#64748b'}
+fill={c === 0 ? '#cbd5e1' : 'var(--color-svg-axis, #94a3b8)'}
 fontSize={9}
 className="mono"
 >
@@ -1166,16 +1296,16 @@ LENS 2: P-CENTER PHONETIC & AGOGIC PROSODY RULER
 <text x={10} y={layout.lens2Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 2 · PROSODY
 </text>
-<text x={10} y={layout.lens2Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 P-Center · CVR
 </text>
-<text x={10} y={layout.lens2Y + 42} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 42} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 Breaths & Gaps
 </text>
-<text x={10} y={layout.lens2Y + 114} fill="#94a3b8" fontSize={9.5} fontWeight={600} className="mono">
+<text x={10} y={layout.lens2Y + 114} fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} fontWeight={600} className="mono">
 BPM_inst(φ)
 </text>
-<text x={10} y={layout.lens2Y + 127} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens2Y + 127} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 Nom {score.bpm} BPM
 </text>
 
@@ -1263,7 +1393,7 @@ className="mono"
 x={bx0 + bw * 0.5}
 y={layout.lens2Y + 68}
 textAnchor="middle"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.5}
 className="mono"
 >
@@ -1338,7 +1468,7 @@ strokeWidth={0.8}
 <text
 x={Math.min(preStartX, pCenterX - 4)}
 y={layout.lens2Y + 37}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.8}
 className="mono"
 >
@@ -1455,7 +1585,7 @@ strokeDasharray="4 4"
 x={bijection.leftMarginPx - 10}
 y={rubatoCurve.nominalY + 3}
 textAnchor="end"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={8.5}
 className="mono"
 >
@@ -1592,7 +1722,7 @@ LENS 4: RUBATO-AWARE VERTICAL HARMONIC CONSONANCE STRIP
 <text x={10} y={layout.lens4Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 4 · HARMONY
 </text>
-<text x={10} y={layout.lens4Y + 30} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens4Y + 30} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 R · 3 · 5 · EXT
 </text>
 <text x={10} y={layout.lens4Y + 42} fill="#f59e0b" fontSize={8.5} className="mono">

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Upload, X, FileText, Music, AlertCircle } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ImportModalProps {
 isOpen: boolean;
@@ -22,9 +23,12 @@ onImportAudioStem,
 }) => {
 const [isDragging, setIsDragging] = useState(false);
 const [localError, setLocalError] = useState<string | null>(null);
+const dialogRef = useRef<HTMLDivElement>(null);
 const scoreInputRef = useRef<HTMLInputElement>(null);
 const vocalInputRef = useRef<HTMLInputElement>(null);
 const backingInputRef = useRef<HTMLInputElement>(null);
+
+useFocusTrap(dialogRef, isOpen, onClose);
 
 if (!isOpen) return null;
 
@@ -49,6 +53,8 @@ const displayError = localError || errorMsg;
 
 return (
 <div
+ref={dialogRef}
+tabIndex={-1}
 className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs"
 role="dialog"
 aria-modal="true"
