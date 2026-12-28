@@ -39,13 +39,20 @@ jobs:
       - name: Verify pure-Node CLI, SDK & catalog
         run: npm run test:unit
 
-      - name: Verify ScoreScope 5-lens TypeScript engine & Vite build
+      - name: Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build
         if: matrix.node-version == 22
         working-directory: scorescope
         run: |
           npm ci
           npm audit --audit-level=high
           npm run verify
+
+      - name: Verify Site listening room controller & showcases unit tests
+        if: matrix.node-version == 22
+        working-directory: site
+        run: |
+          npm ci
+          npm test
 
       - name: Verify publishable npm tarball, shipcheck gates, front-door & atlas
         if: matrix.node-version == 22
@@ -196,6 +203,10 @@ jobs:
             }
           }
           EOF
+          export PUPPETEER_CACHE_DIR="$HOME/.npm/_puppeteer-cache"
+          if ! compgen -G "$PUPPETEER_CACHE_DIR/chrome/*/chrome-linux64/chrome" >/dev/null; then
+            rm -rf "$HOME/.npm/_npx"
+          fi
           failures=()
           for target in "${targets[@]}"; do
             ok=0
@@ -205,7 +216,8 @@ jobs:
                 break
               fi
               if [ "$attempt" -lt 3 ]; then
-                sleep $((attempt * 10))
+                rm -rf "$HOME/.npm/_npx" "$PUPPETEER_CACHE_DIR"
+                sleep $((attempt * 5))
               fi
             done
             if [ "$ok" -eq 0 ]; then
