@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "scorescope",
-      "qualifyingSourceCommits": 7,
+      "qualifyingSourceCommits": 8,
       "rebaseline": null
     },
     {
@@ -148,7 +148,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 8,
+      "qualifyingSourceCommits": 9,
       "rebaseline": null
     },
     {
@@ -186,7 +186,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 57,
+      "qualifyingSourceCommits": 58,
       "rebaseline": null
     }
   ],
@@ -199,8 +199,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 3,
-        "lines": 107,
+        "commits": 4,
+        "lines": 116,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -294,8 +294,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 42,
-        "lines": 600,
+        "commits": 43,
+        "lines": 630,
         "path": "atlas/README.md"
       },
       {
@@ -304,18 +304,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 42,
-        "lines": 1912,
+        "commits": 43,
+        "lines": 2014,
         "path": "atlas/page.json"
       },
       {
-        "commits": 42,
-        "lines": 5104,
+        "commits": 43,
+        "lines": 5326,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 42,
-        "lines": 9191,
+        "commits": 43,
+        "lines": 10597,
         "path": "atlas/structure.json"
       },
       {
@@ -374,19 +374,29 @@
         "path": "scorescope/metadata.json"
       },
       {
-        "commits": 3,
-        "lines": 6483,
+        "commits": 4,
+        "lines": 7431,
         "path": "scorescope/package-lock.json"
       },
       {
-        "commits": 4,
-        "lines": 63,
+        "commits": 5,
+        "lines": 73,
         "path": "scorescope/package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 108,
+        "path": "scorescope/src/App.test.tsx"
       },
       {
         "commits": 3,
         "lines": 669,
         "path": "scorescope/src/App.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 104,
+        "path": "scorescope/src/components/ControlSidebar.test.tsx"
       },
       {
         "commits": 2,
@@ -395,8 +405,18 @@
       },
       {
         "commits": 1,
+        "lines": 76,
+        "path": "scorescope/src/components/ImportModal.test.tsx"
+      },
+      {
+        "commits": 1,
         "lines": 193,
         "path": "scorescope/src/components/ImportModal.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 45,
+        "path": "scorescope/src/components/PhasePortraitsPanel.test.tsx"
       },
       {
         "commits": 6,
@@ -404,9 +424,19 @@
         "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
       },
       {
+        "commits": 1,
+        "lines": 129,
+        "path": "scorescope/src/components/ScoreStage.test.tsx"
+      },
+      {
         "commits": 3,
         "lines": 1925,
         "path": "scorescope/src/components/ScoreStage.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 59,
+        "path": "scorescope/src/components/TopBar.test.tsx"
       },
       {
         "commits": 2,
@@ -414,9 +444,19 @@
         "path": "scorescope/src/components/TopBar.tsx"
       },
       {
+        "commits": 1,
+        "lines": 95,
+        "path": "scorescope/src/components/TransportBar.test.tsx"
+      },
+      {
         "commits": 3,
         "lines": 255,
         "path": "scorescope/src/components/TransportBar.tsx"
+      },
+      {
+        "commits": 1,
+        "lines": 206,
+        "path": "scorescope/src/engine/audioPlayer.test.ts"
       },
       {
         "commits": 1,
@@ -442,6 +482,11 @@
         "commits": 7,
         "lines": 483,
         "path": "scorescope/src/engine/engine.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 131,
+        "path": "scorescope/src/engine/exportUtils.test.ts"
       },
       {
         "commits": 2,
@@ -485,6 +530,16 @@
       },
       {
         "commits": 1,
+        "lines": 220,
+        "path": "scorescope/src/test/fixtures.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 7,
+        "path": "scorescope/src/test/setup.ts"
+      },
+      {
+        "commits": 1,
         "lines": 28,
         "path": "scorescope/tsconfig.json"
       },
@@ -492,6 +547,11 @@
         "commits": 1,
         "lines": 51,
         "path": "scorescope/vite.config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": "scorescope/vitest.config.ts"
       },
       {
         "commits": 1,
@@ -649,13 +709,13 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 3,
-        "lines": 6711,
+        "commits": 4,
+        "lines": 7384,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 3,
-        "lines": 31,
+        "commits": 4,
+        "lines": 42,
         "path": "site/package.json"
       },
       {
@@ -674,8 +734,8 @@
         "path": "site/src/assets/logo.png"
       },
       {
-        "commits": 2,
-        "lines": 1269,
+        "commits": 3,
+        "lines": 1607,
         "path": "site/src/components/VocalsListeningRoom.astro"
       },
       {
@@ -730,6 +790,21 @@
       },
       {
         "commits": 1,
+        "lines": 405,
+        "path": "site/src/lib/listeningRoomController.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 369,
+        "path": "site/src/lib/listeningRoomController.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 31,
+        "path": "site/src/lib/showcases.test.ts"
+      },
+      {
+        "commits": 1,
         "lines": 134,
         "path": "site/src/lib/showcases.ts"
       },
@@ -767,6 +842,11 @@
         "commits": 1,
         "lines": 5,
         "path": "site/tsconfig.json"
+      },
+      {
+        "commits": 1,
+        "lines": 8,
+        "path": "site/vitest.config.ts"
       },
       {
         "commits": 4,
@@ -959,6 +1039,11 @@
         "path": "tests/test_dogfood_vocals.py"
       },
       {
+        "commits": 1,
+        "lines": 425,
+        "path": "tests/test_ear_critic.py"
+      },
+      {
         "commits": 11,
         "lines": 1066,
         "path": "tests/test_expression.py"
@@ -987,6 +1072,11 @@
         "commits": 6,
         "lines": 970,
         "path": "tests/test_scorecard.py"
+      },
+      {
+        "commits": 1,
+        "lines": 220,
+        "path": "tests/test_shape_atlas_viz.py"
       },
       {
         "commits": 2,
@@ -1029,9 +1119,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-28T21:38:07.938Z",
+  "generatedAt": "2026-12-28T21:47:53.232Z",
   "generatedFrom": {
-    "commit": "55c8fd92916916291f8d7bd24389e921a40271f4"
+    "commit": "21044637aee74edde41793ec6d79f6df57007f6a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1045,43 +1135,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 40,
-      "shared": 40,
+      "either": 41,
+      "shared": 41,
       "strength": 1
     },
     {
@@ -1240,7 +1330,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 45.75,
+    "appliedChangesetLimit": 48.25,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1249,16 +1339,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-28T16:18:15-05:00",
-    "inScopeFiles": 183,
+    "headDate": "2026-12-28T21:38:34Z",
+    "inScopeFiles": 193,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 70,
+    "qualifyingCommits": 71,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-01T21:18:15.000Z",
+    "since": "2026-07-01T21:38:34.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

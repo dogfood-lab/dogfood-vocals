@@ -91,7 +91,7 @@ describe('App', () => {
     expect(screen.queryByText(/Lens 5 · Multi-Engine Differential/i)).not.toBeInTheDocument();
 
     // Open and close Import modal
-    fireEvent.click(screen.getByRole('button', { name: 'Import Files' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Import Files' })[0]);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close import dialog' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

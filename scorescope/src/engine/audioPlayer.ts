@@ -114,7 +114,7 @@ this.gains.set('__backing__', gainNode);
 
 public updateMix(
 stems: StemTrack[],
-backing: { enabled: boolean; gain: number } | null
+backing: { enabled: boolean; gain: number; samples?: Float32Array; sampleRate?: number } | null
 ): void {
 const anySolo = stems.some((s) => s.solo);
 for (const stem of stems) {
@@ -124,9 +124,38 @@ const audible = anySolo ? stem.solo : !stem.muted;
 g.gain.value = audible ? stem.gain : 0;
 }
 }
+const existingBackingGain = this.gains.get('__backing__');
 if (backing) {
-const bg = this.gains.get('__backing__');
-if (bg) bg.gain.value = backing.enabled ? backing.gain : 0;
+if (existingBackingGain) {
+existingBackingGain.gain.value = backing.enabled ? backing.gain : 0;
+} else if (
+this.isPlaying &&
+this.ctx &&
+backing.samples &&
+backing.samples.length > 0 &&
+backing.sampleRate
+) {
+const currentOffset = this.getCurrentTime();
+if (this.isPlaying) {
+const buf = this.getOrCreateBuffer('__backing__', backing.samples, backing.sampleRate);
+if (currentOffset < buf.duration) {
+const src = this.ctx.createBufferSource();
+src.buffer = buf;
+src.playbackRate.value = this.playbackRate;
+
+const gainNode = this.ctx.createGain();
+gainNode.gain.value = backing.enabled ? backing.gain : 0;
+
+src.connect(gainNode);
+gainNode.connect(this.ctx.destination);
+src.start(0, currentOffset);
+this.sources.push(src);
+this.gains.set('__backing__', gainNode);
+}
+}
+}
+} else if (existingBackingGain) {
+existingBackingGain.gain.value = 0;
 }
 }
 

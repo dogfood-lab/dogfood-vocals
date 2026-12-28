@@ -29,7 +29,7 @@ describe('PhasePortraitsPanel', () => {
     expect(screen.getByText(`${score.syllables.length} syllables analyzed`)).toBeInTheDocument();
 
     // Clicking column sort buttons toggles sorting without crashing
-    const sylSortBtn = screen.getByRole('button', { name: /Syllable/i });
+    const sylSortBtn = screen.getByRole('button', { name: 'Syllable' });
     fireEvent.click(sylSortBtn);
     fireEvent.click(sylSortBtn);
 

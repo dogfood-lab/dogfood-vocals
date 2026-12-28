@@ -414,7 +414,7 @@
           "path": "scorescope/package.json"
         },
         {
-          "hash": "debe591e1d3db02026e6e6492656b393267325818d4a2b46b07c1474d3bd7d4b",
+          "hash": "6e06eb24a008df7c328f6f714e703b388a1a7e4321b49ed4d1ca8ea5166e7764",
           "importNames": [
             {
               "form": "import",
@@ -497,61 +497,36 @@
           "failurePaths": [
             {
               "in": "App",
-              "kind": "throw",
-              "line": 135
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 176
+              "kind": "catch",
+              "line": 179
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 193
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 214
+              "line": 226
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 227
+              "line": 375
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 233
-            },
-            {
-              "in": "App",
-              "kind": "catch",
-              "line": 272
-            },
-            {
-              "in": "App",
-              "kind": "catch",
-              "line": 416
+              "line": 389
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 430
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 439
+              "line": 399
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 462
+              "line": 422
             }
           ],
-          "hash": "485df231248b08db30c288bd42ebe81863e1484ebc7485cf4aef4de6bcfe9586",
+          "hash": "9d58d2cd74b2c0f86fc80228a4d86ed68bea483fc98ab4eb4102c19c3ecf1968",
           "importNames": [
             {
               "form": "import",
@@ -585,6 +560,7 @@
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
@@ -601,6 +577,7 @@
             "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
@@ -619,7 +596,7 @@
           "path": "scorescope/src/App.tsx"
         },
         {
-          "hash": "d50dba94938170e2efe41af0f58073ada5ef6680c9b50f2aa4f7b7c20766596d",
+          "hash": "29e965065d199deafd4cdebef848a18b3759716833ec54a7aab9239681ca2396",
           "importNames": [
             {
               "form": "import",
@@ -686,7 +663,7 @@
           "exports": [
             "ControlSidebar"
           ],
-          "hash": "3fe98b0a725600e2fa4490285e69ab109110d4b359deacc926b34a1d070192d8",
+          "hash": "0c176bea8929d0445acdf85407c861595a94aa83cb093c959963311c07bcb4ed",
           "importNames": [
             {
               "form": "import",
@@ -814,7 +791,7 @@
           "exports": [
             "ImportModal"
           ],
-          "hash": "8372bfbe426bd578e6b45a95d3dd2037f0e1cd0928020e123446a955face05dd",
+          "hash": "7a23d2f9737581ac9bffe9c78ab1f7f363372d55d7994ea07039d56d6250a493",
           "importNames": [
             {
               "form": "import",
@@ -859,6 +836,9 @@
               "typeOnly": false
             }
           ],
+          "importsFiles": [
+            "scorescope/src/hooks/useFocusTrap.ts"
+          ],
           "packages": [
             {
               "manifest": "scorescope/package.json",
@@ -872,7 +852,7 @@
           "path": "scorescope/src/components/ImportModal.tsx"
         },
         {
-          "hash": "0b5eb42e84628b290dada224dfc6cc349abeb3ae716c09a6c08229f10af4c085",
+          "hash": "f1d71e416b405a650145737d99b13427e49a3eecc8818d9f981085e87380a54d",
           "importNames": [
             {
               "form": "import",
@@ -939,7 +919,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "fb5066637d5bd9a1e9df0cba0408195e7998872ebe43e22e75ae7013f0ebd4d0",
+          "hash": "f05e72166f8478415461f0a01d03f594d188c0dff04cc0f24857b6920e877313",
           "importNames": [
             {
               "form": "import",
@@ -1080,9 +1060,10 @@
         {
           "exports": [
             "HoverProbeReadout",
-            "ScoreStage"
+            "ScoreStage",
+            "TimelineProbeSlider"
           ],
-          "hash": "f97c004b6b3c90e6d895894241fb8655965033e3a0cbd532a084fd31d7a26a2a",
+          "hash": "dbbbc26c3286e80119a3c263f5b702036abada471b7442a2e37addd324ea7c1c",
           "importNames": [
             {
               "form": "import",
@@ -1131,7 +1112,7 @@
           "path": "scorescope/src/components/ScoreStage.tsx"
         },
         {
-          "hash": "f91e02df013fbe9b2b7cf356c8b84dc8c29308bf60ef40e237bf50f3ae74ef45",
+          "hash": "0141749ecdbfbee739a67bbc2c6577d590efb000a6458b61036b8ad2fd6af033",
           "importNames": [
             {
               "form": "import",
@@ -1193,7 +1174,7 @@
           "exports": [
             "TopBar"
           ],
-          "hash": "36ec8cee4299ecb83074ccf62d0a1d258d37acf93dbe4ba223b33d7571607426",
+          "hash": "dc4ae7b88919e4502491e057b17e7e594573abc2dc6d62b932a8ad89d34f4329",
           "importNames": [
             {
               "form": "import",
@@ -1201,14 +1182,42 @@
               "names": [
                 {
                   "name": "default"
+                },
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useRef"
+                },
+                {
+                  "name": "useState"
                 }
               ],
               "purl": "pkg:npm/react",
               "specifier": "react",
               "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "Menu"
+                },
+                {
+                  "name": "X"
+                }
+              ],
+              "purl": "pkg:npm/lucide-react",
+              "specifier": "lucide-react",
+              "typeOnly": false
             }
           ],
           "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/lucide-react"
+            },
             {
               "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
@@ -1290,7 +1299,7 @@
             "TransportBar",
             "TransportTimecode"
           ],
-          "hash": "a83119411368092bfe0a8a5c78664dcc80d2bb8e4c88a688f78f67b25f52c46d",
+          "hash": "b64bd2728780752f266527c495c2731453fd71601bd506ae147560125bea8d62",
           "importNames": [
             {
               "form": "import",
@@ -1352,6 +1361,96 @@
           "path": "scorescope/src/components/TransportBar.tsx"
         },
         {
+          "exports": [
+            "loadLiveShootoutAssets",
+            "loadShowcaseAssets"
+          ],
+          "failurePaths": [
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 130
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 139
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "catch",
+              "line": 149
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 158
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "catch",
+              "line": 172
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 183
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 184
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 185
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 238
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "catch",
+              "line": 261
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 271
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 272
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 278
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 280
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 298
+            }
+          ],
+          "hash": "b0505c068c524b6e85e07d07a015f97621207f6d2773ad4b9211a735b4c68bbf",
+          "importsFiles": [
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/engine/assetLoader.ts"
+        },
+        {
           "hash": "780649de673109fdf958e692e1deb118206da55b9d74724177f42e18ad89aa64",
           "importNames": [
             {
@@ -1400,10 +1499,10 @@
             {
               "in": "stopSourcesOnly",
               "kind": "catch",
-              "line": 169
+              "line": 198
             }
           ],
-          "hash": "833da65c588ad76c5ea8fe0ce55f90adcf02ca49651e8b0e3041f566ceb06ea0",
+          "hash": "5b9cb326a3d6276774c6a2cf17f85f4e5ccfac4f19b51c7e944a319861753b99",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1457,16 +1556,22 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "hash": "11c5036e882717eeb735c006d50567375a0d5ee12f1b03267437c6ba83af5b4f",
+          "entry": "createDeferred",
+          "entryRule": 1,
+          "hash": "72bd3e7156f504e1225156f21c6cc146a409de165ea8c1b7c550789c87452fa6",
           "importOrder": [
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/exportUtils.ts",
-            "scorescope/src/engine/musicTheory.ts"
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts"
           ],
           "importsFiles": [
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/dsp.ts",
@@ -1474,7 +1579,11 @@
             "scorescope/src/engine/musicTheory.ts",
             "scorescope/src/engine/parsers.ts"
           ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
           "path": "scorescope/src/engine/engine.test.ts",
+          "sequences": [],
           "testFramework": "node --test"
         },
         {
@@ -1528,7 +1637,7 @@
             "exportMetrologyReceiptJson",
             "resolveSvgTokenVariables"
           ],
-          "hash": "d49e50245cb8c95d438e7014d23df7df36f97c0292a3be6cbc810afab910799b",
+          "hash": "2b8ef8f5585bca83e9e630fba3d972d54e086a098ad09ff6705a237f68ddf40a",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1609,7 +1718,41 @@
           "path": "scorescope/src/engine/types.ts"
         },
         {
-          "hash": "568ed9f9d5dcb809e05b94d2c0e40e815e6cfec45517d6f9407afd7cc057d4fa",
+          "exports": [
+            "getFocusableElements",
+            "useFocusTrap"
+          ],
+          "hash": "c0e55048df4a372dc5655a2991d1425cc2905565d569406e7c57730a4c68a304",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "RefObject"
+                },
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useRef"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/hooks/useFocusTrap.ts"
+        },
+        {
+          "hash": "9faa04fb3282d796d3c98467961b1aab2d9260020615a72fd8d3a5d8263e8d29",
           "path": "scorescope/src/index.css"
         },
         {
@@ -1641,7 +1784,7 @@
           "path": "scorescope/src/main.tsx"
         },
         {
-          "hash": "e5264d6998bbc15052f2a24aa4db6dd67284f07db287eb98a3cf0be956e117b2",
+          "hash": "3e3791d2b1137c296b8d5e8e435ef2a952fda197e4b9ed7f6f9147ae726e8e0c",
           "importNames": [
             {
               "form": "import",
@@ -5520,7 +5663,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "site",
@@ -5841,7 +5984,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "site",
@@ -6173,7 +6316,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "tests",
@@ -6518,8 +6661,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "55c8fd92916916291f8d7bd24389e921a40271f4",
-    "tracked": 178
+    "commit": "21044637aee74edde41793ec6d79f6df57007f6a",
+    "tracked": 180
   },
   "landings": [
     {
@@ -6716,6 +6859,12 @@
     },
     {
       "readers": [
+        {
+          "by": "scorescope/src/engine/engine.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "scorescope/src/playbackTimeStore.test.ts",
           "call": "readFileSync",

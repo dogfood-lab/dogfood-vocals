@@ -48,33 +48,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 18,
+      "added": 2,
       "assigned": 0,
-      "changed": 28,
+      "changed": 16,
       "moved": 0,
-      "parts": 5,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs site/src/lib/listeningRoomController.test.ts and site/src/lib/showcases.test.ts.",
+        "kind": "landing",
+        "sentence": "scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "site/src/lib/listeningRoomController.test.ts",
-          "site/src/lib/showcases.test.ts"
+          "scorescope/src/App.tsx",
+          "scorescope/src/engine/engine.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "18 files added and 28 changed content, across 5 parts.",
+        "sentence": "2 files added and 16 changed content, across 1 part.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
-      "generatedAt": "2026-12-28T20:13:31.152Z"
+      "commit": "55c8fd92916916291f8d7bd24389e921a40271f4",
+      "generatedAt": "2026-12-28T21:38:07.938Z"
     },
     "unchanged": false
   },
@@ -161,9 +160,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "55c8fd92916916291f8d7bd24389e921a40271f4",
+  "commit": "21044637aee74edde41793ec6d79f6df57007f6a",
   "defaultBranch": "main",
-  "derived": "11 parts, in Python (49 files), TypeScript (40 files), JavaScript (5 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, in Python (49 files), TypeScript (42 files), JavaScript (5 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -180,7 +179,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "site",
@@ -232,7 +231,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "tests",
@@ -280,7 +279,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 33
+          "files": 35
         },
         {
           "boundary": "site",
@@ -431,7 +430,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T21:38:07.938Z",
+  "generatedAt": "2026-12-28T21:47:53.232Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
@@ -465,8 +464,9 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "scorescope/src/engine/benchmarkSynth.ts",
-    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/assetLoader.ts",
+    "scorescope/src/engine/dsp.ts",
+    "scorescope/src/engine/musicTheory.ts",
     "scorescope/src/engine/types.ts"
   ],
   "summary": null,

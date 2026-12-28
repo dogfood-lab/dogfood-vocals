@@ -54,7 +54,9 @@ describe('ControlSidebar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Synthetic Ref' }));
     expect(onSelectActiveStem).toHaveBeenCalledWith('s2');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hide Human Ref overlay' }));
+    const overlayToggle = screen.getByRole('button', { name: 'Toggle Human Ref overlay' });
+    expect(overlayToggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(overlayToggle);
     expect(onToggleStemVisible).toHaveBeenCalledWith('s1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Solo Human Ref' }));

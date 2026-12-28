@@ -22,19 +22,19 @@ describe('TopBar', () => {
     fireEvent.click(screen.getByText('ScoreScope'));
     expect(onNavigateSection).toHaveBeenCalledWith('stage-section');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Phase Portraits' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Phase Portraits' })[0]);
     expect(onNavigateSection).toHaveBeenCalledWith('portraits-section');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Metrology Table' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Metrology Table' })[0]);
     expect(onNavigateSection).toHaveBeenCalledWith('metrology-table-section');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Import Files' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Import Files' })[0]);
     expect(onOpenImport).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Load Live Multi-Engine/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Load Live Engine Shootout/i }));
     expect(onLoadLiveShootout).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Load Built-In Calibration Benchmark/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Calibration Benchmark/i }));
     expect(onLoadBenchmark).toHaveBeenCalledTimes(1);
   });
 
@@ -49,8 +49,8 @@ describe('TopBar', () => {
       />,
     );
 
-    const liveBtn = screen.getByRole('button', { name: /Load Live Multi-Engine/i });
-    const benchBtn = screen.getByRole('button', { name: /Load Built-In Calibration Benchmark/i });
+    const liveBtn = screen.getByRole('button', { name: 'Analyzing Stems' });
+    const benchBtn = screen.getByRole('button', { name: 'Analyzing PCM' });
     expect(liveBtn).toBeDisabled();
     expect(benchBtn).toBeDisabled();
     expect(liveBtn).toHaveTextContent('Analyzing Stems…');
