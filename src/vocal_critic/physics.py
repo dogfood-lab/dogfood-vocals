@@ -24,6 +24,7 @@ from typing import Any
 import wave
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 from scipy.signal import resample_poly, stft
 
 SR_DEFAULT = 44_100
@@ -78,58 +79,95 @@ def extract_f0_yin_10ms(mono: np.ndarray, sr: int, fmin: float = 65.0, fmax: flo
 
     f0 = np.zeros(n_frames, dtype=np.float64)
     n_fft = 2048
-    # Energy gate relative to active peak (-36 dB)
-    rms_all = np.array([
-        math.sqrt(float(np.mean(x[i * hop : i * hop + frame_len] ** 2)) + 1e-12)
-        for i in range(n_frames)
-    ])
+    half = frame_len // 2
+    chunk_size = 512
+    frames_view = sliding_window_view(x, frame_len)[::hop]
+
+    # Energy gate relative to active peak (-34 dB)
+    rms_all = np.empty(n_frames, dtype=np.float64)
+    for start in range(0, n_frames, chunk_size):
+        end = min(start + chunk_size, n_frames)
+        batch = frames_view[start:end]
+        rms_all[start:end] = np.sqrt(np.mean(batch * batch, axis=1) + 1e-12)
     rms_floor = max(1e-4, float(np.max(rms_all)) * (10.0 ** (-34.0 / 20.0)))
 
-    for idx in range(n_frames):
-        if rms_all[idx] < rms_floor:
-            continue
-        frame = x[idx * hop : idx * hop + frame_len]
-        frame = frame - np.mean(frame)
-        # Difference function d(tau) via FFT autocorrelation
-        w = frame[: frame_len // 2]
-        e0 = float(np.dot(w, w))
-        # Cumulative squared energy of shifted window
-        sq = frame ** 2
-        csum = np.concatenate([[0.0], np.cumsum(sq)])
-        half = frame_len // 2
-        e_shift = csum[half : half + tau_max + 1] - csum[0 : tau_max + 1]
-        # Cross-correlation via FFT
-        F1 = np.fft.rfft(w, n=n_fft)
-        F2 = np.fft.rfft(frame, n=n_fft)
-        corr = np.fft.irfft(np.conj(F1) * F2, n=n_fft)[: tau_max + 1]
+    active_idx = np.flatnonzero(rms_all >= rms_floor)
+    if active_idx.size == 0:
+        return f0
+
+    lags = np.arange(1, tau_max + 1, dtype=np.float64)
+    sub_len = tau_max - tau_min + 1
+    col_idx = np.arange(sub_len)
+
+    for c_start in range(0, active_idx.size, chunk_size):
+        idx_chunk = active_idx[c_start : c_start + chunk_size]
+        b_size = idx_chunk.size
+
+        frames = frames_view[idx_chunk]
+        frames -= np.mean(frames, axis=1, keepdims=True)
+
+        # Difference function d(tau) via 2D FFT autocorrelation
+        w = frames[:, :half]
+        e0 = (w[:, None, :] @ w[:, :, None])[:, :, 0]
+        csum = np.empty((b_size, frame_len + 1), dtype=np.float64)
+        csum[:, 0] = 0.0
+        np.cumsum(frames * frames, axis=1, out=csum[:, 1:])
+        e_shift = csum[:, half : half + tau_max + 1] - csum[:, 0 : tau_max + 1]
+        del csum
+
+        F1 = np.fft.rfft(w, n=n_fft, axis=1)
+        F2 = np.fft.rfft(frames, n=n_fft, axis=1)
+        del frames, w
+        np.conj(F1, out=F1)
+        F1 *= F2
+        del F2
+        corr = np.fft.irfft(F1, n=n_fft, axis=1)[:, : tau_max + 1]
+        del F1
+
         d = np.maximum(0.0, e0 + e_shift - 2.0 * corr)
         cmnd = np.ones_like(d)
-        run = np.cumsum(d[1:])
+        run = np.cumsum(d[:, 1:], axis=1)
         denom = np.where(run > 1e-12, run, 1e-12)
-        cmnd[1:] = d[1:] * np.arange(1, len(d)) / denom
+        cmnd[:, 1:] = d[:, 1:] * lags[None, :] / denom
 
-        sub = cmnd[tau_min : tau_max + 1]
-        below = np.where(sub < 0.18)[0]
-        if len(below) > 0:
-            best_rel = int(below[0])
-            while best_rel + 1 < len(sub) and sub[best_rel + 1] < sub[best_rel]:
-                best_rel += 1
-            tau = tau_min + best_rel
-        else:
-            best_rel = int(np.argmin(sub))
-            if sub[best_rel] > 0.30:
-                continue
-            tau = tau_min + best_rel
+        sub = cmnd[:, tau_min : tau_max + 1]
+        below_mask = sub < 0.18
+        has_below = np.any(below_mask, axis=1)
+        first_below = np.argmax(below_mask, axis=1)
+
+        valley_stop = np.ones((b_size, sub_len), dtype=bool)
+        if sub_len > 1:
+            valley_stop[:, :-1] = sub[:, 1:] >= sub[:, :-1]
+        valid_stop = valley_stop & (col_idx[None, :] >= first_below[:, None])
+        valley_rel = np.argmax(valid_stop, axis=1)
+
+        min_rel = np.argmin(sub, axis=1)
+        min_val = sub[np.arange(b_size), min_rel]
+        voiced_mask = has_below | (min_val <= 0.30)
+        if not np.any(voiced_mask):
+            continue
+
+        best_rel = np.where(has_below, valley_rel, min_rel)
+        v_rows = np.flatnonzero(voiced_mask)
+        v_tau = tau_min + best_rel[v_rows]
+        v_idx = idx_chunk[v_rows]
 
         # Parabolic interpolation around tau
-        if 1 <= tau < len(cmnd) - 1:
-            s0, s1, s2 = cmnd[tau - 1], cmnd[tau], cmnd[tau + 1]
+        tau_f = v_tau.astype(np.float64)
+        can_interp = (v_tau >= 1) & (v_tau < cmnd.shape[1] - 1)
+        if np.any(can_interp):
+            ir = v_rows[can_interp]
+            it = v_tau[can_interp]
+            s0 = cmnd[ir, it - 1]
+            s1 = cmnd[ir, it]
+            s2 = cmnd[ir, it + 1]
             den = 2.0 * (2.0 * s1 - s2 - s0)
-            shift = (s2 - s0) / den if abs(den) > 1e-9 else 0.0
-            tau_f = tau + float(np.clip(shift, -0.5, 0.5))
-        else:
-            tau_f = float(tau)
-        f0[idx] = sr_w / max(1.0, tau_f)
+            valid_den = np.abs(den) > 1e-9
+            safe_den = np.where(valid_den, den, 1.0)
+            shift = np.where(valid_den, (s2 - s0) / safe_den, 0.0)
+            tau_f[can_interp] = it + np.clip(shift, -0.5, 0.5)
+
+        f0[v_idx] = sr_w / np.maximum(1.0, tau_f)
     return f0
 
 
