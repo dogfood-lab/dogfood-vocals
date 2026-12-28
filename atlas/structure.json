@@ -410,7 +410,7 @@
           "path": "scorescope/package-lock.json"
         },
         {
-          "hash": "590fb452f95ae3f1a85f090b235741187e32189605866bd680ac189b144db77b",
+          "hash": "ed3be44956dfc3d062c480100b15e2d7a7cc9e29da38c43561cf5e86e4d70f83",
           "path": "scorescope/package.json"
         },
         {
@@ -421,60 +421,60 @@
             {
               "in": "App",
               "kind": "throw",
-              "line": 134
+              "line": 135
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 175
+              "line": 176
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 192
+              "line": 193
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 213
+              "line": 214
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 226
+              "line": 227
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 232
+              "line": 233
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 271
+              "line": 272
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 413
+              "line": 416
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 427
+              "line": 430
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 436
+              "line": 439
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 459
+              "line": 462
             }
           ],
-          "hash": "9fb5db69cd0714a7c5a638cf3a2dabca7cb8bdf97758977b9835fba63d3ac65d",
+          "hash": "485df231248b08db30c288bd42ebe81863e1484ebc7485cf4aef4de6bcfe9586",
           "importNames": [
             {
               "form": "import",
@@ -514,7 +514,8 @@
             "scorescope/src/components/ControlSidebar.tsx",
             "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
-            "scorescope/src/components/ImportModal.tsx"
+            "scorescope/src/components/ImportModal.tsx",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "importsFiles": [
             "scorescope/src/components/ControlSidebar.tsx",
@@ -529,7 +530,8 @@
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/engine/parsers.ts",
-            "scorescope/src/engine/types.ts"
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -725,9 +727,10 @@
         },
         {
           "exports": [
+            "HoverProbeReadout",
             "ScoreStage"
           ],
-          "hash": "86a074669a29371192b58eeddb895a2b3cfce8fe3a798f3549d2a18de3b95e43",
+          "hash": "6b658694d7741ec37b68e6825e340c576dcf08f2c0d2e5c72d5bed7f9a2401de",
           "importNames": [
             {
               "form": "import",
@@ -737,10 +740,19 @@
                   "name": "default"
                 },
                 {
+                  "name": "useCallback"
+                },
+                {
+                  "name": "useLayoutEffect"
+                },
+                {
                   "name": "useMemo"
                 },
                 {
-                  "name": "useState"
+                  "name": "useRef"
+                },
+                {
+                  "name": "useSyncExternalStore"
                 }
               ],
               "purl": "pkg:npm/react",
@@ -750,11 +762,13 @@
           ],
           "importOrder": [
             "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts",
             "scorescope/src/engine/musicTheory.ts"
           ],
           "importsFiles": [
             "scorescope/src/engine/musicTheory.ts",
-            "scorescope/src/engine/types.ts"
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -793,9 +807,10 @@
         },
         {
           "exports": [
-            "TransportBar"
+            "TransportBar",
+            "TransportTimecode"
           ],
-          "hash": "7c2e6daf2e5b8c8910d2063d5b4be02405ee44664b15b3c7c1a5ff7a98bd94bd",
+          "hash": "222b45f52370ed72656b930f58013ca867827ae7c3d8facee6375301945250e4",
           "importNames": [
             {
               "form": "import",
@@ -803,6 +818,9 @@
               "names": [
                 {
                   "name": "default"
+                },
+                {
+                  "name": "useSyncExternalStore"
                 }
               ],
               "purl": "pkg:npm/react",
@@ -838,7 +856,8 @@
             }
           ],
           "importsFiles": [
-            "scorescope/src/engine/types.ts"
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -1051,6 +1070,74 @@
           "path": "scorescope/src/main.tsx"
         },
         {
+          "hash": "e5264d6998bbc15052f2a24aa4db6dd67284f07db287eb98a3cf0be956e117b2",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "renderToStaticMarkup"
+                }
+              ],
+              "purl": "pkg:npm/react-dom",
+              "specifier": "react-dom/server",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react-dom"
+            }
+          ],
+          "path": "scorescope/src/playbackTimeStore.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "exports": [
+            "createHoverStore",
+            "createPlaybackTimeStore"
+          ],
+          "hash": "3f3855eaf545fc16d5105ef9c54c3558c8c4af0637d8d0e6ad043e379661420a",
+          "path": "scorescope/src/playbackTimeStore.ts"
+        },
+        {
           "hash": "1da556a6bb7636efeac28084e3708ffe662b1a2f0c9a98bf8749551ae9fd756f",
           "path": "scorescope/tsconfig.json"
         },
@@ -1128,7 +1215,7 @@
       ],
       "outsideReads": 6,
       "role": "code",
-      "testedBy": 1,
+      "testedBy": 2,
       "unresolvedSites": 0
     },
     {
@@ -4376,7 +4463,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -4656,7 +4743,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 21
         },
         {
           "boundary": "site",
@@ -4975,7 +5062,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 19
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -5309,8 +5396,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "7746eb1fa7758b6fb79be71f1f7d2dcf2e200c80",
-    "tracked": 158
+    "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
+    "tracked": 160
   },
   "landings": [
     {
@@ -5508,12 +5595,36 @@
     {
       "readers": [
         {
+          "by": "scorescope/src/playbackTimeStore.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scorescope/src/App.tsx",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "scorescope/vite.config.ts",
           "call": "existsSync",
           "confidence": "ast"
         }
       ],
       "target": "scorescope/src/assets",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scorescope/src/playbackTimeStore.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scorescope/src/components/ScoreStage.tsx",
       "writers": []
     },
     {
@@ -6097,6 +6208,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 16,
+  "testFiles": 17,
   "unassigned": []
 }

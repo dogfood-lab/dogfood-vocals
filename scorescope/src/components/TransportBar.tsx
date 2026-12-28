@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { Play, Pause, Square, Download, FileJson, Upload } from 'lucide-react';
-import { ClefType, ScoreData, ZoomPreset } from '../engine/types';
+import { BijectionMap, ClefType, ScoreData, ZoomPreset } from '../engine/types';
+import { PlaybackTimeStore } from '../playbackTimeStore';
 
 interface TransportBarProps {
 score: ScoreData;
+bijection: BijectionMap;
 isPlaying: boolean;
-currentTimeSec: number;
-currentBarBeat: string;
+playbackTimeStore: PlaybackTimeStore;
 playbackRate: number;
 zoom: ZoomPreset;
 clef: ClefType;
@@ -27,11 +28,45 @@ const rem = clamped - mins * 60;
 return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
 }
 
+interface TransportTimecodeProps {
+playbackTimeStore: PlaybackTimeStore;
+bijection: BijectionMap;
+beatsPerBar: number;
+totalDurationSec: number;
+}
+
+export const TransportTimecode: React.FC<TransportTimecodeProps> = ({
+playbackTimeStore,
+bijection,
+beatsPerBar,
+totalDurationSec,
+}) => {
+const currentTimeSec = useSyncExternalStore(
+playbackTimeStore.subscribe,
+playbackTimeStore.getTime,
+playbackTimeStore.getTime
+);
+const phi = bijection.timeToPhi(currentTimeSec);
+const bar = Math.max(1, Math.floor(phi / beatsPerBar) + 1);
+const beat = Math.max(1, phi - (bar - 1) * beatsPerBar + 1);
+const currentBarBeat = `Bar ${bar}.${beat.toFixed(1)}`;
+
+return (
+<div className="flex items-center gap-2 px-2.5 h-8 bg-[#0b1120] border border-slate-800 rounded font-mono text-xs tabular-nums whitespace-nowrap">
+<span className="text-cyan-300 font-semibold">{formatTime(currentTimeSec)}</span>
+<span className="text-slate-600">/</span>
+<span className="text-slate-400">{formatTime(totalDurationSec)}</span>
+<span className="text-slate-700">·</span>
+<span className="text-slate-200">{currentBarBeat}</span>
+</div>
+);
+};
+
 export const TransportBar: React.FC<TransportBarProps> = ({
 score,
+bijection,
 isPlaying,
-currentTimeSec,
-currentBarBeat,
+playbackTimeStore,
 playbackRate,
 zoom,
 clef,
@@ -67,13 +102,12 @@ className="inline-flex items-center justify-center w-8 h-8 rounded bg-slate-800/
 </button>
 </div>
 
-<div className="flex items-center gap-2 px-2.5 h-8 bg-[#0b1120] border border-slate-800 rounded font-mono text-xs tabular-nums whitespace-nowrap">
-<span className="text-cyan-300 font-semibold">{formatTime(currentTimeSec)}</span>
-<span className="text-slate-600">/</span>
-<span className="text-slate-400">{formatTime(score.totalDurationSec)}</span>
-<span className="text-slate-700">·</span>
-<span className="text-slate-200">{currentBarBeat}</span>
-</div>
+<TransportTimecode
+playbackTimeStore={playbackTimeStore}
+bijection={bijection}
+beatsPerBar={score.beatsPerBar}
+totalDurationSec={score.totalDurationSec}
+/>
 
 {/* Speed Selector */}
 <div role="group" aria-label="Playback speed" className="flex items-center p-0.5 bg-[#0b1120] border border-slate-800 rounded">
