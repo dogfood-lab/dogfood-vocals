@@ -26,6 +26,7 @@ import { ControlSidebar } from './components/ControlSidebar';
 import { ScoreStage } from './components/ScoreStage';
 import { PhasePortraitsPanel } from './components/PhasePortraitsPanel';
 import { ImportModal } from './components/ImportModal';
+import { createPlaybackTimeStore, PlaybackTimeStore } from './playbackTimeStore';
 const STEM_PALETTE = ['#22d3ee', '#f59e0b', '#a78bfa', '#fb7185'];
 export default function App() {
   const [score, setScore] = useState<ScoreData>(() => buildCalibrationBenchmarkScore());
@@ -41,7 +42,7 @@ export default function App() {
   const [clef, setClef] = useState<ClefType>('treble');
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [currentTimeSec, setCurrentTimeSec] = useState<number>(0);
+  const [playbackTimeStore] = useState<PlaybackTimeStore>(() => createPlaybackTimeStore(0));
   const [selectedSyllableId, setSelectedSyllableId] = useState<string | null>('syl_4');
   const [lenses, setLenses] = useState<LensVisibility>({
     lens1Vernier: true,
@@ -75,7 +76,7 @@ export default function App() {
   const loadCalibrationBenchmark = useCallback(() => {
     playerRef.current?.stop();
     setIsPlaying(false);
-    setCurrentTimeSec(0);
+    playbackTimeStore.setTime(0);
     setIsAnalyzing(true);
     setImportError(null);
     // Yield one animation frame so analyzing state paints cleanly
@@ -118,14 +119,14 @@ export default function App() {
       setSelectedSyllableId(benchScore.syllables[4]?.id ?? benchScore.syllables[0]?.id ?? null);
       setIsAnalyzing(false);
     }, 20);
-  }, []);
+  }, [playbackTimeStore]);
   // Load Live Multi-Engine Amazing Grace Shootout Stems directly from Studio Review Server (../engines/)
   const loadLiveEngineShootout = useCallback(async () => {
     const player = playerRef.current;
     if (!player) return;
     player.stop();
     setIsPlaying(false);
-    setCurrentTimeSec(0);
+    playbackTimeStore.setTime(0);
     setIsAnalyzing(true);
     setImportError(null);
     try {
@@ -194,7 +195,7 @@ export default function App() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [showTransientNotice]);
+  }, [playbackTimeStore, showTransientNotice]);
 
   // Load a staged Vocal Listening Room showcase from ../media/<slug>/ when linked via ?showcase=<slug>
   const loadShowcaseFromMedia = useCallback(
@@ -203,7 +204,7 @@ export default function App() {
       if (!player || !/^[a-z0-9-]+$/i.test(slug)) return false;
       player.stop();
       setIsPlaying(false);
-      setCurrentTimeSec(0);
+      playbackTimeStore.setTime(0);
       setIsAnalyzing(true);
       setImportError(null);
       try {
@@ -275,7 +276,7 @@ export default function App() {
         setIsAnalyzing(false);
       }
     },
-    [showTransientNotice]
+    [playbackTimeStore, showTransientNotice]
   );
 
   // Boot with ?showcase=<slug> when linked from the Vocal Listening Room, else Calibration Benchmark
@@ -307,7 +308,7 @@ export default function App() {
       const player = playerRef.current;
       if (!player) return;
       const t = player.getCurrentTime();
-      setCurrentTimeSec(t);
+      playbackTimeStore.setTime(t);
       if (!player.getIsPlaying()) {
         setIsPlaying(false);
         return;
@@ -318,7 +319,7 @@ export default function App() {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [isPlaying]);
+  }, [isPlaying, playbackTimeStore]);
   // Keep live audio mix synchronized when toggling mute/solo/backing while playing
   useEffect(() => {
     playerRef.current?.updateMix(
@@ -331,10 +332,12 @@ export default function App() {
     if (!player || stems.length === 0) return;
     if (isPlaying) {
       const pausedAt = player.pause();
-      setCurrentTimeSec(pausedAt);
+      playbackTimeStore.setTime(pausedAt);
       setIsPlaying(false);
     } else {
-      const startAt = currentTimeSec >= score.totalDurationSec - 0.05 ? 0 : currentTimeSec;
+      const current = playbackTimeStore.getTime();
+      const startAt = current >= score.totalDurationSec - 0.05 ? 0 : current;
+      playbackTimeStore.setTime(startAt);
       player.play(
         stems,
         backingAudio ? { ...backingAudio, enabled: backingEnabled, gain: backingGain } : null,
@@ -344,16 +347,16 @@ export default function App() {
       );
       setIsPlaying(true);
     }
-  }, [isPlaying, stems, currentTimeSec, score.totalDurationSec, backingAudio, backingEnabled, backingGain, playbackRate]);
+  }, [isPlaying, stems, playbackTimeStore, score.totalDurationSec, backingAudio, backingEnabled, backingGain, playbackRate]);
   const handleStop = useCallback(() => {
     playerRef.current?.stop();
     setIsPlaying(false);
-    setCurrentTimeSec(0);
-  }, []);
+    playbackTimeStore.setTime(0);
+  }, [playbackTimeStore]);
   const handleSeekTime = useCallback(
     (sec: number) => {
       const clamped = Math.max(0, Math.min(score.totalDurationSec, sec));
-      setCurrentTimeSec(clamped);
+      playbackTimeStore.setTime(clamped);
       if (isPlaying && playerRef.current) {
         playerRef.current.play(
           stems,
@@ -364,7 +367,7 @@ export default function App() {
         );
       }
     },
-    [score.totalDurationSec, isPlaying, stems, backingAudio, backingEnabled, backingGain, playbackRate]
+    [score.totalDurationSec, playbackTimeStore, isPlaying, stems, backingAudio, backingEnabled, backingGain, playbackRate]
   );
   const handleChangeRate = useCallback(
     (rate: number) => {
@@ -404,7 +407,7 @@ export default function App() {
         }));
         playerRef.current?.stop();
         setIsPlaying(false);
-        setCurrentTimeSec(0);
+        playbackTimeStore.setTime(0);
         setScore(parsed);
         setStems(reanalyzedStems);
         setSelectedSyllableId(parsed.syllables[0]?.id ?? null);
@@ -416,7 +419,7 @@ export default function App() {
         setIsAnalyzing(false);
       }
     },
-    [stems, showTransientNotice]
+    [stems, playbackTimeStore, showTransientNotice]
   );
   const handleImportAudioStem = useCallback(
     async (file: File, role: 'vocal' | 'backing') => {
@@ -476,13 +479,6 @@ export default function App() {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
-  // Compute formatted current Bar.Beat coordinate from live playhead time
-  const currentBarBeat = useMemo(() => {
-    const phi = bijection.timeToPhi(currentTimeSec);
-    const bar = Math.max(1, Math.floor(phi / score.beatsPerBar) + 1);
-    const beat = Math.max(1, phi - (bar - 1) * score.beatsPerBar + 1);
-    return `Bar ${bar}.${beat.toFixed(1)}`;
-  }, [bijection, currentTimeSec, score.beatsPerBar]);
   return (
     <div className="min-h-screen flex flex-col bg-[#0b1120] text-slate-100">
       <TopBar
@@ -497,9 +493,9 @@ export default function App() {
       />
       <TransportBar
         score={score}
+        bijection={bijection}
         isPlaying={isPlaying}
-        currentTimeSec={currentTimeSec}
-        currentBarBeat={currentBarBeat}
+        playbackTimeStore={playbackTimeStore}
         playbackRate={playbackRate}
         zoom={zoom}
         clef={clef}
@@ -579,7 +575,7 @@ export default function App() {
                 activeStemId={activeStemId}
                 clef={clef}
                 lenses={lenses}
-                currentTimeSec={currentTimeSec}
+                playbackTimeStore={playbackTimeStore}
                 selectedSyllableId={selectedSyllableId}
                 onSelectSyllable={handleSelectSyllable}
                 onSeekTime={handleSeekTime}

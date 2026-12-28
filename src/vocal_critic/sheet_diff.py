@@ -1168,6 +1168,32 @@ def build_diff_musicxml(
     )
 
 
+def _validate_output_stem(stem: str) -> str:
+    """Validate that an output filename stem is a single safe path component."""
+    if not isinstance(stem, str) or not stem:
+        raise ValueError("Output stem must be a non-empty single filename component.")
+    if "\x00" in stem:
+        raise ValueError("Output stem must not contain NUL bytes.")
+    if "/" in stem or "\\" in stem:
+        raise ValueError(f"Output stem {stem!r} must not contain path separators.")
+    if stem in (".", ".."):
+        raise ValueError(f"Output stem {stem!r} must not be a relative directory segment.")
+    p = Path(stem)
+    if p.is_absolute() or p.name != stem:
+        raise ValueError(f"Output stem {stem!r} must be a single relative filename component.")
+    return stem
+
+
+def _ensure_within_dir(base_dir: Path, target: Path) -> Path:
+    """Verify that the resolved target path stays inside resolved base_dir."""
+    resolved_target = target.resolve()
+    if not resolved_target.is_relative_to(base_dir):
+        raise ValueError(
+            f"Refusing to write output outside out_dir: {resolved_target} is not within {base_dir}"
+        )
+    return target
+
+
 def engrave_musicxml(
     musicxml_str: str,
     out_dir: Path | str,
@@ -1183,9 +1209,11 @@ def engrave_musicxml(
     import html as _html
     import re as _re
 
+    stem = _validate_output_stem(stem)
     od = Path(out_dir)
     od.mkdir(parents=True, exist_ok=True)
-    xml_path = od / f"{stem}.musicxml"
+    base_dir = od.resolve()
+    xml_path = _ensure_within_dir(base_dir, od / f"{stem}.musicxml")
     xml_path.write_text(musicxml_str, encoding="utf-8")
 
     result: dict[str, Any] = {
@@ -1224,7 +1252,7 @@ def engrave_musicxml(
 
     # Export exact playhead timemap for Listening Review Studio sync
     timemap_raw = tk.renderToTimemap({"includeMeasures": True, "includeRests": False})
-    tm_path = od / f"{stem}_timemap.json"
+    tm_path = _ensure_within_dir(base_dir, od / f"{stem}_timemap.json")
     tm_text = timemap_raw if isinstance(timemap_raw, str) else json.dumps(timemap_raw, indent=2)
     tm_path.write_text(tm_text, encoding="utf-8")
     result["timemap_path"] = str(tm_path)
@@ -1263,13 +1291,13 @@ def engrave_musicxml(
         if gt_pos != -1:
             svg_str = svg_str[: gt_pos + 1] + header_svg + svg_str[gt_pos + 1 :]
         suffix = f"_p{p_idx}" if n_pages > 1 else ""
-        svg_p = od / f"{stem}{suffix}.svg"
+        svg_p = _ensure_within_dir(base_dir, od / f"{stem}{suffix}.svg")
         svg_p.write_text(svg_str, encoding="utf-8")
         result["svg_paths"].append(str(svg_p))
 
         if resvg_mod is not None:
             png_bytes = resvg_mod.svg_to_bytes(svg_string=svg_str)
-            png_p = od / f"{stem}{suffix}.png"
+            png_p = _ensure_within_dir(base_dir, od / f"{stem}{suffix}.png")
             png_p.write_bytes(png_bytes)
             result["png_paths"].append(str(png_p))
 
@@ -1288,6 +1316,7 @@ def run_sheet_diff_audit(
     render_png: bool = True,
 ) -> SheetDiffReport:
     """Full end-to-end Intended-vs-Performed Sheet-Music Diff & Engraving entrypoint."""
+    stem = _validate_output_stem(stem)
     transcribed, f0_10ms, t_name = transcribe_vocal_stem(
         vocal_wav, use_basic_pitch=use_basic_pitch, use_fcpe=use_fcpe,
     )
@@ -1314,7 +1343,9 @@ def run_sheet_diff_audit(
         report.svg_paths = eng["svg_paths"]
         report.png_paths = eng["png_paths"]
         report.timemap_path = eng["timemap_path"]
-        (Path(out_dir) / f"{stem}_diff.json").write_text(
+        base_dir = Path(out_dir).resolve()
+        diff_path = _ensure_within_dir(base_dir, Path(out_dir) / f"{stem}_diff.json")
+        diff_path.write_text(
             json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8",
         )
     return report

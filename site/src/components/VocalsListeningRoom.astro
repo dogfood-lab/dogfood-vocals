@@ -40,39 +40,40 @@ function fmtTime(sec: number): string {
         )}
       </div>
 
-      <div class="vlr-track-list" role="list">
+      <ul class="vlr-track-list">
         {tracks.map((t) => {
           const active = t.id === initial?.id;
           return (
-            <button
-              type="button"
-              role="listitem"
-              class:list={['vlr-track-btn', active && 'is-active']}
-              data-track-btn={t.id}
-              aria-pressed={active ? 'true' : 'false'}
-            >
-              <span class="vlr-track-num">{t.id}</span>
-              <span class="vlr-track-meta">
-                <span class="vlr-track-title">{t.title}</span>
-                <span class="vlr-track-sub">
-                  {t.key} · {t.meter} · {fmtTime(t.audio.durationSec)}
+            <li>
+              <button
+                type="button"
+                class:list={['vlr-track-btn', active && 'is-active']}
+                data-track-btn={t.id}
+                aria-pressed={active ? 'true' : 'false'}
+              >
+                <span class="vlr-track-num">{t.id}</span>
+                <span class="vlr-track-meta">
+                  <span class="vlr-track-title">{t.title}</span>
+                  <span class="vlr-track-sub">
+                    {t.key} · {t.meter} · {fmtTime(t.audio.durationSec)}
+                  </span>
                 </span>
-              </span>
-              <span
-                class:list={[
-                  'vlr-verdict-dot',
-                  t.scorecard.overallVerdict === 'STUDIO_READY'
-                    ? 'dot-ready'
-                    : t.scorecard.overallVerdict === 'NEEDS_POLISH'
-                      ? 'dot-warn'
-                      : 'dot-audit',
-                ]}
-                aria-hidden="true"
-              ></span>
-            </button>
+                <span
+                  class:list={[
+                    'vlr-verdict-dot',
+                    t.scorecard.overallVerdict === 'STUDIO_READY'
+                      ? 'dot-ready'
+                      : t.scorecard.overallVerdict === 'NEEDS_POLISH'
+                        ? 'dot-warn'
+                        : 'dot-audit',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       <div class="vlr-rail-note">
         <strong>Honest metrology:</strong> every take exposes its raw dry vocal stem alongside the full studio mix and live CPU YIN (<code>use_fcpe=False</code>) 5-gate <code>vocal-critic scorecard</code> numbers—never cherry-picked or hidden.
@@ -130,10 +131,10 @@ function fmtTime(sec: number): string {
               <span data-vlr-play-icon aria-hidden="true">▶</span>
               <span data-vlr-play-label>Play</span>
             </button>
-            <button type="button" class="vlr-step-btn" data-vlr-skip="-15" aria-label="Skip back 15 seconds">
+            <button type="button" class="vlr-step-btn" data-vlr-skip="-15" aria-label="-15s, skip back 15 seconds">
               -15s
             </button>
-            <button type="button" class="vlr-step-btn" data-vlr-skip="15" aria-label="Skip forward 15 seconds">
+            <button type="button" class="vlr-step-btn" data-vlr-skip="15" aria-label="+15s, skip forward 15 seconds">
               +15s
             </button>
 
@@ -156,7 +157,7 @@ function fmtTime(sec: number): string {
             </div>
 
             <div class="vlr-vol-wrap">
-              <button type="button" class="vlr-step-btn" data-vlr-mute aria-label="Mute or unmute audio" aria-pressed="false">
+              <button type="button" class="vlr-step-btn" data-vlr-mute aria-label="Vol, mute audio" aria-pressed="false">
                 Vol
               </button>
               <input
@@ -173,7 +174,7 @@ function fmtTime(sec: number): string {
           </div>
         </div>
 
-        <div class="vlr-telemetry" aria-label="Measured vocal scorecard and audio telemetry">
+        <section class="vlr-telemetry" aria-label="Measured vocal scorecard and audio telemetry">
           <div class="vlr-stat">
             <span class="vlr-stat-label">Vibrato Mastery (30%)</span>
             <strong class="vlr-stat-val" data-vstat="vibrato">
@@ -212,7 +213,7 @@ function fmtTime(sec: number): string {
               {initial.audio.peakDbfs.toFixed(2)} dBFS · {initial.audio.crestDb.toFixed(1)} dB crest · {initial.audio.clippedSamples} clips
             </strong>
           </div>
-        </div>
+        </section>
 
         <div class="vlr-inspector">
           <div class="vlr-tabs" role="tablist" aria-label="Track analysis views">
@@ -223,6 +224,7 @@ function fmtTime(sec: number): string {
               class="vlr-tab is-active"
               aria-selected="true"
               aria-controls={`${uid}-panel-spec`}
+              tabindex="0"
               data-vlr-tab="spec"
             >
               Magma Spectrogram
@@ -234,6 +236,7 @@ function fmtTime(sec: number): string {
               class="vlr-tab"
               aria-selected="false"
               aria-controls={`${uid}-panel-notes`}
+              tabindex="-1"
               data-vlr-tab="notes"
             >
               Scorecard &amp; Patterns
@@ -245,6 +248,7 @@ function fmtTime(sec: number): string {
               class="vlr-tab"
               aria-selected="false"
               aria-controls={`${uid}-panel-lyrics`}
+              tabindex="-1"
               data-vlr-tab="lyrics"
             >
               Lyrics &amp; Provenance
@@ -322,6 +326,7 @@ function fmtTime(sec: number): string {
       </div>
     )}
   </div>
+  <div class="vlr-sr-only" role="status" aria-live="polite" aria-atomic="true" data-vlr-status></div>
 </div>
 
 <script>
@@ -378,7 +383,12 @@ function fmtTime(sec: number): string {
     const volInput = root.querySelector<HTMLInputElement>('[data-vlr-vol]');
     const playhead = root.querySelector<HTMLElement>('[data-vlr-playhead]');
     const specStage = root.querySelector<HTMLElement>('[data-vlr-spec-stage]');
+    const statusEl = root.querySelector<HTMLElement>('[data-vlr-status]');
     if (!audio || !playBtn || !seekInput) return;
+
+    const announce = (msg: string) => {
+      if (statusEl) statusEl.textContent = msg;
+    };
 
     const STEM_LABELS: Record<'fullMix' | 'dryVocal' | 'backingDuo', string> = {
       fullMix: 'Full Studio Mix · 44.1 kHz',
@@ -526,6 +536,7 @@ function fmtTime(sec: number): string {
         if (!found) return;
         const wasPlaying = !audio.paused;
         renderTrack(found, wasPlaying);
+        announce(`Selected track ${found.id}: ${found.title}`);
         try {
           const url = new URL(window.location.href);
           url.searchParams.set('track', found.id);
@@ -547,6 +558,7 @@ function fmtTime(sec: number): string {
           b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         if (stemCapEl) stemCapEl.textContent = STEM_LABELS[key];
+        announce(`Switched stem to ${btn.textContent?.trim() ?? key} for ${currentTrack.title}`);
         audio.src = currentTrack.stems[key];
         audio.addEventListener(
           'loadedmetadata',
@@ -576,21 +588,28 @@ function fmtTime(sec: number): string {
       audio.currentTime = Number(seekInput.value);
     });
 
+    const syncMuteUi = () => {
+      if (!muteBtn) return;
+      const muted = audio.muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? 'Muted' : 'Vol';
+      muteBtn.setAttribute('aria-label', muted ? 'Muted, unmute audio' : 'Vol, mute audio');
+    };
+
     if (volInput) {
       audio.volume = Number(volInput.value);
       volInput.addEventListener('input', () => {
         audio.volume = Number(volInput.value);
         if (audio.muted && audio.volume > 0) {
           audio.muted = false;
-          muteBtn?.setAttribute('aria-pressed', 'false');
+          syncMuteUi();
         }
       });
     }
 
     muteBtn?.addEventListener('click', () => {
       audio.muted = !audio.muted;
-      muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
-      muteBtn.textContent = audio.muted ? 'Muted' : 'Vol';
+      syncMuteUi();
     });
 
     specStage?.addEventListener('click', (ev) => {
@@ -618,17 +637,33 @@ function fmtTime(sec: number): string {
       if (playhead && dur > 0) playhead.style.left = `${Math.min(100, (audio.currentTime / dur) * 100)}%`;
     });
 
-    root.querySelectorAll<HTMLButtonElement>('[data-vlr-tab]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const key = tab.dataset.vlrTab;
-        root.querySelectorAll<HTMLButtonElement>('[data-vlr-tab]').forEach((t) => {
-          const active = t.dataset.vlrTab === key;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        root.querySelectorAll<HTMLElement>('[data-vlr-panel]').forEach((p) => {
-          p.hidden = p.dataset.vlrPanel !== key;
-        });
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vlr-tab]'));
+    const activateTab = (tab: HTMLButtonElement, moveFocus = false) => {
+      const key = tab.dataset.vlrTab;
+      tabs.forEach((t) => {
+        const active = t.dataset.vlrTab === key;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.tabIndex = active ? 0 : -1;
+      });
+      root.querySelectorAll<HTMLElement>('[data-vlr-panel]').forEach((p) => {
+        p.hidden = p.dataset.vlrPanel !== key;
+      });
+      if (moveFocus) tab.focus();
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab, false));
+      tab.addEventListener('keydown', (ev) => {
+        let nextIdx: number | null = null;
+        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== null) {
+          ev.preventDefault();
+          activateTab(tabs[nextIdx], true);
+        }
       });
     });
   });
@@ -688,9 +723,24 @@ function fmtTime(sec: number): string {
   }
 
   .vlr-track-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .vlr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .vlr-track-btn {
