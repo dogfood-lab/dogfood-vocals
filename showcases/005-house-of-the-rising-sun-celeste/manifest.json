@@ -1,0 +1,71 @@
+{
+  "schema_version": "dogfood-vocals-showcase/v1",
+  "id": "005",
+  "slug": "005-house-of-the-rising-sun-celeste",
+  "title": "The House of the Rising Sun (Standard S02)",
+  "subtitle": "6/8 Minor Compound-Meter Forensic Benchmark (Celeste \u00b7 G Minor)",
+  "kind": "Public-Domain Standard (S02)",
+  "key": "G Minor",
+  "meter": "6/8",
+  "bpm": 108,
+  "singer": "Celeste (Warm Alto \u00b7 Clean-Room Benchmark)",
+  "engine": "SemBridge 44.1 kHz White-Box v4.2 (Apache-2.0)",
+  "license": "Worldwide Public Domain (Traditional pre-1925) \u00b7 Apache-2.0 SVS",
+  "verdict_note": "Honest forensic showcase: 0.0% WER across all 4 compound-meter 6/8 verses, paired with real Gate 1-5 glitch telemetry demonstrating why sub-50 ms white-box auditing catches mid-syllable V-notches and clicks that macro metrics miss.",
+  "patterns": [
+    "PAT-001",
+    "PAT-003",
+    "PAT-005"
+  ],
+  "audio": {
+    "duration_sec": 118.0,
+    "sample_rate": 44100,
+    "peak_dbfs": -0.76,
+    "rms_dbfs": -18.39,
+    "crest_db": 17.63,
+    "clipped_samples": 0
+  },
+  "scorecard": {
+    "overall_verdict": "FAIL",
+    "composite_score_0_100": 24.4,
+    "glitch_health_0_100": 0.0,
+    "vibrato_score_0_100": 28.4,
+    "expression_score_0_100": 63.4,
+    "glitch_fail_count": 10,
+    "glitch_warn_count": 3,
+    "cpps_median_db": 9.86,
+    "vibrato_verdict": "STRAIGHT_FLAT",
+    "vibrato_rate_hz": 5.075,
+    "vibrato_extent_cents": 4.971,
+    "expression_verdict": "MODERATE",
+    "glare_to_warmth_db": -27.546,
+    "phrase_rms_range_db": 1.465,
+    "mix_pocket_verdict": "BURIED_VOCAL",
+    "mix_pocket_delta_db": 1.336,
+    "breath_swoosh_verdict": "PASS",
+    "scat_groove_verdict": null,
+    "action_items": [
+      "Glitch Forensics FAIL (10 event(s)): inspect failing gate timestamps (lpc_click @ 3.08s, lpc_click @ 29.77s, v_notch_hiccup @ 43.65s, lpc_click @ 45.58s) and re-render, de-click, or crossfade affected splices.",
+      "Excessive vibrato wobble (2 hold(s)): switch to a Straight->Vibrato hybrid prompt to keep modulation within 4.8-6.2 Hz and <= 38c.",
+      "Dead-flat sustained hold(s) (29): use a real human reference prompt (Wave 19 Law X) to restore natural delayed vibrato bloom.",
+      "Vocal buried in backing midrange (PAT-030, delta=+1.34 dB < +3.5 dB): carve 200-3000 Hz backing energy or raise vocal presence into the +3.5..+7.0 dB pocket."
+    ]
+  },
+  "lyrics_preview": [
+    "There is a house in New Orleans",
+    "They call the Rising Sun",
+    "And it's been the ruin of many a poor boy",
+    "And God I know I'm one",
+    "My mother was a tailor",
+    "She sewed my new blue jeans",
+    "My father was a gambling man down in old town",
+    "Way down in New Orleans"
+  ],
+  "files": {
+    "full_mix": "full_mix.mp3",
+    "dry_vocal": "dry_vocal.mp3",
+    "backing_duo": "backing_duo.mp3",
+    "spectrogram": "spectrogram.png",
+    "score": "score.json"
+  }
+}

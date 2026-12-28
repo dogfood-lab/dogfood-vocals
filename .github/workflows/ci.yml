@@ -56,7 +56,7 @@ jobs:
           npx --yes @mcptoolshop/shipcheck@1.0.10 security-docs
           npx --yes @mcptoolshop/shipcheck@1.0.10 manifest
           npx --yes @mcptoolshop/shipcheck@1.0.10 audit
-          npx --yes @mcptoolshop/site-theme@2.3.0 front-door verify
+          npx --yes @mcptoolshop/site-theme@2.4.0 front-door verify
           npx --yes @dogfood-lab/atlas@1.29.0 check
 
   python:

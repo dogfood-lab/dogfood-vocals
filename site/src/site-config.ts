@@ -6,11 +6,17 @@ export const config: SiteConfig = {
     'Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope.',
   logoBadge: 'DV',
   brandName: 'dogfood-vocals',
+  handbookUrl: 'handbook/',
+  handbookLabel: 'Handbook',
   repoUrl: 'https://github.com/dogfood-lab/dogfood-vocals',
+  packageUrl: 'https://www.npmjs.com/package/@dogfood-lab/dogfood-vocals',
+  packageLabel: 'npm',
+  npmUrl: 'https://www.npmjs.com/package/@dogfood-lab/dogfood-vocals',
   nav: [
+    { href: 'listen/', label: 'Listening Room' },
+    { href: 'scorescope/', label: 'ScoreScope App' },
     { href: '#benchmarks', label: 'Drills & Standards' },
     { href: '#forensics', label: 'Critic & Glitch-Scan' },
-    { href: 'scorescope/', label: 'ScoreScope App' },
     { href: '#usage', label: 'CLI & SDK' },
   ],
   footerText:
@@ -21,9 +27,9 @@ export const config: SiteConfig = {
     headline: 'Measure singing models',
     headlineAccent: 'with eyes, ears, and physics.',
     description:
-      'Isolate every vocal synthesis lever across 7 Bel Canto mechanics drills (<code>M01–M07</code>) and 4 worldwide public-domain song standards (<code>S01–S04</code>), engrave 3-staff <em>Intended vs. Performed</em> MusicXML sheets, catch sub-50 ms flow-matching glitches that macro perceptual metrics miss, and inspect performances inside the 5-lens <code>ScoreScope</code> browser instrument.',
-    primaryCta: { href: 'scorescope/', label: 'Launch ScoreScope' },
-    secondaryCta: { href: 'handbook/', label: 'Read the Handbook' },
+      'Audition 5 open-licensed vocal showcases directly in the Listening Room, isolate every singing lever across 7 Bel Canto drills (<code>M01–M07</code>) and 4 worldwide public-domain standards (<code>S01–S04</code>), catch sub-50 ms flow-matching glitches, and inspect dry stems inside the 5-lens <code>ScoreScope</code> browser instrument.',
+    primaryCta: { href: '#listen', label: 'Enter Listening Room' },
+    secondaryCta: { href: 'scorescope/', label: 'Launch ScoreScope' },
     previews: [
       { label: 'Inspect Benchmark Catalog', code: 'npx @dogfood-lab/dogfood-vocals list' },
       {

@@ -7,6 +7,7 @@ import FeatureGrid from '@mcptoolshop/site-theme/components/FeatureGrid.astro';
 import DataTable from '@mcptoolshop/site-theme/components/DataTable.astro';
 import CodeCardGrid from '@mcptoolshop/site-theme/components/CodeCardGrid.astro';
 import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
+import VocalsListeningRoom from '../components/VocalsListeningRoom.astro';
 import { config } from '../site-config';
 ---
 
@@ -15,14 +16,24 @@ import { config } from '../site-config';
   description={config.description}
   logoBadge={config.logoBadge}
   brandName={config.brandName}
+  handbookUrl={config.handbookUrl}
+  handbookLabel={config.handbookLabel}
   repoUrl={config.repoUrl}
   packageUrl={config.packageUrl}
   packageLabel={config.packageLabel}
   npmUrl={config.npmUrl}
   footerText={config.footerText}
-  nav={config.sections.map(s => ({ href: `#${s.id}`, label: s.title }))}
+  nav={config.nav}
 >
   <Hero {...config.hero} />
+
+  <Section
+    id="listen"
+    title="Listening Room — Measured, Then Heard"
+    subtitle="Audition 5 open-licensed vocal renders with playhead-synced Full Mix / Dry Vocal / Backing Duo switching, honest 5-gate vocal-critic scorecards, Magma spectrograms, and one-click 5-Lens ScoreScope inspection."
+  >
+    <VocalsListeningRoom mode="embedded" defaultTrack="001" />
+  </Section>
 
   {config.sections.map((s) => (
     <Section id={s.id} title={s.title} subtitle={s.subtitle}>

@@ -15,6 +15,7 @@ scorescope/dist/
 site/.astro/
 site/dist/
 site/node_modules/
+site/public/media/
 site/public/scorescope/
 .polyglot-cache.json
 uv.lock
@@ -25,10 +26,12 @@ scratch/
 *.wav
 *.flac
 *.mp3
+!showcases/**/*.mp3
 *.png
 !assets/logo.png
 !site/src/assets/*.png
 !site/public/*.png
+!showcases/**/*.png
 *.svg
 !site/src/assets/*.svg
 !site/public/*.svg

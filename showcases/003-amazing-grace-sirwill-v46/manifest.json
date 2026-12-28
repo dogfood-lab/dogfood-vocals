@@ -1,0 +1,73 @@
+{
+  "schema_version": "dogfood-vocals-showcase/v1",
+  "id": "003",
+  "slug": "003-amazing-grace-sirwill-v46",
+  "title": "Amazing Grace \u2014 Full 4 Verses (v4.6)",
+  "subtitle": "Standard S01 \u00b7 Wave 10 Full-Length Pyramid Master (A Major)",
+  "kind": "Public-Domain Standard (S01)",
+  "key": "A Major",
+  "meter": "3/4",
+  "bpm": 82,
+  "singer": "SirWill (Jazz Baritone \u00b7 CC BY 3.0)",
+  "engine": "SemBridge 44.1 kHz White-Box v4.1 (Apache-2.0)",
+  "license": "Worldwide Public Domain (Newton 1779 / New Britain 1835) \u00b7 Apache-2.0 SVS \u00b7 CC BY 3.0 Vocal Prompt",
+  "verdict_note": "Full 4-verse endurance benchmark in native baritone tessitura (A Major) over the V1-to-V4 Salamander Grand + Woody Upright Bass dynamic pyramid.",
+  "patterns": [
+    "PAT-006",
+    "PAT-007",
+    "PAT-012",
+    "PAT-015",
+    "PAT-019"
+  ],
+  "audio": {
+    "duration_sec": 179.38,
+    "sample_rate": 44100,
+    "peak_dbfs": -0.72,
+    "rms_dbfs": -21.64,
+    "crest_db": 20.92,
+    "clipped_samples": 0
+  },
+  "scorecard": {
+    "overall_verdict": "FAIL",
+    "composite_score_0_100": 14.1,
+    "glitch_health_0_100": 0.0,
+    "vibrato_score_0_100": 30.2,
+    "expression_score_0_100": 92.0,
+    "glitch_fail_count": 17,
+    "glitch_warn_count": 30,
+    "cpps_median_db": 13.96,
+    "vibrato_verdict": "IRREGULAR",
+    "vibrato_rate_hz": 5.026,
+    "vibrato_extent_cents": 8.13,
+    "expression_verdict": "MODERATE",
+    "glare_to_warmth_db": -18.554,
+    "phrase_rms_range_db": 6.953,
+    "mix_pocket_verdict": "TOO_HOT_MASKING",
+    "mix_pocket_delta_db": 10.255,
+    "breath_swoosh_verdict": "SYNTHETIC_SWOOSH_EXPOSED",
+    "scat_groove_verdict": null,
+    "action_items": [
+      "Glitch Forensics FAIL (17 event(s)): inspect failing gate timestamps (f0_accel_spike @ 6.11s, lpc_click @ 13.24s, f0_accel_spike @ 13.57s, f0_accel_spike @ 40.65s) and re-render, de-click, or crossfade affected splices.",
+      "Excessive vibrato wobble (9 hold(s)): switch to a Straight->Vibrato hybrid prompt to keep modulation within 4.8-6.2 Hz and <= 38c.",
+      "Dead-flat sustained hold(s) (43): use a real human reference prompt (Wave 19 Law X) to restore natural delayed vibrato bloom.",
+      "Vocal sits too hot over backing (PAT-030, delta=+10.26 dB > +7.0 dB): pull vocal level down or add shared chamber glue into the +3.5..+7.0 dB pocket."
+    ]
+  },
+  "lyrics_preview": [
+    "Amazing grace, how sweet the sound",
+    "That saved a wretch like me",
+    "I once was lost, but now am found",
+    "Was blind, but now I see",
+    "'Twas grace that taught my heart to fear",
+    "And grace my fears relieved",
+    "How precious did that grace appear",
+    "The hour I first believed"
+  ],
+  "files": {
+    "full_mix": "full_mix.mp3",
+    "dry_vocal": "dry_vocal.mp3",
+    "backing_duo": "backing_duo.mp3",
+    "spectrogram": "spectrogram.png",
+    "score": "score.json"
+  }
+}

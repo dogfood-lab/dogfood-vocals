@@ -1,0 +1,3580 @@
+{
+  "schema_version": "dogfood-vocals-score/v1",
+  "song_id": "orig_01_porch_light_still_on_v4",
+  "title": "Porch Light Still On (v4 \u2014 Bb Major \u00b7 Elastic Rubato \u00b7 Homecoming Pullback)",
+  "key": "Bb Major",
+  "mode": "major",
+  "bpm": 76.0,
+  "meter": "3/4",
+  "time_signature": "3/4",
+  "t0_sec": 0.0,
+  "accompaniment_style": "studio_piano_bass",
+  "total_sec": 163.4211,
+  "phrases": [
+    {
+      "pid": "v1_p1",
+      "verse": 0,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Midnight chill on the gravel road",
+      "start_sec": 4.7368,
+      "end_sec": 10.8552,
+      "syllables": [
+        {
+          "word": "Midnight",
+          "pitch": 62,
+          "duration_sec": 1.212559,
+          "start_sec": 4.7368,
+          "note_type": 2
+        },
+        {
+          "word": "Midnight",
+          "pitch": 60,
+          "duration_sec": 0.404186,
+          "start_sec": 5.9494,
+          "note_type": 3
+        },
+        {
+          "word": "chill",
+          "pitch": 58,
+          "duration_sec": 0.808373,
+          "start_sec": 6.3535,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 57,
+          "duration_sec": 0.294577,
+          "start_sec": 7.1619,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 60,
+          "duration_sec": 0.294577,
+          "start_sec": 7.4565,
+          "note_type": 2
+        },
+        {
+          "word": "gravel",
+          "pitch": 60,
+          "duration_sec": 1.285313,
+          "start_sec": 7.7511,
+          "note_type": 2
+        },
+        {
+          "word": "gravel",
+          "pitch": 57,
+          "duration_sec": 0.404186,
+          "start_sec": 9.0364,
+          "note_type": 3
+        },
+        {
+          "word": "road",
+          "pitch": 58,
+          "duration_sec": 1.414652,
+          "start_sec": 9.4406,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Midnight",
+          "pitch": 62,
+          "duration": 1.212559,
+          "note_type": 2,
+          "start_sec": 4.7368
+        },
+        {
+          "text": "Midnight",
+          "pitch": 60,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 5.9494
+        },
+        {
+          "text": "chill",
+          "pitch": 58,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 6.3535
+        },
+        {
+          "text": "on",
+          "pitch": 57,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 7.1619
+        },
+        {
+          "text": "the",
+          "pitch": 60,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 7.4565
+        },
+        {
+          "text": "gravel",
+          "pitch": 60,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 7.7511
+        },
+        {
+          "text": "gravel",
+          "pitch": 57,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 9.0364
+        },
+        {
+          "text": "road",
+          "pitch": 58,
+          "duration": 1.414652,
+          "note_type": 2,
+          "start_sec": 9.4406
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 32.0,
+        "min_extent_cents": 26.0,
+        "max_extent_cents": 38.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v1_p2",
+      "verse": 0,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Window shades that I thought were drawn",
+      "start_sec": 11.8421,
+      "end_sec": 17.9605,
+      "syllables": [
+        {
+          "word": "Window",
+          "pitch": 55,
+          "duration_sec": 1.212559,
+          "start_sec": 11.8421,
+          "note_type": 2
+        },
+        {
+          "word": "Window",
+          "pitch": 58,
+          "duration_sec": 0.404186,
+          "start_sec": 13.0547,
+          "note_type": 3
+        },
+        {
+          "word": "shades",
+          "pitch": 60,
+          "duration_sec": 0.808373,
+          "start_sec": 13.4588,
+          "note_type": 2
+        },
+        {
+          "word": "that",
+          "pitch": 58,
+          "duration_sec": 0.294577,
+          "start_sec": 14.2672,
+          "note_type": 2
+        },
+        {
+          "word": "I",
+          "pitch": 58,
+          "duration_sec": 0.404186,
+          "start_sec": 14.5618,
+          "note_type": 2
+        },
+        {
+          "word": "thought",
+          "pitch": 63,
+          "duration_sec": 1.285313,
+          "start_sec": 14.966,
+          "note_type": 2
+        },
+        {
+          "word": "were",
+          "pitch": 62,
+          "duration_sec": 0.294577,
+          "start_sec": 16.2513,
+          "note_type": 2
+        },
+        {
+          "word": "drawn",
+          "pitch": 60,
+          "duration_sec": 1.414652,
+          "start_sec": 16.5459,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Window",
+          "pitch": 55,
+          "duration": 1.212559,
+          "note_type": 2,
+          "start_sec": 11.8421
+        },
+        {
+          "text": "Window",
+          "pitch": 58,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 13.0547
+        },
+        {
+          "text": "shades",
+          "pitch": 60,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 13.4588
+        },
+        {
+          "text": "that",
+          "pitch": 58,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 14.2672
+        },
+        {
+          "text": "I",
+          "pitch": 58,
+          "duration": 0.404186,
+          "note_type": 2,
+          "start_sec": 14.5618
+        },
+        {
+          "text": "thought",
+          "pitch": 63,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 14.966
+        },
+        {
+          "text": "were",
+          "pitch": 62,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 16.2513
+        },
+        {
+          "text": "drawn",
+          "pitch": 60,
+          "duration": 1.414652,
+          "note_type": 2,
+          "start_sec": 16.5459
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 41.0,
+        "min_extent_cents": 35.0,
+        "max_extent_cents": 47.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      }
+    },
+    {
+      "pid": "v1_p3",
+      "verse": 0,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Years too late for an open door",
+      "start_sec": 18.9474,
+      "end_sec": 25.0658,
+      "syllables": [
+        {
+          "word": "Years",
+          "pitch": 58,
+          "duration_sec": 0.808373,
+          "start_sec": 18.9474,
+          "note_type": 2
+        },
+        {
+          "word": "too",
+          "pitch": 60,
+          "duration_sec": 0.404186,
+          "start_sec": 19.7558,
+          "note_type": 2
+        },
+        {
+          "word": "late",
+          "pitch": 62,
+          "duration_sec": 1.285313,
+          "start_sec": 20.16,
+          "note_type": 2
+        },
+        {
+          "word": "for",
+          "pitch": 63,
+          "duration_sec": 0.294577,
+          "start_sec": 21.4453,
+          "note_type": 2
+        },
+        {
+          "word": "an",
+          "pitch": 63,
+          "duration_sec": 0.294577,
+          "start_sec": 21.7398,
+          "note_type": 2
+        },
+        {
+          "word": "open",
+          "pitch": 63,
+          "duration_sec": 1.212559,
+          "start_sec": 22.0344,
+          "note_type": 2
+        },
+        {
+          "word": "open",
+          "pitch": 60,
+          "duration_sec": 0.404186,
+          "start_sec": 23.247,
+          "note_type": 3
+        },
+        {
+          "word": "door",
+          "pitch": 62,
+          "duration_sec": 1.414652,
+          "start_sec": 23.6512,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Years",
+          "pitch": 58,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 18.9474
+        },
+        {
+          "text": "too",
+          "pitch": 60,
+          "duration": 0.404186,
+          "note_type": 2,
+          "start_sec": 19.7558
+        },
+        {
+          "text": "late",
+          "pitch": 62,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 20.16
+        },
+        {
+          "text": "for",
+          "pitch": 63,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 21.4453
+        },
+        {
+          "text": "an",
+          "pitch": 63,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 21.7398
+        },
+        {
+          "text": "open",
+          "pitch": 63,
+          "duration": 1.212559,
+          "note_type": 2,
+          "start_sec": 22.0344
+        },
+        {
+          "text": "open",
+          "pitch": 60,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 23.247
+        },
+        {
+          "text": "door",
+          "pitch": 62,
+          "duration": 1.414652,
+          "note_type": 2,
+          "start_sec": 23.6512
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 30.0,
+        "min_extent_cents": 24.0,
+        "max_extent_cents": 36.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v1_p4",
+      "verse": 0,
+      "singer": "lead",
+      "cadence": true,
+      "lyrics": "You left the porch light on",
+      "start_sec": 26.0526,
+      "end_sec": 32.3684,
+      "syllables": [
+        {
+          "word": "You",
+          "pitch": 55,
+          "duration_sec": 0.8521,
+          "start_sec": 26.0526,
+          "note_type": 2
+        },
+        {
+          "word": "left",
+          "pitch": 58,
+          "duration_sec": 1.354837,
+          "start_sec": 26.9047,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.310511,
+          "start_sec": 28.2595,
+          "note_type": 2
+        },
+        {
+          "word": "porch",
+          "pitch": 63,
+          "duration_sec": 1.27815,
+          "start_sec": 28.57,
+          "note_type": 2
+        },
+        {
+          "word": "light",
+          "pitch": 60,
+          "duration_sec": 1.27815,
+          "start_sec": 29.8482,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 58,
+          "duration_sec": 1.242043,
+          "start_sec": 31.1263,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "You",
+          "pitch": 55,
+          "duration": 0.8521,
+          "note_type": 2,
+          "start_sec": 26.0526
+        },
+        {
+          "text": "left",
+          "pitch": 58,
+          "duration": 1.354837,
+          "note_type": 2,
+          "start_sec": 26.9047
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.310511,
+          "note_type": 2,
+          "start_sec": 28.2595
+        },
+        {
+          "text": "porch",
+          "pitch": 63,
+          "duration": 1.27815,
+          "note_type": 2,
+          "start_sec": 28.57
+        },
+        {
+          "text": "light",
+          "pitch": 60,
+          "duration": 1.27815,
+          "note_type": 2,
+          "start_sec": 29.8482
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 1.242043,
+          "note_type": 2,
+          "start_sec": 31.1263
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 30.0,
+        "min_extent_cents": 24.0,
+        "max_extent_cents": 36.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v2_p1",
+      "verse": 1,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Cold, wet hand on the iron gate",
+      "start_sec": 35.5263,
+      "end_sec": 41.6447,
+      "syllables": [
+        {
+          "word": "Cold,",
+          "pitch": 62,
+          "duration_sec": 1.212559,
+          "start_sec": 35.5263,
+          "note_type": 2
+        },
+        {
+          "word": "wet",
+          "pitch": 60,
+          "duration_sec": 0.404186,
+          "start_sec": 36.7389,
+          "note_type": 2
+        },
+        {
+          "word": "hand",
+          "pitch": 58,
+          "duration_sec": 0.808373,
+          "start_sec": 37.143,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 57,
+          "duration_sec": 0.294577,
+          "start_sec": 37.9514,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 60,
+          "duration_sec": 0.294577,
+          "start_sec": 38.246,
+          "note_type": 2
+        },
+        {
+          "word": "iron",
+          "pitch": 60,
+          "duration_sec": 1.285313,
+          "start_sec": 38.5406,
+          "note_type": 2
+        },
+        {
+          "word": "iron",
+          "pitch": 57,
+          "duration_sec": 0.404186,
+          "start_sec": 39.8259,
+          "note_type": 3
+        },
+        {
+          "word": "gate",
+          "pitch": 58,
+          "duration_sec": 1.414652,
+          "start_sec": 40.2301,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Cold,",
+          "pitch": 62,
+          "duration": 1.212559,
+          "note_type": 2,
+          "start_sec": 35.5263
+        },
+        {
+          "text": "wet",
+          "pitch": 60,
+          "duration": 0.404186,
+          "note_type": 2,
+          "start_sec": 36.7389
+        },
+        {
+          "text": "hand",
+          "pitch": 58,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 37.143
+        },
+        {
+          "text": "on",
+          "pitch": 57,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 37.9514
+        },
+        {
+          "text": "the",
+          "pitch": 60,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 38.246
+        },
+        {
+          "text": "iron",
+          "pitch": 60,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 38.5406
+        },
+        {
+          "text": "iron",
+          "pitch": 57,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 39.8259
+        },
+        {
+          "text": "gate",
+          "pitch": 58,
+          "duration": 1.414652,
+          "note_type": 2,
+          "start_sec": 40.2301
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 36.0,
+        "min_extent_cents": 30.0,
+        "max_extent_cents": 42.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v2_p2",
+      "verse": 1,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Reckless miles till my pride was gone",
+      "start_sec": 42.6316,
+      "end_sec": 48.75,
+      "syllables": [
+        {
+          "word": "Reckless",
+          "pitch": 55,
+          "duration_sec": 1.212559,
+          "start_sec": 42.6316,
+          "note_type": 2
+        },
+        {
+          "word": "Reckless",
+          "pitch": 58,
+          "duration_sec": 0.404186,
+          "start_sec": 43.8442,
+          "note_type": 3
+        },
+        {
+          "word": "miles",
+          "pitch": 60,
+          "duration_sec": 0.808373,
+          "start_sec": 44.2483,
+          "note_type": 2
+        },
+        {
+          "word": "till",
+          "pitch": 58,
+          "duration_sec": 0.404186,
+          "start_sec": 45.0567,
+          "note_type": 2
+        },
+        {
+          "word": "my",
+          "pitch": 58,
+          "duration_sec": 0.294577,
+          "start_sec": 45.4609,
+          "note_type": 2
+        },
+        {
+          "word": "pride",
+          "pitch": 63,
+          "duration_sec": 1.285313,
+          "start_sec": 45.7555,
+          "note_type": 2
+        },
+        {
+          "word": "was",
+          "pitch": 62,
+          "duration_sec": 0.294577,
+          "start_sec": 47.0408,
+          "note_type": 2
+        },
+        {
+          "word": "gone",
+          "pitch": 60,
+          "duration_sec": 1.414652,
+          "start_sec": 47.3354,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Reckless",
+          "pitch": 55,
+          "duration": 1.212559,
+          "note_type": 2,
+          "start_sec": 42.6316
+        },
+        {
+          "text": "Reckless",
+          "pitch": 58,
+          "duration": 0.404186,
+          "note_type": 3,
+          "start_sec": 43.8442
+        },
+        {
+          "text": "miles",
+          "pitch": 60,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 44.2483
+        },
+        {
+          "text": "till",
+          "pitch": 58,
+          "duration": 0.404186,
+          "note_type": 2,
+          "start_sec": 45.0567
+        },
+        {
+          "text": "my",
+          "pitch": 58,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 45.4609
+        },
+        {
+          "text": "pride",
+          "pitch": 63,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 45.7555
+        },
+        {
+          "text": "was",
+          "pitch": 62,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 47.0408
+        },
+        {
+          "text": "gone",
+          "pitch": 60,
+          "duration": 1.414652,
+          "note_type": 2,
+          "start_sec": 47.3354
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 45.0,
+        "min_extent_cents": 38.0,
+        "max_extent_cents": 52.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      }
+    },
+    {
+      "pid": "v2_p3",
+      "verse": 1,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Bitter words when I walked uh way",
+      "start_sec": 49.7368,
+      "end_sec": 55.8552,
+      "syllables": [
+        {
+          "word": "Bitter",
+          "pitch": 58,
+          "duration_sec": 0.780411,
+          "start_sec": 49.7368,
+          "note_type": 2
+        },
+        {
+          "word": "Bitter",
+          "pitch": 60,
+          "duration_sec": 0.390206,
+          "start_sec": 50.5172,
+          "note_type": 3
+        },
+        {
+          "word": "words",
+          "pitch": 62,
+          "duration_sec": 1.240854,
+          "start_sec": 50.9074,
+          "note_type": 2
+        },
+        {
+          "word": "when",
+          "pitch": 63,
+          "duration_sec": 0.390206,
+          "start_sec": 52.1483,
+          "note_type": 2
+        },
+        {
+          "word": "I",
+          "pitch": 63,
+          "duration_sec": 0.390206,
+          "start_sec": 52.5385,
+          "note_type": 2
+        },
+        {
+          "word": "walked",
+          "pitch": 63,
+          "duration_sec": 1.170617,
+          "start_sec": 52.9287,
+          "note_type": 2
+        },
+        {
+          "word": "uh",
+          "pitch": 60,
+          "duration_sec": 0.390206,
+          "start_sec": 54.0993,
+          "note_type": 2
+        },
+        {
+          "word": "way",
+          "pitch": 62,
+          "duration_sec": 1.365717,
+          "start_sec": 54.4895,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Bitter",
+          "pitch": 58,
+          "duration": 0.780411,
+          "note_type": 2,
+          "start_sec": 49.7368
+        },
+        {
+          "text": "Bitter",
+          "pitch": 60,
+          "duration": 0.390206,
+          "note_type": 3,
+          "start_sec": 50.5172
+        },
+        {
+          "text": "words",
+          "pitch": 62,
+          "duration": 1.240854,
+          "note_type": 2,
+          "start_sec": 50.9074
+        },
+        {
+          "text": "when",
+          "pitch": 63,
+          "duration": 0.390206,
+          "note_type": 2,
+          "start_sec": 52.1483
+        },
+        {
+          "text": "I",
+          "pitch": 63,
+          "duration": 0.390206,
+          "note_type": 2,
+          "start_sec": 52.5385
+        },
+        {
+          "text": "walked",
+          "pitch": 63,
+          "duration": 1.170617,
+          "note_type": 2,
+          "start_sec": 52.9287
+        },
+        {
+          "text": "uh",
+          "pitch": 60,
+          "duration": 0.390206,
+          "note_type": 2,
+          "start_sec": 54.0993
+        },
+        {
+          "text": "way",
+          "pitch": 62,
+          "duration": 1.365717,
+          "note_type": 2,
+          "start_sec": 54.4895
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 34.0,
+        "min_extent_cents": 28.0,
+        "max_extent_cents": 40.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v2_p4",
+      "verse": 1,
+      "singer": "lead",
+      "cadence": true,
+      "lyrics": "You left the porch light on",
+      "start_sec": 56.8421,
+      "end_sec": 63.1579,
+      "syllables": [
+        {
+          "word": "You",
+          "pitch": 55,
+          "duration_sec": 0.8521,
+          "start_sec": 56.8421,
+          "note_type": 2
+        },
+        {
+          "word": "left",
+          "pitch": 58,
+          "duration_sec": 1.354837,
+          "start_sec": 57.6942,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.310511,
+          "start_sec": 59.049,
+          "note_type": 2
+        },
+        {
+          "word": "porch",
+          "pitch": 63,
+          "duration_sec": 1.27815,
+          "start_sec": 59.3595,
+          "note_type": 2
+        },
+        {
+          "word": "light",
+          "pitch": 60,
+          "duration_sec": 1.27815,
+          "start_sec": 60.6377,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 58,
+          "duration_sec": 1.242043,
+          "start_sec": 61.9158,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "You",
+          "pitch": 55,
+          "duration": 0.8521,
+          "note_type": 2,
+          "start_sec": 56.8421
+        },
+        {
+          "text": "left",
+          "pitch": 58,
+          "duration": 1.354837,
+          "note_type": 2,
+          "start_sec": 57.6942
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.310511,
+          "note_type": 2,
+          "start_sec": 59.049
+        },
+        {
+          "text": "porch",
+          "pitch": 63,
+          "duration": 1.27815,
+          "note_type": 2,
+          "start_sec": 59.3595
+        },
+        {
+          "text": "light",
+          "pitch": 60,
+          "duration": 1.27815,
+          "note_type": 2,
+          "start_sec": 60.6377
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 1.242043,
+          "note_type": 2,
+          "start_sec": 61.9158
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 34.0,
+        "min_extent_cents": 28.0,
+        "max_extent_cents": 40.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p1",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Amber lamp through the old screen door",
+      "start_sec": 66.3158,
+      "end_sec": 72.4342,
+      "syllables": [
+        {
+          "word": "Amber",
+          "pitch": 62,
+          "duration_sec": 0.794146,
+          "start_sec": 66.3158,
+          "note_type": 2
+        },
+        {
+          "word": "Amber",
+          "pitch": 60,
+          "duration_sec": 0.397073,
+          "start_sec": 67.1099,
+          "note_type": 3
+        },
+        {
+          "word": "lamp",
+          "pitch": 58,
+          "duration_sec": 1.262692,
+          "start_sec": 67.507,
+          "note_type": 2
+        },
+        {
+          "word": "through",
+          "pitch": 57,
+          "duration_sec": 0.397073,
+          "start_sec": 68.7697,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 60,
+          "duration_sec": 0.289392,
+          "start_sec": 69.1668,
+          "note_type": 2
+        },
+        {
+          "word": "old",
+          "pitch": 60,
+          "duration_sec": 0.794146,
+          "start_sec": 69.4562,
+          "note_type": 2
+        },
+        {
+          "word": "screen",
+          "pitch": 62,
+          "duration_sec": 0.794146,
+          "start_sec": 70.2503,
+          "note_type": 2
+        },
+        {
+          "word": "door",
+          "pitch": 58,
+          "duration_sec": 1.389755,
+          "start_sec": 71.0445,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Amber",
+          "pitch": 62,
+          "duration": 0.794146,
+          "note_type": 2,
+          "start_sec": 66.3158
+        },
+        {
+          "text": "Amber",
+          "pitch": 60,
+          "duration": 0.397073,
+          "note_type": 3,
+          "start_sec": 67.1099
+        },
+        {
+          "text": "lamp",
+          "pitch": 58,
+          "duration": 1.262692,
+          "note_type": 2,
+          "start_sec": 67.507
+        },
+        {
+          "text": "through",
+          "pitch": 57,
+          "duration": 0.397073,
+          "note_type": 2,
+          "start_sec": 68.7697
+        },
+        {
+          "text": "the",
+          "pitch": 60,
+          "duration": 0.289392,
+          "note_type": 2,
+          "start_sec": 69.1668
+        },
+        {
+          "text": "old",
+          "pitch": 60,
+          "duration": 0.794146,
+          "note_type": 2,
+          "start_sec": 69.4562
+        },
+        {
+          "text": "screen",
+          "pitch": 62,
+          "duration": 0.794146,
+          "note_type": 2,
+          "start_sec": 70.2503
+        },
+        {
+          "text": "door",
+          "pitch": 58,
+          "duration": 1.389755,
+          "note_type": 2,
+          "start_sec": 71.0445
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 39.0,
+        "min_extent_cents": 33.0,
+        "max_extent_cents": 45.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p2",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Warm gold glow through the dark till dawn",
+      "start_sec": 73.4211,
+      "end_sec": 79.5395,
+      "syllables": [
+        {
+          "word": "Warm",
+          "pitch": 55,
+          "duration_sec": 0.79725,
+          "start_sec": 73.4211,
+          "note_type": 2
+        },
+        {
+          "word": "gold",
+          "pitch": 58,
+          "duration_sec": 0.845085,
+          "start_sec": 74.2184,
+          "note_type": 2
+        },
+        {
+          "word": "glow",
+          "pitch": 60,
+          "duration_sec": 0.79725,
+          "start_sec": 75.0634,
+          "note_type": 2
+        },
+        {
+          "word": "through",
+          "pitch": 58,
+          "duration_sec": 0.398625,
+          "start_sec": 75.8607,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.290523,
+          "start_sec": 76.2593,
+          "note_type": 2
+        },
+        {
+          "word": "dark",
+          "pitch": 63,
+          "duration_sec": 0.79725,
+          "start_sec": 76.5498,
+          "note_type": 2
+        },
+        {
+          "word": "till",
+          "pitch": 65,
+          "duration_sec": 0.79725,
+          "start_sec": 77.3471,
+          "note_type": 2
+        },
+        {
+          "word": "dawn",
+          "pitch": 60,
+          "duration_sec": 1.39519,
+          "start_sec": 78.1443,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Warm",
+          "pitch": 55,
+          "duration": 0.79725,
+          "note_type": 2,
+          "start_sec": 73.4211
+        },
+        {
+          "text": "gold",
+          "pitch": 58,
+          "duration": 0.845085,
+          "note_type": 2,
+          "start_sec": 74.2184
+        },
+        {
+          "text": "glow",
+          "pitch": 60,
+          "duration": 0.79725,
+          "note_type": 2,
+          "start_sec": 75.0634
+        },
+        {
+          "text": "through",
+          "pitch": 58,
+          "duration": 0.398625,
+          "note_type": 2,
+          "start_sec": 75.8607
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.290523,
+          "note_type": 2,
+          "start_sec": 76.2593
+        },
+        {
+          "text": "dark",
+          "pitch": 63,
+          "duration": 0.79725,
+          "note_type": 2,
+          "start_sec": 76.5498
+        },
+        {
+          "text": "till",
+          "pitch": 65,
+          "duration": 0.79725,
+          "note_type": 2,
+          "start_sec": 77.3471
+        },
+        {
+          "text": "dawn",
+          "pitch": 60,
+          "duration": 1.39519,
+          "note_type": 2,
+          "start_sec": 78.1443
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 47.0,
+        "min_extent_cents": 40.0,
+        "max_extent_cents": 54.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      }
+    },
+    {
+      "pid": "v3_p3",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Mercy never gave up my name",
+      "start_sec": 80.5263,
+      "end_sec": 86.8421,
+      "syllables": [
+        {
+          "word": "Mercy",
+          "pitch": 58,
+          "duration_sec": 1.190999,
+          "start_sec": 80.5263,
+          "note_type": 2
+        },
+        {
+          "word": "Mercy",
+          "pitch": 60,
+          "duration_sec": 0.397,
+          "start_sec": 81.7173,
+          "note_type": 3
+        },
+        {
+          "word": "never",
+          "pitch": 62,
+          "duration_sec": 0.793999,
+          "start_sec": 82.1143,
+          "note_type": 2
+        },
+        {
+          "word": "never",
+          "pitch": 63,
+          "duration_sec": 0.397,
+          "start_sec": 82.9083,
+          "note_type": 3
+        },
+        {
+          "word": "gave",
+          "pitch": 65,
+          "duration_sec": 1.262459,
+          "start_sec": 83.3053,
+          "note_type": 2
+        },
+        {
+          "word": "up",
+          "pitch": 63,
+          "duration_sec": 0.397,
+          "start_sec": 84.5678,
+          "note_type": 2
+        },
+        {
+          "word": "my",
+          "pitch": 60,
+          "duration_sec": 0.289339,
+          "start_sec": 84.9648,
+          "note_type": 2
+        },
+        {
+          "word": "name",
+          "pitch": 62,
+          "duration_sec": 1.587995,
+          "start_sec": 85.2541,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Mercy",
+          "pitch": 58,
+          "duration": 1.190999,
+          "note_type": 2,
+          "start_sec": 80.5263
+        },
+        {
+          "text": "Mercy",
+          "pitch": 60,
+          "duration": 0.397,
+          "note_type": 3,
+          "start_sec": 81.7173
+        },
+        {
+          "text": "never",
+          "pitch": 62,
+          "duration": 0.793999,
+          "note_type": 2,
+          "start_sec": 82.1143
+        },
+        {
+          "text": "never",
+          "pitch": 63,
+          "duration": 0.397,
+          "note_type": 3,
+          "start_sec": 82.9083
+        },
+        {
+          "text": "gave",
+          "pitch": 65,
+          "duration": 1.262459,
+          "note_type": 2,
+          "start_sec": 83.3053
+        },
+        {
+          "text": "up",
+          "pitch": 63,
+          "duration": 0.397,
+          "note_type": 2,
+          "start_sec": 84.5678
+        },
+        {
+          "text": "my",
+          "pitch": 60,
+          "duration": 0.289339,
+          "note_type": 2,
+          "start_sec": 84.9648
+        },
+        {
+          "text": "name",
+          "pitch": 62,
+          "duration": 1.587995,
+          "note_type": 2,
+          "start_sec": 85.2541
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p4",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": true,
+      "lyrics": "You left the porch light on",
+      "start_sec": 87.6316,
+      "end_sec": 94.1448,
+      "syllables": [
+        {
+          "word": "You",
+          "pitch": 55,
+          "duration_sec": 0.857645,
+          "start_sec": 87.6316,
+          "note_type": 2
+        },
+        {
+          "word": "left",
+          "pitch": 58,
+          "duration_sec": 1.363656,
+          "start_sec": 88.4892,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.312532,
+          "start_sec": 89.8529,
+          "note_type": 2
+        },
+        {
+          "word": "porch",
+          "pitch": 63,
+          "duration_sec": 1.286468,
+          "start_sec": 90.1654,
+          "note_type": 2
+        },
+        {
+          "word": "light",
+          "pitch": 60,
+          "duration_sec": 1.286468,
+          "start_sec": 91.4519,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 58,
+          "duration_sec": 1.406391,
+          "start_sec": 92.7384,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "You",
+          "pitch": 55,
+          "duration": 0.857645,
+          "note_type": 2,
+          "start_sec": 87.6316
+        },
+        {
+          "text": "left",
+          "pitch": 58,
+          "duration": 1.363656,
+          "note_type": 2,
+          "start_sec": 88.4892
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.312532,
+          "note_type": 2,
+          "start_sec": 89.8529
+        },
+        {
+          "text": "porch",
+          "pitch": 63,
+          "duration": 1.286468,
+          "note_type": 2,
+          "start_sec": 90.1654
+        },
+        {
+          "text": "light",
+          "pitch": 60,
+          "duration": 1.286468,
+          "note_type": 2,
+          "start_sec": 91.4519
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 1.406391,
+          "note_type": 2,
+          "start_sec": 92.7384
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p5",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "All the nights I ran too far",
+      "start_sec": 97.1053,
+      "end_sec": 103.2237,
+      "syllables": [
+        {
+          "word": "All",
+          "pitch": 63,
+          "duration_sec": 0.794248,
+          "start_sec": 97.1053,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 63,
+          "duration_sec": 0.289429,
+          "start_sec": 97.8995,
+          "note_type": 2
+        },
+        {
+          "word": "nights",
+          "pitch": 65,
+          "duration_sec": 1.060586,
+          "start_sec": 98.189,
+          "note_type": 2
+        },
+        {
+          "word": "<SP>",
+          "pitch": 0,
+          "duration_sec": 0.13,
+          "start_sec": 99.2496,
+          "note_type": 1
+        },
+        {
+          "word": "I",
+          "pitch": 62,
+          "duration_sec": 0.397124,
+          "start_sec": 99.3796,
+          "note_type": 2
+        },
+        {
+          "word": "ran",
+          "pitch": 62,
+          "duration_sec": 1.262854,
+          "start_sec": 99.7767,
+          "note_type": 2
+        },
+        {
+          "word": "too",
+          "pitch": 58,
+          "duration_sec": 0.794248,
+          "start_sec": 101.0395,
+          "note_type": 2
+        },
+        {
+          "word": "far",
+          "pitch": 60,
+          "duration_sec": 1.389934,
+          "start_sec": 101.8338,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "All",
+          "pitch": 63,
+          "duration": 0.794248,
+          "note_type": 2,
+          "start_sec": 97.1053
+        },
+        {
+          "text": "the",
+          "pitch": 63,
+          "duration": 0.289429,
+          "note_type": 2,
+          "start_sec": 97.8995
+        },
+        {
+          "text": "nights",
+          "pitch": 65,
+          "duration": 1.060586,
+          "note_type": 2,
+          "start_sec": 98.189
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.13,
+          "note_type": 1,
+          "start_sec": 99.2496
+        },
+        {
+          "text": "I",
+          "pitch": 62,
+          "duration": 0.397124,
+          "note_type": 2,
+          "start_sec": 99.3796
+        },
+        {
+          "text": "ran",
+          "pitch": 62,
+          "duration": 1.262854,
+          "note_type": 2,
+          "start_sec": 99.7767
+        },
+        {
+          "text": "too",
+          "pitch": 58,
+          "duration": 0.794248,
+          "note_type": 2,
+          "start_sec": 101.0395
+        },
+        {
+          "text": "far",
+          "pitch": 60,
+          "duration": 1.389934,
+          "note_type": 2,
+          "start_sec": 101.8338
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p6",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Swore this heart was built of stone",
+      "start_sec": 104.2105,
+      "end_sec": 110.3289,
+      "syllables": [
+        {
+          "word": "Swore",
+          "pitch": 63,
+          "duration_sec": 0.838413,
+          "start_sec": 104.2105,
+          "note_type": 2
+        },
+        {
+          "word": "this",
+          "pitch": 63,
+          "duration_sec": 0.305523,
+          "start_sec": 105.0489,
+          "note_type": 2
+        },
+        {
+          "word": "heart",
+          "pitch": 65,
+          "duration_sec": 1.333076,
+          "start_sec": 105.3544,
+          "note_type": 2
+        },
+        {
+          "word": "was",
+          "pitch": 63,
+          "duration_sec": 0.305523,
+          "start_sec": 106.6875,
+          "note_type": 2
+        },
+        {
+          "word": "built",
+          "pitch": 63,
+          "duration_sec": 1.257619,
+          "start_sec": 106.993,
+          "note_type": 2
+        },
+        {
+          "word": "of",
+          "pitch": 60,
+          "duration_sec": 0.611047,
+          "start_sec": 108.2507,
+          "note_type": 2
+        },
+        {
+          "word": "stone",
+          "pitch": 60,
+          "duration_sec": 1.467222,
+          "start_sec": 108.8617,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Swore",
+          "pitch": 63,
+          "duration": 0.838413,
+          "note_type": 2,
+          "start_sec": 104.2105
+        },
+        {
+          "text": "this",
+          "pitch": 63,
+          "duration": 0.305523,
+          "note_type": 2,
+          "start_sec": 105.0489
+        },
+        {
+          "text": "heart",
+          "pitch": 65,
+          "duration": 1.333076,
+          "note_type": 2,
+          "start_sec": 105.3544
+        },
+        {
+          "text": "was",
+          "pitch": 63,
+          "duration": 0.305523,
+          "note_type": 2,
+          "start_sec": 106.6875
+        },
+        {
+          "text": "built",
+          "pitch": 63,
+          "duration": 1.257619,
+          "note_type": 2,
+          "start_sec": 106.993
+        },
+        {
+          "text": "of",
+          "pitch": 60,
+          "duration": 0.611047,
+          "note_type": 2,
+          "start_sec": 108.2507
+        },
+        {
+          "text": "stone",
+          "pitch": 60,
+          "duration": 1.467222,
+          "note_type": 2,
+          "start_sec": 108.8617
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p7",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Each dark mile I broke uh part",
+      "start_sec": 111.3158,
+      "end_sec": 117.4342,
+      "syllables": [
+        {
+          "word": "Each",
+          "pitch": 63,
+          "duration_sec": 0.585308,
+          "start_sec": 111.3158,
+          "note_type": 2
+        },
+        {
+          "word": "dark",
+          "pitch": 63,
+          "duration_sec": 0.585308,
+          "start_sec": 111.9011,
+          "note_type": 2
+        },
+        {
+          "word": "mile",
+          "pitch": 65,
+          "duration_sec": 1.240854,
+          "start_sec": 112.4864,
+          "note_type": 2
+        },
+        {
+          "word": "I",
+          "pitch": 62,
+          "duration_sec": 0.390206,
+          "start_sec": 113.7273,
+          "note_type": 2
+        },
+        {
+          "word": "broke",
+          "pitch": 65,
+          "duration_sec": 0.780411,
+          "start_sec": 114.1175,
+          "note_type": 2
+        },
+        {
+          "word": "broke",
+          "pitch": 62,
+          "duration_sec": 0.780411,
+          "start_sec": 114.8979,
+          "note_type": 3
+        },
+        {
+          "word": "uh",
+          "pitch": 58,
+          "duration_sec": 0.390206,
+          "start_sec": 115.6783,
+          "note_type": 2
+        },
+        {
+          "word": "part",
+          "pitch": 60,
+          "duration_sec": 1.365718,
+          "start_sec": 116.0685,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Each",
+          "pitch": 63,
+          "duration": 0.585308,
+          "note_type": 2,
+          "start_sec": 111.3158
+        },
+        {
+          "text": "dark",
+          "pitch": 63,
+          "duration": 0.585308,
+          "note_type": 2,
+          "start_sec": 111.9011
+        },
+        {
+          "text": "mile",
+          "pitch": 65,
+          "duration": 1.240854,
+          "note_type": 2,
+          "start_sec": 112.4864
+        },
+        {
+          "text": "I",
+          "pitch": 62,
+          "duration": 0.390206,
+          "note_type": 2,
+          "start_sec": 113.7273
+        },
+        {
+          "text": "broke",
+          "pitch": 65,
+          "duration": 0.780411,
+          "note_type": 2,
+          "start_sec": 114.1175
+        },
+        {
+          "text": "broke",
+          "pitch": 62,
+          "duration": 0.780411,
+          "note_type": 3,
+          "start_sec": 114.8979
+        },
+        {
+          "text": "uh",
+          "pitch": 58,
+          "duration": 0.390206,
+          "note_type": 2,
+          "start_sec": 115.6783
+        },
+        {
+          "text": "part",
+          "pitch": 60,
+          "duration": 1.365718,
+          "note_type": 2,
+          "start_sec": 116.0685
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v3_p8",
+      "verse": 2,
+      "singer": "lead",
+      "cadence": true,
+      "lyrics": "Still you called my soul back home",
+      "start_sec": 118.4211,
+      "end_sec": 124.9343,
+      "syllables": [
+        {
+          "word": "Still",
+          "pitch": 63,
+          "duration_sec": 0.793861,
+          "start_sec": 118.4211,
+          "note_type": 2
+        },
+        {
+          "word": "you",
+          "pitch": 62,
+          "duration_sec": 0.396931,
+          "start_sec": 119.215,
+          "note_type": 2
+        },
+        {
+          "word": "called",
+          "pitch": 60,
+          "duration_sec": 1.262239,
+          "start_sec": 119.6119,
+          "note_type": 2
+        },
+        {
+          "word": "my",
+          "pitch": 58,
+          "duration_sec": 0.289288,
+          "start_sec": 120.8741,
+          "note_type": 2
+        },
+        {
+          "word": "soul",
+          "pitch": 60,
+          "duration_sec": 1.190792,
+          "start_sec": 121.1634,
+          "note_type": 2
+        },
+        {
+          "word": "back",
+          "pitch": 60,
+          "duration_sec": 0.793861,
+          "start_sec": 122.3542,
+          "note_type": 2
+        },
+        {
+          "word": "home",
+          "pitch": 60,
+          "duration_sec": 1.786188,
+          "start_sec": 123.1481,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Still",
+          "pitch": 63,
+          "duration": 0.793861,
+          "note_type": 2,
+          "start_sec": 118.4211
+        },
+        {
+          "text": "you",
+          "pitch": 62,
+          "duration": 0.396931,
+          "note_type": 2,
+          "start_sec": 119.215
+        },
+        {
+          "text": "called",
+          "pitch": 60,
+          "duration": 1.262239,
+          "note_type": 2,
+          "start_sec": 119.6119
+        },
+        {
+          "text": "my",
+          "pitch": 58,
+          "duration": 0.289288,
+          "note_type": 2,
+          "start_sec": 120.8741
+        },
+        {
+          "text": "soul",
+          "pitch": 60,
+          "duration": 1.190792,
+          "note_type": 2,
+          "start_sec": 121.1634
+        },
+        {
+          "text": "back",
+          "pitch": 60,
+          "duration": 0.793861,
+          "note_type": 2,
+          "start_sec": 122.3542
+        },
+        {
+          "text": "home",
+          "pitch": 60,
+          "duration": 1.786188,
+          "note_type": 2,
+          "start_sec": 123.1481
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v4_p1",
+      "verse": 3,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Heavy coat on the front porch floor",
+      "start_sec": 130.2632,
+      "end_sec": 136.3816,
+      "syllables": [
+        {
+          "word": "Heavy",
+          "pitch": 62,
+          "duration_sec": 0.808373,
+          "start_sec": 130.2632,
+          "note_type": 2
+        },
+        {
+          "word": "Heavy",
+          "pitch": 60,
+          "duration_sec": 0.808373,
+          "start_sec": 131.0716,
+          "note_type": 3
+        },
+        {
+          "word": "coat",
+          "pitch": 58,
+          "duration_sec": 0.808373,
+          "start_sec": 131.8799,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 57,
+          "duration_sec": 0.294577,
+          "start_sec": 132.6883,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 60,
+          "duration_sec": 0.294577,
+          "start_sec": 132.9829,
+          "note_type": 2
+        },
+        {
+          "word": "front",
+          "pitch": 60,
+          "duration_sec": 1.285313,
+          "start_sec": 133.2775,
+          "note_type": 2
+        },
+        {
+          "word": "porch",
+          "pitch": 57,
+          "duration_sec": 0.404186,
+          "start_sec": 134.5628,
+          "note_type": 2
+        },
+        {
+          "word": "floor",
+          "pitch": 58,
+          "duration_sec": 1.414651,
+          "start_sec": 134.967,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Heavy",
+          "pitch": 62,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 130.2632
+        },
+        {
+          "text": "Heavy",
+          "pitch": 60,
+          "duration": 0.808373,
+          "note_type": 3,
+          "start_sec": 131.0716
+        },
+        {
+          "text": "coat",
+          "pitch": 58,
+          "duration": 0.808373,
+          "note_type": 2,
+          "start_sec": 131.8799
+        },
+        {
+          "text": "on",
+          "pitch": 57,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 132.6883
+        },
+        {
+          "text": "the",
+          "pitch": 60,
+          "duration": 0.294577,
+          "note_type": 2,
+          "start_sec": 132.9829
+        },
+        {
+          "text": "front",
+          "pitch": 60,
+          "duration": 1.285313,
+          "note_type": 2,
+          "start_sec": 133.2775
+        },
+        {
+          "text": "porch",
+          "pitch": 57,
+          "duration": 0.404186,
+          "note_type": 2,
+          "start_sec": 134.5628
+        },
+        {
+          "text": "floor",
+          "pitch": 58,
+          "duration": 1.414651,
+          "note_type": 2,
+          "start_sec": 134.967
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 39.0,
+        "min_extent_cents": 33.0,
+        "max_extent_cents": 45.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v4_p2",
+      "verse": 3,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Leave the cold on the frozen lawn",
+      "start_sec": 137.3684,
+      "end_sec": 143.4868,
+      "syllables": [
+        {
+          "word": "Leave",
+          "pitch": 55,
+          "duration_sec": 1.234678,
+          "start_sec": 137.3684,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.29995,
+          "start_sec": 138.6031,
+          "note_type": 2
+        },
+        {
+          "word": "cold",
+          "pitch": 60,
+          "duration_sec": 0.823119,
+          "start_sec": 138.903,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 58,
+          "duration_sec": 0.29995,
+          "start_sec": 139.7261,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.29995,
+          "start_sec": 140.0261,
+          "note_type": 2
+        },
+        {
+          "word": "frozen",
+          "pitch": 63,
+          "duration_sec": 1.308759,
+          "start_sec": 140.326,
+          "note_type": 2
+        },
+        {
+          "word": "frozen",
+          "pitch": 62,
+          "duration_sec": 0.411559,
+          "start_sec": 141.6348,
+          "note_type": 3
+        },
+        {
+          "word": "lawn",
+          "pitch": 60,
+          "duration_sec": 1.440458,
+          "start_sec": 142.0464,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Leave",
+          "pitch": 55,
+          "duration": 1.234678,
+          "note_type": 2,
+          "start_sec": 137.3684
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.29995,
+          "note_type": 2,
+          "start_sec": 138.6031
+        },
+        {
+          "text": "cold",
+          "pitch": 60,
+          "duration": 0.823119,
+          "note_type": 2,
+          "start_sec": 138.903
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 0.29995,
+          "note_type": 2,
+          "start_sec": 139.7261
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.29995,
+          "note_type": 2,
+          "start_sec": 140.0261
+        },
+        {
+          "text": "frozen",
+          "pitch": 63,
+          "duration": 1.308759,
+          "note_type": 2,
+          "start_sec": 140.326
+        },
+        {
+          "text": "frozen",
+          "pitch": 62,
+          "duration": 0.411559,
+          "note_type": 3,
+          "start_sec": 141.6348
+        },
+        {
+          "text": "lawn",
+          "pitch": 60,
+          "duration": 1.440458,
+          "note_type": 2,
+          "start_sec": 142.0464
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 47.0,
+        "min_extent_cents": 40.0,
+        "max_extent_cents": 54.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      }
+    },
+    {
+      "pid": "v4_p3",
+      "verse": 3,
+      "singer": "lead",
+      "cadence": false,
+      "lyrics": "Table set, and I know I'm home",
+      "start_sec": 144.4737,
+      "end_sec": 150.5921,
+      "syllables": [
+        {
+          "word": "Table",
+          "pitch": 58,
+          "duration_sec": 0.79529,
+          "start_sec": 144.4737,
+          "note_type": 2
+        },
+        {
+          "word": "Table",
+          "pitch": 60,
+          "duration_sec": 0.397645,
+          "start_sec": 145.269,
+          "note_type": 3
+        },
+        {
+          "word": "set,",
+          "pitch": 62,
+          "duration_sec": 1.125696,
+          "start_sec": 145.6666,
+          "note_type": 2
+        },
+        {
+          "word": "<SP>",
+          "pitch": 0,
+          "duration_sec": 0.13,
+          "start_sec": 146.7923,
+          "note_type": 1
+        },
+        {
+          "word": "and",
+          "pitch": 63,
+          "duration_sec": 0.289809,
+          "start_sec": 146.9223,
+          "note_type": 2
+        },
+        {
+          "word": "I",
+          "pitch": 63,
+          "duration_sec": 0.397645,
+          "start_sec": 147.2121,
+          "note_type": 2
+        },
+        {
+          "word": "know",
+          "pitch": 63,
+          "duration_sec": 0.79529,
+          "start_sec": 147.6098,
+          "note_type": 2
+        },
+        {
+          "word": "I'm",
+          "pitch": 60,
+          "duration_sec": 0.79529,
+          "start_sec": 148.4051,
+          "note_type": 2
+        },
+        {
+          "word": "home",
+          "pitch": 62,
+          "duration_sec": 1.391758,
+          "start_sec": 149.2004,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "Table",
+          "pitch": 58,
+          "duration": 0.79529,
+          "note_type": 2,
+          "start_sec": 144.4737
+        },
+        {
+          "text": "Table",
+          "pitch": 60,
+          "duration": 0.397645,
+          "note_type": 3,
+          "start_sec": 145.269
+        },
+        {
+          "text": "set,",
+          "pitch": 62,
+          "duration": 1.125696,
+          "note_type": 2,
+          "start_sec": 145.6666
+        },
+        {
+          "text": "<SP>",
+          "pitch": 0,
+          "duration": 0.13,
+          "note_type": 1,
+          "start_sec": 146.7923
+        },
+        {
+          "text": "and",
+          "pitch": 63,
+          "duration": 0.289809,
+          "note_type": 2,
+          "start_sec": 146.9223
+        },
+        {
+          "text": "I",
+          "pitch": 63,
+          "duration": 0.397645,
+          "note_type": 2,
+          "start_sec": 147.2121
+        },
+        {
+          "text": "know",
+          "pitch": 63,
+          "duration": 0.79529,
+          "note_type": 2,
+          "start_sec": 147.6098
+        },
+        {
+          "text": "I'm",
+          "pitch": 60,
+          "duration": 0.79529,
+          "note_type": 2,
+          "start_sec": 148.4051
+        },
+        {
+          "text": "home",
+          "pitch": 62,
+          "duration": 1.391758,
+          "note_type": 2,
+          "start_sec": 149.2004
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    },
+    {
+      "pid": "v4_p4",
+      "verse": 3,
+      "singer": "lead",
+      "cadence": true,
+      "lyrics": "You left the porch light on",
+      "start_sec": 151.5789,
+      "end_sec": 158.6842,
+      "syllables": [
+        {
+          "word": "You",
+          "pitch": 55,
+          "duration_sec": 0.887575,
+          "start_sec": 151.5789,
+          "note_type": 2
+        },
+        {
+          "word": "left",
+          "pitch": 58,
+          "duration_sec": 0.887575,
+          "start_sec": 152.4665,
+          "note_type": 2
+        },
+        {
+          "word": "the",
+          "pitch": 58,
+          "duration_sec": 0.646877,
+          "start_sec": 153.3541,
+          "note_type": 2
+        },
+        {
+          "word": "porch",
+          "pitch": 63,
+          "duration_sec": 1.411245,
+          "start_sec": 154.0009,
+          "note_type": 2
+        },
+        {
+          "word": "light",
+          "pitch": 60,
+          "duration_sec": 1.331363,
+          "start_sec": 155.4122,
+          "note_type": 2
+        },
+        {
+          "word": "on",
+          "pitch": 58,
+          "duration_sec": 1.94063,
+          "start_sec": 156.7435,
+          "note_type": 2
+        }
+      ],
+      "sembridge_notes": [
+        {
+          "text": "You",
+          "pitch": 55,
+          "duration": 0.887575,
+          "note_type": 2,
+          "start_sec": 151.5789
+        },
+        {
+          "text": "left",
+          "pitch": 58,
+          "duration": 0.887575,
+          "note_type": 2,
+          "start_sec": 152.4665
+        },
+        {
+          "text": "the",
+          "pitch": 58,
+          "duration": 0.646877,
+          "note_type": 2,
+          "start_sec": 153.3541
+        },
+        {
+          "text": "porch",
+          "pitch": 63,
+          "duration": 1.411245,
+          "note_type": 2,
+          "start_sec": 154.0009
+        },
+        {
+          "text": "light",
+          "pitch": 60,
+          "duration": 1.331363,
+          "note_type": 2,
+          "start_sec": 155.4122
+        },
+        {
+          "text": "on",
+          "pitch": 58,
+          "duration": 1.94063,
+          "note_type": 2,
+          "start_sec": 156.7435
+        }
+      ],
+      "vibrato_plan": {
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "min_extent_cents": 29.0,
+        "max_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    }
+  ],
+  "chords": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 2.3684,
+      "bar": 1,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 2.3684,
+      "end_sec": 4.7368,
+      "bar": 2,
+      "bass_midi": 46,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb/Bb"
+    },
+    {
+      "start_sec": 4.7368,
+      "end_sec": 7.1053,
+      "bar": 3,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 7.1053,
+      "end_sec": 9.4737,
+      "bar": 4,
+      "bass_midi": 45,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F/A"
+    },
+    {
+      "start_sec": 9.4737,
+      "end_sec": 11.8421,
+      "bar": 5,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 11.8421,
+      "end_sec": 14.2105,
+      "bar": 6,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 14.2105,
+      "end_sec": 16.5789,
+      "bar": 7,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 16.5789,
+      "end_sec": 18.9474,
+      "bar": 8,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 18.9474,
+      "end_sec": 21.3158,
+      "bar": 9,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 21.3158,
+      "end_sec": 23.6842,
+      "bar": 10,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 23.6842,
+      "end_sec": 26.0526,
+      "bar": 11,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 26.0526,
+      "end_sec": 28.4211,
+      "bar": 12,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 28.4211,
+      "end_sec": 30.7895,
+      "bar": 13,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 30.7895,
+      "end_sec": 33.1579,
+      "bar": 14,
+      "bass_midi": 46,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb/Bb"
+    },
+    {
+      "start_sec": 33.1579,
+      "end_sec": 35.5263,
+      "bar": 15,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 35.5263,
+      "end_sec": 37.8947,
+      "bar": 16,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 37.8947,
+      "end_sec": 40.2632,
+      "bar": 17,
+      "bass_midi": 45,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F/A"
+    },
+    {
+      "start_sec": 40.2632,
+      "end_sec": 42.6316,
+      "bar": 18,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 42.6316,
+      "end_sec": 45.0,
+      "bar": 19,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 45.0,
+      "end_sec": 47.3684,
+      "bar": 20,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 47.3684,
+      "end_sec": 49.7368,
+      "bar": 21,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 49.7368,
+      "end_sec": 52.1053,
+      "bar": 22,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 52.1053,
+      "end_sec": 54.4737,
+      "bar": 23,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 54.4737,
+      "end_sec": 56.8421,
+      "bar": 24,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 56.8421,
+      "end_sec": 59.2105,
+      "bar": 25,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 59.2105,
+      "end_sec": 61.5789,
+      "bar": 26,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 61.5789,
+      "end_sec": 63.9474,
+      "bar": 27,
+      "bass_midi": 46,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb/Bb"
+    },
+    {
+      "start_sec": 63.9474,
+      "end_sec": 66.3158,
+      "bar": 28,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 66.3158,
+      "end_sec": 68.6842,
+      "bar": 29,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 68.6842,
+      "end_sec": 71.0526,
+      "bar": 30,
+      "bass_midi": 45,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F/A"
+    },
+    {
+      "start_sec": 71.0526,
+      "end_sec": 73.4211,
+      "bar": 31,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 73.4211,
+      "end_sec": 75.7895,
+      "bar": 32,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 75.7895,
+      "end_sec": 78.1579,
+      "bar": 33,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 78.1579,
+      "end_sec": 80.5263,
+      "bar": 34,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 80.5263,
+      "end_sec": 82.8947,
+      "bar": 35,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 82.8947,
+      "end_sec": 85.2632,
+      "bar": 36,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        65
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 85.2632,
+      "end_sec": 87.6316,
+      "bar": 37,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 87.6316,
+      "end_sec": 90.0,
+      "bar": 38,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 90.0,
+      "end_sec": 92.3684,
+      "bar": 39,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 92.3684,
+      "end_sec": 94.7368,
+      "bar": 40,
+      "bass_midi": 46,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb/Bb"
+    },
+    {
+      "start_sec": 94.7368,
+      "end_sec": 97.1053,
+      "bar": 41,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 97.1053,
+      "end_sec": 99.4737,
+      "bar": 42,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        65
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 99.4737,
+      "end_sec": 101.8421,
+      "bar": 43,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 101.8421,
+      "end_sec": 104.2105,
+      "bar": 44,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 104.2105,
+      "end_sec": 106.5789,
+      "bar": 45,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        65
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 106.5789,
+      "end_sec": 108.9474,
+      "bar": 46,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 108.9474,
+      "end_sec": 111.3158,
+      "bar": 47,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 111.3158,
+      "end_sec": 113.6842,
+      "bar": 48,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        65
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 113.6842,
+      "end_sec": 116.0526,
+      "bar": 49,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 116.0526,
+      "end_sec": 118.4211,
+      "bar": 50,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 118.4211,
+      "end_sec": 120.7895,
+      "bar": 51,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 120.7895,
+      "end_sec": 123.1579,
+      "bar": 52,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 123.1579,
+      "end_sec": 125.5263,
+      "bar": 53,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 125.5263,
+      "end_sec": 127.8947,
+      "bar": 54,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 127.8947,
+      "end_sec": 130.2632,
+      "bar": 55,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 130.2632,
+      "end_sec": 132.6316,
+      "bar": 56,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 132.6316,
+      "end_sec": 135.0,
+      "bar": 57,
+      "bass_midi": 45,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F/A"
+    },
+    {
+      "start_sec": 135.0,
+      "end_sec": 137.3684,
+      "bar": 58,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 137.3684,
+      "end_sec": 139.7368,
+      "bar": 59,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 139.7368,
+      "end_sec": 142.1053,
+      "bar": 60,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 142.1053,
+      "end_sec": 144.4737,
+      "bar": 61,
+      "bass_midi": 41,
+      "voicing_midis": [
+        53,
+        57,
+        60
+      ],
+      "symbol": "F"
+    },
+    {
+      "start_sec": 144.4737,
+      "end_sec": 146.8421,
+      "bar": 62,
+      "bass_midi": 43,
+      "voicing_midis": [
+        50,
+        53,
+        55,
+        58
+      ],
+      "symbol": "Gm7"
+    },
+    {
+      "start_sec": 146.8421,
+      "end_sec": 149.2105,
+      "bar": 63,
+      "bass_midi": 39,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb"
+    },
+    {
+      "start_sec": 149.2105,
+      "end_sec": 151.5789,
+      "bar": 64,
+      "bass_midi": 50,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb/D"
+    },
+    {
+      "start_sec": 151.5789,
+      "end_sec": 153.9474,
+      "bar": 65,
+      "bass_midi": 48,
+      "voicing_midis": [
+        51,
+        55,
+        58,
+        60
+      ],
+      "symbol": "Cm7"
+    },
+    {
+      "start_sec": 153.9474,
+      "end_sec": 156.3158,
+      "bar": 66,
+      "bass_midi": 41,
+      "voicing_midis": [
+        51,
+        53,
+        57,
+        60
+      ],
+      "symbol": "F7"
+    },
+    {
+      "start_sec": 156.3158,
+      "end_sec": 158.6842,
+      "bar": 67,
+      "bass_midi": 46,
+      "voicing_midis": [
+        51,
+        55,
+        58
+      ],
+      "symbol": "Eb/Bb"
+    },
+    {
+      "start_sec": 158.6842,
+      "end_sec": 161.0526,
+      "bar": 68,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    },
+    {
+      "start_sec": 161.0526,
+      "end_sec": 163.4211,
+      "bar": 69,
+      "bass_midi": 46,
+      "voicing_midis": [
+        53,
+        58,
+        62
+      ],
+      "symbol": "Bb"
+    }
+  ],
+  "craft_preflight": {
+    "tessitura": {
+      "verdict": "OPTIMAL",
+      "song_low_midi": 55,
+      "song_high_midi": 65,
+      "prompt_low_midi": 53,
+      "prompt_high_midi": 65,
+      "recommended_transpose_semitones": 0,
+      "summary": "Song span MIDI 55-65 sits comfortably inside prompt resonance envelope (50-69)."
+    },
+    "vibrato_plan": [
+      {
+        "pid": "v1_p1",
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 32.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v1_p2",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 41.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      },
+      {
+        "pid": "v1_p3",
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 30.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v1_p4",
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 30.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v2_p1",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 36.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v2_p2",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 45.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      },
+      {
+        "pid": "v2_p3",
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 34.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v2_p4",
+        "prompt_mode": "hybrid",
+        "target_extent_cents": 34.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p1",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 39.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p2",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 47.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      },
+      {
+        "pid": "v3_p3",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p4",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p5",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p6",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p7",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v3_p8",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v4_p1",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 39.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v4_p2",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 47.0,
+        "release_fade_sec": 0.22,
+        "is_climax": true
+      },
+      {
+        "pid": "v4_p3",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      },
+      {
+        "pid": "v4_p4",
+        "prompt_mode": "vibrato",
+        "target_extent_cents": 35.0,
+        "release_fade_sec": 0.22,
+        "is_climax": false
+      }
+    ],
+    "micro_rests_inserted": 2,
+    "diction_hazards_sanitized": 2,
+    "out_of_scale_count": 0,
+    "harmony_preflight": {
+      "verdict": "WARN",
+      "score_0_100": 100.0,
+      "chord_clashes": 0,
+      "severe_chord_clashes": 0,
+      "voicing_clashes": 0,
+      "wide_leaps_ge8st": 0,
+      "on_grid_pct": 100.0,
+      "off_grid_phrase_starts": 0,
+      "overheld_routine_endings": 0,
+      "routine_ending_mean_beats": 1.77,
+      "issue_codes": [
+        "MAJOR_KEY_STRICT_TUNING_NOTE"
+      ]
+    }
+  }
+}

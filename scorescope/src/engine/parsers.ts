@@ -68,7 +68,12 @@ throw new Error('score.json must be a JSON object.');
 const title = typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled Score';
 const key = typeof obj.key === 'string' && obj.key.trim() ? obj.key.trim() : 'C';
 const bpm = typeof obj.bpm === 'number' && obj.bpm > 10 ? obj.bpm : 80;
-const timeSignature = typeof obj.time_signature === 'string' ? obj.time_signature : '4/4';
+const timeSignature =
+  typeof obj.time_signature === 'string' && obj.time_signature.trim()
+    ? obj.time_signature
+    : typeof obj.meter === 'string' && obj.meter.trim()
+      ? obj.meter
+      : '4/4';
 const { beatsPerBar, beatUnit } = parseTimeSig(timeSignature);
 const secPerBeat = 60 / bpm;
 
@@ -102,17 +107,47 @@ const parsedSyls: SyllableNote[] = [];
 
 for (const rs of rawSyls) {
 const s = rs as Record<string, unknown>;
-const bar = Number(s.bar ?? 1);
-const beat = Number(s.beat ?? 1);
-const durationBeats = Math.max(0.125, Number(s.duration_beats ?? 1));
-const phiStart = (bar - 1) * beatsPerBar + (beat - 1);
+const hasBarBeat = typeof s.bar === 'number' && Number.isFinite(s.bar);
+const rawStartSec = typeof s.start_sec === 'number' && Number.isFinite(s.start_sec) ? Math.max(0, s.start_sec) : null;
+const rawDurSec = typeof s.duration_sec === 'number' && Number.isFinite(s.duration_sec) && s.duration_sec > 0 ? s.duration_sec : null;
+
+let bar: number;
+let beat: number;
+let durationBeats: number;
+let phiStart: number;
+if (hasBarBeat) {
+  bar = Number(s.bar);
+  beat = Number(s.beat ?? 1);
+  durationBeats = Math.max(
+    0.125,
+    typeof s.duration_beats === 'number' && Number.isFinite(s.duration_beats)
+      ? s.duration_beats
+      : rawDurSec !== null
+        ? rawDurSec / secPerBeat
+        : 1
+  );
+  phiStart = (bar - 1) * beatsPerBar + (beat - 1);
+} else if (rawStartSec !== null) {
+  phiStart = Math.round((rawStartSec / secPerBeat) * 1e6) / 1e6;
+  bar = Math.floor((phiStart + 1e-6) / beatsPerBar) + 1;
+  beat = Math.max(1, Math.round(((phiStart - (bar - 1) * beatsPerBar) + 1) * 100) / 100);
+  durationBeats = Math.max(
+    0.125,
+    typeof s.duration_beats === 'number' && Number.isFinite(s.duration_beats)
+      ? s.duration_beats
+      : rawDurSec !== null
+        ? rawDurSec / secPerBeat
+        : 1
+  );
+} else {
+  bar = 1;
+  beat = 1;
+  durationBeats = Math.max(0.125, Number(s.duration_beats ?? 1));
+  phiStart = 0;
+}
 const phiEnd = phiStart + durationBeats;
-const startSec =
-typeof s.start_sec === 'number' ? s.start_sec : Math.max(0, phiStart * secPerBeat);
-const durationSec =
-typeof s.duration_sec === 'number' && s.duration_sec > 0
-? s.duration_sec
-: durationBeats * secPerBeat;
+const startSec = rawStartSec !== null ? rawStartSec : Math.max(0, phiStart * secPerBeat);
+const durationSec = rawDurSec !== null ? rawDurSec : durationBeats * secPerBeat;
 const pitch = Number(s.pitch ?? 60);
 const word = String(s.word ?? s.syl_text ?? '');
 const sylText = String(s.syl_text ?? s.word ?? '');

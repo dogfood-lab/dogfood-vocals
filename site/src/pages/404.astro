@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import BaseLayout from '@mcptoolshop/site-theme/components/BaseLayout.astro';
+import { config } from '../site-config';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title="Page Not Found — dogfood-vocals"
+  description="The requested dogfood-vocals page could not be found."
+  logoBadge={config.logoBadge}
+  brandName={config.brandName}
+  handbookUrl={`${base}handbook/`}
+  handbookLabel="Handbook"
+  repoUrl={config.repoUrl}
+  packageUrl={config.packageUrl}
+  packageLabel="npm"
+  npmUrl={config.npmUrl}
+  footerText={config.footerText}
+  nav={[
+    { href: base, label: 'Overview' },
+    { href: `${base}listen/`, label: 'Listening Room' },
+    { href: `${base}scorescope/`, label: 'ScoreScope' },
+  ]}
+>
+  <main style="max-width:680px;margin:4rem auto;padding:0 1.5rem;text-align:center;">
+    <p style="font-size:0.8rem;font-weight:700;letter-spacing:0.1em;color:#38bdf8;text-transform:uppercase;">404 · Off the Staff</p>
+    <h1 style="margin:0.5rem 0 1rem;color:#ffffff;">Page Not Found</h1>
+    <p style="color:#cbd5e1;line-height:1.6;">
+      That route is not in the vocal lab. Return to the landing page, enter the Listening Room, or open the 5-Lens ScoreScope instrument.
+    </p>
+    <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-top:1.75rem;">
+      <a href={base} style="padding:0.6rem 1.1rem;border-radius:8px;background:#38bdf8;color:#08101c;font-weight:700;text-decoration:none;">Back to Home</a>
+      <a href={`${base}listen/`} style="padding:0.6rem 1.1rem;border-radius:8px;border:1px solid #31405e;color:#f8fafc;font-weight:600;text-decoration:none;">Listening Room</a>
+      <a href={`${base}scorescope/`} style="padding:0.6rem 1.1rem;border-radius:8px;border:1px solid #8b5cf6;color:#ede9fe;font-weight:600;text-decoration:none;">ScoreScope</a>
+    </div>
+  </main>
+</BaseLayout>
