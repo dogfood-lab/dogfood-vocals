@@ -3,6 +3,10 @@
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-text-muted: #94a3b8;
+  --color-svg-axis: #94a3b8;
+  --color-ui-border: #64748b;
+  --color-ui-icon-muted: #64748b;
 }
 @layer base {
   html,
