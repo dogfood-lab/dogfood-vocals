@@ -76,7 +76,14 @@ def main(argv: list[str] | None = None) -> int:
     p_prev.add_argument("--no-salamander", action="store_true", help="Force pure-NumPy piano fallback (fast CI mode).")
     p_prev.add_argument(
         "--style",
-        choices=["default", "piano_ballad", "arpeggio_68", "drone_and_guide", "studio_piano_bass"],
+        choices=[
+            "default",
+            "piano_ballad",
+            "arpeggio_68",
+            "drone_and_guide",
+            "studio_piano_bass",
+            "swung_jazz_blues",
+        ],
         default="default",
         help="Override score accompaniment_style before rendering audio.",
     )
@@ -159,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             promote_proven=args.promote_proven,
             song_title=song_title,
             license_class=license_class,
+            base_dir=args.manifest.parent,
         )
         if args.json:
             print(json.dumps(result, indent=2))
@@ -201,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
         meta = ALL_CATALOG[iid]
         ir = meta.builder(args.singer)
         compiled = ir.compile_score()
+        if args.style != "default":
+            compiled["accompaniment_style"] = args.style
         pf = audit_score_preflight(compiled)
 
         sub_dir = args.out_dir / f"{iid}_{args.singer}"
@@ -219,8 +229,6 @@ def main(argv: list[str] | None = None) -> int:
             mxml, sub_dir, stem=f"{iid}_{args.singer}",
             title=compiled["title"], subtitle=subtitle, render_png=not args.no_png,
         )
-        if args.style != "default":
-            compiled["accompaniment_style"] = args.style
         wav_p = sub_dir / ("backing.wav" if args.backing_only else "bare_preview.wav")
         aud = render_clean_vocal_guide(
             compiled, wav_p,

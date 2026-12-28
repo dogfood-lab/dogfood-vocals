@@ -115,6 +115,12 @@ console.log(listPatterns({ status: "PROVEN" }).length, listReferenceStudies().le
 ```bash
 pip install "dogfood-vocals[audio,sheet]"
 
+# Optional ML extras:
+# - [ml]: CUDA torchfcpe F0 extraction (falls back to pure-NumPy YIN when omitted)
+# - [critic]: local Qwen2.5-Omni Ear & LAION-CLAP artifact guard (includes [ml])
+pip install "dogfood-vocals[audio,sheet,ml]"
+pip install "dogfood-vocals[audio,sheet,critic]"
+
 # List all 11 drills and public-domain standards
 dogfood-vocals list
 

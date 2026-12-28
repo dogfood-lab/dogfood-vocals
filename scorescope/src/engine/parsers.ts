@@ -97,6 +97,20 @@ throw new Error('score.json must contain a non-empty "phrases" array with syllab
 const phrases: Phrase[] = [];
 const allSyllables: SyllableNote[] = [];
 let globalIdx = 0;
+let maxRawPhiEnd = 0;
+let maxRawEndSec = 0;
+
+const isRestMarker = (
+  raw: Record<string, unknown>,
+  pitch: number,
+  word: string,
+  sylText: string
+): boolean =>
+  !Number.isFinite(pitch) ||
+  pitch <= 0 ||
+  raw.note_type === 1 ||
+  word.trim().toLowerCase() === '<sp>' ||
+  sylText.trim().toLowerCase() === '<sp>';
 
 for (let pIdx = 0; pIdx < rawPhrases.length; pIdx++) {
 const rp = rawPhrases[pIdx] as Record<string, unknown>;
@@ -148,9 +162,15 @@ if (hasBarBeat) {
 const phiEnd = phiStart + durationBeats;
 const startSec = rawStartSec !== null ? rawStartSec : Math.max(0, phiStart * secPerBeat);
 const durationSec = rawDurSec !== null ? rawDurSec : durationBeats * secPerBeat;
+maxRawPhiEnd = Math.max(maxRawPhiEnd, phiEnd);
+maxRawEndSec = Math.max(maxRawEndSec, startSec + durationSec);
+
 const pitch = Number(s.pitch ?? 60);
 const word = String(s.word ?? s.syl_text ?? '');
 const sylText = String(s.syl_text ?? s.word ?? '');
+if (isRestMarker(s, pitch, word, sylText)) {
+  continue;
+}
 const coda = detectCodaConsonant(sylText, word);
 
 const rawStress = s.stress;
@@ -206,8 +226,8 @@ allSyllables.sort((a, b) => a.phi_start - b.phi_start || a.start_sec - b.start_s
 
 const startBar = Math.min(...allSyllables.map((s) => s.bar));
 const endBar = Math.max(...allSyllables.map((s) => s.bar));
-const totalBeats = Math.max(...allSyllables.map((s) => s.phi_end));
-const maxSylSec = Math.max(...allSyllables.map((s) => s.start_sec + s.duration_sec));
+const totalBeats = Math.max(maxRawPhiEnd, ...allSyllables.map((s) => s.phi_end));
+const maxSylSec = Math.max(maxRawEndSec, ...allSyllables.map((s) => s.start_sec + s.duration_sec));
 const maxChordSec = chords.length > 0 ? Math.max(...chords.map((c) => c.end_sec)) : 0;
 
 return {

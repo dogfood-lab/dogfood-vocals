@@ -211,8 +211,17 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"Extracted {len(bundle.patterns)} candidates for '{bundle.song_title}' -> {args.out_json}")
             return 0
+        readonly_cmds = {"list", "search", "brief", "critiques", "stats"}
+        if (
+            args.patterns_cmd in readonly_cmds
+            and args.db is not None
+            and str(args.db) != ":memory:"
+            and not args.db.exists()
+        ):
+            print(f"Error: pattern database not found: {args.db}", file=sys.stderr)
+            return 2
         with PatternDatabase(args.db) as db:
-            if args.db is None or not Path(args.db).exists() or not db.list_patterns():
+            if args.db is None or not db.list_patterns():
                 db.load_seed()
             if args.patterns_cmd == "list":
                 rows = db.list_patterns(domain=args.domain, status=args.status)
@@ -314,6 +323,14 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 return 0
 
+    if args.cmd == "preflight":
+        from .preflight import audit_score_preflight
+
+        sc = json.loads(args.score.read_text(encoding="utf-8"))
+        rep = audit_score_preflight(sc)
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0 if rep.verdict != "FAIL" else 1
+
     from .critic import audit_vocal_performance
     from .expression import (
         audit_cry_warmth,
@@ -323,18 +340,11 @@ def main(argv: list[str] | None = None) -> int:
     from .glitch_forensics import audit_vocal_glitches
     from .lever_ledger import append_sheet_diff_to_ledger, summarize_lever_ledger
     from .physics import read_wav_mono
-    from .preflight import audit_score_preflight
     from .scorecard import audit_vocal_scorecard, render_scorecard_markdown
     from .shape_atlas_viz import render_interactive_atlas_html, render_shape_atlas_svg
     from .shape_profiler import profile_vocal_recording
     from .sheet_diff import _validate_output_stem, run_sheet_diff_audit
     from .vibrato import audit_vocal_vibrato
-
-    if args.cmd == "preflight":
-        sc = json.loads(args.score.read_text(encoding="utf-8"))
-        rep = audit_score_preflight(sc)
-        print(json.dumps(rep.to_dict(), indent=2))
-        return 0 if rep.verdict != "FAIL" else 1
 
     if args.cmd == "expression-scan":
         audio, sr = read_wav_mono(args.wav)
@@ -505,8 +515,10 @@ def main(argv: list[str] | None = None) -> int:
         if not args.manifest and not args.vocal:
             parser.error("shape-atlas requires either --manifest or --vocal.")
         args.out_dir.mkdir(parents=True, exist_ok=True)
+        manifest_dir: Path | None = None
         items = []
         if args.manifest:
+            manifest_dir = args.manifest.parent
             items = json.loads(args.manifest.read_text(encoding="utf-8"))
         else:
             items = [{
@@ -522,11 +534,17 @@ def main(argv: list[str] | None = None) -> int:
         profiles = []
         audio_map: dict[str, str] = {}
         for it in items:
-            sc_obj = json.loads(Path(it["score"]).read_text(encoding="utf-8")) if it.get("score") else None
+            raw_wav = Path(it["wav"])
+            wav_path = raw_wav if (raw_wav.is_absolute() or manifest_dir is None) else (manifest_dir / raw_wav)
+            sc_obj = None
+            if it.get("score"):
+                raw_score = Path(it["score"])
+                score_path = raw_score if (raw_score.is_absolute() or manifest_dir is None) else (manifest_dir / raw_score)
+                sc_obj = json.loads(score_path.read_text(encoding="utf-8"))
             prof = profile_vocal_recording(
-                it["wav"],
-                recording_id=str(it.get("id", Path(it["wav"]).stem)),
-                title=str(it.get("title", Path(it["wav"]).stem)),
+                wav_path,
+                recording_id=str(it.get("id", wav_path.stem)),
+                title=str(it.get("title", wav_path.stem)),
                 tier=str(it.get("tier", "tier1_full_physics")),
                 style_archetype=str(it.get("style_archetype", "gospel_soul")),
                 license_tag=str(it.get("license", "Public Domain")),
@@ -557,12 +575,19 @@ def main(argv: list[str] | None = None) -> int:
         if not args.no_png:
             try:
                 import resvg_py
-
+            except ImportError:
+                resvg_py = None
+            if resvg_py is not None:
                 png_p = args.out_dir / "vocal_shape_atlas.png"
-                png_p.write_bytes(bytes(resvg_py.svg_to_bytes(svg_str)))
+                try:
+                    png_p.write_bytes(bytes(resvg_py.svg_to_bytes(svg_str)))
+                except Exception as exc:
+                    print(
+                        f"Error: failed to rasterize or write shape-atlas PNG '{png_p}': {exc}",
+                        file=sys.stderr,
+                    )
+                    return 1
                 payload_d["png_path"] = str(png_p)
-            except Exception:
-                pass
         json_p.write_text(json.dumps(payload_d, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({
             "schema_version": payload_d["schema_version"],
