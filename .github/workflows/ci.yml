@@ -203,6 +203,10 @@ jobs:
             }
           }
           EOF
+          export PUPPETEER_CACHE_DIR="$HOME/.npm/_puppeteer-cache"
+          if ! compgen -G "$PUPPETEER_CACHE_DIR/chrome/*/chrome-linux64/chrome" >/dev/null; then
+            rm -rf "$HOME/.npm/_npx"
+          fi
           failures=()
           for target in "${targets[@]}"; do
             ok=0
@@ -212,7 +216,8 @@ jobs:
                 break
               fi
               if [ "$attempt" -lt 3 ]; then
-                sleep $((attempt * 10))
+                rm -rf "$HOME/.npm/_npx" "$PUPPETEER_CACHE_DIR"
+                sleep $((attempt * 5))
               fi
             done
             if [ "$ok" -eq 0 ]; then
