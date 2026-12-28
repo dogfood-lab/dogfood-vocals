@@ -85,5 +85,5 @@ jobs:
 
       - name: Run pytest with coverage & CLI parity checks
         run: |
-          .venv/bin/python -m pytest -v --cov=dogfood_vocals --cov=vocal_composer --cov=vocal_critic --cov-report=term-missing
+          .venv/bin/python -m pytest -n auto --dist loadscope -v --cov=dogfood_vocals --cov=vocal_composer --cov=vocal_critic --cov-report=term-missing
           .venv/bin/python -m dogfood_vocals list --json >/dev/null
