@@ -35,8 +35,11 @@ Changelog = "https://github.com/dogfood-lab/dogfood-vocals/blob/main/CHANGELOG.m
 
 [project.optional-dependencies]
 audio = ["soundfile>=0.12,<1", "matplotlib>=3.8,<4"]
-sheet = ["basic-pitch>=0.4,<1", "onnxruntime>=1.18,<2", "music21>=9.0,<11", "verovio>=4.0,<7", "resvg-py>=0.5,<1", "mir-eval>=0.8,<1"]
-dev = ["pytest>=8.0,<10", "pytest-cov>=5.0,<8"]
+# onnxruntime is required because vocal_critic/sheet_diff.py runs basic-pitch in ONNX mode
+sheet = ["basic-pitch>=0.4,<1", "onnxruntime>=1.18,<2", "verovio>=4.0,<7", "resvg-py>=0.5,<1", "mir-eval>=0.8,<1"]
+ml = ["torch>=2.2,<3", "torchfcpe>=0.0.4,<1"]
+critic = ["torch>=2.2,<3", "transformers>=4.49,<6", "qwen-omni-utils>=0.0.8,<1", "librosa>=0.10,<2", "torchfcpe>=0.0.4,<1"]
+dev = ["pytest>=8.0,<10", "pytest-cov>=5.0,<8", "pytest-xdist>=3.6,<4"]
 
 [dependency-groups]
 release = ["build>=1.2,<2", "twine>=6.0,<8"]
@@ -47,6 +50,10 @@ vocal-critic = "vocal_critic.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vocal_critic = ["data/*.json"]
+dogfood_vocals = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

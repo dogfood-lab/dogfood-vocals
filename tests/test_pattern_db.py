@@ -603,3 +603,60 @@ def test_promote_list_critiques_stats_and_cli(tmp_path: Path, capsys: pytest.Cap
 
     assert vc_main(["patterns", "stats"]) == 0
     assert "Patterns: 46" in capsys.readouterr().out
+
+
+def test_packaged_patterns_seed_matches_repo_catalog_and_fallback(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import importlib.resources
+
+    repo_root = Path(__file__).resolve().parents[1]
+    repo_catalog = repo_root / "catalog" / "patterns.json"
+    packaged_catalog = repo_root / "src" / "vocal_critic" / "data" / "patterns.json"
+    assert packaged_catalog.exists()
+    assert json.loads(packaged_catalog.read_text(encoding="utf-8")) == json.loads(
+        repo_catalog.read_text(encoding="utf-8")
+    )
+
+    # Default resolves to the packaged data file via importlib.resources.
+    assert default_patterns_seed_path() == packaged_catalog
+
+    # Custom importlib.resources location (simulating non-editable wheel install).
+    wheel_pkg = tmp_path / "site_packages_vocal_critic"
+    wheel_data = wheel_pkg / "data" / "patterns.json"
+    wheel_data.parent.mkdir(parents=True)
+    wheel_data.write_text(repo_catalog.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(importlib.resources, "files", lambda _pkg: wheel_pkg)
+    assert default_patterns_seed_path() == wheel_data
+
+    # Missing packaged resource falls back to repository catalog/patterns.json.
+    empty_pkg = tmp_path / "empty_pkg"
+    empty_pkg.mkdir()
+    monkeypatch.setattr(importlib.resources, "files", lambda _pkg: empty_pkg)
+    assert default_patterns_seed_path() == repo_catalog
+
+
+@pytest.mark.parametrize(
+    "argv_prefix",
+    [
+        ["patterns", "list"],
+        ["patterns", "search", "vibrato"],
+        ["patterns", "brief"],
+        ["patterns", "critiques"],
+        ["patterns", "stats"],
+    ],
+)
+def test_cli_patterns_readonly_missing_db_exits_2_without_creating_files(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    argv_prefix: list[str],
+) -> None:
+    missing_dir = tmp_path / "nonexistent_parent"
+    missing_db = missing_dir / "missing.sqlite"
+
+    rc = vc_main([*argv_prefix, "--db", str(missing_db)])
+    captured = capsys.readouterr()
+    assert rc == 2
+    assert "not found" in captured.err.lower()
+    assert not missing_db.exists()
+    assert not missing_dir.exists()

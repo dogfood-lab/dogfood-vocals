@@ -386,6 +386,7 @@ function computeVibratoMastery(
   const holdSpans: Array<{ startIdx: number; endIdx: number }> = [];
 
   for (const syl of syllables) {
+    if (syl.pitch <= 0) continue;
     if (syl.duration_sec < minHoldSec) continue;
     const i0 = Math.max(0, Math.floor(syl.start_sec / hopSec));
     const i1 = Math.min(frames.length, Math.ceil((syl.start_sec + syl.duration_sec) / hopSec));
@@ -787,6 +788,7 @@ exprVoicedCount++;
 let activeSyl = null;
 for (let s = 0; s < syllables.length; s++) {
 const syl = syllables[s];
+if (syl.pitch <= 0) continue;
 if (timeSec >= syl.start_sec - 0.03 && timeSec <= syl.start_sec + syl.duration_sec + 0.02) {
 activeSyl = syl;
 break;
@@ -803,7 +805,7 @@ break;
 }
 
 let centError = NaN;
-if (isVoiced && activeSyl) {
+if (isVoiced && activeSyl && activeSyl.pitch > 0) {
 centError = (midiFloat - activeSyl.pitch) * 100;
 // Guard against octave jump artifacts (> 500 cents)
 if (Math.abs(centError) > 500) {
@@ -946,9 +948,10 @@ if (clashStartIdx !== -1) finalizeClash(clashStartIdx, numFrames);
 // Pass 4: Inspiratory Breath Detection + Pre-Attack Glottal Closure Gap
 // ==========================================================================
 const breaths: BreathEvent[] = [];
-for (let s = 0; s < syllables.length - 1; s++) {
-const prev = syllables[s];
-const next = syllables[s + 1];
+const pitchedSyllables = syllables.filter((s) => s.pitch > 0);
+for (let s = 0; s < pitchedSyllables.length - 1; s++) {
+const prev = pitchedSyllables[s];
+const next = pitchedSyllables[s + 1];
 const gapStart = prev.start_sec + prev.duration_sec;
 const gapEnd = next.start_sec;
 if (gapEnd - gapStart < 0.22) continue;
@@ -1005,6 +1008,7 @@ const bloomCounts = new Uint32Array(20);
 const syllableMetrics: SyllableMetrics[] = [];
 
 for (const syl of syllables) {
+if (syl.pitch <= 0) continue;
 const startIdx = Math.max(0, Math.floor(syl.start_sec / hopSec));
 const endIdx = Math.min(numFrames - 1, Math.ceil((syl.start_sec + syl.duration_sec) / hopSec));
 
@@ -1286,6 +1290,7 @@ const droppedCodaCount = codaMetrics.filter((m) => m.codaDropped).length;
 const glitches: GlitchMarker[] = [];
 const boundarySecs: number[] = [];
 for (const syl of score.syllables) {
+if (syl.pitch <= 0) continue;
 boundarySecs.push(syl.start_sec, syl.start_sec + syl.duration_sec);
 }
 let lastHiccupSec = -1;

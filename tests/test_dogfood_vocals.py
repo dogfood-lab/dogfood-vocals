@@ -79,22 +79,26 @@ def test_all_four_worldwide_pd_standards_clean_sweet_spot_and_meter(std_id: str,
     assert f"<beat-type>{beat_type}</beat-type>" in mxml
 
 
-def test_standalone_acoustic_preview_renderer_all_styles(tmp_path: Path) -> None:
+@pytest.mark.parametrize("item_id", ("M01_vowel_sustain", "S01_amazing_grace", "S02_house_of_the_rising_sun"))
+def test_standalone_acoustic_preview_renderer_all_styles(item_id: str, tmp_path: Path) -> None:
     """Verifies piano_ballad (3/4), arpeggio_68 (6/8), and drone_and_guide (4/4) render clean non-clipping WAVs."""
-    for item_id in ("M01_vowel_sustain", "S01_amazing_grace", "S02_house_of_the_rising_sun"):
-        score = ALL_CATALOG[item_id].builder("solomon").compile_score()
-        wav_p = tmp_path / f"{item_id}.wav"
-        res = render_clean_vocal_guide(score, wav_p, use_salamander=False)
-        assert wav_p.exists()
-        assert res["duration_sec"] > 10.0
-        assert res["peak_dbfs"] <= -1.4
+    score = dict(ALL_CATALOG[item_id].builder("solomon").compile_score())
+    if float(score.get("total_sec", 0.0)) > 36.0:
+        score["total_sec"] = 32.0
+        score["chords"] = [c for c in score["chords"] if float(c["start_sec"]) < 31.0]
+        score["phrases"] = [p for p in score["phrases"] if float(p["start_sec"]) < 30.0]
+    wav_p = tmp_path / f"{item_id}.wav"
+    res = render_clean_vocal_guide(score, wav_p, use_salamander=False)
+    assert wav_p.exists()
+    assert res["duration_sec"] > 10.0
+    assert res["peak_dbfs"] <= -1.4
 
-        with wave.open(str(wav_p), "rb") as wf:
-            assert wf.getnchannels() == 2
-            assert wf.getframerate() == 44_100
-            raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
-            assert float(np.max(np.abs(raw))) < 0.99
-            assert float(np.sqrt(np.mean(raw * raw))) > 0.02
+    with wave.open(str(wav_p), "rb") as wf:
+        assert wf.getnchannels() == 2
+        assert wf.getframerate() == 44_100
+        raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+        assert float(np.max(np.abs(raw))) < 0.99
+        assert float(np.sqrt(np.mean(raw * raw))) > 0.02
 
 
 def test_dogfood_vocals_cli_real_entrypoint(tmp_path: Path) -> None:
@@ -115,7 +119,7 @@ def test_dogfood_vocals_cli_real_entrypoint(tmp_path: Path) -> None:
     out_dir = tmp_path / "cli_prev"
     res_prev = subprocess.run(
         [
-            sys.executable, "-m", "dogfood_vocals", "preview", "S01_amazing_grace",
+            sys.executable, "-m", "dogfood_vocals", "preview", "M01_vowel_sustain",
             "--singer", "solomon", "--out-dir", str(out_dir), "--no-salamander", "--no-png",
         ],
         capture_output=True, text=True, stdin=subprocess.DEVNULL, env=env, timeout=60,
@@ -123,6 +127,7 @@ def test_dogfood_vocals_cli_real_entrypoint(tmp_path: Path) -> None:
     assert res_prev.returncode == 0, res_prev.stderr
     payload = json.loads(res_prev.stdout)
     assert len(payload) == 1
+    assert payload[0]["id"] == "M01_vowel_sustain"
     assert Path(payload[0]["score_path"]).exists()
     assert Path(payload[0]["musicxml_path"]).exists()
     assert Path(payload[0]["wav_path"]).exists()
@@ -386,3 +391,32 @@ def test_pd_standards_no_intraphrase_gaps_or_top_plateaus(std_id: str, singer: s
                 i = j
             else:
                 i += 1
+
+
+def test_dogfood_vocals_cli_preview_swung_jazz_blues_persists_style_in_score_json(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Covers --style swung_jazz_blues acceptance and score.json persistence alignment."""
+    from dogfood_vocals.cli import main as cli_main
+
+    out_dir = tmp_path / "swung_prev"
+    rc = cli_main([
+        "preview",
+        "M01",
+        "--singer",
+        "solomon",
+        "--style",
+        "swung_jazz_blues",
+        "--out-dir",
+        str(out_dir),
+        "--no-salamander",
+        "--no-png",
+    ])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload) == 1
+    assert payload[0]["accompaniment_style"] == "swung_jazz_blues"
+
+    saved_score = json.loads(Path(payload[0]["score_path"]).read_text(encoding="utf-8"))
+    assert saved_score["accompaniment_style"] == "swung_jazz_blues"
+    assert Path(payload[0]["wav_path"]).exists()

@@ -12,6 +12,7 @@ Closes the Reference Study Flywheel into a single programmatic API and CLI path:
 
 from __future__ import annotations
 
+import importlib.resources
 import json
 import math
 from pathlib import Path
@@ -308,14 +309,31 @@ def profile_wav_to_contour_summary(
     )
 
 
-def _resolve_catalog_study_title(study_id: str) -> str | None:
-    """Look up a study's title in ``catalog/reference_studies.json`` if present."""
+def _load_reference_studies_payload() -> dict[str, Any] | None:
+    """Load ``reference_studies.json`` from package data, falling back to repo ``catalog/``."""
+    try:
+        resource = importlib.resources.files("dogfood_vocals").joinpath("data", "reference_studies.json")
+        if resource.is_file():
+            payload = json.loads(resource.read_text(encoding="utf-8"))
+            if isinstance(payload, dict):
+                return payload
+    except (FileNotFoundError, ModuleNotFoundError, OSError, TypeError, json.JSONDecodeError):
+        pass
+
     catalog_path = Path(__file__).resolve().parents[2] / "catalog" / "reference_studies.json"
     if not catalog_path.exists():
         return None
     try:
         payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+        return payload if isinstance(payload, dict) else None
     except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _resolve_catalog_study_title(study_id: str) -> str | None:
+    """Look up a study's title in ``catalog/reference_studies.json`` if present."""
+    payload = _load_reference_studies_payload()
+    if payload is None:
         return None
     target = study_id.strip().lower()
     for entry in payload.get("studies", []):
@@ -323,6 +341,14 @@ def _resolve_catalog_study_title(study_id: str) -> str | None:
             title = str(entry.get("title", "")).strip()
             return title or None
     return None
+
+
+def _resolve_manifest_path(raw_path: str | Path, base_dir: Path | None) -> Path:
+    """Resolve relative manifest paths against ``base_dir``, leaving absolute paths unchanged."""
+    path = Path(raw_path)
+    if path.is_absolute() or base_dir is None:
+        return path
+    return base_dir / path
 
 
 def run_reference_study(
@@ -335,6 +361,7 @@ def run_reference_study(
     song_title: str | None = None,
     license_class: str = "Public Domain",
     min_agreement: float = 0.45,
+    base_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run an end-to-end multi-recording reference study and persist outputs.
 
@@ -347,14 +374,16 @@ def run_reference_study(
             f"got {len(recordings)}."
         )
 
+    resolved_base_dir = Path(base_dir) if base_dir is not None else None
     summaries: list[RecordingContourSummary] = []
     for entry in recordings:
         if isinstance(entry, RecordingContourSummary):
             summaries.append(entry)
         elif isinstance(entry, Mapping):
+            wav_path = _resolve_manifest_path(entry["wav_path"], resolved_base_dir)
             summaries.append(
                 profile_wav_to_contour_summary(
-                    entry["wav_path"],
+                    wav_path,
                     recording_id=str(entry["recording_id"]),
                     title=str(entry.get("title") or entry.get("performer") or entry["recording_id"]),
                     license_tag=str(entry.get("license_tag", license_class)),
