@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "942b764c96902d44cb9a9b17c7a0fb7449e519d4b496a3414f3f3309b70f6ad3",
+          "hash": "563003beb0c1095f249d4c4de6b71233e192878e89be2aac460a31200b37aafc",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -21,7 +21,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "1963bf78d8bfa5142e42b1506d6dddef2a62f7caac3afa0fc4853087248de22a",
+          "hash": "34d90d8192251b4b5f0ccccee952e8b0511dc9c05eda7cade4079965e5510600",
           "path": ".github/workflows/release.yml"
         }
       ],
@@ -73,41 +73,61 @@
           "entryRule": 1,
           "failurePaths": [
             {
-              "in": "parseFlag",
+              "in": "parseNodeArgs",
               "kind": "throw",
-              "line": 94
+              "line": 112
+            },
+            {
+              "in": "parseNodeArgs",
+              "kind": "throw",
+              "line": 124
+            },
+            {
+              "in": "parseNodeArgs",
+              "kind": "throw",
+              "line": 132
+            },
+            {
+              "in": "parseNodeArgs",
+              "kind": "throw",
+              "line": 146
+            },
+            {
+              "in": "parseNodeArgs",
+              "kind": "throw",
+              "line": 158
+            },
+            {
+              "in": "parseNodeArgs",
+              "kind": "throw",
+              "line": 171
             },
             {
               "in": "runPythonBridge",
               "kind": "throw",
-              "line": 134
+              "line": 218
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 162
+              "line": 250
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 299
+              "line": 449
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 314
-            },
-            {
-              "in": "run",
-              "kind": "throw",
-              "line": 335
+              "line": 470
             },
             {
               "kind": "catch",
-              "line": 347
+              "line": 482
             }
           ],
-          "hash": "35487b8c83ba2ce49a10f7747a1a9099061dec3a4d2fbc481b4ae95bc0dfbf64",
+          "hash": "9d116e3c16f5ad2f94414d85fdbf0dd8897f118bd6a0691ea43f26abe801e401",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -116,7 +136,7 @@
             {
               "calls": [
                 {
-                  "line": 74,
+                  "line": 76,
                   "name": "toJSON",
                   "target": null
                 }
@@ -129,8 +149,8 @@
             {
               "calls": [
                 {
-                  "branch": "argv.includes(\"--version\") || argv.includes(\"-v\")",
-                  "line": 152,
+                  "branch": "argv[0] === \"--version\" || argv[0] === \"-v\"",
+                  "line": 235,
                   "name": "getPackageVersion",
                   "target": {
                     "file": "src/index.mjs"
@@ -138,7 +158,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 172,
+                  "line": 260,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -146,7 +166,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 174,
+                  "line": 262,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -154,7 +174,7 @@
                 },
                 {
                   "branch": "cmd === \"list\"",
-                  "line": 175,
+                  "line": 263,
                   "name": "listAllBenchmarks",
                   "target": {
                     "file": "src/index.mjs"
@@ -162,7 +182,7 @@
                 },
                 {
                   "branch": "cmd === \"drills\"",
-                  "line": 187,
+                  "line": 280,
                   "name": "listDrills",
                   "target": {
                     "file": "src/index.mjs"
@@ -170,7 +190,7 @@
                 },
                 {
                   "branch": "cmd === \"standards\"",
-                  "line": 199,
+                  "line": 297,
                   "name": "listStandards",
                   "target": {
                     "file": "src/index.mjs"
@@ -178,7 +198,7 @@
                 },
                 {
                   "branch": "cmd === \"singers\"",
-                  "line": 211,
+                  "line": 314,
                   "name": "listSingers",
                   "target": {
                     "file": "src/index.mjs"
@@ -186,7 +206,7 @@
                 },
                 {
                   "branch": "cmd === \"laws\"",
-                  "line": 225,
+                  "line": 333,
                   "name": "listLaws",
                   "target": {
                     "file": "src/index.mjs"
@@ -194,7 +214,7 @@
                 },
                 {
                   "branch": "cmd === \"papers\"",
-                  "line": 237,
+                  "line": 350,
                   "name": "listMonographs",
                   "target": {
                     "file": "src/index.mjs"
@@ -202,7 +222,7 @@
                 },
                 {
                   "branch": "cmd === \"scorescope\"",
-                  "line": 249,
+                  "line": 367,
                   "name": "getScoreScopeUrls",
                   "target": {
                     "file": "src/index.mjs"
@@ -210,8 +230,32 @@
                 },
                 {
                   "branch": "cmd === \"show\"",
-                  "line": 261,
+                  "line": 384,
                   "name": "getCatalogItem",
+                  "target": {
+                    "file": "src/index.mjs"
+                  }
+                },
+                {
+                  "branch": "cmdArgs.length === 0 || cmdArgs[0].startsWith(\"-\")",
+                  "line": 407,
+                  "name": "listReferenceStudies",
+                  "target": {
+                    "file": "src/index.mjs"
+                  }
+                },
+                {
+                  "branch": "subCmd === \"list\"",
+                  "line": 425,
+                  "name": "listReferenceStudies",
+                  "target": {
+                    "file": "src/index.mjs"
+                  }
+                },
+                {
+                  "branch": "subCmd === \"show\"",
+                  "line": 441,
+                  "name": "getReferenceStudy",
                   "target": {
                     "file": "src/index.mjs"
                   }
@@ -233,9 +277,10 @@
       "origin": "authored",
       "role": "code",
       "testRunners": [
-        "node --test"
+        "node --test",
+        "pytest"
       ],
-      "testedBy": 1,
+      "testedBy": 2,
       "testedThroughSpawn": true,
       "unresolvedSites": 0
     },
@@ -310,6 +355,10 @@
           "path": ".gitignore"
         },
         {
+          "hash": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+          "path": ".nvmrc"
+        },
+        {
           "hash": "815a0401978a9f72cf71c35657d72cc74a906fc03f6e8703f819afa336c3dafd",
           "path": "AGENTS.md"
         },
@@ -342,7 +391,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "a173809d6b997b1e3c92495732dd7e047e96df9614811f574771b283eec54430",
+          "hash": "7968a396c5ced7d55eff18a946aa3c00a9cadd0c02c56f3d30a18a4eda01f453",
           "path": "README.md"
         },
         {
@@ -370,11 +419,15 @@
           "path": "package-lock.json"
         },
         {
-          "hash": "33589878f4c6d41b5e244576addfe488e1fa909873526257d7556458a7c7917c",
+          "hash": "14840560bd3547b4f05124ea71dc4a96c6952bcb5db657abfdb5e2331843da5a",
           "path": "package.json"
         },
         {
-          "hash": "fd418f976b29a9e20e57b0c1c599679fd7b7ac09e335e5fd7f724b366fd7db46",
+          "hash": "192a7e7be3e69738b4007a8f5fb63431c91a0d9ad81fedc5856f4d10d712c1a6",
+          "path": "pyproject.toml"
+        },
+        {
+          "hash": "66d9705aa3941f6aa9849047a71c2a2a5be73f41872732c827260cacbc23656c",
           "path": "uv.lock"
         }
       ],
@@ -405,12 +458,89 @@
           "path": "scorescope/metadata.json"
         },
         {
-          "hash": "3e6809c789e28855868050ba0d7d90d7550490d0881013b460a0e58ec347f14c",
+          "hash": "147431eb80ec191c1fe7a3df89993db815213f04f10e28672697d157706e4c9e",
           "path": "scorescope/package-lock.json"
         },
         {
-          "hash": "ed3be44956dfc3d062c480100b15e2d7a7cc9e29da38c43561cf5e86e4d70f83",
+          "hash": "7e8cfa2bba536561306b14f61a7bb6f0edbc1f2beb6f5ab14a254e41e8e03808",
           "path": "scorescope/package.json"
+        },
+        {
+          "hash": "6e06eb24a008df7c328f6f714e703b388a1a7e4321b49ed4d1ca8ea5166e7764",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "act"
+                },
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/test/fixtures.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/App.tsx"
+          ],
+          "importsFiles": [
+            "scorescope/src/App.tsx",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/test/fixtures.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/App.test.tsx",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -518,6 +648,70 @@
           "path": "scorescope/src/App.tsx"
         },
         {
+          "hash": "29e965065d199deafd4cdebef848a18b3759716833ec54a7aab9239681ca2396",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/test/fixtures.ts",
+            "scorescope/src/components/ControlSidebar.tsx"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/ControlSidebar.tsx",
+            "scorescope/src/test/fixtures.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/ControlSidebar.test.tsx",
+          "testFramework": "vitest"
+        },
+        {
           "exports": [
             "ControlSidebar"
           ],
@@ -584,6 +778,68 @@
           "path": "scorescope/src/components/ControlSidebar.tsx"
         },
         {
+          "hash": "2e838c49bbed66eb14bc2c8f522a6075ea6483fa789d41a70fac555dc4f3fe84",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                },
+                {
+                  "name": "waitFor"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "scorescope/src/components/ImportModal.tsx"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/ImportModal.test.tsx",
+          "testFramework": "vitest"
+        },
+        {
           "exports": [
             "ImportModal"
           ],
@@ -648,6 +904,70 @@
           "path": "scorescope/src/components/ImportModal.tsx"
         },
         {
+          "hash": "f1d71e416b405a650145737d99b13427e49a3eecc8818d9f981085e87380a54d",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/test/fixtures.ts",
+            "scorescope/src/components/PhasePortraitsPanel.tsx"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/PhasePortraitsPanel.tsx",
+            "scorescope/src/test/fixtures.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/PhasePortraitsPanel.test.tsx",
+          "testFramework": "vitest"
+        },
+        {
           "exports": [
             "PhasePortraitsPanel"
           ],
@@ -705,12 +1025,97 @@
           "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
         },
         {
+          "hash": "47015366daa63e742b3daa45790a09b035d0da44942971b3c9db209a76109fd3",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "act"
+                },
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/test/fixtures.ts",
+            "scorescope/src/components/ScoreStage.tsx"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/test/fixtures.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/ScoreStage.test.tsx",
+          "testFramework": "vitest"
+        },
+        {
           "exports": [
             "HoverProbeReadout",
             "ScoreStage",
             "TimelineProbeSlider"
           ],
-          "hash": "dbbbc26c3286e80119a3c263f5b702036abada471b7442a2e37addd324ea7c1c",
+          "hash": "5fb34a6e5d334a48b0203c0f7cf9abbb5b9d5cab7dd1bf7c4b76e948030fcd38",
           "importNames": [
             {
               "form": "import",
@@ -757,6 +1162,65 @@
             }
           ],
           "path": "scorescope/src/components/ScoreStage.tsx"
+        },
+        {
+          "hash": "0141749ecdbfbee739a67bbc2c6577d590efb000a6458b61036b8ad2fd6af033",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "scorescope/src/components/TopBar.tsx"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/TopBar.test.tsx",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -812,6 +1276,75 @@
             }
           ],
           "path": "scorescope/src/components/TopBar.tsx"
+        },
+        {
+          "hash": "84e7f84add7f695d9cbea471a323e6504c1c2cf0210a04ca26c785f7f6f4a268",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "act"
+                },
+                {
+                  "name": "fireEvent"
+                },
+                {
+                  "name": "render"
+                },
+                {
+                  "name": "screen"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/test/fixtures.ts",
+            "scorescope/src/components/TransportBar.tsx"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/test/fixtures.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/components/TransportBar.test.tsx",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -878,6 +1411,18 @@
             }
           ],
           "path": "scorescope/src/components/TransportBar.tsx"
+        },
+        {
+          "hash": "6d0659cc142715b7d3b7cfd0e1ba0de252971c8610c1210567cf8b761032c541",
+          "importsFiles": [
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts"
+          ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
+          "path": "scorescope/src/engine/assetLoader.test.ts",
+          "testFramework": "node --test"
         },
         {
           "exports": [
@@ -970,6 +1515,50 @@
           "path": "scorescope/src/engine/assetLoader.ts"
         },
         {
+          "hash": "780649de673109fdf958e692e1deb118206da55b9d74724177f42e18ad89aa64",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/engine/audioPlayer.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "failurePaths": [
             {
               "in": "stopSourcesOnly",
@@ -1012,6 +1601,49 @@
           "path": "scorescope/src/engine/bijection.ts"
         },
         {
+          "hash": "ec1d0d427aee0fde30ffb90b2f253134e52e68e7c3ea67c167cf9ce582da9a7c",
+          "importsFiles": [
+            "scorescope/src/engine/calibrationFixture.ts",
+            "scorescope/src/engine/dsp.ts"
+          ],
+          "path": "scorescope/src/engine/calibrationBenchmark.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "exports": [
+            "getCalibrationFixture",
+            "getCalibrationHumanFixture"
+          ],
+          "hash": "d40584cf17f3387265ab6e7f13344efb5f721e54dd728f40b2ea9c73cf7be38c",
+          "importsFiles": [
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/engine/calibrationFixture.ts"
+        },
+        {
+          "hash": "8ec0a6878e72d5abbb622035dc35ca0a775a238fa933fceb23ae3141e67f9666",
+          "importOrder": [
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/musicTheory.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/parsers.ts"
+          ],
+          "path": "scorescope/src/engine/coreEngine.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "exports": [
             "analyzeStemAudio",
             "computePearsonLinear",
@@ -1019,7 +1651,7 @@
             "estimatePitchMPM",
             "fftInPlace"
           ],
-          "hash": "ad3d09cb9fed68af8a8e6ab99ff570f138c04151bea28f68d01fc25f589ff2ed",
+          "hash": "71e8c7e40ce2a9703367541974a39433f0fcaa190088cc2e1e056c1523f36ea1",
           "importOrder": [
             "scorescope/src/engine/types.ts",
             "scorescope/src/engine/musicTheory.ts"
@@ -1031,35 +1663,48 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "entry": "createDeferred",
-          "entryRule": 1,
-          "hash": "72bd3e7156f504e1225156f21c6cc146a409de165ea8c1b7c550789c87452fa6",
-          "importOrder": [
-            "scorescope/src/engine/bijection.ts",
-            "scorescope/src/engine/benchmarkSynth.ts",
-            "scorescope/src/engine/dsp.ts",
-            "scorescope/src/engine/parsers.ts",
-            "scorescope/src/engine/exportUtils.ts",
-            "scorescope/src/engine/musicTheory.ts",
-            "scorescope/src/engine/assetLoader.ts",
-            "scorescope/src/engine/audioPlayer.ts"
+          "hash": "f5b1c0b47b4890d14e11e0e7533476e333723e15aff8fc92b9cc21b253fdcdb9",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
           ],
           "importsFiles": [
-            "scorescope/src/engine/assetLoader.ts",
-            "scorescope/src/engine/audioPlayer.ts",
-            "scorescope/src/engine/benchmarkSynth.ts",
-            "scorescope/src/engine/bijection.ts",
-            "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/exportUtils.ts",
-            "scorescope/src/engine/musicTheory.ts",
-            "scorescope/src/engine/parsers.ts"
+            "scorescope/src/test/fixtures.ts"
           ],
-          "names": [
-            "scorescope/src/App.tsx"
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
           ],
-          "path": "scorescope/src/engine/engine.test.ts",
-          "sequences": [],
-          "testFramework": "node --test"
+          "path": "scorescope/src/engine/exportUtils.test.ts",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -1073,6 +1718,15 @@
             "scorescope/src/engine/types.ts"
           ],
           "path": "scorescope/src/engine/exportUtils.ts"
+        },
+        {
+          "hash": "79474a92101c5095e65cf29ceadd5de40b04b4539bfc3fb99d10d80fc1e9b230",
+          "importsFiles": [
+            "scorescope/src/engine/calibrationFixture.ts",
+            "scorescope/src/engine/dsp.ts"
+          ],
+          "path": "scorescope/src/engine/glitchDetection.test.ts",
+          "testFramework": "node --test"
         },
         {
           "exports": [
@@ -1125,20 +1779,20 @@
             {
               "in": "parseScoreJson",
               "kind": "throw",
-              "line": 202
+              "line": 222
             },
             {
               "in": "parseMusicXml",
               "kind": "throw",
-              "line": 268
+              "line": 288
             },
             {
               "in": "parseMusicXml",
               "kind": "throw",
-              "line": 396
+              "line": 416
             }
           ],
-          "hash": "b04c0071b42d3b8126ce2d61dfdc99666bce42040c034fb794516f59b506c6ca",
+          "hash": "4c4df36d2b9378ed9f8913f5ddf4dc997841d1131d28fd2262e5e0fd7641429a",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1147,6 +1801,14 @@
         {
           "hash": "9edff600168fe0d15c2aa694583a4086bd86f592d5bf48cd6532ab72ff095cc8",
           "path": "scorescope/src/engine/types.ts"
+        },
+        {
+          "hash": "ab667d5e303d2350c778923b9aa3652097fded04ccbcdcffe85ca3e06f421e1b",
+          "importsFiles": [
+            "scorescope/src/engine/dsp.ts"
+          ],
+          "path": "scorescope/src/engine/vibratoScorecard.test.ts",
+          "testFramework": "node --test"
         },
         {
           "exports": [
@@ -1215,7 +1877,7 @@
           "path": "scorescope/src/main.tsx"
         },
         {
-          "hash": "3e3791d2b1137c296b8d5e8e435ef2a952fda197e4b9ed7f6f9147ae726e8e0c",
+          "hash": "12a838172ac2613ed1c2a92585058659bc079eb3678f9a1a8498176a3023d19b",
           "importNames": [
             {
               "form": "import",
@@ -1283,6 +1945,78 @@
           "path": "scorescope/src/playbackTimeStore.ts"
         },
         {
+          "exports": [
+            "createFixtureScoreAndBijection",
+            "createFixtureStem"
+          ],
+          "hash": "fc634b0bd8c054f50922175ce5026164c7a2240b280ca68a50b8ee6a56bc2092",
+          "importOrder": [
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/test/fixtures.ts"
+        },
+        {
+          "hash": "e696e3641a7e5ccf290230e22fd4e174a0e7705877c3bfafc22000c2092dea02",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [],
+              "purl": "pkg:npm/%40testing-library/jest-dom",
+              "sideEffect": true,
+              "specifier": "@testing-library/jest-dom/vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "cleanup"
+                }
+              ],
+              "purl": "pkg:npm/%40testing-library/react",
+              "specifier": "@testing-library/react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "afterEach"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/jest-dom"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40testing-library/react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/test/setup.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "1da556a6bb7636efeac28084e3708ffe662b1a2f0c9a98bf8749551ae9fd756f",
           "path": "scorescope/tsconfig.json"
         },
@@ -1341,6 +2075,46 @@
             }
           ],
           "path": "scorescope/vite.config.ts"
+        },
+        {
+          "hash": "45c849ea2b9b2d6c3d596914689ed117e5fd3098a32e51ef285f02cb19ce45c5",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40vitejs/plugin-react",
+              "specifier": "@vitejs/plugin-react",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest/config",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/%40vitejs/plugin-react"
+            },
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/vitest.config.ts"
         }
       ],
       "globs": [
@@ -1360,7 +2134,10 @@
       ],
       "outsideReads": 6,
       "role": "code",
-      "testedBy": 2,
+      "testRunners": [
+        "vitest"
+      ],
+      "testedBy": 16,
       "unresolvedSites": 0
     },
     {
@@ -1567,11 +2344,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "e37ae703adce5b816f9d1f7194a19f5b4146c45d3c013e26a2dfa452514ccaa1",
+          "hash": "5726924d6410f449f76ab84424f6a3f1aae6ba17753ec422f5ea92d54deb3bdc",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "0533f9f64ae0a3f003ba81bc60f69d028bb56f92987a16ea514ab07b493fe825",
+          "hash": "04d91e9d171c066fe2dfe92d870bc50dca9fac69ad49e3936e2cab5fe69bee4f",
           "path": "site/package.json"
         },
         {
@@ -1587,7 +2364,7 @@
           "path": "site/src/assets/logo.png"
         },
         {
-          "hash": "84c801527dae139df47f15909833b6850f3865f7db3100ca78a0f3ac1187cbff",
+          "hash": "fc1217ac895ba2b99f26e7cbc5e0b29d3f6261aeaf24f8113e5ec2a8dca7bd08",
           "importsFiles": [
             "site/src/lib/showcases.ts"
           ],
@@ -1665,6 +2442,99 @@
         {
           "hash": "3e4d58335756de2fa1f49f542092e99f9388b7581d2d0e0a5cb492b36ec38a39",
           "path": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md"
+        },
+        {
+          "hash": "225b9e149a1c8868faf0959f386c0ae759aa40b5e5af73b4525a3ce76149a8fb",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "site/src/lib/listeningRoomController.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "site/src/lib/listeningRoomController.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "exports": [
+            "formatListeningTime",
+            "initAllListeningRooms",
+            "initListeningRoom"
+          ],
+          "failurePaths": [
+            {
+              "in": "initListeningRoom",
+              "kind": "catch",
+              "line": 226
+            }
+          ],
+          "hash": "9511e4106bbc3537c19974b68d5b86d1b58be1a96edb0659d7b812afb0adfab0",
+          "path": "site/src/lib/listeningRoomController.ts"
+        },
+        {
+          "hash": "b02e2c3becf97167c43e5a4236915026c0b569830ab273b304ba02539299c53e",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "site/src/lib/showcases.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "site/src/lib/showcases.test.ts",
+          "testFramework": "vitest"
         },
         {
           "exports": [
@@ -1882,6 +2752,30 @@
         {
           "hash": "b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9",
           "path": "site/tsconfig.json"
+        },
+        {
+          "hash": "a1cf9e1c032df4b61428a2a5be68e322683f87e3455d679a7d4602fe81cee20c",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest/config",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "site/vitest.config.ts"
         }
       ],
       "globs": [
@@ -1908,16 +2802,21 @@
       ],
       "outsideReads": 6,
       "role": "site",
-      "testedBy": 0,
+      "testRunners": [
+        "vitest"
+      ],
+      "testedBy": 2,
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 2,
+      "dynamicReads": 1,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 1,
       "entryPoints": [
-        "src/index.d.ts"
+        "src/dogfood_vocals/cli.py",
+        "src/index.d.ts",
+        "src/vocal_critic/cli.py"
       ],
       "externals": 0,
       "files": [
@@ -1969,20 +2868,12 @@
           "path": "src/dogfood_vocals/accompaniment.py"
         },
         {
+          "entry": "main",
+          "entryRule": 0,
           "exports": [
             "main"
           ],
-          "hash": "896c757a7e3ff1df2f2c6afe7671aba722d2c32f4d2fb276a4ab8a6058336b7d",
-          "importOrder": [
-            "src/dogfood_vocals/originals.py",
-            "src/dogfood_vocals/drills.py",
-            "src/dogfood_vocals/standards.py",
-            "src/vocal_composer/song_craft.py",
-            "src/dogfood_vocals/study_runner.py",
-            "src/dogfood_vocals/__init__.py",
-            "src/vocal_critic/preflight.py",
-            "src/vocal_critic/sheet_diff.py"
-          ],
+          "hash": "732e5bf031b4b4cb3ad2d88098eba3fea4ec9204f8bbf5510cde57e636943d7e",
           "importsFiles": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/drills.py",
@@ -1993,7 +2884,244 @@
             "src/vocal_critic/preflight.py",
             "src/vocal_critic/sheet_diff.py"
           ],
-          "path": "src/dogfood_vocals/cli.py"
+          "path": "src/dogfood_vocals/cli.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
+                  "line": 99,
+                  "name": "load_original_song_spec",
+                  "target": {
+                    "file": "src/dogfood_vocals/originals.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
+                  "inner": [
+                    {
+                      "line": 293,
+                      "name": "sanitize_svs_diction_hazards",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 301,
+                      "name": "insert_sibilant_vowel_micro_rests",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 402,
+                      "name": "plan_progressive_vibrato_arc",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 429,
+                      "name": "match_reference_tessitura",
+                      "target": {
+                        "file": "src/vocal_composer/song_craft.py"
+                      }
+                    },
+                    {
+                      "line": 437,
+                      "name": "audit_score_preflight",
+                      "target": {
+                        "file": "src/vocal_critic/preflight.py"
+                      }
+                    }
+                  ],
+                  "line": 100,
+                  "name": "compile_original_song_score",
+                  "target": {
+                    "file": "src/dogfood_vocals/originals.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"originals\" and args.originals_cmd == \"compile\"",
+                  "line": 113,
+                  "name": "apply_intra_phrase_elastic_rubato",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"studies\" and args.studies_cmd == \"analyze\"",
+                  "inner": [
+                    {
+                      "line": 380,
+                      "name": "RecordingContourSummary",
+                      "passed": true,
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 257,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 261,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 276,
+                      "name": "audit_vocal_vibrato",
+                      "target": {
+                        "file": "src/vocal_critic/vibrato.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 157,
+                      "name": "_rms_db",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      },
+                      "via": "_compute_dynamic_swell_db"
+                    },
+                    {
+                      "line": 288,
+                      "name": "PhraseContourSummary",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 303,
+                      "name": "RecordingContourSummary",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      },
+                      "via": "profile_wav_to_contour_summary"
+                    },
+                    {
+                      "line": 401,
+                      "name": "extract_shape_patterns",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 408,
+                      "name": "render_comparison_report",
+                      "target": {
+                        "file": "src/vocal_critic/shape_patterns.py"
+                      }
+                    },
+                    {
+                      "line": 432,
+                      "name": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    },
+                    {
+                      "line": 434,
+                      "name": "import_candidates",
+                      "receiver": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    },
+                    {
+                      "line": 439,
+                      "name": "close",
+                      "receiver": "PatternDatabase",
+                      "target": {
+                        "file": "src/vocal_critic/pattern_db.py"
+                      }
+                    }
+                  ],
+                  "line": 161,
+                  "name": "run_reference_study",
+                  "target": {
+                    "file": "src/dogfood_vocals/study_runner.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"list\"",
+                  "line": 189,
+                  "name": "items",
+                  "target": {
+                    "file": "src/dogfood_vocals/__init__.py"
+                  }
+                },
+                {
+                  "line": 201,
+                  "name": "keys",
+                  "target": {
+                    "file": "src/dogfood_vocals/__init__.py"
+                  }
+                },
+                {
+                  "line": 203,
+                  "name": "ALL_CATALOG",
+                  "passed": true,
+                  "target": {
+                    "file": "src/dogfood_vocals/__init__.py"
+                  }
+                },
+                {
+                  "line": 214,
+                  "name": "audit_score_preflight",
+                  "target": {
+                    "file": "src/vocal_critic/preflight.py"
+                  }
+                },
+                {
+                  "line": 221,
+                  "name": "build_diff_musicxml",
+                  "target": {
+                    "file": "src/vocal_critic/sheet_diff.py"
+                  }
+                },
+                {
+                  "inner": [
+                    {
+                      "line": 1189,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_ensure_within_dir"
+                    }
+                  ],
+                  "line": 228,
+                  "name": "engrave_musicxml",
+                  "target": {
+                    "file": "src/vocal_critic/sheet_diff.py"
+                  }
+                },
+                {
+                  "line": 233,
+                  "name": "render_clean_vocal_guide",
+                  "target": {
+                    "file": "src/dogfood_vocals/__init__.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "main"
+            }
+          ]
+        },
+        {
+          "hash": "84f675943f6de473efa8b4fef6ee2b270d574842038a72d8065f3eeecece768f",
+          "path": "src/dogfood_vocals/data/reference_studies.json"
         },
         {
           "exports": [
@@ -2012,6 +3140,8 @@
           "path": "src/dogfood_vocals/drills.py"
         },
         {
+          "entry": "compile_original_song_score",
+          "entryRule": 4,
           "exports": [
             "compile_original_song_score",
             "load_original_song_spec"
@@ -2138,7 +3268,52 @@
             "src/vocal_composer/song_craft.py",
             "src/vocal_critic/preflight.py"
           ],
-          "path": "src/dogfood_vocals/originals.py"
+          "path": "src/dogfood_vocals/originals.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 293,
+                  "name": "sanitize_svs_diction_hazards",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 301,
+                  "name": "insert_sibilant_vowel_micro_rests",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 402,
+                  "name": "plan_progressive_vibrato_arc",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 429,
+                  "name": "match_reference_tessitura",
+                  "target": {
+                    "file": "src/vocal_composer/song_craft.py"
+                  }
+                },
+                {
+                  "line": 437,
+                  "name": "audit_score_preflight",
+                  "target": {
+                    "file": "src/vocal_critic/preflight.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "compile_original_song_score"
+            }
+          ]
         },
         {
           "exports": [
@@ -2184,6 +3359,8 @@
           "path": "src/dogfood_vocals/standards.py"
         },
         {
+          "entry": "run_reference_study",
+          "entryRule": 4,
           "exports": [
             "profile_wav_to_contour_summary",
             "run_reference_study"
@@ -2192,32 +3369,30 @@
             {
               "in": "_segment_phrases",
               "kind": "raise",
-              "line": 46
+              "line": 47
             },
             {
-              "in": "_resolve_catalog_study_title",
+              "in": "_load_reference_studies_payload",
               "kind": "except",
-              "line": 318
+              "line": 320
+            },
+            {
+              "in": "_load_reference_studies_payload",
+              "kind": "except",
+              "line": 329
             },
             {
               "in": "run_reference_study",
               "kind": "raise",
-              "line": 345
+              "line": 372
             },
             {
               "in": "run_reference_study",
               "kind": "raise",
-              "line": 367
+              "line": 396
             }
           ],
-          "hash": "7dc6e9a9ddceed894c0b91426da2bdb87a83d4245ebdf09c778c94e440252e18",
-          "importOrder": [
-            "src/vocal_critic/expression.py",
-            "src/vocal_critic/physics.py",
-            "src/vocal_critic/shape_patterns.py",
-            "src/vocal_critic/vibrato.py",
-            "src/vocal_critic/pattern_db.py"
-          ],
+          "hash": "d796049aa931d159c82a22d081689c9766e7a8c28fcd1c26098ea0933af9d26d",
           "importsFiles": [
             "src/vocal_critic/expression.py",
             "src/vocal_critic/pattern_db.py",
@@ -2225,7 +3400,176 @@
             "src/vocal_critic/shape_patterns.py",
             "src/vocal_critic/vibrato.py"
           ],
-          "path": "src/dogfood_vocals/study_runner.py"
+          "path": "src/dogfood_vocals/study_runner.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 157,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_compute_dynamic_swell_db"
+            },
+            {
+              "calls": [
+                {
+                  "line": 257,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 261,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 276,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  }
+                },
+                {
+                  "line": 157,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  },
+                  "via": "_compute_dynamic_swell_db"
+                },
+                {
+                  "line": 288,
+                  "name": "PhraseContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 303,
+                  "name": "RecordingContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "profile_wav_to_contour_summary"
+            },
+            {
+              "calls": [
+                {
+                  "line": 380,
+                  "name": "RecordingContourSummary",
+                  "passed": true,
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 257,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 261,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 276,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 157,
+                  "name": "_rms_db",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  },
+                  "via": "_compute_dynamic_swell_db"
+                },
+                {
+                  "line": 288,
+                  "name": "PhraseContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 303,
+                  "name": "RecordingContourSummary",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  },
+                  "via": "profile_wav_to_contour_summary"
+                },
+                {
+                  "line": 401,
+                  "name": "extract_shape_patterns",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 408,
+                  "name": "render_comparison_report",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 432,
+                  "name": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "line": 434,
+                  "name": "import_candidates",
+                  "receiver": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "line": 439,
+                  "name": "close",
+                  "receiver": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "run_reference_study"
+            }
+          ]
         },
         {
           "exports": [
@@ -2396,6 +3740,8 @@
           "path": "src/vocal_composer/score_ir.py"
         },
         {
+          "entry": "sanitize_svs_diction_hazards",
+          "entryRule": 4,
           "exports": [
             "apply_agogic_rubato_lag",
             "apply_coda_safe_release_taper",
@@ -2432,7 +3778,36 @@
             }
           ],
           "hash": "f89acc7ac11726d31c269b5eea8e8dece6e75763075bd45de6fa8cec7fc74ccb",
-          "path": "src/vocal_composer/song_craft.py"
+          "path": "src/vocal_composer/song_craft.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 63,
+                  "name": "isupper",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_apply_case"
+            },
+            {
+              "calls": [
+                {
+                  "line": 63,
+                  "name": "isupper",
+                  "target": null,
+                  "via": "_apply_case"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "sanitize_svs_diction_hazards"
+            }
+          ]
         },
         {
           "failurePaths": [
@@ -2476,6 +3851,8 @@
           "path": "src/vocal_critic/calibration.py"
         },
         {
+          "entry": "main",
+          "entryRule": 0,
           "exports": [
             "main"
           ],
@@ -2483,44 +3860,34 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 283
+              "line": 292
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 564
+              "line": 578
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 591
+              "line": 584
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 623
+              "line": 616
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 648
             },
             {
               "kind": "raise",
-              "line": 653
+              "line": 678
             }
           ],
-          "hash": "2918c04be636de4ec790a78d1205fc16cdd8f3f5557f528ad73a220cfb5eef61",
-          "importOrder": [
-            "src/vocal_critic/pattern_db.py",
-            "src/vocal_critic/shape_patterns.py",
-            "src/vocal_critic/critic.py",
-            "src/vocal_critic/expression.py",
-            "src/vocal_critic/glitch_forensics.py",
-            "src/vocal_critic/lever_ledger.py",
-            "src/vocal_critic/physics.py",
-            "src/vocal_critic/preflight.py",
-            "src/vocal_critic/scorecard.py",
-            "src/vocal_critic/shape_atlas_viz.py",
-            "src/vocal_critic/shape_profiler.py",
-            "src/vocal_critic/sheet_diff.py",
-            "src/vocal_critic/vibrato.py"
-          ],
+          "hash": "c4f2a9cd2e2c909dbebe4e367130ec7a59598b89dd03fcc7837b1be9540ca2c6",
           "importsFiles": [
             "src/vocal_critic/critic.py",
             "src/vocal_critic/expression.py",
@@ -2536,7 +3903,432 @@
             "src/vocal_critic/sheet_diff.py",
             "src/vocal_critic/vibrato.py"
           ],
-          "path": "src/vocal_critic/cli.py"
+          "path": "src/vocal_critic/cli.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 194,
+                  "name": "from_dict",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 195,
+                  "name": "extract_shape_patterns",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"extract-shape\"",
+                  "line": 206,
+                  "name": "render_comparison_report",
+                  "target": {
+                    "file": "src/vocal_critic/shape_patterns.py"
+                  }
+                },
+                {
+                  "line": 223,
+                  "name": "PatternDatabase",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"record-critique\"",
+                  "line": 253,
+                  "name": "CritiqueRecord",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "branch": "args.patterns_cmd == \"record-critique\"",
+                  "line": 264,
+                  "name": "to_dict",
+                  "receiver": "CritiqueRecord",
+                  "target": {
+                    "file": "src/vocal_critic/pattern_db.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"preflight\"",
+                  "line": 330,
+                  "name": "audit_score_preflight",
+                  "target": {
+                    "file": "src/vocal_critic/preflight.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"expression-scan\"",
+                  "line": 350,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"expression-scan\"",
+                  "inner": [
+                    {
+                      "line": 566,
+                      "name": "get_cpps_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 566,
+                      "name": "_compute_cpps_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/glitch_forensics.py"
+                      }
+                    }
+                  ],
+                  "line": 352,
+                  "name": "audit_vocal_expressiveness",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"vibrato-scan\"",
+                  "line": 372,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"vibrato-scan\"",
+                  "inner": [
+                    {
+                      "line": 412,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 414,
+                      "name": "extract_f0_yin_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    }
+                  ],
+                  "line": 374,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"scorecard\"",
+                  "inner": [
+                    {
+                      "line": 246,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 247,
+                      "name": "AudioFeatureBundle",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 249,
+                      "name": "audit_vocal_glitches",
+                      "target": {
+                        "file": "src/vocal_critic/glitch_forensics.py"
+                      }
+                    },
+                    {
+                      "line": 257,
+                      "name": "audit_vocal_expressiveness",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      }
+                    },
+                    {
+                      "line": 258,
+                      "name": "audit_vocal_vibrato",
+                      "target": {
+                        "file": "src/vocal_critic/vibrato.py"
+                      }
+                    },
+                    {
+                      "line": 259,
+                      "name": "audit_cry_warmth",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      }
+                    },
+                    {
+                      "line": 263,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 268,
+                      "name": "audit_mix_vocal_pocket",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      }
+                    },
+                    {
+                      "line": 272,
+                      "name": "audit_synthetic_breath_swooshes",
+                      "target": {
+                        "file": "src/vocal_critic/expression.py"
+                      }
+                    },
+                    {
+                      "line": 282,
+                      "name": "profile_acapella_scat_shape",
+                      "target": {
+                        "file": "src/vocal_critic/shape_profiler.py"
+                      }
+                    }
+                  ],
+                  "line": 395,
+                  "name": "audit_vocal_scorecard",
+                  "target": {
+                    "file": "src/vocal_critic/scorecard.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"scorecard\"",
+                  "line": 410,
+                  "name": "render_scorecard_markdown",
+                  "target": {
+                    "file": "src/vocal_critic/scorecard.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"pocket-scan\"",
+                  "line": 447,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"pocket-scan\"",
+                  "line": 452,
+                  "name": "audit_mix_vocal_pocket",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"cry-scan\"",
+                  "line": 465,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"cry-scan\"",
+                  "inner": [
+                    {
+                      "line": 969,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 973,
+                      "name": "extract_f0_yin_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    }
+                  ],
+                  "line": 466,
+                  "name": "audit_cry_warmth",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"scat-scan\"",
+                  "inner": [
+                    {
+                      "line": 1077,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 1130,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 1138,
+                      "name": "extract_f0_yin_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 1140,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    }
+                  ],
+                  "line": 481,
+                  "name": "profile_acapella_scat_shape",
+                  "target": {
+                    "file": "src/vocal_critic/shape_profiler.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"glitch-scan\"",
+                  "inner": [
+                    {
+                      "line": 409,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 424,
+                      "name": "extract_f0_yin_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 432,
+                      "name": "get_f0_entry",
+                      "target": null
+                    },
+                    {
+                      "line": 438,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 446,
+                      "name": "get_cpps_10ms",
+                      "target": null
+                    }
+                  ],
+                  "line": 501,
+                  "name": "audit_vocal_glitches",
+                  "target": {
+                    "file": "src/vocal_critic/glitch_forensics.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"shape-atlas\"",
+                  "inner": [
+                    {
+                      "line": 674,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 241,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "extract_10_variable_frames"
+                    },
+                    {
+                      "line": 253,
+                      "name": "astype",
+                      "target": null,
+                      "via": "extract_10_variable_frames"
+                    }
+                  ],
+                  "line": 544,
+                  "name": "profile_vocal_recording",
+                  "target": {
+                    "file": "src/vocal_critic/shape_profiler.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"shape-atlas\"",
+                  "line": 559,
+                  "name": "render_shape_atlas_svg",
+                  "target": {
+                    "file": "src/vocal_critic/shape_atlas_viz.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"shape-atlas\"",
+                  "line": 567,
+                  "name": "render_interactive_atlas_html",
+                  "target": {
+                    "file": "src/vocal_critic/shape_atlas_viz.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"sheet-diff\"",
+                  "line": 615,
+                  "name": "_validate_output_stem",
+                  "target": {
+                    "file": "src/vocal_critic/sheet_diff.py"
+                  }
+                },
+                {
+                  "branch": "args.cmd == \"sheet-diff\"",
+                  "inner": [
+                    {
+                      "line": 366,
+                      "name": "read_wav_mono",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "transcribe_vocal_stem"
+                    },
+                    {
+                      "line": 367,
+                      "name": "extract_f0_10ms",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      },
+                      "via": "transcribe_vocal_stem"
+                    },
+                    {
+                      "line": 1189,
+                      "name": "resolve",
+                      "target": null,
+                      "via": "_ensure_within_dir"
+                    }
+                  ],
+                  "line": 619,
+                  "name": "run_sheet_diff_audit",
+                  "target": {
+                    "file": "src/vocal_critic/sheet_diff.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "main",
+              "truncated": true
+            }
+          ]
         },
         {
           "exports": [
@@ -2551,6 +4343,10 @@
             "src/vocal_critic/visual_sheet.py"
           ],
           "path": "src/vocal_critic/critic.py"
+        },
+        {
+          "hash": "cf06e7a94eadcc76f81263e52ee5197698a807e54740ab2fb7b11621642d00f1",
+          "path": "src/vocal_critic/data/patterns.json"
         },
         {
           "exports": [
@@ -2584,6 +4380,8 @@
           "path": "src/vocal_critic/ear_critic.py"
         },
         {
+          "entry": "audit_vocal_expressiveness",
+          "entryRule": 4,
           "exports": [
             "add_expressive_melodic_ornaments",
             "apply_wooden_chamber_deglare",
@@ -2609,9 +4407,53 @@
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/physics.py"
           ],
-          "path": "src/vocal_critic/expression.py"
+          "path": "src/vocal_critic/expression.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 566,
+                  "name": "get_cpps_10ms",
+                  "target": null
+                },
+                {
+                  "line": 566,
+                  "name": "_compute_cpps_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/glitch_forensics.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "audit_vocal_expressiveness"
+            },
+            {
+              "calls": [
+                {
+                  "line": 969,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 973,
+                  "name": "extract_f0_yin_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "audit_cry_warmth"
+            }
+          ]
         },
         {
+          "entry": "audit_vocal_glitches",
+          "entryRule": 4,
           "exports": [
             "audit_vocal_glitches"
           ],
@@ -2631,7 +4473,48 @@
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
-          "path": "src/vocal_critic/glitch_forensics.py"
+          "path": "src/vocal_critic/glitch_forensics.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 409,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 424,
+                  "name": "extract_f0_yin_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 432,
+                  "name": "get_f0_entry",
+                  "target": null
+                },
+                {
+                  "line": 438,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 446,
+                  "name": "get_cpps_10ms",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "audit_vocal_glitches"
+            }
+          ]
         },
         {
           "exports": [
@@ -2650,70 +4533,77 @@
           ],
           "failurePaths": [
             {
+              "in": "default_patterns_seed_path",
+              "kind": "except",
+              "line": 37
+            },
+            {
               "in": "upsert_pattern",
               "kind": "raise",
-              "line": 186
+              "line": 196
             },
             {
               "in": "import_candidates",
               "kind": "raise",
-              "line": 282
+              "line": 292
             },
             {
               "in": "import_candidates",
               "kind": "raise",
-              "line": 290
+              "line": 300
             },
             {
               "in": "import_candidates",
               "kind": "raise",
-              "line": 294
+              "line": 304
             },
             {
               "in": "list_patterns",
               "kind": "raise",
-              "line": 341
+              "line": 351
             },
             {
               "in": "search",
               "kind": "except",
-              "line": 376
+              "line": 386
             },
             {
               "in": "record_critique",
               "kind": "raise",
-              "line": 403
+              "line": 413
             },
             {
               "in": "record_critique",
               "kind": "raise",
-              "line": 407
+              "line": 417
             },
             {
               "in": "promote_pattern",
               "kind": "raise",
-              "line": 451
+              "line": 461
             },
             {
               "in": "promote_pattern",
               "kind": "raise",
-              "line": 459
+              "line": 469
             },
             {
               "in": "list_critiques",
               "kind": "raise",
-              "line": 498
+              "line": 508
             },
             {
               "in": "list_critiques",
               "kind": "raise",
-              "line": 505
+              "line": 515
             }
           ],
-          "hash": "b4afcccf2c1f34718fafe3c03576b6136af2bca291abd090fdb370bfb57bc4b1",
+          "hash": "b4dad0fc06a78d3f079812cfb1e134f507d30c9768c429a3b4bf3f9ef8ac138a",
           "path": "src/vocal_critic/pattern_db.py"
         },
         {
+          "entry": "extract_f0_10ms",
+          "entryRule": 4,
           "exports": [
             "compute_backing_consonance_and_mode",
             "compute_flow_and_timbre_tells",
@@ -2745,7 +4635,76 @@
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/glitch_forensics.py"
           ],
-          "path": "src/vocal_critic/physics.py"
+          "path": "src/vocal_critic/physics.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 70,
+                  "name": "astype",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "extract_f0_yin_10ms"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "torch.cuda.is_available()",
+                  "line": 188,
+                  "name": "astype",
+                  "target": null
+                },
+                {
+                  "line": 70,
+                  "name": "astype",
+                  "target": null,
+                  "via": "extract_f0_yin_10ms"
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_extract_f0_10ms_with_source"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "torch.cuda.is_available()",
+                  "line": 188,
+                  "name": "astype",
+                  "target": null,
+                  "via": "_extract_f0_10ms_with_source"
+                },
+                {
+                  "line": 70,
+                  "name": "astype",
+                  "target": null,
+                  "via": "extract_f0_yin_10ms"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "extract_f0_10ms"
+            },
+            {
+              "calls": [
+                {
+                  "line": 513,
+                  "name": "astype",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "compute_backing_consonance_and_mode"
+            }
+          ]
         },
         {
           "exports": [
@@ -2757,6 +4716,8 @@
           "path": "src/vocal_critic/preflight.py"
         },
         {
+          "entry": "audit_vocal_scorecard",
+          "entryRule": 4,
           "exports": [
             "audit_vocal_scorecard",
             "render_scorecard_markdown"
@@ -2769,13 +4730,6 @@
             }
           ],
           "hash": "c07240a112e93daf83404712bf516988c50f3371b983a7caa137c61ddc176391",
-          "importOrder": [
-            "src/vocal_critic/expression.py",
-            "src/vocal_critic/glitch_forensics.py",
-            "src/vocal_critic/physics.py",
-            "src/vocal_critic/vibrato.py",
-            "src/vocal_critic/shape_profiler.py"
-          ],
           "importsFiles": [
             "src/vocal_critic/expression.py",
             "src/vocal_critic/glitch_forensics.py",
@@ -2783,7 +4737,87 @@
             "src/vocal_critic/shape_profiler.py",
             "src/vocal_critic/vibrato.py"
           ],
-          "path": "src/vocal_critic/scorecard.py"
+          "path": "src/vocal_critic/scorecard.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 246,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 247,
+                  "name": "AudioFeatureBundle",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 249,
+                  "name": "audit_vocal_glitches",
+                  "target": {
+                    "file": "src/vocal_critic/glitch_forensics.py"
+                  }
+                },
+                {
+                  "line": 257,
+                  "name": "audit_vocal_expressiveness",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "line": 258,
+                  "name": "audit_vocal_vibrato",
+                  "target": {
+                    "file": "src/vocal_critic/vibrato.py"
+                  }
+                },
+                {
+                  "line": 259,
+                  "name": "audit_cry_warmth",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "line": 263,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 268,
+                  "name": "audit_mix_vocal_pocket",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "line": 272,
+                  "name": "audit_synthetic_breath_swooshes",
+                  "target": {
+                    "file": "src/vocal_critic/expression.py"
+                  }
+                },
+                {
+                  "line": 282,
+                  "name": "profile_acapella_scat_shape",
+                  "target": {
+                    "file": "src/vocal_critic/shape_profiler.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "audit_vocal_scorecard"
+            }
+          ]
         },
         {
           "exports": [
@@ -2865,6 +4899,8 @@
           "path": "src/vocal_critic/shape_patterns.py"
         },
         {
+          "entry": "profile_acapella_scat_shape",
+          "entryRule": 4,
           "exports": [
             "extract_10_variable_frames",
             "profile_acapella_scat_shape",
@@ -2874,9 +4910,96 @@
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
-          "path": "src/vocal_critic/shape_profiler.py"
+          "path": "src/vocal_critic/shape_profiler.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 241,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 253,
+                  "name": "astype",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "extract_10_variable_frames"
+            },
+            {
+              "calls": [
+                {
+                  "line": 674,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 241,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "extract_10_variable_frames"
+                },
+                {
+                  "line": 253,
+                  "name": "astype",
+                  "target": null,
+                  "via": "extract_10_variable_frames"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "profile_vocal_recording"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1077,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 1130,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 1138,
+                  "name": "extract_f0_yin_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 1140,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "profile_acapella_scat_shape"
+            }
+          ]
         },
         {
+          "entry": "run_sheet_diff_audit",
+          "entryRule": 4,
           "exports": [
             "align_and_score_diff",
             "build_diff_musicxml",
@@ -2941,9 +5064,92 @@
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
-          "path": "src/vocal_critic/sheet_diff.py"
+          "path": "src/vocal_critic/sheet_diff.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 366,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 367,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "transcribe_vocal_stem"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_ensure_within_dir"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_ensure_within_dir"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "engrave_musicxml"
+            },
+            {
+              "calls": [
+                {
+                  "line": 366,
+                  "name": "read_wav_mono",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "transcribe_vocal_stem"
+                },
+                {
+                  "line": 367,
+                  "name": "extract_f0_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  },
+                  "via": "transcribe_vocal_stem"
+                },
+                {
+                  "line": 1189,
+                  "name": "resolve",
+                  "target": null,
+                  "via": "_ensure_within_dir"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "run_sheet_diff_audit"
+            }
+          ]
         },
         {
+          "entry": "audit_vocal_vibrato",
+          "entryRule": 4,
           "exports": [
             "audit_vocal_vibrato"
           ],
@@ -2951,7 +5157,29 @@
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
-          "path": "src/vocal_critic/vibrato.py"
+          "path": "src/vocal_critic/vibrato.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 412,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 414,
+                  "name": "extract_f0_yin_10ms",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "audit_vocal_vibrato"
+            }
+          ]
         },
         {
           "exports": [
@@ -2977,21 +5205,21 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 20,
+          "reads": 21,
           "where": [
             "caller"
           ],
           "writes": 23
         }
       ],
-      "outsideReads": 20,
+      "outsideReads": 21,
       "outsideWrites": 23,
       "role": "code",
       "testRunners": [
         "node --test",
         "pytest"
       ],
-      "testedBy": 15,
+      "testedBy": 18,
       "unresolvedNamed": [
         {
           "path": "src/dogfood_vocals/__init__.py",
@@ -3008,16 +5236,42 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 14,
-      "dynamicSpawnsInTests": 14,
+      "dynamicSpawns": 8,
+      "dynamicSpawnsInTests": 8,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
       "files": [
         {
+          "entry": "requirePythonDeps",
+          "entryRule": 1,
+          "hash": "74641c4edbb3c4b0ac9fd4193d0f579542e654dac3b83c16c7644eecd3bbbd85",
+          "path": "tests/node-cli-integration.test.mjs",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "!PYTHON_DEPS.ok",
+                  "line": 64,
+                  "name": "skip",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "requirePythonDeps"
+            }
+          ],
+          "spawns": [
+            "bin/dogfood-vocals.mjs"
+          ],
+          "testFramework": "node --test"
+        },
+        {
           "entry": "runCli",
           "entryRule": 1,
-          "hash": "f2a91500b62033709bd1cd0e15cfd4b1c5f5e2e38e1a95ad99ffc04bbb05fa50",
+          "hash": "34d166a2f7e596416871c9fe7465ca93a7b0c494b6d3b23373045f4577c052fc",
           "importsFiles": [
             "src/index.mjs"
           ],
@@ -3042,7 +5296,7 @@
             "test_sprint32_lh_lift_v3_arpeggio_and_walking_bass",
             "test_swung_jazz_blues_walking_bass_and_charleston_comping"
           ],
-          "hash": "19fb39163e3843a50317e8940ecf4d251754b323032f62d2d619630ce2cb7fe1",
+          "hash": "4bd53273fc5d3837716fea0798ed112ccd1460bc0f26aef09acdc3a127cca07c",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/dogfood_vocals/accompaniment.py",
@@ -3056,7 +5310,8 @@
             "src/dogfood_vocals/upright_bass.py"
           ],
           "path": "tests/test_accompaniment_duo.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
@@ -3064,6 +5319,7 @@
             "test_all_seven_drills_compile_inside_sweet_spot_and_emit_musicxml",
             "test_catalog_json_matches_python_drills_standards_and_singers",
             "test_dogfood_vocals_cli_inprocess_coverage",
+            "test_dogfood_vocals_cli_preview_swung_jazz_blues_persists_style_in_score_json",
             "test_dogfood_vocals_cli_real_entrypoint",
             "test_dogfood_vocals_cli_short_code_case_insensitive_and_singer_validation",
             "test_pd_standards_lyrics_match_sung_syllables",
@@ -3071,7 +5327,7 @@
             "test_s02_p4_legato_and_p2_descending_contour",
             "test_standalone_acoustic_preview_renderer_all_styles"
           ],
-          "hash": "b6a8e518cae15b53d0cd03acd80fe7cbe13ffe20ecf793df2be686acd77e7020",
+          "hash": "a5d3a9abe85a1266d363732e148a3776ae4244bcc4993ad54acd2544922a40b1",
           "importOrder": [
             "src/dogfood_vocals/__init__.py",
             "src/vocal_critic/preflight.py",
@@ -3091,6 +5347,28 @@
           "spawns": [
             "src/dogfood_vocals/__main__.py"
           ],
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_run_clap_artifact_guard_missing_dep_fallback",
+            "test_run_clap_artifact_guard_mocked_inference",
+            "test_run_ollama_vision_eye_ast_literal_eval_and_malformed_fallbacks",
+            "test_run_ollama_vision_eye_rejects_cloud_and_missing_png",
+            "test_run_ollama_vision_eye_strips_thinking_tags_and_parses_json",
+            "test_run_ollama_vision_eye_unreachable_fallback",
+            "test_run_qwen25_omni_ear_missing_dependency_fallback",
+            "test_run_qwen25_omni_ear_mocked_inference_with_and_without_reference",
+            "test_run_qwen25_omni_ear_non_cuda_fallback",
+            "test_token_logodds_computes_positive_minus_negative"
+          ],
+          "hash": "63be624e681cc0da62fcf39a731f92a0f596c4061545e0074829d155c8a5147e",
+          "importsFiles": [
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/ear_critic.py"
+          ],
+          "path": "tests/test_ear_critic.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3181,15 +5459,17 @@
           "exports": [
             "test_cli_extract_shape_and_import_candidates_end_to_end",
             "test_cli_patterns_end_to_end",
+            "test_cli_patterns_readonly_missing_db_exits_2_without_creating_files",
             "test_domain_status_filtering_and_upsert_validation",
             "test_export_songwriting_brief_structure",
             "test_fts5_search_and_special_char_safety",
             "test_lazy_shape_patterns_exports_and_import_candidates_zero_numpy",
+            "test_packaged_patterns_seed_matches_repo_catalog_and_fallback",
             "test_promote_list_critiques_stats_and_cli",
             "test_record_critique_persistence_and_validation",
             "test_seed_loading_all_19_and_idempotency"
           ],
-          "hash": "75325c41a229f0666346a8eaa6fdd4593929346c4d88ff5a3f1afd10a3d7b097",
+          "hash": "2e217733600324b5eb0b4a1a88180031379110bfe6dda7ad5f78a7459e9032de",
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py"
@@ -3221,6 +5501,23 @@
             "src/vocal_critic/vibrato.py"
           ],
           "path": "tests/test_scorecard.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_clamp_bounds",
+            "test_json_for_html_script_escapes_script_hazards",
+            "test_polyline_handles_empty_mismatch_and_clamping",
+            "test_render_interactive_atlas_html_embeds_audio_svg_and_safe_json",
+            "test_render_shape_atlas_svg_covers_tier1_tier2_and_synthetic_profiles"
+          ],
+          "hash": "10a9533ae5451bfae316df047ec13feef6f29c738e2904a2b89815260ba43110",
+          "importsFiles": [
+            "src/vocal_critic/shape_atlas_viz.py",
+            "src/vocal_critic/shape_profiler.py"
+          ],
+          "path": "tests/test_shape_atlas_viz.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3281,13 +5578,15 @@
         {
           "exports": [
             "test_cli_studies_analyze_and_originals_stays_zero_numpy",
+            "test_cli_studies_analyze_resolves_manifest_relative_paths_from_other_cwd",
+            "test_packaged_reference_studies_matches_repo_catalog_and_fallback",
             "test_profile_wav_to_contour_summary_and_helpers",
             "test_run_reference_study_two_and_three_wavs_with_db_import",
             "test_sprint28_adaptive_phrase_clustering_and_rubato",
             "test_sprint28_auto_resolve_catalog_study_title",
             "test_sprint28_plateau_relative_pitch_stability_and_scoop"
           ],
-          "hash": "c978832649186a4c8cafa727a504c57ed94945484b685dee8709009411ef7eff",
+          "hash": "571cf8c5dca7031fe4f2c3951579d369fa557e88b48cfa366dbfdca57fce6fed",
           "importsFiles": [
             "src/dogfood_vocals/cli.py",
             "src/dogfood_vocals/study_runner.py",
@@ -3322,6 +5621,7 @@
         {
           "exports": [
             "test_cli_preflight_and_audit_real_entrypoint",
+            "test_cli_preflight_runs_without_numpy",
             "test_five_pillar_scoring_catches_metallic_and_robotic_ears",
             "test_five_pillar_v2_catches_cancelled_major_mae_derailed_siren_and_chord_clash",
             "test_gate5_cpps_clean_vibrato_and_octave_jump_glitch",
@@ -3333,6 +5633,8 @@
             "test_preflight_catches_sustained_chord_melody_clash_and_passes_clean_dm9",
             "test_preflight_passes_breathing_v2_score",
             "test_preflight_v3_textbook_craft_and_section_ear_veto",
+            "test_shape_atlas_manifest_relative_paths_and_direct_cli_flags",
+            "test_shape_atlas_png_import_error_vs_render_and_write_failures",
             "test_shape_profiler_and_shape_atlas_cli_distinguishes_coupled_human_vs_robotic_lfo",
             "test_sheet_diff_catches_sustain_inversion_and_major_red_notes",
             "test_sinc_varispeed_calibration_eliminates_flat_attractor_without_sfm_noise",
@@ -3340,7 +5642,7 @@
             "test_vowel_onset_alignment_and_mid_note_step_break_detector",
             "test_zero_bias_subtraction_catches_75c_flat_major_singing"
           ],
-          "hash": "f6bccc3ce9df8d769f1ddd0b47dc74cc445e13948290586dd8f7d432105bc6df",
+          "hash": "ca6c392cd2e21fd9f93b595d76a84fe3c2b52dac5b0ae7952a3ad46240bbc675",
           "importOrder": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/lever_ledger.py",
@@ -3404,7 +5706,7 @@
           "programs": [
             "npm"
           ],
-          "step": "Verify Node CLI, SDK & catalog"
+          "step": "Verify pure-Node CLI, SDK & catalog"
         },
         {
           "dir": "scorescope",
@@ -3412,7 +5714,15 @@
           "programs": [
             "npm"
           ],
-          "step": "Verify ScoreScope 5-lens TypeScript engine & Vite build"
+          "step": "Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build"
+        },
+        {
+          "dir": "site",
+          "job": "node",
+          "programs": [
+            "npm"
+          ],
+          "step": "Verify Site listening room controller & showcases unit tests"
         },
         {
           "dir": "",
@@ -3438,6 +5748,74 @@
             ".venv/bin/python"
           ],
           "step": "Run pytest with coverage & CLI parity checks"
+        },
+        {
+          "dir": "",
+          "job": "cross-runtime",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "cross-runtime",
+          "programs": [
+            "uv"
+          ],
+          "step": "Install Python package & test dependencies"
+        },
+        {
+          "dir": "",
+          "job": "cross-runtime",
+          "programs": [
+            "npm"
+          ],
+          "step": "Run strict cross-runtime Node-to-Python CLI integration tests"
+        },
+        {
+          "dir": "scorescope",
+          "job": "site",
+          "programs": [
+            "cp",
+            "mkdir",
+            "npm"
+          ],
+          "step": "Build & mount 5-Lens ScoreScope into site/public/scorescope"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install & audit site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build landing page & Starlight handbook"
+        },
+        {
+          "dir": "site",
+          "job": "site",
+          "programs": [
+            "./node_modules/.bin/astro",
+            "1",
+            "cat",
+            "compgen",
+            "curl",
+            "echo",
+            "npx",
+            "rm",
+            "seq",
+            "sleep",
+            "trap"
+          ],
+          "step": "pa11y accessibility audit (WCAG2AA against local preview)"
         }
       ],
       "elsewhere": [],
@@ -3491,6 +5869,64 @@
               }
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "cross-runtime",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "site",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
         }
       ],
       "landings": [],
@@ -3504,12 +5940,17 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 23
+          "files": 40
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 13
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 18
         },
         {
           "boundary": "src",
@@ -3540,8 +5981,16 @@
           "via": "vite build"
         },
         {
+          "directory": true,
+          "job": "site",
+          "matched": true,
+          "path": "scorescope/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
           "job": "node",
-          "path": "scorescope/src/engine/engine.test.ts",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
           "runKind": "executes"
         },
         {
@@ -3552,110 +6001,66 @@
           "via": "vite build"
         },
         {
-          "job": "node",
-          "path": "tests/node-cli.test.mjs",
+          "job": "site",
+          "matched": true,
+          "path": "scorescope/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "site",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "job": "site",
+          "path": "site/scripts/stage-media.mjs",
           "runKind": "executes"
         },
         {
-          "job": "python",
+          "directory": true,
+          "job": "site",
           "matched": true,
-          "path": "tests/test_accompaniment_duo.py",
+          "path": "site/src/",
           "runKind": "executes",
-          "via": "pytest"
+          "via": "astro build"
         },
         {
-          "job": "python",
+          "job": "node",
           "matched": true,
-          "path": "tests/test_dogfood_vocals.py",
+          "path": "site/src/lib/listeningRoomController.test.ts",
           "runKind": "executes",
-          "via": "pytest"
+          "via": "vitest site/vitest.config.ts"
         },
         {
-          "job": "python",
+          "job": "node",
           "matched": true,
-          "path": "tests/test_expression.py",
+          "path": "site/src/lib/showcases.test.ts",
           "runKind": "executes",
-          "via": "pytest"
+          "via": "vitest site/vitest.config.ts"
         },
         {
+          "directory": true,
           "job": "python",
           "matched": true,
-          "path": "tests/test_glitch_forensics.py",
+          "path": "tests/",
           "runKind": "executes",
-          "via": "pytest"
+          "via": "pytest pyproject.toml"
         },
         {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_motif_bridge.py",
-          "runKind": "executes",
-          "via": "pytest"
+          "job": "cross-runtime",
+          "path": "tests/node-cli-integration.test.mjs",
+          "runKind": "executes"
         },
         {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_originals.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_pattern_db.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_scorecard.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_shape_patterns.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_song_craft.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_study_runner.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_upright_bass.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_vibrato.py",
-          "runKind": "executes",
-          "via": "pytest"
-        },
-        {
-          "job": "python",
-          "matched": true,
-          "path": "tests/test_vocal_critic.py",
-          "runKind": "executes",
-          "via": "pytest"
+          "job": "node",
+          "path": "tests/node-cli.test.mjs",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 19,
+      "runsCount": 12,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -3673,17 +6078,50 @@
           "files": 1,
           "job": "node",
           "runner": "node --test",
-          "step": "Verify Node CLI, SDK & catalog",
+          "step": "Verify pure-Node CLI, SDK & catalog",
           "through": [
-            "npm run verify"
+            "npm run test:unit"
           ]
         },
         {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
+          "job": "node",
+          "runner": "vitest",
+          "step": "Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
+          ]
+        },
+        {
+          "config": "site/vitest.config.ts",
+          "dir": "site",
+          "files": 2,
+          "job": "node",
+          "runner": "vitest",
+          "step": "Verify Site listening room controller & showcases unit tests",
+          "through": [
+            "npm test (site)"
+          ]
+        },
+        {
+          "config": "pyproject.toml",
           "coverage": true,
-          "files": 14,
+          "files": 18,
           "job": "python",
           "runner": "pytest",
           "step": "Run pytest with coverage & CLI parity checks"
+        },
+        {
+          "files": 1,
+          "job": "cross-runtime",
+          "runner": "node --test",
+          "step": "Run strict cross-runtime Node-to-Python CLI integration tests",
+          "through": [
+            "npm run test:integration"
+          ]
         }
       ],
       "triggers": [
@@ -3703,12 +6141,45 @@
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "cross-runtime",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install Python package & test dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "python",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install package & test dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "python",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Run pytest with coverage & CLI parity checks",
+          "tool": "python pytest",
+          "why": "no setup-python step before it"
+        }
+      ],
       "unresolvedExpressions": [
         {
           "adds": "words",
           "job": "python",
           "step": "Install package & test dependencies"
         }
+      ],
+      "untrackedLandings": [
+        "site/public/media/",
+        "site/public/scorescope"
       ],
       "uses": [
         "actions/checkout",
@@ -3862,12 +6333,12 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 23
+          "files": 40
         },
         {
           "boundary": "site",
           "depth": 0,
-          "files": 10
+          "files": 13
         }
       ],
       "readers": [],
@@ -3890,7 +6361,7 @@
         },
         {
           "job": "build",
-          "path": "scorescope/src/engine/engine.test.ts",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
           "runKind": "executes"
         },
         {
@@ -3934,6 +6405,20 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
+          "job": "build",
+          "runner": "vitest",
+          "step": "Build & mount 5-Lens ScoreScope into site/public/scorescope",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
+          ]
+        }
+      ],
       "triggers": [
         {
           "branches": [
@@ -4163,6 +6648,10 @@
         {
           "job": "verify-and-build",
           "path": "package.json"
+        },
+        {
+          "job": "verify-and-build",
+          "path": "pyproject.toml"
         }
       ],
       "name": "Release",
@@ -4177,7 +6666,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 23
+          "files": 40
         },
         {
           "boundary": "tests",
@@ -4214,7 +6703,7 @@
         },
         {
           "job": "verify-and-build",
-          "path": "scorescope/src/engine/engine.test.ts",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
           "runKind": "executes"
         },
         {
@@ -4265,7 +6754,19 @@
           "runner": "node --test",
           "step": "Run full Node, ScoreScope & Python verification + build dists",
           "through": [
-            "npm run verify"
+            "npm run test:unit"
+          ]
+        },
+        {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
+          "job": "verify-and-build",
+          "runner": "vitest",
+          "step": "Run full Node, ScoreScope & Python verification + build dists",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
           ]
         },
         {
@@ -4285,6 +6786,17 @@
         },
         {
           "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "verify-and-build",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Run full Node, ScoreScope & Python verification + build dists",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
         }
       ],
       "untrackedLandings": [
@@ -4399,6 +6911,90 @@
       "triggers": [],
       "uses": [],
       "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "pyproject.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "dogfood-vocals",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 22
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "src/dogfood_vocals/cli.py",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "pyproject.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "vocal-critic",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 17
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "src/vocal_critic/cli.py",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "uses": [],
+      "usesWorkflowToken": false
     }
   ],
   "edges": [
@@ -4416,8 +7012,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "7ac575bc12a65c485a3d73e7899a7a718c09ac96",
-    "tracked": 162
+    "commit": "8c44f2dd47f649d78e18bada866eb6af4b96b9be",
+    "tracked": 190
   },
   "landings": [
     {
@@ -4433,9 +7029,37 @@
     {
       "readers": [
         {
+          "by": "pyproject.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "LICENSE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "pyproject.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "README.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "package-lock.json",
           "call": "literal",
           "confidence": "text"
+        },
+        {
+          "by": "tests/node-cli-integration.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         },
         {
           "by": "tests/node-cli.test.mjs",
@@ -4486,11 +7110,6 @@
     },
     {
       "readers": [
-        {
-          "by": "bin/dogfood-vocals.mjs",
-          "call": "readFileSync",
-          "confidence": "ast"
-        },
         {
           "by": "src/dogfood_vocals/study_runner.py",
           "call": "read_text",
@@ -4550,6 +7169,16 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "pyproject.toml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "scorescope/vite.config.ts",
           "call": "existsSync",
           "confidence": "ast"
@@ -4594,7 +7223,7 @@
     {
       "readers": [
         {
-          "by": "scorescope/src/engine/engine.test.ts",
+          "by": "scorescope/src/engine/assetLoader.test.ts",
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
@@ -4683,6 +7312,12 @@
     },
     {
       "readers": [
+        {
+          "by": "scorescope/src/engine/coreEngine.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "showcases/001-porch-light-still-on/manifest.json",
           "call": "configuration",
@@ -4951,6 +7586,10 @@
       "tracked": false,
       "writers": [
         {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
           "by": ".github/workflows/pages.yml",
           "confidence": "config"
         }
@@ -4992,7 +7631,7 @@
       "path": "scorescope/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door CI, job node, step Verify ScoreScope 5-lens TypeScript engine & Vite build: npm ci in scorescope",
+      "roleFrom": "door CI, job node, step Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build: npm ci in scorescope",
       "version": "0.3.0"
     },
     {
@@ -5000,7 +7639,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install & audit site dependencies: npm ci in site",
+      "roleFrom": "door CI, job node, step Verify Site listening room controller & showcases unit tests: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -5070,6 +7709,26 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "scorescope/package.json",
+      "name": "@testing-library/jest-dom",
+      "purl": "pkg:npm/%40testing-library/jest-dom",
+      "range": "^8.0.0",
+      "version": "8.0.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@testing-library/react",
+      "purl": "pkg:npm/%40testing-library/react",
+      "range": "^16.3.3",
+      "version": "16.3.3",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
       "name": "@types/node",
       "purl": "pkg:npm/%40types/node",
       "range": "^22.14.0",
@@ -5120,6 +7779,16 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "scorescope/package.json",
+      "name": "jsdom",
+      "purl": "pkg:npm/jsdom",
+      "range": "^31.3.0",
+      "version": "31.3.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
       "name": "tailwindcss",
       "purl": "pkg:npm/tailwindcss",
       "range": "^4.3.3",
@@ -5144,6 +7813,16 @@
       "purl": "pkg:npm/typescript",
       "range": "^7.0.2",
       "version": "7.0.2",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "vitest",
+      "purl": "pkg:npm/vitest",
+      "range": "^5.1.2",
+      "version": "5.1.2",
       "versionFrom": "scorescope/package-lock.json"
     },
     {
@@ -5195,6 +7874,26 @@
       "range": "^4.2.0",
       "version": "4.3.5",
       "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "jsdom",
+      "purl": "pkg:npm/jsdom",
+      "range": "^31.3.0",
+      "version": "31.3.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "vitest",
+      "purl": "pkg:npm/vitest",
+      "range": "^5.1.2",
+      "version": "5.1.2",
+      "versionFrom": "site/package-lock.json"
     }
   ],
   "packageFacts": 1,
@@ -5213,6 +7912,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 17,
+  "testFiles": 37,
   "unassigned": []
 }

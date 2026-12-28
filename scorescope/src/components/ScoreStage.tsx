@@ -387,6 +387,11 @@ const groups: Array<SyllableNote[]> = [];
 let current: SyllableNote[] = [];
 for (let i = 0; i < score.syllables.length; i++) {
 const syl = score.syllables[i];
+if (syl.pitch <= 0) {
+if (current.length >= 2) groups.push(current);
+current = [];
+continue;
+}
 if (syl.duration_beats <= 0.55) {
 const prev = current[current.length - 1];
 if (
@@ -920,8 +925,9 @@ strokeLinecap="butt"
 
 {/* Ties between consecutive tied syllables */}
 {score.syllables.map((syl, idx) => {
-if (!syl.tieStart || idx + 1 >= score.syllables.length) return null;
+if (syl.pitch <= 0 || !syl.tieStart || idx + 1 >= score.syllables.length) return null;
 const next = score.syllables[idx + 1];
+if (next.pitch <= 0) return null;
 const x1 = bijection.phiToX(syl.phi_start) + 6;
 const x2 = bijection.phiToX(next.phi_start) - 6;
 const y = stepToY(midiToStaffPosition(syl.pitch, keyInfo, clef).staffStep) + 6;
@@ -939,6 +945,7 @@ strokeWidth={1.6}
 
 {/* Noteheads, Ledger Lines, Stems, Sustain Ribbons & Syllable Lyrics */}
 {score.syllables.map((syl) => {
+if (syl.pitch <= 0) return null;
 const x = bijection.phiToX(syl.phi_start);
 const xEnd = bijection.phiToX(syl.phi_end);
 const { staffStep, accidental } = midiToStaffPosition(syl.pitch, keyInfo, clef);
