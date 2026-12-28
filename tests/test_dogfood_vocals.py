@@ -386,3 +386,32 @@ def test_pd_standards_no_intraphrase_gaps_or_top_plateaus(std_id: str, singer: s
                 i = j
             else:
                 i += 1
+
+
+def test_dogfood_vocals_cli_preview_swung_jazz_blues_persists_style_in_score_json(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Covers --style swung_jazz_blues acceptance and score.json persistence alignment."""
+    from dogfood_vocals.cli import main as cli_main
+
+    out_dir = tmp_path / "swung_prev"
+    rc = cli_main([
+        "preview",
+        "M01",
+        "--singer",
+        "solomon",
+        "--style",
+        "swung_jazz_blues",
+        "--out-dir",
+        str(out_dir),
+        "--no-salamander",
+        "--no-png",
+    ])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload) == 1
+    assert payload[0]["accompaniment_style"] == "swung_jazz_blues"
+
+    saved_score = json.loads(Path(payload[0]["score_path"]).read_text(encoding="utf-8"))
+    assert saved_score["accompaniment_style"] == "swung_jazz_blues"
+    assert Path(payload[0]["wav_path"]).exists()
