@@ -512,6 +512,7 @@
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/components/ControlSidebar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/playbackTimeStore.ts"
@@ -520,6 +521,7 @@
             "scorescope/src/components/ControlSidebar.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TopBar.tsx",
             "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/audioPlayer.ts",
@@ -725,6 +727,59 @@
             }
           ],
           "path": "scorescope/src/components/PhasePortraitsPanel.tsx"
+        },
+        {
+          "exports": [
+            "HoverProbeReadout",
+            "ScoreStage"
+          ],
+          "hash": "808304a4834d6a4901446962b5484f7736ddd38fa19a89c6d105e5d04eda8912",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                },
+                {
+                  "name": "useCallback"
+                },
+                {
+                  "name": "useLayoutEffect"
+                },
+                {
+                  "name": "useMemo"
+                },
+                {
+                  "name": "useRef"
+                },
+                {
+                  "name": "useSyncExternalStore"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts",
+            "scorescope/src/engine/musicTheory.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/components/ScoreStage.tsx"
         },
         {
           "exports": [
@@ -1082,11 +1137,13 @@
           "importOrder": [
             "scorescope/src/playbackTimeStore.ts",
             "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/types.ts"
           ],
           "importsFiles": [
+            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
@@ -1186,29 +1243,17 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 3,
+          "reads": 6,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 3,
+      "outsideReads": 6,
       "role": "code",
       "testedBy": 2,
-      "unresolvedNamed": [
-        {
-          "path": "scorescope/src/App.tsx",
-          "specifier": "./components/ScoreStage",
-          "why": "missing"
-        },
-        {
-          "path": "scorescope/src/playbackTimeStore.test.ts",
-          "specifier": "./components/ScoreStage",
-          "why": "missing"
-        }
-      ],
-      "unresolvedSites": 2
+      "unresolvedSites": 0
     },
     {
       "dynamicReads": 0,
@@ -4545,7 +4590,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -4825,7 +4870,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "site",
@@ -5144,7 +5189,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -5478,8 +5523,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "29c08ea58f4b5181212e04b91d2a0a1df3dcc17a",
-    "tracked": 160
+    "commit": "165ba31abd3997492a03f49ace8c6a19cc7046bb",
+    "tracked": 161
   },
   "landings": [
     {
