@@ -1278,3 +1278,119 @@ class TestSprint49EvaluatePhrasePitchWithRests:
         assert unvoiced["final_hold_mae_cents"] == 999.0
         assert unvoiced["voiced_note_count"] == 0
         assert unvoiced["unvoiced_note_count"] == 1
+
+
+class TestSheetDiffStemContainment:
+    """Regression tests for CWE-22 stem validation and out_dir containment."""
+
+    MINIMAL_XML = '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"/>'
+
+    @pytest.mark.parametrize(
+        "bad_stem",
+        [
+            "../inert-traversal-marker",
+            "sub/name",
+            r"a\b",
+            "",
+            ".",
+            "..",
+            "bad\x00stem",
+        ],
+    )
+    def test_engrave_musicxml_rejects_invalid_stems(self, tmp_path: Path, bad_stem: str) -> None:
+        from vocal_critic.sheet_diff import engrave_musicxml
+
+        out_dir = tmp_path / "allowed_out"
+        with pytest.raises(ValueError):
+            engrave_musicxml(self.MINIMAL_XML, out_dir, stem=bad_stem, render_png=False)
+
+        assert not (tmp_path / "inert-traversal-marker.musicxml").exists()
+        assert not out_dir.exists()
+
+    def test_engrave_musicxml_rejects_absolute_stem_and_symlink_escape(self, tmp_path: Path) -> None:
+        from vocal_critic.sheet_diff import engrave_musicxml
+
+        out_dir = tmp_path / "allowed_out"
+        abs_stem = str(tmp_path / "inert-abs-marker")
+        with pytest.raises(ValueError):
+            engrave_musicxml(self.MINIMAL_XML, out_dir, stem=abs_stem, render_png=False)
+        assert not (tmp_path / "inert-abs-marker.musicxml").exists()
+
+        # Pre-existing symlink inside out_dir pointing outside must also be rejected
+        out_dir.mkdir(parents=True, exist_ok=True)
+        escaped = tmp_path / "escaped.musicxml"
+        link_path = out_dir / "symlink_stem.musicxml"
+        link_path.symlink_to(escaped)
+        with pytest.raises(ValueError, match="outside out_dir"):
+            engrave_musicxml(self.MINIMAL_XML, out_dir, stem="symlink_stem", render_png=False)
+        assert not escaped.exists()
+
+    @pytest.mark.parametrize("good_stem", ["audit_sheet", "S01_amazing_grace_solomon"])
+    def test_engrave_musicxml_accepts_valid_stems_and_symlinked_out_dir(
+        self, tmp_path: Path, good_stem: str,
+    ) -> None:
+        from vocal_critic.sheet_diff import engrave_musicxml
+
+        real_out = tmp_path / "real_out"
+        real_out.mkdir()
+        link_out = tmp_path / "link_out"
+        link_out.symlink_to(real_out, target_is_directory=True)
+
+        res = engrave_musicxml(self.MINIMAL_XML, link_out, stem=good_stem, render_png=False)
+        written = Path(res["musicxml_path"])
+        assert written.exists()
+        assert written.resolve().is_relative_to(real_out.resolve())
+
+    def test_run_sheet_diff_audit_rejects_invalid_stems_before_transcription(
+        self, tmp_path: Path,
+    ) -> None:
+        out_dir = tmp_path / "allowed_out"
+        missing_wav = tmp_path / "does_not_exist.wav"
+        for bad_stem in (
+            "../inert-traversal-marker",
+            "sub/name",
+            r"a\b",
+            str(tmp_path / "inert-abs-marker"),
+        ):
+            with pytest.raises(ValueError):
+                run_sheet_diff_audit(
+                    vocal_wav=missing_wav,
+                    score={"title": "Test", "phrases": []},
+                    out_dir=out_dir,
+                    stem=bad_stem,
+                    use_basic_pitch=False,
+                    use_fcpe=False,
+                    render_png=False,
+                )
+        assert not (tmp_path / "inert-traversal-marker_diff.json").exists()
+        assert not (tmp_path / "inert-abs-marker_diff.json").exists()
+
+    @pytest.mark.parametrize(
+        "bad_stem_kind",
+        ["../inert-traversal-marker", "sub/name", r"a\b", "ABSOLUTE"],
+    )
+    def test_cli_sheet_diff_rejects_invalid_stem_early(
+        self, tmp_path: Path, bad_stem_kind: str,
+    ) -> None:
+        bad_stem = str(tmp_path / "inert-abs-marker") if bad_stem_kind == "ABSOLUTE" else bad_stem_kind
+        out_dir = tmp_path / "allowed_out"
+        env_path = str(Path(__file__).resolve().parents[1] / "src")
+        res = subprocess.run(
+            [
+                sys.executable, "-m", "vocal_critic", "sheet-diff",
+                "--vocal", str(tmp_path / "missing.wav"),
+                "--score", str(tmp_path / "missing.json"),
+                "--out-dir", str(out_dir),
+                "--stem", bad_stem,
+                "--no-basic-pitch", "--no-fcpe", "--no-png",
+            ],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
+            timeout=30,
+        )
+        assert res.returncode == 2
+        assert "Invalid --stem" in res.stderr
+        assert not (tmp_path / "inert-traversal-marker.musicxml").exists()
+        assert not (tmp_path / "inert-abs-marker.musicxml").exists()
+        assert not out_dir.exists()
+
