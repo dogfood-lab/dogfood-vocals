@@ -10,7 +10,7 @@
   ],
   "breaks": [
     {
-      "doors": 6,
+      "doors": 4,
       "importedBy": [
         "bin"
       ],
@@ -42,53 +42,116 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 19,
+      "changed": 7,
       "moved": 0,
-      "parts": 3,
-      "removed": 0,
+      "parts": 2,
+      "removed": 1,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.",
+        "kind": "door",
+        "sentence": "CI now also runs tests/test_accompaniment_duo.py, tests/test_dogfood_vocals.py, tests/test_expression.py and 11 more.",
         "subjects": [
-          "scorescope/src/App.tsx",
-          "scorescope/src/engine/engine.test.ts"
+          ".github/workflows/ci.yml",
+          "tests/test_accompaniment_duo.py",
+          "tests/test_dogfood_vocals.py",
+          "tests/test_expression.py",
+          "tests/test_glitch_forensics.py",
+          "tests/test_motif_bridge.py",
+          "tests/test_originals.py",
+          "tests/test_pattern_db.py",
+          "tests/test_scorecard.py",
+          "tests/test_shape_patterns.py",
+          "tests/test_song_craft.py",
+          "tests/test_study_runner.py",
+          "tests/test_upright_bass.py",
+          "tests/test_vibrato.py",
+          "tests/test_vocal_critic.py"
         ]
       },
       {
+        "kind": "door",
+        "sentence": "CI no longer runs tests/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "dogfood-vocals (pyproject.toml) is no longer a command.",
+        "subjects": [
+          "pyproject.toml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "1 file added and 19 changed content, across 3 parts.",
+        "sentence": "1 file added, 1 removed and 7 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d582e7088e69fba87b7a6ee04efb6af85820f501",
-      "generatedAt": "2026-12-28T21:16:32.865Z"
+      "commit": "69c91c80bb3ef290bcf3c9edb07f143bd486824d",
+      "generatedAt": "2026-12-28T21:38:35.587Z"
     },
     "unchanged": false
   },
   "changesTogether": [
     {
+      "a": "scorescope/src/engine/dsp.ts",
+      "b": "scorescope/src/engine/types.ts",
+      "either": 5,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "src/dogfood_vocals/accompaniment.py",
+      "b": "tests/test_accompaniment_duo.py",
+      "either": 10,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 8
+    },
+    {
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 8,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 6
+    },
+    {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/dsp.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/engine.test.ts",
-      "either": 5,
+      "either": 7,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -103,37 +166,7 @@
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/types.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/engine/dsp.ts",
-      "b": "scorescope/src/engine/engine.test.ts",
-      "either": 5,
-      "partLabels": [
-        "scorescope",
-        "scorescope"
-      ],
-      "parts": [
-        "scorescope",
-        "scorescope"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "scorescope/src/engine/dsp.ts",
-      "b": "scorescope/src/engine/types.ts",
-      "either": 5,
+      "either": 7,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -149,12 +182,12 @@
   "changesTogetherNote": [
     "4 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "69c91c80bb3ef290bcf3c9edb07f143bd486824d",
+  "commit": "7ac575bc12a65c485a3d73e7899a7a718c09ac96",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (47 files), TypeScript (25), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (26), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -171,7 +204,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -189,10 +222,23 @@
         "tests/node-cli.test.mjs",
         "scorescope/src/",
         "scorescope/vite.config.ts",
-        "tests/"
+        "tests/test_accompaniment_duo.py",
+        "tests/test_dogfood_vocals.py",
+        "tests/test_expression.py",
+        "tests/test_glitch_forensics.py",
+        "tests/test_motif_bridge.py",
+        "tests/test_originals.py",
+        "tests/test_pattern_db.py",
+        "tests/test_scorecard.py",
+        "tests/test_shape_patterns.py",
+        "tests/test_song_craft.py",
+        "tests/test_study_runner.py",
+        "tests/test_upright_bass.py",
+        "tests/test_vibrato.py",
+        "tests/test_vocal_critic.py"
       ],
-      "runsCount": 5,
-      "runsMore": 16,
+      "runsCount": 18,
+      "runsMore": 15,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -216,7 +262,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -264,7 +310,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 23
         },
         {
           "boundary": "site",
@@ -349,58 +395,6 @@
       "sends": [],
       "stages": [],
       "triggers": []
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "pyproject.toml",
-      "id": "pyproject.toml#dogfood-vocals",
-      "kind": "command",
-      "landings": [],
-      "name": "dogfood-vocals",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "src",
-          "depth": 0,
-          "files": 22
-        }
-      ],
-      "runs": [
-        "src/dogfood_vocals/cli.py"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": "pyproject.toml",
-      "id": "pyproject.toml#vocal-critic",
-      "kind": "command",
-      "landings": [],
-      "name": "vocal-critic",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "src",
-          "depth": 0,
-          "files": 17
-        }
-      ],
-      "runs": [
-        "src/vocal_critic/cli.py"
-      ],
-      "runsCount": 1,
-      "runsMore": 0,
-      "sends": [],
-      "stages": [],
-      "triggers": []
     }
   ],
   "duplicates": [],
@@ -415,7 +409,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T21:38:35.587Z",
+  "generatedAt": "2026-12-28T22:25:20.797Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68,<85"]
+requires = ["setuptools>=77.0.3,<82"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "dogfood-vocals"
 version = "0.3.0"
 description = "Open-source vocal craft benchmark lab: Bel Canto mechanics drills (M01-M07), public-domain standards (S01-S04), 3-staff sheet-music diffing, sub-50 ms SVS glitch forensics, and 5-lens ScoreScope."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [
   { name = "mcp-tool-shop / dogfood-lab" }
@@ -17,7 +18,6 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
