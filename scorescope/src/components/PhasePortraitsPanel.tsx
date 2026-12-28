@@ -593,7 +593,12 @@ Showing primary inspection stem <span className="font-mono text-slate-200">{acti
 { key: 'ringMinusGlareDb', label: 'Ring–Glare' },
 ] as Array<{ key: SortKey; label: string }>
 ).map((col) => (
-<th key={col.key} className="px-3 py-2.5 font-medium whitespace-nowrap">
+<th
+key={col.key}
+scope="col"
+aria-sort={sortKey === col.key ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+className="px-3 py-2.5 font-medium whitespace-nowrap"
+>
 <button
 type="button"
 onClick={() => handleSort(col.key)}
@@ -602,11 +607,11 @@ sortKey === col.key ? 'text-cyan-300 font-semibold' : ''
 }`}
 >
 <span>{col.label}</span>
-<ArrowUpDown className="w-3 h-3 opacity-60" />
+<ArrowUpDown className="w-3 h-3 opacity-60" aria-hidden="true" />
 </button>
 </th>
 ))}
-<th className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
+<th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
 </tr>
 </thead>
 <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
