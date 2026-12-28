@@ -420,61 +420,36 @@
           "failurePaths": [
             {
               "in": "App",
-              "kind": "throw",
-              "line": 135
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 176
+              "kind": "catch",
+              "line": 179
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 193
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 214
+              "line": 226
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 227
+              "line": 375
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 233
-            },
-            {
-              "in": "App",
-              "kind": "catch",
-              "line": 272
-            },
-            {
-              "in": "App",
-              "kind": "catch",
-              "line": 416
+              "line": 389
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 430
-            },
-            {
-              "in": "App",
-              "kind": "throw",
-              "line": 439
+              "line": 399
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 462
+              "line": 422
             }
           ],
-          "hash": "485df231248b08db30c288bd42ebe81863e1484ebc7485cf4aef4de6bcfe9586",
+          "hash": "9d58d2cd74b2c0f86fc80228a4d86ed68bea483fc98ab4eb4102c19c3ecf1968",
           "importNames": [
             {
               "form": "import",
@@ -508,11 +483,10 @@
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/components/TopBar.tsx",
-            "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/components/ControlSidebar.tsx",
-            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/playbackTimeStore.ts"
@@ -521,9 +495,8 @@
             "scorescope/src/components/ControlSidebar.tsx",
             "scorescope/src/components/ImportModal.tsx",
             "scorescope/src/components/PhasePortraitsPanel.tsx",
-            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/components/TopBar.tsx",
-            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
@@ -545,7 +518,7 @@
           "exports": [
             "ControlSidebar"
           ],
-          "hash": "d442484d451b8f6282ca8b88ec8ed5cf6b997e751a84407ca183c807701cc4d2",
+          "hash": "0c176bea8929d0445acdf85407c861595a94aa83cb093c959963311c07bcb4ed",
           "importNames": [
             {
               "form": "import",
@@ -675,7 +648,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "e9b04ca2fce61604c8cafc531fcc1982a53777fab7099d1df1ad8b43714a3cb5",
+          "hash": "f05e72166f8478415461f0a01d03f594d188c0dff04cc0f24857b6920e877313",
           "importNames": [
             {
               "form": "import",
@@ -730,10 +703,9 @@
         },
         {
           "exports": [
-            "HoverProbeReadout",
-            "ScoreStage"
+            "TopBar"
           ],
-          "hash": "808304a4834d6a4901446962b5484f7736ddd38fa19a89c6d105e5d04eda8912",
+          "hash": "dc4ae7b88919e4502491e057b17e7e594573abc2dc6d62b932a8ad89d34f4329",
           "importNames": [
             {
               "form": "import",
@@ -743,87 +715,13 @@
                   "name": "default"
                 },
                 {
-                  "name": "useCallback"
-                },
-                {
-                  "name": "useLayoutEffect"
-                },
-                {
-                  "name": "useMemo"
+                  "name": "useEffect"
                 },
                 {
                   "name": "useRef"
                 },
                 {
-                  "name": "useSyncExternalStore"
-                }
-              ],
-              "purl": "pkg:npm/react",
-              "specifier": "react",
-              "typeOnly": false
-            }
-          ],
-          "importOrder": [
-            "scorescope/src/engine/types.ts",
-            "scorescope/src/playbackTimeStore.ts",
-            "scorescope/src/engine/musicTheory.ts"
-          ],
-          "importsFiles": [
-            "scorescope/src/engine/musicTheory.ts",
-            "scorescope/src/engine/types.ts",
-            "scorescope/src/playbackTimeStore.ts"
-          ],
-          "packages": [
-            {
-              "manifest": "scorescope/package.json",
-              "purl": "pkg:npm/react"
-            }
-          ],
-          "path": "scorescope/src/components/ScoreStage.tsx"
-        },
-        {
-          "exports": [
-            "TopBar"
-          ],
-          "hash": "36ec8cee4299ecb83074ccf62d0a1d258d37acf93dbe4ba223b33d7571607426",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 1,
-              "names": [
-                {
-                  "name": "default"
-                }
-              ],
-              "purl": "pkg:npm/react",
-              "specifier": "react",
-              "typeOnly": false
-            }
-          ],
-          "packages": [
-            {
-              "manifest": "scorescope/package.json",
-              "purl": "pkg:npm/react"
-            }
-          ],
-          "path": "scorescope/src/components/TopBar.tsx"
-        },
-        {
-          "exports": [
-            "TransportBar",
-            "TransportTimecode"
-          ],
-          "hash": "e2633a1945ee70720881f557b1b2380781c727eec07771fda3ad8c1770f64619",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 1,
-              "names": [
-                {
-                  "name": "default"
-                },
-                {
-                  "name": "useSyncExternalStore"
+                  "name": "useState"
                 }
               ],
               "purl": "pkg:npm/react",
@@ -835,32 +733,16 @@
               "line": 2,
               "names": [
                 {
-                  "name": "Play"
+                  "name": "Menu"
                 },
                 {
-                  "name": "Pause"
-                },
-                {
-                  "name": "Square"
-                },
-                {
-                  "name": "Download"
-                },
-                {
-                  "name": "FileJson"
-                },
-                {
-                  "name": "Upload"
+                  "name": "X"
                 }
               ],
               "purl": "pkg:npm/lucide-react",
               "specifier": "lucide-react",
               "typeOnly": false
             }
-          ],
-          "importsFiles": [
-            "scorescope/src/engine/types.ts",
-            "scorescope/src/playbackTimeStore.ts"
           ],
           "packages": [
             {
@@ -872,17 +754,107 @@
               "purl": "pkg:npm/react"
             }
           ],
-          "path": "scorescope/src/components/TransportBar.tsx"
+          "path": "scorescope/src/components/TopBar.tsx"
+        },
+        {
+          "exports": [
+            "loadLiveShootoutAssets",
+            "loadShowcaseAssets"
+          ],
+          "failurePaths": [
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 130
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 139
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "catch",
+              "line": 149
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 158
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "catch",
+              "line": 172
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 183
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 184
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 185
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 238
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "catch",
+              "line": 261
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 271
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 272
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 278
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 280
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 298
+            }
+          ],
+          "hash": "b0505c068c524b6e85e07d07a015f97621207f6d2773ad4b9211a735b4c68bbf",
+          "importsFiles": [
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/engine/assetLoader.ts"
         },
         {
           "failurePaths": [
             {
               "in": "stopSourcesOnly",
               "kind": "catch",
-              "line": 169
+              "line": 198
             }
           ],
-          "hash": "833da65c588ad76c5ea8fe0ce55f90adcf02ca49651e8b0e3041f566ceb06ea0",
+          "hash": "5b9cb326a3d6276774c6a2cf17f85f4e5ccfac4f19b51c7e944a319861753b99",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -936,31 +908,44 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
-          "hash": "60ec736e1d926f9664af261c6af22e8345a6730a042df59b91dc77f8140ce400",
+          "entry": "createDeferred",
+          "entryRule": 1,
+          "hash": "72bd3e7156f504e1225156f21c6cc146a409de165ea8c1b7c550789c87452fa6",
           "importOrder": [
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/dsp.ts",
             "scorescope/src/engine/parsers.ts",
-            "scorescope/src/engine/musicTheory.ts"
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts"
           ],
           "importsFiles": [
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/engine/musicTheory.ts",
             "scorescope/src/engine/parsers.ts"
           ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
           "path": "scorescope/src/engine/engine.test.ts",
+          "sequences": [],
           "testFramework": "node --test"
         },
         {
           "exports": [
             "buildMetrologyReceipt",
             "exportHighResSvg",
-            "exportMetrologyReceiptJson"
+            "exportMetrologyReceiptJson",
+            "resolveSvgTokenVariables"
           ],
-          "hash": "601da49c6e6abbdd7463b6d32776e8b556fe7b69d1c095fe648763449df4365d",
+          "hash": "2b8ef8f5585bca83e9e630fba3d972d54e086a098ad09ff6705a237f68ddf40a",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1075,7 +1060,7 @@
           "path": "scorescope/src/hooks/useFocusTrap.ts"
         },
         {
-          "hash": "4edf2aebd0b837fe3c2f101cc31f6b17719a26e9ddb7fbee80ac3a2564ffa8e8",
+          "hash": "9faa04fb3282d796d3c98467961b1aab2d9260020615a72fd8d3a5d8263e8d29",
           "path": "scorescope/src/index.css"
         },
         {
@@ -1107,7 +1092,7 @@
           "path": "scorescope/src/main.tsx"
         },
         {
-          "hash": "e5264d6998bbc15052f2a24aa4db6dd67284f07db287eb98a3cf0be956e117b2",
+          "hash": "3e3791d2b1137c296b8d5e8e435ef2a952fda197e4b9ed7f6f9147ae726e8e0c",
           "importNames": [
             {
               "form": "import",
@@ -1136,15 +1121,11 @@
           ],
           "importOrder": [
             "scorescope/src/playbackTimeStore.ts",
-            "scorescope/src/components/TransportBar.tsx",
-            "scorescope/src/components/ScoreStage.tsx",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/types.ts"
           ],
           "importsFiles": [
-            "scorescope/src/components/ScoreStage.tsx",
-            "scorescope/src/components/TransportBar.tsx",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/types.ts",
@@ -1243,17 +1224,34 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 6,
+          "reads": 3,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 6,
+      "outsideReads": 3,
       "role": "code",
       "testedBy": 2,
-      "unresolvedSites": 0
+      "unresolvedNamed": [
+        {
+          "path": "scorescope/src/App.tsx",
+          "specifier": "./components/TransportBar",
+          "why": "missing"
+        },
+        {
+          "path": "scorescope/src/App.tsx",
+          "specifier": "./components/ScoreStage",
+          "why": "missing"
+        },
+        {
+          "path": "scorescope/src/playbackTimeStore.test.ts",
+          "specifier": "./components/TransportBar",
+          "why": "missing"
+        }
+      ],
+      "unresolvedSites": 4
     },
     {
       "dynamicReads": 0,
@@ -2800,10 +2798,10 @@
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 99
+              "line": 101
             }
           ],
-          "hash": "c1623536a2cabb2b33b9563e5b469af425acb8a36d7416070bc3f19c0aaeffff",
+          "hash": "eb1f7e6918b766e01eac1d8ab1786b321fd5377ef57aabef35ea9886d2282d1b",
           "importsFiles": [
             "src/vocal_critic/pattern_db.py"
           ],
@@ -2956,7 +2954,12 @@
                   "branch": "args.cmd == \"expression-scan\"",
                   "inner": [
                     {
-                      "line": 563,
+                      "line": 566,
+                      "name": "get_cpps_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 566,
                       "name": "_compute_cpps_10ms",
                       "target": {
                         "file": "src/vocal_critic/glitch_forensics.py"
@@ -2981,7 +2984,12 @@
                   "branch": "args.cmd == \"vibrato-scan\"",
                   "inner": [
                     {
-                      "line": 410,
+                      "line": 412,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 414,
                       "name": "extract_f0_yin_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -3005,56 +3013,63 @@
                       }
                     },
                     {
-                      "line": 248,
+                      "line": 247,
+                      "name": "AudioFeatureBundle",
+                      "target": {
+                        "file": "src/vocal_critic/physics.py"
+                      }
+                    },
+                    {
+                      "line": 249,
                       "name": "audit_vocal_glitches",
                       "target": {
                         "file": "src/vocal_critic/glitch_forensics.py"
                       }
                     },
                     {
-                      "line": 251,
+                      "line": 257,
                       "name": "audit_vocal_expressiveness",
                       "target": {
                         "file": "src/vocal_critic/expression.py"
                       }
                     },
                     {
-                      "line": 252,
+                      "line": 258,
                       "name": "audit_vocal_vibrato",
                       "target": {
                         "file": "src/vocal_critic/vibrato.py"
                       }
                     },
                     {
-                      "line": 253,
+                      "line": 259,
                       "name": "audit_cry_warmth",
                       "target": {
                         "file": "src/vocal_critic/expression.py"
                       }
                     },
                     {
-                      "line": 257,
+                      "line": 263,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 262,
+                      "line": 268,
                       "name": "audit_mix_vocal_pocket",
                       "target": {
                         "file": "src/vocal_critic/expression.py"
                       }
                     },
                     {
-                      "line": 266,
+                      "line": 272,
                       "name": "audit_synthetic_breath_swooshes",
                       "target": {
                         "file": "src/vocal_critic/expression.py"
                       }
                     },
                     {
-                      "line": 276,
+                      "line": 282,
                       "name": "profile_acapella_scat_shape",
                       "target": {
                         "file": "src/vocal_critic/shape_profiler.py"
@@ -3103,7 +3118,12 @@
                   "branch": "args.cmd == \"cry-scan\"",
                   "inner": [
                     {
-                      "line": 966,
+                      "line": 969,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 973,
                       "name": "extract_f0_yin_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -3120,21 +3140,26 @@
                   "branch": "args.cmd == \"scat-scan\"",
                   "inner": [
                     {
-                      "line": 1073,
+                      "line": 1077,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 1124,
+                      "line": 1130,
+                      "name": "get_f0_10ms",
+                      "target": null
+                    },
+                    {
+                      "line": 1138,
                       "name": "extract_f0_yin_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 1126,
+                      "line": 1140,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
@@ -3151,25 +3176,35 @@
                   "branch": "args.cmd == \"glitch-scan\"",
                   "inner": [
                     {
-                      "line": 405,
+                      "line": 409,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 419,
+                      "line": 424,
                       "name": "extract_f0_yin_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 426,
+                      "line": 432,
+                      "name": "get_f0_entry",
+                      "target": null
+                    },
+                    {
+                      "line": 438,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
+                    },
+                    {
+                      "line": 446,
+                      "name": "get_cpps_10ms",
+                      "target": null
                     }
                   ],
                   "line": 491,
@@ -3339,10 +3374,10 @@
             {
               "in": "apply_wooden_chamber_deglare",
               "kind": "raise",
-              "line": 1242
+              "line": 1249
             }
           ],
-          "hash": "71871c3a35de45828c0fdb29bb2d098823074254755f6b6b1bc09c94d1bb9a7c",
+          "hash": "424d45a4dd597496581b3a9903551f0bc2c82404bd8604793e946c42e7db4298",
           "importsFiles": [
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/physics.py"
@@ -3352,7 +3387,12 @@
             {
               "calls": [
                 {
-                  "line": 563,
+                  "line": 566,
+                  "name": "get_cpps_10ms",
+                  "target": null
+                },
+                {
+                  "line": 566,
                   "name": "_compute_cpps_10ms",
                   "target": {
                     "file": "src/vocal_critic/glitch_forensics.py"
@@ -3367,7 +3407,12 @@
             {
               "calls": [
                 {
-                  "line": 966,
+                  "line": 969,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 973,
                   "name": "extract_f0_yin_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -3396,10 +3441,10 @@
             {
               "in": "audit_vocal_glitches",
               "kind": "raise",
-              "line": 400
+              "line": 401
             }
           ],
-          "hash": "bb3072fcd5b9ea0dfcb66f1a8815936c7028d51644846395563eb535539b6f0b",
+          "hash": "7d912b244083008504f1a99ca6856c3382e839e79b46a26eb44a41d97ee6b207",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -3408,25 +3453,35 @@
             {
               "calls": [
                 {
-                  "line": 405,
+                  "line": 409,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 419,
+                  "line": 424,
                   "name": "extract_f0_yin_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 426,
+                  "line": 432,
+                  "name": "get_f0_entry",
+                  "target": null
+                },
+                {
+                  "line": 438,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
+                },
+                {
+                  "line": 446,
+                  "name": "get_cpps_10ms",
+                  "target": null
                 }
               ],
               "exported": true,
@@ -3532,26 +3587,30 @@
             {
               "in": "read_wav_mono",
               "kind": "except",
-              "line": 44
+              "line": 46
             },
             {
               "in": "read_wav_mono",
               "kind": "raise",
-              "line": 55
+              "line": 57
             },
             {
-              "in": "extract_f0_10ms",
+              "in": "_extract_f0_10ms_with_source",
               "kind": "except",
-              "line": 156
+              "line": 197
             }
           ],
-          "hash": "0d8d71ccafe8ae159bce0206aa8f6756c45930e691cfdcfaf4cad5c27f97607e",
+          "hash": "7fd45ed2b0c8e6e6eeb08068b33b0eb284d256b4a495011c8441f25a3cfadf03",
+          "importsFiles": [
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/glitch_forensics.py"
+          ],
           "path": "src/vocal_critic/physics.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 68,
+                  "line": 70,
                   "name": "astype",
                   "target": null
                 }
@@ -3565,12 +3624,33 @@
               "calls": [
                 {
                   "branch": "torch.cuda.is_available()",
-                  "line": 147,
+                  "line": 188,
                   "name": "astype",
                   "target": null
                 },
                 {
-                  "line": 68,
+                  "line": 70,
+                  "name": "astype",
+                  "target": null,
+                  "via": "extract_f0_yin_10ms"
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_extract_f0_10ms_with_source"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "torch.cuda.is_available()",
+                  "line": 188,
+                  "name": "astype",
+                  "target": null,
+                  "via": "_extract_f0_10ms_with_source"
+                },
+                {
+                  "line": 70,
                   "name": "astype",
                   "target": null,
                   "via": "extract_f0_yin_10ms"
@@ -3584,7 +3664,7 @@
             {
               "calls": [
                 {
-                  "line": 355,
+                  "line": 513,
                   "name": "astype",
                   "target": null
                 }
@@ -3616,10 +3696,10 @@
             {
               "in": "audit_vocal_scorecard",
               "kind": "raise",
-              "line": 259
+              "line": 265
             }
           ],
-          "hash": "7fe090f6e937e8cb57eeb8023bb23b392f23cbf0da06aa7fa89816b96fddc29b",
+          "hash": "c07240a112e93daf83404712bf516988c50f3371b983a7caa137c61ddc176391",
           "importsFiles": [
             "src/vocal_critic/expression.py",
             "src/vocal_critic/glitch_forensics.py",
@@ -3639,56 +3719,63 @@
                   }
                 },
                 {
-                  "line": 248,
+                  "line": 247,
+                  "name": "AudioFeatureBundle",
+                  "target": {
+                    "file": "src/vocal_critic/physics.py"
+                  }
+                },
+                {
+                  "line": 249,
                   "name": "audit_vocal_glitches",
                   "target": {
                     "file": "src/vocal_critic/glitch_forensics.py"
                   }
                 },
                 {
-                  "line": 251,
+                  "line": 257,
                   "name": "audit_vocal_expressiveness",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
                   }
                 },
                 {
-                  "line": 252,
+                  "line": 258,
                   "name": "audit_vocal_vibrato",
                   "target": {
                     "file": "src/vocal_critic/vibrato.py"
                   }
                 },
                 {
-                  "line": 253,
+                  "line": 259,
                   "name": "audit_cry_warmth",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
                   }
                 },
                 {
-                  "line": 257,
+                  "line": 263,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 262,
+                  "line": 268,
                   "name": "audit_mix_vocal_pocket",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
                   }
                 },
                 {
-                  "line": 266,
+                  "line": 272,
                   "name": "audit_synthetic_breath_swooshes",
                   "target": {
                     "file": "src/vocal_critic/expression.py"
                   }
                 },
                 {
-                  "line": 276,
+                  "line": 282,
                   "name": "profile_acapella_scat_shape",
                   "target": {
                     "file": "src/vocal_critic/shape_profiler.py"
@@ -3782,14 +3869,14 @@
           "path": "src/vocal_critic/shape_patterns.py"
         },
         {
-          "entry": "profile_vocal_recording",
+          "entry": "profile_acapella_scat_shape",
           "entryRule": 4,
           "exports": [
             "extract_10_variable_frames",
             "profile_acapella_scat_shape",
             "profile_vocal_recording"
           ],
-          "hash": "0036a8b1695518233e35b377cd8d69fed37fcfe86a9096ce5bcd45b9aac15908",
+          "hash": "0b346edbb6de6e11f88836415ead2bdcf98daeabeb4a34b78be9b21ea3c386a7",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -3847,21 +3934,26 @@
             {
               "calls": [
                 {
-                  "line": 1073,
+                  "line": 1077,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 1124,
+                  "line": 1130,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 1138,
                   "name": "extract_f0_yin_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 1126,
+                  "line": 1140,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -4031,7 +4123,7 @@
           "exports": [
             "audit_vocal_vibrato"
           ],
-          "hash": "c81f843a26253e06dd6b2e7a2763e0c9d5575069703ba278d32cad45eec828fb",
+          "hash": "be83dce2ee71dde79a38db5548c286720cfa0ea03754ac60407f581766c74709",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -4040,7 +4132,12 @@
             {
               "calls": [
                 {
-                  "line": 410,
+                  "line": 412,
+                  "name": "get_f0_10ms",
+                  "target": null
+                },
+                {
+                  "line": 414,
                   "name": "extract_f0_yin_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
@@ -4300,11 +4397,26 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "55f4cb2ce4e78e1152efa0974b698dbcf47aa19d91093d8ef2d81a61ff287ef6",
+          "hash": "3f1de07a874353fe1b716b98e40865a98e41f286dd59e414e7c5d8dafd9728cc",
+          "importOrder": [
+            "src/vocal_critic/__init__.py",
+            "src/vocal_critic/cli.py",
+            "src/vocal_critic/scorecard.py",
+            "src/vocal_critic/expression.py",
+            "src/vocal_critic/glitch_forensics.py",
+            "src/vocal_critic/physics.py",
+            "src/vocal_critic/shape_profiler.py",
+            "src/vocal_critic/vibrato.py"
+          ],
           "importsFiles": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/cli.py",
-            "src/vocal_critic/scorecard.py"
+            "src/vocal_critic/expression.py",
+            "src/vocal_critic/glitch_forensics.py",
+            "src/vocal_critic/physics.py",
+            "src/vocal_critic/scorecard.py",
+            "src/vocal_critic/shape_profiler.py",
+            "src/vocal_critic/vibrato.py"
           ],
           "path": "tests/test_scorecard.py",
           "pytestStyle": true,
@@ -4426,7 +4538,7 @@
             "test_vowel_onset_alignment_and_mid_note_step_break_detector",
             "test_zero_bias_subtraction_catches_75c_flat_major_singing"
           ],
-          "hash": "57c9920d952afc0ce8119eb04f064426c6479c539dbe27975b1aff93c2b6b1ad",
+          "hash": "f6bccc3ce9df8d769f1ddd0b47dc74cc445e13948290586dd8f7d432105bc6df",
           "importOrder": [
             "src/vocal_critic/__init__.py",
             "src/vocal_critic/lever_ledger.py",
@@ -4590,7 +4702,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -4870,7 +4982,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "site",
@@ -5189,7 +5301,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -5438,7 +5550,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "readers": [],
@@ -5480,7 +5592,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 16
+          "files": 17
         }
       ],
       "readers": [],
@@ -5523,8 +5635,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "165ba31abd3997492a03f49ace8c6a19cc7046bb",
-    "tracked": 161
+    "commit": "7fa7c467296d116e33190e89d53d8426f5a37028",
+    "tracked": 160
   },
   "landings": [
     {
@@ -5721,6 +5833,12 @@
     },
     {
       "readers": [
+        {
+          "by": "scorescope/src/engine/engine.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "scorescope/src/playbackTimeStore.test.ts",
           "call": "readFileSync",

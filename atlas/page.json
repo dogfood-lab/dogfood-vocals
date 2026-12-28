@@ -42,24 +42,32 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 0,
+      "changed": 18,
       "moved": 0,
-      "parts": 1,
-      "removed": 0,
+      "parts": 3,
+      "removed": 2,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.",
+        "subjects": [
+          "scorescope/src/App.tsx",
+          "scorescope/src/engine/engine.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-28; 1 file added.",
+        "sentence": "1 file added, 2 removed and 18 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "29c08ea58f4b5181212e04b91d2a0a1df3dcc17a",
-      "generatedAt": "2026-12-28T21:06:21.320Z"
+      "commit": "165ba31abd3997492a03f49ace8c6a19cc7046bb",
+      "generatedAt": "2026-12-28T21:10:25.493Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -144,9 +152,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "165ba31abd3997492a03f49ace8c6a19cc7046bb",
+  "commit": "7fa7c467296d116e33190e89d53d8426f5a37028",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (47 files), TypeScript (25), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -163,7 +171,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -208,7 +216,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -256,7 +264,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "site",
@@ -356,7 +364,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -382,7 +390,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 16
+          "files": 17
         }
       ],
       "runs": [
@@ -407,12 +415,12 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T21:10:25.493Z",
+  "generatedAt": "2026-12-28T21:38:37.870Z",
   "limits": [
-    "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
+    "6 imports could not be resolved: `scorescope/src/App.tsx` imports `./components/ScoreStage`, which is not in this repository; `scorescope/src/App.tsx` imports `./components/TransportBar`, which is not in this repository; `scorescope/src/playbackTimeStore.test.ts` imports `./components/TransportBar`, which is not in this repository; and 3 more.",
     "1 write and 2 reads use paths built at run time and are not named here.",
     "5 writes go to places this repository does not track, so they are not listed as generated.",
-    "23 writes and 26 reads go to a path their caller passes, not to this repository.",
+    "23 writes and 23 reads go to a path their caller passes, not to this repository.",
     "6 reads go to the directory the command is run in (showcases/), not to this repository.",
     "15 commands are built at run time and not followed, 14 of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -441,8 +449,9 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "scorescope/src/engine/benchmarkSynth.ts",
-    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/assetLoader.ts",
+    "scorescope/src/engine/dsp.ts",
+    "scorescope/src/engine/musicTheory.ts",
     "scorescope/src/engine/types.ts"
   ],
   "summary": null,

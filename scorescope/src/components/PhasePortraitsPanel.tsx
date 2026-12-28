@@ -170,7 +170,7 @@ Cross-variable vocal physics coupling and full note-by-note acoustic metrology a
           <div className={`text-2xl font-mono font-bold tabular-nums leading-none ${scoreColor}`}>
             {sc.compositeScore0To100}
           </div>
-          <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wide mt-1">
+          <div className="text-[10px] font-mono text-text-muted uppercase tracking-wide mt-1">
             / 100
           </div>
         </div>
@@ -193,21 +193,21 @@ Cross-variable vocal physics coupling and full note-by-note acoustic metrology a
       </div>
       <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
         <div className="text-right">
-          <div className="text-[10px] text-slate-500 uppercase">Glitch (45%)</div>
+          <div className="text-[10px] text-text-muted uppercase">Glitch (45%)</div>
           <div className={sc.glitchHealth0To100 === 100 ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>
             {sc.glitchHealth0To100}
           </div>
         </div>
-        <div className="text-slate-700">·</div>
+        <div className="text-text-muted" aria-hidden="true">·</div>
         <div className="text-right">
-          <div className="text-[10px] text-slate-500 uppercase">Vibrato (30%)</div>
+          <div className="text-[10px] text-text-muted uppercase">Vibrato (30%)</div>
           <div className={sc.vibratoScore0To100 >= 75 ? 'text-emerald-400 font-semibold' : sc.vibratoScore0To100 >= 45 ? 'text-amber-400 font-semibold' : 'text-rose-400 font-semibold'}>
             {sc.vibratoScore0To100}
           </div>
         </div>
-        <div className="text-slate-700">·</div>
+        <div className="text-text-muted" aria-hidden="true">·</div>
         <div className="text-right">
-          <div className="text-[10px] text-slate-500 uppercase">Expression (25%)</div>
+          <div className="text-[10px] text-text-muted uppercase">Expression (25%)</div>
           <div className={sc.expressionScore0To100 >= 70 ? 'text-emerald-400 font-semibold' : sc.expressionScore0To100 >= 45 ? 'text-amber-400 font-semibold' : 'text-rose-400 font-semibold'}>
             {sc.expressionScore0To100}
           </div>
@@ -243,13 +243,13 @@ className="p-4 bg-[#0f172a] border border-slate-800 rounded"
 </div>
 <dl className="grid grid-cols-3 gap-x-3 gap-y-2.5 text-xs font-mono tabular-nums">
 <div>
-<dt className="text-[11px] text-slate-500">MAE / ≤25c</dt>
+<dt className="text-[11px] text-text-muted">MAE / ≤25c</dt>
 <dd className="text-slate-100 font-semibold mt-0.5 whitespace-nowrap">
 {sum.meanAbsCentError.toFixed(1)}c · {sum.pctWithin25c.toFixed(0)}%
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">RMS↔Tilt r</dt>
+<dt className="text-[11px] text-text-muted">RMS↔Tilt r</dt>
 <dd
 className={`font-semibold mt-0.5 whitespace-nowrap ${
 sum.rmsTiltPearsonR >= 0.3 ? 'text-emerald-400' : 'text-amber-400'
@@ -259,7 +259,7 @@ r = {sum.rmsTiltPearsonR.toFixed(2)}
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Ring–Glare</dt>
+<dt className="text-[11px] text-text-muted">Ring–Glare</dt>
 <dd
 className={`font-semibold mt-0.5 whitespace-nowrap ${
 sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -270,20 +270,20 @@ sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Vib Bloom</dt>
+<dt className="text-[11px] text-text-muted">Vib Bloom</dt>
 <dd className="text-slate-200 mt-0.5 whitespace-nowrap">
 {sum.vibratoBloomIndex >= 0 ? '+' : ''}
 {sum.vibratoBloomIndex.toFixed(1)}c
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Codas Drop</dt>
+<dt className="text-[11px] text-text-muted">Codas Drop</dt>
 <dd className={`mt-0.5 whitespace-nowrap ${sum.droppedCodaCount > 0 ? 'text-rose-400 font-semibold' : 'text-emerald-400'}`}>
 {sum.droppedCodaCount}/{sum.codaTotalCount}
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Breaths / Clash</dt>
+<dt className="text-[11px] text-text-muted">Breaths / Clash</dt>
 <dd className="text-slate-200 mt-0.5 whitespace-nowrap">
 {sum.breathCount}B /{' '}
 <span className={sum.sustainedClashCount > 0 ? 'text-rose-400 font-semibold' : 'text-emerald-400'}>
@@ -292,7 +292,7 @@ sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Gate 1–5 Glitches</dt>
+<dt className="text-[11px] text-text-muted">Gate 1–5 Glitches</dt>
 <dd className="mt-0.5 whitespace-nowrap">
 <span className={sum.hiccupCount + sum.clickCount + sum.octaveJumpCount > 0 ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-semibold'}>
 {sum.hiccupCount}H · {sum.clickCount}K · {sum.octaveJumpCount}O
@@ -300,14 +300,14 @@ sum.meanRingMinusGlareDb >= 0 ? 'text-emerald-400' : 'text-rose-400'
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">CPPS (med / p95)</dt>
+<dt className="text-[11px] text-text-muted">CPPS (med / p95)</dt>
 <dd className="text-slate-200 mt-0.5 whitespace-nowrap">
 {sum.cpps_median_db !== null ? `${sum.cpps_median_db.toFixed(1)}` : '—'} /{' '}
 {sum.cpps_p95_db !== null ? `${sum.cpps_p95_db.toFixed(1)} dB` : '—'}
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Glare / Warmth</dt>
+<dt className="text-[11px] text-text-muted">Glare / Warmth</dt>
 <dd
 className={`mt-0.5 whitespace-nowrap font-semibold ${
 sum.glareToWarmthDb === null
@@ -325,7 +325,7 @@ sum.glareToWarmthDb === null
 </dd>
 </div>
 <div>
-<dt className="text-[11px] text-slate-500">Phrase Dyn Range</dt>
+<dt className="text-[11px] text-text-muted">Phrase Dyn Range</dt>
 <dd
 className={`mt-0.5 whitespace-nowrap font-semibold ${
 sum.phraseDynamicRangeDb === null
@@ -343,7 +343,7 @@ sum.phraseDynamicRangeDb === null
 </dd>
 </div>
 <div className="col-span-2">
-<dt className="text-[11px] text-slate-500">Vibrato Mastery</dt>
+<dt className="text-[11px] text-text-muted">Vibrato Mastery</dt>
 <dd
 className={`mt-0.5 whitespace-nowrap font-semibold ${
 sum.vibratoVerdict === 'CONTROLLED_BLOOM'
@@ -398,7 +398,7 @@ const gy = sy(val);
 return (
 <g key={`sy-${f}`}>
 <line x1={padL} y1={gy} x2={padL + innerW} y2={gy} stroke="#1e293b" strokeDasharray="2 3" />
-<text x={padL - 8} y={gy + 3} textAnchor="end" fill="#64748b" fontSize={9.5} className="mono">
+<text x={padL - 8} y={gy + 3} textAnchor="end" fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} className="mono">
 {val.toFixed(0)}
 </text>
 </g>
@@ -412,7 +412,7 @@ const gx = sx(val);
 return (
 <g key={`sx-${f}`}>
 <line x1={gx} y1={padT} x2={gx} y2={padT + innerH} stroke="#1e293b" strokeDasharray="2 3" />
-<text x={gx} y={padT + innerH + 14} textAnchor="middle" fill="#64748b" fontSize={9.5} className="mono">
+<text x={gx} y={padT + innerH + 14} textAnchor="middle" fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} className="mono">
 {val.toFixed(0)} dB
 </text>
 </g>
@@ -420,14 +420,14 @@ return (
 })}
 
 {/* Axis Titles */}
-<text x={padL + innerW * 0.5} y={ph - 5} textAnchor="middle" fill="#94a3b8" fontSize={10}>
+<text x={padL + innerW * 0.5} y={ph - 5} textAnchor="middle" fill="var(--color-svg-axis, #94a3b8)" fontSize={10}>
 Vowel-Band RMS (250–2200 Hz, dB FS)
 </text>
 <text
 x={14}
 y={padT + innerH * 0.5}
 textAnchor="middle"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 transform={`rotate(-90 14 ${padT + innerH * 0.5})`}
 >
@@ -506,7 +506,7 @@ const gy = by(val);
 return (
 <g key={`by-${f}`}>
 <line x1={padL} y1={gy} x2={padL + innerW} y2={gy} stroke="#1e293b" strokeDasharray="2 3" />
-<text x={padL - 8} y={gy + 3} textAnchor="end" fill="#64748b" fontSize={9.5} className="mono">
+<text x={padL - 8} y={gy + 3} textAnchor="end" fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} className="mono">
 ±{val.toFixed(0)}c
 </text>
 </g>
@@ -519,21 +519,21 @@ const gx = bx(pct);
 return (
 <g key={`bx-${pct}`}>
 <line x1={gx} y1={padT} x2={gx} y2={padT + innerH} stroke="#1e293b" strokeDasharray="2 3" />
-<text x={gx} y={padT + innerH + 14} textAnchor="middle" fill="#64748b" fontSize={9.5} className="mono">
+<text x={gx} y={padT + innerH + 14} textAnchor="middle" fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} className="mono">
 {pct}%
 </text>
 </g>
 );
 })}
 
-<text x={padL + innerW * 0.5} y={ph - 5} textAnchor="middle" fill="#94a3b8" fontSize={10}>
+<text x={padL + innerW * 0.5} y={ph - 5} textAnchor="middle" fill="var(--color-svg-axis, #94a3b8)" fontSize={10}>
 Normalized Note Elapsed Duration (Sustained Notes ≥ 450 ms)
 </text>
 <text
 x={14}
 y={padT + innerH * 0.5}
 textAnchor="middle"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 transform={`rotate(-90 14 ${padT + innerH * 0.5})`}
 >
@@ -593,7 +593,12 @@ Showing primary inspection stem <span className="font-mono text-slate-200">{acti
 { key: 'ringMinusGlareDb', label: 'Ring–Glare' },
 ] as Array<{ key: SortKey; label: string }>
 ).map((col) => (
-<th key={col.key} className="px-3 py-2.5 font-medium whitespace-nowrap">
+<th
+key={col.key}
+scope="col"
+aria-sort={sortKey === col.key ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+className="px-3 py-2.5 font-medium whitespace-nowrap"
+>
 <button
 type="button"
 onClick={() => handleSort(col.key)}
@@ -602,11 +607,11 @@ sortKey === col.key ? 'text-cyan-300 font-semibold' : ''
 }`}
 >
 <span>{col.label}</span>
-<ArrowUpDown className="w-3 h-3 opacity-60" />
+<ArrowUpDown className="w-3 h-3 opacity-60" aria-hidden="true" />
 </button>
 </th>
 ))}
-<th className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
+<th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">Harmonic Role</th>
 </tr>
 </thead>
 <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
@@ -657,7 +662,7 @@ metric.absCentError <= 25
 </td>
 <td className="px-3 py-2 whitespace-nowrap">
 ±{metric.vibratoExtentCents.toFixed(1)}c
-<span className="text-slate-500 ml-1">
+<span className="text-text-muted ml-1">
 {metric.vibratoRateHz > 0 ? `${metric.vibratoRateHz.toFixed(1)}Hz` : '—'}
 </span>
 </td>
@@ -668,7 +673,7 @@ metric.absCentError <= 25
 <td
 className={`px-3 py-2 whitespace-nowrap ${
 metric.codaCvrDb === null
-? 'text-slate-500'
+? 'text-text-muted'
 : metric.codaDropped
 ? 'text-rose-400 font-semibold'
 : 'text-emerald-400'
@@ -680,7 +685,7 @@ metric.codaCvrDb === null
 </td>
 <td className="px-3 py-2 whitespace-nowrap">
 {metric.meanSpectralTiltAlpha.toFixed(1)}
-<span className="text-slate-500 ml-1.5">
+<span className="text-text-muted ml-1.5">
 ({metric.meanH1MinusH2Db >= 0 ? '+' : ''}
 {metric.meanH1MinusH2Db.toFixed(1)})
 </span>
