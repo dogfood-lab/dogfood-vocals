@@ -57,6 +57,7 @@ export default function App() {
   const [importOpen, setImportOpen] = useState<boolean>(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [statusAnnouncement, setStatusAnnouncement] = useState<string>('');
   const svgRef = useRef<SVGSVGElement | null>(null);
   const playerRef = useRef<MultiStemAudioPlayer | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -67,6 +68,7 @@ export default function App() {
   const bijection = useMemo(() => buildBijectionMap(score, zoom, 1120), [score, zoom]);
   const showTransientNotice = useCallback((msg: string) => {
     setNotice(msg);
+    setStatusAnnouncement(msg);
     window.setTimeout(() => {
       setNotice((prev) => (prev === msg ? null : prev));
     }, 3500);
@@ -78,6 +80,7 @@ export default function App() {
     setCurrentTimeSec(0);
     setIsAnalyzing(true);
     setImportError(null);
+    setStatusAnnouncement('Analyzing calibration benchmark PCM audio…');
     // Yield one animation frame so analyzing state paints cleanly
     window.setTimeout(() => {
       const benchScore = buildCalibrationBenchmarkScore();
@@ -117,6 +120,9 @@ export default function App() {
       setBackingAudio({ samples: backingSamples, sampleRate });
       setSelectedSyllableId(benchScore.syllables[4]?.id ?? benchScore.syllables[0]?.id ?? null);
       setIsAnalyzing(false);
+      setStatusAnnouncement(
+        `Calibration benchmark ready: ${benchScore.title} (${benchStems.length} vocal stems analyzed).`
+      );
     }, 20);
   }, []);
   // Load Live Multi-Engine Amazing Grace Shootout Stems directly from Studio Review Server (../engines/)
@@ -128,6 +134,7 @@ export default function App() {
     setCurrentTimeSec(0);
     setIsAnalyzing(true);
     setImportError(null);
+    setStatusAnnouncement('Analyzing live engine shootout stems…');
     try {
       const scoreResp = await fetch('../engines/amazing_grace_v4_score.json?v=412', { cache: 'no-store' });
       if (!scoreResp.ok) {
@@ -485,6 +492,12 @@ export default function App() {
   }, [bijection, currentTimeSec, score.beatsPerBar]);
   return (
     <div className="min-h-screen flex flex-col bg-[#0b1120] text-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3.5 focus:py-2 focus:rounded-md focus:bg-cyan-400 focus:text-slate-950 focus:text-xs focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        Skip to main content
+      </a>
       <TopBar
         onLoadBenchmark={loadCalibrationBenchmark}
         onLoadLiveShootout={loadLiveEngineShootout}
@@ -515,15 +528,18 @@ export default function App() {
           setImportOpen(true);
         }}
       />
-      {notice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="px-4 py-1.5 bg-cyan-950/80 border-b border-cyan-800/60 text-xs font-mono text-cyan-200"
-        >
-          {notice}
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={
+          notice
+            ? 'px-4 py-1.5 bg-cyan-950/80 border-b border-cyan-800/60 text-xs font-mono text-cyan-200'
+            : 'sr-only'
+        }
+      >
+        {notice ?? statusAnnouncement}
+      </div>
       {/* Main Asymmetric Split Console: Left Parameter & Inspector Rack + Right Synchronized Stage & Portraits */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         <ControlSidebar
@@ -568,7 +584,7 @@ export default function App() {
             setImportOpen(true);
           }}
         />
-        <main className="flex-1 min-w-0 flex flex-col">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 flex flex-col focus:outline-none">
           {stems.length > 0 && (
             <>
               <ScoreStage

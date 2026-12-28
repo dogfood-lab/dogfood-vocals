@@ -90,6 +90,7 @@ isPrimary
 <button
 type="button"
 onClick={() => onSelectActiveStem(stem.id)}
+aria-pressed={isPrimary}
 className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
 title="Set as primary inspection stem for notehead accuracy and Lens 2/4"
 >
@@ -107,12 +108,17 @@ aria-hidden="true"
 <button
 type="button"
 onClick={() => onToggleStemVisible(stem.id)}
-aria-label={`${stem.visible ? 'Hide' : 'Show'} ${stem.name} overlay`}
+aria-label={`Toggle ${stem.name} overlay`}
+aria-pressed={stem.visible}
 className={`p-1 rounded transition-colors cursor-pointer ${
 stem.visible ? 'text-slate-200 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-800'
 }`}
 >
-{stem.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+{stem.visible ? (
+<Eye className="w-3.5 h-3.5" aria-hidden="true" />
+) : (
+<EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+)}
 </button>
 <button
 type="button"
