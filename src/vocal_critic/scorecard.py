@@ -30,7 +30,7 @@ from .expression import (
     audit_vocal_expressiveness,
 )
 from .glitch_forensics import GlitchForensicsReport, audit_vocal_glitches
-from .physics import read_wav_mono
+from .physics import AudioFeatureBundle, read_wav_mono
 from .vibrato import VibratoReport, audit_vocal_vibrato
 
 _WEIGHT_GLITCH = 0.45
@@ -244,13 +244,19 @@ def audit_vocal_scorecard(
     """Run all three white-box vocal DSP engines (+ PAT-027 / optional PAT-030) and return a unified StudioVocalScorecard."""
     path = Path(wav_path)
     audio, sr = read_wav_mono(path)
+    features = AudioFeatureBundle(audio=audio, sr=sr)
 
     glitch = audit_vocal_glitches(
-        path, score=score, use_fcpe=use_fcpe, max_rubato_lag_ms=max_rubato_lag_ms
+        audio,
+        sr=sr,
+        score=score,
+        use_fcpe=use_fcpe,
+        max_rubato_lag_ms=max_rubato_lag_ms,
+        features=features,
     )
-    expression = audit_vocal_expressiveness(audio, sr=sr, score=score)
-    vibrato = audit_vocal_vibrato(audio, sr=sr, score=score)
-    cry_warmth = audit_cry_warmth(audio, sr)
+    expression = audit_vocal_expressiveness(audio, sr=sr, score=score, features=features)
+    vibrato = audit_vocal_vibrato(audio, sr=sr, score=score, features=features)
+    cry_warmth = audit_cry_warmth(audio, sr, features=features)
 
     mix_pocket: dict[str, Any] | None = None
     if backing_wav is not None:
@@ -273,7 +279,9 @@ def audit_vocal_scorecard(
     if include_scat_groove or auto_scat:
         from .shape_profiler import profile_acapella_scat_shape
 
-        scat_groove = profile_acapella_scat_shape(audio, sr=sr, use_fcpe=use_fcpe)
+        scat_groove = profile_acapella_scat_shape(
+            audio, sr=sr, use_fcpe=use_fcpe, features=features
+        )
 
     glitch_health = round(float(glitch.clean_score_0_100), 1)
     vibrato_score = round(float(vibrato.vibrato_score_0_100), 1)

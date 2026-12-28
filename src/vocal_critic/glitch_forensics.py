@@ -31,7 +31,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, sosfiltfilt
 
-from .physics import extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
+from .physics import AudioFeatureBundle, extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
 
 VOICELESS_ONSET_PREFIXES = ("through", "thous", "s", "sh", "ch", "h", "p", "k", "c", "f", "'t")
 
@@ -393,6 +393,7 @@ def audit_vocal_glitches(
     exclude_known_breath_windows: list[tuple[float, float]] | None = None,
     expected_f0_hz: tuple[float, float] | None = None,
     max_rubato_lag_ms: float = 0.0,
+    features: AudioFeatureBundle | None = None,
 ) -> GlitchForensicsReport:
     """Run all 5 white-box acoustic glitch & hiccup gates on a dry vocal waveform or WAV path."""
     lag_ms = float(max_rubato_lag_ms)
@@ -401,7 +402,10 @@ def audit_vocal_glitches(
     max_s = lag_ms / 1000.0
     extra_edge_s = min(0.035, 0.5 * max_s) if max_s > 0.0 else 0.0
     pre_murmur_s = min(0.055, 0.85 * max_s) if max_s > 0.0 else 0.0
-    if isinstance(vocal_wav, (str, Path)):
+    if features is not None:
+        y = np.asarray(features.audio, dtype=np.float64)
+        sr = int(features.sr)
+    elif isinstance(vocal_wav, (str, Path)):
         y, sr = read_wav_mono(vocal_wav)
     else:
         y = np.asarray(vocal_wav, dtype=np.float64)
@@ -413,6 +417,7 @@ def audit_vocal_glitches(
     events: list[GlitchEvent] = []
 
     extracted_f0 = f0_10ms is None
+    despike_multi_frame = False
     if extracted_f0:
         f0_bounds = _resolve_expected_f0_bounds(expected_f0_hz) if not use_fcpe else None
         if f0_bounds is not None:
@@ -422,18 +427,28 @@ def audit_vocal_glitches(
                 fmin=f0_bounds[0],
                 fmax=f0_bounds[1],
             )
+            despike_multi_frame = True
+        elif features is not None:
+            f0_entry = features.get_f0_entry(use_fcpe=use_fcpe, archival_bandlimit=False)
+            f0_10ms = f0_entry.f0_10ms.copy()
+            despike_multi_frame = bool(
+                f0_entry.is_raw_extracted and f0_entry.f0_source == "yin"
+            )
         else:
             f0_10ms = extract_f0_10ms(y.astype(np.float32), sr, use_fcpe=use_fcpe)
+            despike_multi_frame = True
     f0_10ms = np.asarray(f0_10ms, dtype=np.float64)
 
     hop_10ms = max(1, int(round(0.010 * sr)))
     n_10ms = len(y) // hop_10ms
     rms_10ms = np.sqrt(np.mean(y[: n_10ms * hop_10ms].reshape(n_10ms, hop_10ms) ** 2, axis=1) + 1e-16)
     db_10ms = 20.0 * np.log10(rms_10ms)
-    cpps_10ms = _compute_cpps_10ms(y, sr)
+    cpps_10ms = features.get_cpps_10ms() if features is not None else _compute_cpps_10ms(y, sr)
 
     if not use_fcpe:
-        f0_10ms = _despike_yin_octave_flips(f0_10ms, db_10ms, cpps_10ms, multi_frame=extracted_f0)
+        f0_10ms = _despike_yin_octave_flips(
+            f0_10ms, db_10ms, cpps_10ms, multi_frame=despike_multi_frame
+        )
 
     # Index score syllables & phrase spans if provided
     syllables: list[dict[str, Any]] = []

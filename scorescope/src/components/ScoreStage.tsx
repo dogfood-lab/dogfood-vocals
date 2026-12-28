@@ -77,11 +77,11 @@ return (
 <span>
 Bar {hoverProbe.bar}.{hoverProbe.beat.toFixed(1)}
 </span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span className="text-cyan-300">{hoverProbe.t.toFixed(3)}s</span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>{hoverProbe.bpm.toFixed(1)} BPM</span>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>
 F0{' '}
 {hoverProbe.frame?.isVoiced
@@ -94,7 +94,7 @@ Number.isFinite(hoverProbe.frame.centError)
 </span>
 {hoverProbe.frame?.isVoiced && (
 <>
-<span className="text-slate-600">·</span>
+<span className="text-text-muted" aria-hidden="true">·</span>
 <span>
 Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFixed(0)} dB
 </span>
@@ -102,7 +102,7 @@ Ring {hoverProbe.frame.ringDb.toFixed(0)} / Glare {hoverProbe.frame.glareDb.toFi
 )}
 </>
 ) : (
-<span className="text-slate-500">
+<span className="text-text-muted">
 Hover stage to probe · Click any notehead to seek & inspect
 </span>
 )}
@@ -635,7 +635,7 @@ BAND 0: PUBLICATION-GRADE SVG MUSICAL STAFF + F0(t) OVERLAY
 <text
 x={10}
 y={layout.staffY + 18}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 fontWeight={600}
 className="mono"
@@ -726,7 +726,7 @@ strokeWidth={1.2}
 <text
 x={b.x + 4}
 y={layout.staffY + 28}
-fill="#64748b"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={10}
 className="mono"
 >
@@ -972,7 +972,7 @@ strokeWidth={isHollow ? 2.2 : 1.2}
 x={x}
 y={layout.staffY + 168}
 textAnchor="middle"
-fill={syl.syl_text === '—' ? '#64748b' : isSelected ? '#22d3ee' : '#e2e8f0'}
+fill={syl.syl_text === '—' ? 'var(--color-svg-axis, #94a3b8)' : isSelected ? '#22d3ee' : '#e2e8f0'}
 fontSize={syl.syl_text === '—' ? 10 : 12}
 fontWeight={isSelected ? 700 : 500}
 >
@@ -1011,7 +1011,7 @@ fillOpacity={0.55}
 <text x={10} y={layout.lens1Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 1 · VERNIER
 </text>
-<text x={10} y={layout.lens1Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens1Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 ±100c · 4.2–8.2Hz
 </text>
 
@@ -1043,7 +1043,7 @@ strokeDasharray={c === 0 ? '4 3' : undefined}
 x={bijection.leftMarginPx - 10}
 y={gy + 3}
 textAnchor="end"
-fill={c === 0 ? '#cbd5e1' : '#64748b'}
+fill={c === 0 ? '#cbd5e1' : 'var(--color-svg-axis, #94a3b8)'}
 fontSize={9}
 className="mono"
 >
@@ -1173,16 +1173,16 @@ LENS 2: P-CENTER PHONETIC & AGOGIC PROSODY RULER
 <text x={10} y={layout.lens2Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 2 · PROSODY
 </text>
-<text x={10} y={layout.lens2Y + 29} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 29} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 P-Center · CVR
 </text>
-<text x={10} y={layout.lens2Y + 42} fill="#64748b" fontSize={9} className="mono">
+<text x={10} y={layout.lens2Y + 42} fill="var(--color-svg-axis, #94a3b8)" fontSize={9} className="mono">
 Breaths & Gaps
 </text>
-<text x={10} y={layout.lens2Y + 114} fill="#94a3b8" fontSize={9.5} fontWeight={600} className="mono">
+<text x={10} y={layout.lens2Y + 114} fill="var(--color-svg-axis, #94a3b8)" fontSize={9.5} fontWeight={600} className="mono">
 BPM_inst(φ)
 </text>
-<text x={10} y={layout.lens2Y + 127} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens2Y + 127} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 Nom {score.bpm} BPM
 </text>
 
@@ -1270,7 +1270,7 @@ className="mono"
 x={bx0 + bw * 0.5}
 y={layout.lens2Y + 68}
 textAnchor="middle"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.5}
 className="mono"
 >
@@ -1345,7 +1345,7 @@ strokeWidth={0.8}
 <text
 x={Math.min(preStartX, pCenterX - 4)}
 y={layout.lens2Y + 37}
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={7.8}
 className="mono"
 >
@@ -1462,7 +1462,7 @@ strokeDasharray="4 4"
 x={bijection.leftMarginPx - 10}
 y={rubatoCurve.nominalY + 3}
 textAnchor="end"
-fill="#94a3b8"
+fill="var(--color-svg-axis, #94a3b8)"
 fontSize={8.5}
 className="mono"
 >
@@ -1599,7 +1599,7 @@ LENS 4: RUBATO-AWARE VERTICAL HARMONIC CONSONANCE STRIP
 <text x={10} y={layout.lens4Y + 16} fill="#cbd5e1" fontSize={10} fontWeight={600} className="mono">
 LENS 4 · HARMONY
 </text>
-<text x={10} y={layout.lens4Y + 30} fill="#64748b" fontSize={8.5} className="mono">
+<text x={10} y={layout.lens4Y + 30} fill="var(--color-svg-axis, #94a3b8)" fontSize={8.5} className="mono">
 R · 3 · 5 · EXT
 </text>
 <text x={10} y={layout.lens4Y + 42} fill="#f59e0b" fontSize={8.5} className="mono">

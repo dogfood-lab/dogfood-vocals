@@ -7,6 +7,7 @@ import { buildBijectionMap } from './bijection';
 import { buildCalibrationBenchmarkScore, synthesizeCalibrationBenchmarkAudio } from './benchmarkSynth';
 import { analyzeStemAudio, estimatePitchMPM, fftInPlace } from './dsp';
 import { parseMusicXml, parseScoreJson } from './parsers';
+import { resolveSvgTokenVariables } from './exportUtils';
 import {
 evaluateVerticalConsonance,
 getJustIntonationTarget,
@@ -638,4 +639,12 @@ test('analyzeStemAudio skips programmatically injected pitch <= 0 rest entries i
   // Both notes are +40c sharp, so pctWithin25c must remain 0% (not inflated by a 0c rest)
   assert.equal(guardedRes.summary.pctWithin25c, 0);
   assert.ok(guardedRes.summary.meanAbsCentError > 30);
+});
+
+test('resolveSvgTokenVariables replaces --color-svg-axis CSS variables with concrete hex for standalone SVGs', () => {
+  const input =
+    '<svg><text fill="var(--color-svg-axis, #94a3b8)">m.1</text><text fill="var(--color-svg-axis)">+50c</text></svg>';
+  const resolved = resolveSvgTokenVariables(input);
+  assert.equal(resolved.includes('var(--color-svg-axis'), false);
+  assert.equal(resolved, '<svg><text fill="#94a3b8">m.1</text><text fill="#94a3b8">+50c</text></svg>');
 });
