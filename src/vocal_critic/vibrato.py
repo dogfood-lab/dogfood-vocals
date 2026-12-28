@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
-from .physics import extract_f0_yin_10ms
+from .physics import AudioFeatureBundle, extract_f0_yin_10ms
 
 _F0_FS_HZ = 100.0  # 10 ms hop
 _VIB_BAND_HZ = (4.2, 7.2)
@@ -386,6 +386,7 @@ def audit_vocal_vibrato(
     min_hold_sec: float = 0.70,
     target_rate_hz: tuple[float, float] = (4.8, 6.2),
     target_extent_cents: tuple[float, float] = (16.0, 38.0),
+    features: AudioFeatureBundle | None = None,
 ) -> VibratoReport:
     """Audit vocal vibrato rate, extent, delayed bloom, and wobble/flat defects on sustained holds."""
     if f0_10ms is not None:
@@ -407,7 +408,10 @@ def audit_vocal_vibrato(
                 verdict="STRAIGHT_FLAT",
                 notes=["Empty audio buffer."],
             )
-        f0 = extract_f0_yin_10ms(y, sr)
+        if features is not None:
+            f0 = features.get_f0_10ms(use_fcpe=False, archival_bandlimit=False)
+        else:
+            f0 = extract_f0_yin_10ms(y, sr)
 
     if len(f0) == 0:
         return VibratoReport(

@@ -40,26 +40,50 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 0,
+      "changed": 17,
       "moved": 0,
-      "parts": 1,
-      "removed": 0,
+      "parts": 3,
+      "removed": 1,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI no longer runs scorescope/src/engine/engine.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "scorescope/src/engine/engine.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages no longer runs scorescope/src/engine/engine.test.ts.",
+        "subjects": [
+          ".github/workflows/pages.yml",
+          "scorescope/src/engine/engine.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release no longer runs scorescope/src/engine/engine.test.ts.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "scorescope/src/engine/engine.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-28; 1 file added.",
+        "sentence": "1 file removed and 17 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "40d44c22da22f52be3338fb456202a6582268155",
-      "generatedAt": "2026-12-28T21:05:36.765Z"
+      "commit": "a3e2c5a9c77ed37c16299be9068d61f373221594",
+      "generatedAt": "2026-12-28T21:10:20.641Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -113,13 +137,13 @@
       "either": 6,
       "partLabels": [
         "scorescope",
-        "scorescope"
+        null
       ],
       "parts": [
         "scorescope",
-        "scorescope"
+        null
       ],
-      "relation": "inside",
+      "relation": "unassigned",
       "shared": 5
     },
     {
@@ -128,13 +152,13 @@
       "either": 6,
       "partLabels": [
         "scorescope",
-        "scorescope"
+        null
       ],
       "parts": [
         "scorescope",
-        "scorescope"
+        null
       ],
-      "relation": "inside",
+      "relation": "unassigned",
       "shared": 5
     }
   ],
@@ -144,9 +168,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "a3e2c5a9c77ed37c16299be9068d61f373221594",
+  "commit": "4948ff80a738b8c6c9f41936e777da1843b88ecf",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (47 files), TypeScript (25), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -163,7 +187,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -177,14 +201,13 @@
         }
       ],
       "runs": [
-        "scorescope/src/engine/engine.test.ts",
         "tests/node-cli.test.mjs",
         "scorescope/src/",
         "scorescope/vite.config.ts",
         "tests/"
       ],
-      "runsCount": 5,
-      "runsMore": 16,
+      "runsCount": 4,
+      "runsMore": 15,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -208,7 +231,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "tests",
@@ -222,13 +245,12 @@
         }
       ],
       "runs": [
-        "scorescope/src/engine/engine.test.ts",
         "tests/node-cli.test.mjs",
         "scorescope/src/",
         "scorescope/vite.config.ts"
       ],
-      "runsCount": 4,
-      "runsMore": 1,
+      "runsCount": 3,
+      "runsMore": 0,
       "sends": [
         "publishes to npm and PyPI",
         "creates a GitHub release",
@@ -256,7 +278,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 22
+          "files": 21
         },
         {
           "boundary": "site",
@@ -265,15 +287,14 @@
         }
       ],
       "runs": [
-        "scorescope/src/engine/engine.test.ts",
         "site/scripts/stage-media.mjs",
         "scorescope/src/",
         "scorescope/vite.config.ts",
         "site/astro.config.mjs",
         "site/src/"
       ],
-      "runsCount": 6,
-      "runsMore": 5,
+      "runsCount": 5,
+      "runsMore": 4,
       "sends": [
         "deploys the site"
       ],
@@ -356,7 +377,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -382,7 +403,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 16
+          "files": 17
         }
       ],
       "runs": [
@@ -407,7 +428,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T21:10:20.641Z",
+  "generatedAt": "2026-12-28T21:32:18.415Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
@@ -441,17 +462,14 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "scorescope/src/engine/assetLoader.ts",
-    "scorescope/src/engine/dsp.ts",
-    "scorescope/src/engine/musicTheory.ts",
-    "scorescope/src/engine/types.ts"
+    "src/index.mjs"
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 17,
+  "testFiles": 16,
   "testedBy": {
     "bin": 1,
-    "scorescope": 2,
+    "scorescope": 1,
     "src": 15
   },
   "testedCodeParts": 3,

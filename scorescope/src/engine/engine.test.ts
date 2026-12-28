@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { buildBijectionMap } from './bijection';
 import { buildCalibrationBenchmarkScore, synthesizeCalibrationBenchmarkAudio } from './benchmarkSynth';
 import { analyzeStemAudio, estimatePitchMPM, fftInPlace } from './dsp';
 import { parseMusicXml, parseScoreJson } from './parsers';
+import { resolveSvgTokenVariables } from './exportUtils';
 import {
 evaluateVerticalConsonance,
 getJustIntonationTarget,
@@ -482,6 +485,14 @@ test('parseScoreJson derives bar/beat/phi coordinates for dogfood-vocals-score/v
   assert.ok(parsed.totalBeats > 8);
 });
 
+test('resolveSvgTokenVariables replaces --color-svg-axis CSS variables with concrete hex for standalone SVGs', () => {
+  const input =
+    '<svg><text fill="var(--color-svg-axis, #94a3b8)">m.1</text><text fill="var(--color-svg-axis)">+50c</text></svg>';
+  const resolved = resolveSvgTokenVariables(input);
+  assert.equal(resolved.includes('var(--color-svg-axis'), false);
+  assert.equal(resolved, '<svg><text fill="#94a3b8">m.1</text><text fill="#94a3b8">+50c</text></svg>');
+});
+
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -820,4 +831,64 @@ test('MultiStemAudioPlayer.updateMix attaches late backing audio when playing wi
     if (prevWindow === undefined) delete (globalThis as Record<string, unknown>).window;
     else (globalThis as Record<string, unknown>).window = prevWindow;
   }
+});
+
+test('manual score import invalidates in-flight backingPromise so stale backingAudio cannot overwrite', async () => {
+  const manager = new LoadSessionManager();
+  const session = manager.begin();
+  const backingGate = createDeferred<Response>();
+
+  const fetchFn: typeof fetch = (input, init) => {
+    const url = String(input);
+    if (url.endsWith('score.json')) {
+      return Promise.resolve(new Response(makeMinimalScoreJson('Showcase Score'), { status: 200 }));
+    }
+    if (url.endsWith('dry_vocal.mp3')) {
+      return Promise.resolve(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    }
+    if (url.endsWith('backing_duo.mp3')) {
+      assert.equal(init?.signal, session.signal);
+      return backingGate.promise;
+    }
+    return Promise.resolve(new Response('', { status: 404 }));
+  };
+
+  const loaded = await loadShowcaseAssets(
+    '003-manual-import-race',
+    {
+      fetchFn,
+      decodeAudio: async (file) => ({
+        samples: new Float32Array(file.name.includes('backing') ? [0.99] : [0.11]),
+        sampleRate: 44100,
+      }),
+      analyzeStem: (stemId) => makeStubAnalysis(stemId),
+    },
+    session.signal
+  );
+
+  let appliedBacking: { samples: Float32Array; sampleRate: number } | null = null;
+  const backingAttachment = loaded.backingPromise.then((bDec) => {
+    if (!session.isCurrent()) return;
+    appliedBacking = bDec;
+  });
+
+  // Simulate manual score import invalidating the active load session before backing resolves.
+  manager.invalidate();
+  assert.equal(session.isCurrent(), false);
+  assert.equal(session.signal.aborted, true);
+
+  // Even if the in-flight backing fetch/decode resolves late, it must never overwrite backingAudio.
+  backingGate.resolve(new Response(new Uint8Array([9, 9, 9]), { status: 200 }));
+  await backingAttachment;
+  assert.equal(appliedBacking, null, 'Stale backingPromise must be ignored after invalidate()');
+
+  // Verify App.tsx wires loadSessionRef.current?.invalidate() inside handleImportScoreFile.
+  const appSrc = fs.readFileSync(path.resolve(import.meta.dirname, '../App.tsx'), 'utf8');
+  const importHandlerMatch = appSrc.match(/const handleImportScoreFile = useCallback\(([\s\S]*?)\n  \);/);
+  assert.ok(importHandlerMatch, 'Expected handleImportScoreFile callback in App.tsx');
+  assert.match(
+    importHandlerMatch[1],
+    /loadSessionRef\.current\?\.invalidate\(\)/,
+    'handleImportScoreFile must call loadSessionRef.current?.invalidate()'
+  );
 });

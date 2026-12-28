@@ -29,7 +29,7 @@ from typing import Any
 import numpy as np
 from scipy.signal import butter, hilbert, resample_poly, savgol_filter, sosfilt, sosfiltfilt
 
-from .physics import extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
+from .physics import AudioFeatureBundle, extract_f0_10ms, extract_f0_yin_10ms, read_wav_mono
 
 HOP_SEC = 0.005  # 5 ms = 200 Hz frame rate
 
@@ -1067,9 +1067,13 @@ def profile_acapella_scat_shape(
     f0_10ms: np.ndarray | None = None,
     use_fcpe: bool = False,
     archival_bandlimit: bool = True,
+    features: AudioFeatureBundle | None = None,
 ) -> dict[str, Any]:
     """Profile a cappella & scat groove/inflection shape at 10 ms frame resolution."""
-    if isinstance(vocal_wav, (str, Path)):
+    if features is not None:
+        sr_eff = int(features.sr)
+        x = np.asarray(features.audio, dtype=np.float64).reshape(-1)
+    elif isinstance(vocal_wav, (str, Path)):
         mono, sr_loaded = read_wav_mono(vocal_wav)
         sr_eff = int(sr_loaded)
         x = np.asarray(mono, dtype=np.float64).reshape(-1)
@@ -1088,7 +1092,8 @@ def profile_acapella_scat_shape(
     if float(np.max(np.abs(x))) < 1e-4:
         return _empty_scat_shape_report(archival_bandlimit=archival_bandlimit)
 
-    if archival_bandlimit and sr_eff >= 8000:
+    bandlimited = bool(archival_bandlimit and sr_eff >= 8000)
+    if bandlimited:
         nyq = 0.5 * float(sr_eff)
         sos_bp = butter(3, [110.0 / nyq, min(0.94, 3000.0 / nyq)], btype="bandpass", output="sos")
         x_eval = np.asarray(sosfiltfilt(sos_bp, x), dtype=np.float64)
@@ -1120,6 +1125,15 @@ def profile_acapella_scat_shape(
 
     if f0_10ms is not None:
         raw_f0 = np.asarray(f0_10ms, dtype=np.float64).reshape(-1)
+    elif features is not None:
+        raw_f0 = np.asarray(
+            features.get_f0_10ms(
+                use_fcpe=use_fcpe,
+                archival_bandlimit=archival_bandlimit,
+                bandlimited_audio=x_eval if bandlimited else None,
+            ),
+            dtype=np.float64,
+        ).reshape(-1)
     elif not use_fcpe:
         raw_f0 = np.asarray(extract_f0_yin_10ms(x_eval, sr_eff), dtype=np.float64).reshape(-1)
     else:
