@@ -588,7 +588,7 @@
           "exports": [
             "ImportModal"
           ],
-          "hash": "8372bfbe426bd578e6b45a95d3dd2037f0e1cd0928020e123446a955face05dd",
+          "hash": "7a23d2f9737581ac9bffe9c78ab1f7f363372d55d7994ea07039d56d6250a493",
           "importNames": [
             {
               "form": "import",
@@ -633,6 +633,9 @@
               "typeOnly": false
             }
           ],
+          "importsFiles": [
+            "scorescope/src/hooks/useFocusTrap.ts"
+          ],
           "packages": [
             {
               "manifest": "scorescope/package.json",
@@ -649,7 +652,7 @@
           "exports": [
             "PhasePortraitsPanel"
           ],
-          "hash": "3357a87b52207c7352e67f27fa15e417931b7f7821943b82b07ba2d187477b02",
+          "hash": "f05e72166f8478415461f0a01d03f594d188c0dff04cc0f24857b6920e877313",
           "importNames": [
             {
               "form": "import",
@@ -705,9 +708,10 @@
         {
           "exports": [
             "HoverProbeReadout",
-            "ScoreStage"
+            "ScoreStage",
+            "TimelineProbeSlider"
           ],
-          "hash": "f97c004b6b3c90e6d895894241fb8655965033e3a0cbd532a084fd31d7a26a2a",
+          "hash": "dbbbc26c3286e80119a3c263f5b702036abada471b7442a2e37addd324ea7c1c",
           "importNames": [
             {
               "form": "import",
@@ -1028,13 +1032,44 @@
           "path": "scorescope/src/engine/dsp.ts"
         },
         {
+          "entry": "createDeferred",
+          "entryRule": 1,
+          "hash": "72bd3e7156f504e1225156f21c6cc146a409de165ea8c1b7c550789c87452fa6",
+          "importOrder": [
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/musicTheory.ts",
+            "scorescope/src/engine/parsers.ts"
+          ],
+          "names": [
+            "scorescope/src/App.tsx"
+          ],
+          "path": "scorescope/src/engine/engine.test.ts",
+          "sequences": [],
+          "testFramework": "node --test"
+        },
+        {
           "exports": [
             "buildMetrologyReceipt",
             "exportHighResSvg",
             "exportMetrologyReceiptJson",
             "resolveSvgTokenVariables"
           ],
-          "hash": "d49e50245cb8c95d438e7014d23df7df36f97c0292a3be6cbc810afab910799b",
+          "hash": "2b8ef8f5585bca83e9e630fba3d972d54e086a098ad09ff6705a237f68ddf40a",
           "importsFiles": [
             "scorescope/src/engine/types.ts"
           ],
@@ -1115,7 +1150,41 @@
           "path": "scorescope/src/engine/types.ts"
         },
         {
-          "hash": "568ed9f9d5dcb809e05b94d2c0e40e815e6cfec45517d6f9407afd7cc057d4fa",
+          "exports": [
+            "getFocusableElements",
+            "useFocusTrap"
+          ],
+          "hash": "c0e55048df4a372dc5655a2991d1425cc2905565d569406e7c57730a4c68a304",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "RefObject"
+                },
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useRef"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/hooks/useFocusTrap.ts"
+        },
+        {
+          "hash": "9faa04fb3282d796d3c98467961b1aab2d9260020615a72fd8d3a5d8263e8d29",
           "path": "scorescope/src/index.css"
         },
         {
@@ -1147,7 +1216,7 @@
           "path": "scorescope/src/main.tsx"
         },
         {
-          "hash": "e5264d6998bbc15052f2a24aa4db6dd67284f07db287eb98a3cf0be956e117b2",
+          "hash": "3e3791d2b1137c296b8d5e8e435ef2a952fda197e4b9ed7f6f9147ae726e8e0c",
           "importNames": [
             {
               "form": "import",
@@ -1292,7 +1361,7 @@
       ],
       "outsideReads": 6,
       "role": "code",
-      "testedBy": 1,
+      "testedBy": 2,
       "unresolvedSites": 0
     },
     {
@@ -4744,7 +4813,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -4781,6 +4850,11 @@
         },
         {
           "job": "node",
+          "path": "scorescope/src/engine/engine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "node",
           "matched": true,
           "path": "scorescope/vite.config.ts",
           "runKind": "executes",
@@ -4800,7 +4874,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 5,
+      "runsCount": 6,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5019,7 +5093,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "site",
@@ -5044,6 +5118,11 @@
           "path": "scorescope/src/",
           "runKind": "executes",
           "via": "vite build"
+        },
+        {
+          "job": "build",
+          "path": "scorescope/src/engine/engine.test.ts",
+          "runKind": "executes"
         },
         {
           "job": "build",
@@ -5073,7 +5152,7 @@
           "via": "astro build"
         }
       ],
-      "runsCount": 6,
+      "runsCount": 7,
       "secrets": [],
       "sends": {
         "deploysPages": true,
@@ -5333,7 +5412,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 23
         },
         {
           "boundary": "tests",
@@ -5370,6 +5449,11 @@
         },
         {
           "job": "verify-and-build",
+          "path": "scorescope/src/engine/engine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify-and-build",
           "matched": true,
           "path": "scorescope/vite.config.ts",
           "runKind": "executes",
@@ -5381,7 +5465,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 4,
+      "runsCount": 5,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -5662,8 +5746,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "4948ff80a738b8c6c9f41936e777da1843b88ecf",
-    "tracked": 160
+    "commit": "2e7847e6b276d208deefd7d72ce7885c4cdf364f",
+    "tracked": 162
   },
   "landings": [
     {
@@ -5860,6 +5944,12 @@
     },
     {
       "readers": [
+        {
+          "by": "scorescope/src/engine/engine.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "scorescope/src/playbackTimeStore.test.ts",
           "call": "readFileSync",
@@ -6474,6 +6564,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 16,
+  "testFiles": 17,
   "unassigned": []
 }
