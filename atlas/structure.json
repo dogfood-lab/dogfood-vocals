@@ -415,6 +415,111 @@
         },
         {
           "exports": [
+            "App"
+          ],
+          "failurePaths": [
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 172
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 219
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 367
+            },
+            {
+              "in": "App",
+              "kind": "throw",
+              "line": 381
+            },
+            {
+              "in": "App",
+              "kind": "throw",
+              "line": 391
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 414
+            }
+          ],
+          "hash": "2f6a091af272e0d19adc717d189d0f50c2d05e46a343c59da321e1c631c71356",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "useCallback"
+                },
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useMemo"
+                },
+                {
+                  "name": "useRef"
+                },
+                {
+                  "name": "useState"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/components/TopBar.tsx",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/components/ControlSidebar.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/components/PhasePortraitsPanel.tsx",
+            "scorescope/src/components/ImportModal.tsx",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "importsFiles": [
+            "scorescope/src/components/ControlSidebar.tsx",
+            "scorescope/src/components/ImportModal.tsx",
+            "scorescope/src/components/PhasePortraitsPanel.tsx",
+            "scorescope/src/components/ScoreStage.tsx",
+            "scorescope/src/components/TopBar.tsx",
+            "scorescope/src/components/TransportBar.tsx",
+            "scorescope/src/engine/assetLoader.ts",
+            "scorescope/src/engine/audioPlayer.ts",
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/bijection.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/exportUtils.ts",
+            "scorescope/src/engine/parsers.ts",
+            "scorescope/src/engine/types.ts",
+            "scorescope/src/playbackTimeStore.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "scorescope/src/App.tsx"
+        },
+        {
+          "exports": [
             "ControlSidebar"
           ],
           "hash": "d442484d451b8f6282ca8b88ec8ed5cf6b997e751a84407ca183c807701cc4d2",
@@ -1027,6 +1132,7 @@
             }
           ],
           "importsFiles": [
+            "scorescope/src/App.tsx",
             "scorescope/src/index.css"
           ],
           "packages": [
@@ -1080,6 +1186,9 @@
             "scorescope/src/engine/bijection.ts",
             "scorescope/src/engine/types.ts",
             "scorescope/src/playbackTimeStore.ts"
+          ],
+          "names": [
+            "scorescope/src/App.tsx"
           ],
           "packages": [
             {
@@ -1181,14 +1290,7 @@
       "outsideReads": 6,
       "role": "code",
       "testedBy": 2,
-      "unresolvedNamed": [
-        {
-          "path": "scorescope/src/main.tsx",
-          "specifier": "./App.tsx",
-          "why": "missing"
-        }
-      ],
-      "unresolvedSites": 1
+      "unresolvedSites": 0
     },
     {
       "dynamicReads": 0,
@@ -4525,7 +4627,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -4805,7 +4907,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "site",
@@ -5124,7 +5226,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -5458,8 +5560,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "40d44c22da22f52be3338fb456202a6582268155",
-    "tracked": 160
+    "commit": "a3e2c5a9c77ed37c16299be9068d61f373221594",
+    "tracked": 161
   },
   "landings": [
     {
