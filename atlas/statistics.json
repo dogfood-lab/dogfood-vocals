@@ -111,12 +111,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": 0.525974,
+      "cohesion": 0.64082,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "scorescope",
-      "qualifyingSourceCommits": 11,
+      "qualifyingSourceCommits": 13,
       "rebaseline": null
     },
     {
@@ -162,7 +162,7 @@
         ],
         "importsOnly": []
       },
-      "cohesion": 0.08242,
+      "cohesion": 0.085025,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
@@ -181,12 +181,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": 0.082182,
+      "cohesion": 0.081914,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 60,
+      "qualifyingSourceCommits": 63,
       "rebaseline": null
     }
   ],
@@ -199,8 +199,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 4,
-        "lines": 116,
+        "commits": 8,
+        "lines": 386,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -209,8 +209,8 @@
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 2,
-        "lines": 314,
+        "commits": 4,
+        "lines": 320,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -299,8 +299,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 46,
-        "lines": 706,
+        "commits": 48,
+        "lines": 812,
         "path": "atlas/README.md"
       },
       {
@@ -309,18 +309,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 46,
-        "lines": 2277,
+        "commits": 48,
+        "lines": 2676,
         "path": "atlas/page.json"
       },
       {
-        "commits": 46,
-        "lines": 5852,
+        "commits": 48,
+        "lines": 6377,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 46,
-        "lines": 11572,
+        "commits": 48,
+        "lines": 13475,
         "path": "atlas/structure.json"
       },
       {
@@ -349,8 +349,8 @@
         "path": "package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 62,
+        "commits": 4,
+        "lines": 74,
         "path": "package.json"
       },
       {
@@ -364,8 +364,8 @@
         "path": "papers/2026-12-17-whitebox-flow-matching-svs-forensics-vocal-shape-atlas-and-scorescope.md"
       },
       {
-        "commits": 8,
-        "lines": 94,
+        "commits": 10,
+        "lines": 98,
         "path": "pyproject.toml"
       },
       {
@@ -384,8 +384,8 @@
         "path": "scorescope/package-lock.json"
       },
       {
-        "commits": 7,
-        "lines": 79,
+        "commits": 9,
+        "lines": 87,
         "path": "scorescope/package.json"
       },
       {
@@ -434,8 +434,8 @@
         "path": "scorescope/src/components/ScoreStage.test.tsx"
       },
       {
-        "commits": 5,
-        "lines": 2253,
+        "commits": 7,
+        "lines": 2271,
         "path": "scorescope/src/components/ScoreStage.tsx"
       },
       {
@@ -457,6 +457,11 @@
         "commits": 5,
         "lines": 279,
         "path": "scorescope/src/components/TransportBar.tsx"
+      },
+      {
+        "commits": 2,
+        "lines": 826,
+        "path": "scorescope/src/engine/assetLoader.test.ts"
       },
       {
         "commits": 2,
@@ -484,13 +489,28 @@
         "path": "scorescope/src/engine/bijection.ts"
       },
       {
-        "commits": 5,
-        "lines": 1667,
+        "commits": 2,
+        "lines": 184,
+        "path": "scorescope/src/engine/calibrationBenchmark.test.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 128,
+        "path": "scorescope/src/engine/calibrationFixture.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 1032,
+        "path": "scorescope/src/engine/coreEngine.test.ts"
+      },
+      {
+        "commits": 7,
+        "lines": 1693,
         "path": "scorescope/src/engine/dsp.ts"
       },
       {
-        "commits": 10,
-        "lines": 1623,
+        "commits": 14,
+        "lines": 4067,
         "path": "scorescope/src/engine/engine.test.ts"
       },
       {
@@ -504,19 +524,29 @@
         "path": "scorescope/src/engine/exportUtils.ts"
       },
       {
+        "commits": 2,
+        "lines": 96,
+        "path": "scorescope/src/engine/glitchDetection.test.ts"
+      },
+      {
         "commits": 1,
         "lines": 312,
         "path": "scorescope/src/engine/musicTheory.ts"
       },
       {
-        "commits": 2,
-        "lines": 466,
+        "commits": 4,
+        "lines": 514,
         "path": "scorescope/src/engine/parsers.ts"
       },
       {
         "commits": 5,
         "lines": 290,
         "path": "scorescope/src/engine/types.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 306,
+        "path": "scorescope/src/engine/vibratoScorecard.test.ts"
       },
       {
         "commits": 2,
@@ -534,8 +564,8 @@
         "path": "scorescope/src/main.tsx"
       },
       {
-        "commits": 3,
-        "lines": 279,
+        "commits": 5,
+        "lines": 489,
         "path": "scorescope/src/playbackTimeStore.test.ts"
       },
       {
@@ -564,8 +594,8 @@
         "path": "scorescope/vite.config.ts"
       },
       {
-        "commits": 1,
-        "lines": 17,
+        "commits": 2,
+        "lines": 23,
         "path": "scorescope/vitest.config.ts"
       },
       {
@@ -1049,18 +1079,23 @@
         "path": "src/vocal_critic/visual_sheet.py"
       },
       {
-        "commits": 25,
-        "lines": 1019,
+        "commits": 2,
+        "lines": 704,
+        "path": "tests/node-cli-integration.test.mjs"
+      },
+      {
+        "commits": 27,
+        "lines": 1799,
         "path": "tests/node-cli.test.mjs"
       },
       {
-        "commits": 9,
-        "lines": 524,
+        "commits": 12,
+        "lines": 696,
         "path": "tests/test_accompaniment_duo.py"
       },
       {
-        "commits": 9,
-        "lines": 446,
+        "commits": 11,
+        "lines": 520,
         "path": "tests/test_dogfood_vocals.py"
       },
       {
@@ -1129,8 +1164,8 @@
         "path": "tests/test_vibrato.py"
       },
       {
-        "commits": 13,
-        "lines": 1974,
+        "commits": 15,
+        "lines": 2030,
         "path": "tests/test_vocal_critic.py"
       },
       {
@@ -1144,9 +1179,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-28T22:50:33.421Z",
+  "generatedAt": "2026-12-28T22:54:06.555Z",
   "generatedFrom": {
-    "commit": "2e84a4f31bd22b7bc460978c91c481128716a9ae"
+    "commit": "57bf34e25b29ad75931eff29fed797905e25dbc8"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1160,43 +1195,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 43,
-      "shared": 43,
+      "either": 44,
+      "shared": 44,
       "strength": 1
     },
     {
@@ -1209,9 +1244,9 @@
     {
       "a": "bin/dogfood-vocals.mjs",
       "b": "tests/node-cli.test.mjs",
-      "either": 27,
+      "either": 28,
       "shared": 14,
-      "strength": 0.518519
+      "strength": 0.5
     },
     {
       "a": "catalog/patterns.json",
@@ -1237,16 +1272,16 @@
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/dsp.ts",
-      "either": 8,
-      "shared": 5,
-      "strength": 0.625
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/engine.test.ts",
       "either": 9,
+      "shared": 5,
+      "strength": 0.555556
+    },
+    {
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 12,
       "shared": 7,
-      "strength": 0.777778
+      "strength": 0.583333
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
@@ -1258,30 +1293,16 @@
     {
       "a": "scorescope/src/engine/dsp.ts",
       "b": "scorescope/src/engine/engine.test.ts",
-      "either": 8,
-      "shared": 5,
-      "strength": 0.625
+      "either": 11,
+      "shared": 6,
+      "strength": 0.545455
     },
     {
       "a": "scorescope/src/engine/dsp.ts",
       "b": "scorescope/src/engine/types.ts",
-      "either": 5,
+      "either": 6,
       "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "scorescope/src/engine/dsp.ts",
-      "b": "site/src/content/docs/handbook/vocal-critic-and-glitch-scan.md",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
-      "a": "scorescope/src/engine/engine.test.ts",
-      "b": "scorescope/src/engine/types.ts",
-      "either": 8,
-      "shared": 5,
-      "strength": 0.625
+      "strength": 0.833333
     },
     {
       "a": "scorescope/src/engine/types.ts",
@@ -1293,9 +1314,9 @@
     {
       "a": "src/dogfood_vocals/accompaniment.py",
       "b": "tests/test_accompaniment_duo.py",
-      "either": 10,
+      "either": 12,
       "shared": 8,
-      "strength": 0.8
+      "strength": 0.666667
     },
     {
       "a": "src/dogfood_vocals/originals.py",
@@ -1307,9 +1328,9 @@
     {
       "a": "src/dogfood_vocals/standards.py",
       "b": "tests/test_dogfood_vocals.py",
-      "either": 8,
+      "either": 9,
       "shared": 5,
-      "strength": 0.625
+      "strength": 0.555556
     },
     {
       "a": "src/vocal_composer/__init__.py",
@@ -1349,13 +1370,13 @@
     {
       "a": "tests/node-cli.test.mjs",
       "b": "tests/test_pattern_db.py",
-      "either": 24,
+      "either": 25,
       "shared": 13,
-      "strength": 0.541667
+      "strength": 0.52
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 50,
+    "appliedChangesetLimit": 48.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1364,16 +1385,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-28T22:36:36Z",
-    "inScopeFiles": 204,
+    "headDate": "2026-12-28T17:53:18-05:00",
+    "inScopeFiles": 194,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 79,
+    "qualifyingCommits": 84,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-01T22:36:36.000Z",
+    "since": "2026-07-01T22:53:18.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -1389,7 +1410,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 8,
+    "sourceFilesReachingStrongFloor": 10,
     "strength": 0.5,
     "windowDays": 180
   },

@@ -22,6 +22,14 @@
       "partLabel": "src"
     },
     {
+      "doors": 3,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "scorescope",
+      "partLabel": "scorescope"
+    },
+    {
       "doors": 2,
       "importedBy": [],
       "importedByTests": [],
@@ -40,39 +48,28 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 10,
+      "added": 1,
       "assigned": 0,
-      "changed": 24,
+      "changed": 0,
       "moved": 0,
-      "parts": 7,
-      "removed": 2,
+      "parts": 1,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI now also runs site/astro.config.mjs, site/scripts/stage-media.mjs, site/src/ and 1 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "site/astro.config.mjs",
-          "site/scripts/stage-media.mjs",
-          "site/src/",
-          "tests/node-cli-integration.test.mjs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI no longer runs scorescope/src/, scorescope/src/engine/engine.test.ts and scorescope/vite.config.ts.",
+        "sentence": "CI now also runs scorescope/src/, scorescope/src/engine/coreEngine.test.ts and scorescope/vite.config.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
           "scorescope/src/",
-          "scorescope/src/engine/engine.test.ts",
+          "scorescope/src/engine/coreEngine.test.ts",
           "scorescope/vite.config.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI no longer checks scorescope/.",
+        "sentence": "CI now also checks scorescope/.",
         "subjects": [
           ".github/workflows/ci.yml",
           "scorescope/"
@@ -80,47 +77,28 @@
       },
       {
         "kind": "door",
-        "sentence": "And 4 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/public/scorescope is now also written by .github/workflows/ci.yml.",
+        "sentence": "Deploy site to GitHub Pages now also runs scorescope/src/, scorescope/src/engine/coreEngine.test.ts and scorescope/vite.config.ts.",
         "subjects": [
-          "site/public/scorescope",
-          ".github/workflows/ci.yml"
+          ".github/workflows/pages.yml",
+          "scorescope/src/",
+          "scorescope/src/engine/coreEngine.test.ts",
+          "scorescope/vite.config.ts"
         ]
       },
       {
-        "kind": "landing",
-        "sentence": "LICENSE is now read by pyproject.toml.",
-        "subjects": [
-          "LICENSE",
-          "pyproject.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "bin/dogfood-vocals.mjs is now also read by tests/node-cli-integration.test.mjs.",
-        "subjects": [
-          "bin/dogfood-vocals.mjs",
-          "tests/node-cli-integration.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 2 more new writers and readers of places.",
+        "kind": "door",
+        "sentence": "And 3 more changes to doors.",
         "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "10 files added, 2 removed and 24 changed content, across 7 parts.",
+        "sentence": "1 file added, across 1 part.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "21044637aee74edde41793ec6d79f6df57007f6a",
-      "generatedAt": "2026-12-28T21:47:53.232Z"
+      "commit": "2e84a4f31bd22b7bc460978c91c481128716a9ae",
+      "generatedAt": "2026-12-28T22:50:33.421Z"
     },
     "unchanged": false
   },
@@ -128,7 +106,7 @@
     {
       "a": "scorescope/src/engine/dsp.ts",
       "b": "scorescope/src/engine/types.ts",
-      "either": 5,
+      "either": 6,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -143,7 +121,7 @@
     {
       "a": "src/dogfood_vocals/accompaniment.py",
       "b": "tests/test_accompaniment_duo.py",
-      "either": 10,
+      "either": 12,
       "partLabels": [
         "src",
         "tests"
@@ -157,22 +135,7 @@
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/engine.test.ts",
-      "either": 9,
-      "partLabels": [
-        "scorescope",
-        null
-      ],
-      "parts": [
-        "scorescope",
-        null
-      ],
-      "relation": "unassigned",
-      "shared": 7
-    },
-    {
-      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/dsp.ts",
+      "b": "scorescope/src/engine/types.ts",
       "either": 8,
       "partLabels": [
         "scorescope",
@@ -187,8 +150,23 @@
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
-      "b": "scorescope/src/engine/types.ts",
-      "either": 8,
+      "b": "scorescope/src/engine/engine.test.ts",
+      "either": 12,
+      "partLabels": [
+        "scorescope",
+        null
+      ],
+      "parts": [
+        "scorescope",
+        null
+      ],
+      "relation": "unassigned",
+      "shared": 7
+    },
+    {
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/dsp.ts",
+      "either": 9,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -204,16 +182,18 @@
   "changesTogetherNote": [
     "4 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "2e84a4f31bd22b7bc460978c91c481128716a9ae",
+  "commit": "57bf34e25b29ad75931eff29fed797905e25dbc8",
   "defaultBranch": "main",
-  "derived": "11 parts, in Python (49 files), TypeScript (47 files), JavaScript (6 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 3 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, in Python (49 files), TypeScript (47 files), JavaScript (6 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -221,6 +201,11 @@
       "name": "CI",
       "pushes": false,
       "reach": [
+        {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
         {
           "boundary": "site",
           "depth": 0,
@@ -238,15 +223,18 @@
         }
       ],
       "runs": [
+        "scorescope/src/engine/coreEngine.test.ts",
         "site/scripts/stage-media.mjs",
         "tests/node-cli-integration.test.mjs",
         "tests/node-cli.test.mjs",
+        "scorescope/src/",
+        "scorescope/vite.config.ts",
         "site/astro.config.mjs",
         "site/src/",
         "tests/"
       ],
-      "runsCount": 6,
-      "runsMore": 25,
+      "runsCount": 9,
+      "runsMore": 64,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -257,8 +245,10 @@
       "untracked": "site/public/media/ and site/public/scorescope, which are not tracked"
     },
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
@@ -266,6 +256,11 @@
       "name": "Release",
       "pushes": false,
       "reach": [
+        {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
         {
           "boundary": "tests",
           "depth": 0,
@@ -278,10 +273,13 @@
         }
       ],
       "runs": [
-        "tests/node-cli.test.mjs"
+        "scorescope/src/engine/coreEngine.test.ts",
+        "tests/node-cli.test.mjs",
+        "scorescope/src/",
+        "scorescope/vite.config.ts"
       ],
-      "runsCount": 1,
-      "runsMore": 0,
+      "runsCount": 4,
+      "runsMore": 1,
       "sends": [
         "publishes to npm and PyPI",
         "creates a GitHub release",
@@ -295,8 +293,10 @@
       "untracked": "scorescope/release-assets, which is not tracked"
     },
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "scorescope/"
+      ],
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/pages.yml",
       "id": ".github/workflows/pages.yml",
@@ -305,18 +305,26 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
+        {
           "boundary": "site",
           "depth": 0,
           "files": 13
         }
       ],
       "runs": [
+        "scorescope/src/engine/coreEngine.test.ts",
         "site/scripts/stage-media.mjs",
+        "scorescope/src/",
+        "scorescope/vite.config.ts",
         "site/astro.config.mjs",
         "site/src/"
       ],
-      "runsCount": 3,
-      "runsMore": 0,
+      "runsCount": 6,
+      "runsMore": 8,
       "sends": [
         "deploys the site"
       ],
@@ -450,9 +458,9 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T22:50:33.421Z",
+  "generatedAt": "2026-12-28T22:54:06.555Z",
   "limits": [
-    "43 imports could not be resolved: `scorescope/src/App.test.tsx` imports `@testing-library/react`, which is not declared; `scorescope/src/App.test.tsx` imports `vitest`, which is not declared; `scorescope/src/App.tsx` imports `react`, which is not declared; and 40 more.",
+    "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 1 read use paths built at run time and are not named here.",
     "6 writes go to places this repository does not track, so they are not listed as generated.",
     "23 writes and 27 reads go to a path their caller passes, not to this repository.",
@@ -481,12 +489,13 @@
   "spawnTested": [
     "bin"
   ],
-  "startDoor": "package.json#dogfood-vocals",
+  "startDoor": ".github/workflows/ci.yml",
   "startHere": [
-    "bin/dogfood-vocals.mjs",
-    "src/index.mjs"
+    ".github/workflows/ci.yml",
+    "scorescope/src/engine/benchmarkSynth.ts",
+    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/types.ts"
   ],
-  "startReason": "This path follows dogfood-vocals (a command people run, from package.json) from its entry, since CI runs only tests and scripts that import no code here.",
   "summary": null,
   "summaryFrom": null,
   "testFiles": 37,
@@ -502,8 +511,7 @@
   "unreadNote": [],
   "untested": [],
   "untestedNote": [
-    "bin is touched by tests only through a spawn: a test runs its files as a child process.",
-    "15 test files run in no workflow: scorescope/src/App.test.tsx, scorescope/src/components/ControlSidebar.test.tsx, scorescope/src/components/ImportModal.test.tsx and 12 more."
+    "bin is touched by tests only through a spawn: a test runs its files as a child process."
   ],
   "written": 0
 }

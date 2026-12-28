@@ -442,9 +442,7 @@
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
-      "entryPoints": [
-        "scorescope/index.html"
-      ],
+      "entryPoints": [],
       "externals": 0,
       "files": [
         {
@@ -458,6 +456,10 @@
         {
           "hash": "147431eb80ec191c1fe7a3df89993db815213f04f10e28672697d157706e4c9e",
           "path": "scorescope/package-lock.json"
+        },
+        {
+          "hash": "7e8cfa2bba536561306b14f61a7bb6f0edbc1f2beb6f5ab14a254e41e8e03808",
+          "path": "scorescope/package.json"
         },
         {
           "hash": "6e06eb24a008df7c328f6f714e703b388a1a7e4321b49ed4d1ca8ea5166e7764",
@@ -525,11 +527,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -635,7 +637,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -694,11 +696,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -761,11 +763,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/lucide-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -822,11 +824,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -887,11 +889,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/lucide-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -950,11 +952,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1008,11 +1010,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/lucide-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -1088,15 +1090,15 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1151,7 +1153,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -1205,11 +1207,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1261,11 +1263,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/lucide-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -1329,11 +1331,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1396,11 +1398,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/lucide-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -1545,7 +1547,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1693,7 +1695,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -1832,7 +1834,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             }
           ],
@@ -1864,7 +1866,7 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react-dom"
             }
           ],
@@ -1919,11 +1921,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/react-dom"
             }
           ],
@@ -1995,15 +1997,15 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/jest-dom"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40testing-library/react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -2056,15 +2058,15 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40tailwindcss/vite"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40vitejs/plugin-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vite"
             }
           ],
@@ -2100,11 +2102,11 @@
           ],
           "packages": [
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/%40vitejs/plugin-react"
             },
             {
-              "manifest": null,
+              "manifest": "scorescope/package.json",
               "purl": "pkg:npm/vitest"
             }
           ],
@@ -2128,25 +2130,11 @@
       ],
       "outsideReads": 6,
       "role": "code",
-      "testedBy": 16,
-      "unresolvedNamed": [
-        {
-          "path": "scorescope/src/App.test.tsx",
-          "specifier": "@testing-library/react",
-          "why": "undeclared"
-        },
-        {
-          "path": "scorescope/src/App.test.tsx",
-          "specifier": "vitest",
-          "why": "undeclared"
-        },
-        {
-          "path": "scorescope/src/App.tsx",
-          "specifier": "react",
-          "why": "undeclared"
-        }
+      "testRunners": [
+        "vitest"
       ],
-      "unresolvedSites": 41
+      "testedBy": 16,
+      "unresolvedSites": 0
     },
     {
       "dynamicReads": 0,
@@ -5698,7 +5686,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
@@ -5944,6 +5932,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
+        {
           "boundary": "site",
           "depth": 0,
           "files": 13
@@ -5965,6 +5958,49 @@
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "node",
+          "matched": true,
+          "path": "scorescope/",
+          "runKind": "checks",
+          "via": "tsc scorescope/tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "node",
+          "matched": true,
+          "path": "scorescope/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "directory": true,
+          "job": "site",
+          "matched": true,
+          "path": "scorescope/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "node",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "node",
+          "matched": true,
+          "path": "scorescope/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "site",
+          "matched": true,
+          "path": "scorescope/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
         {
           "job": "site",
           "matched": true,
@@ -6018,7 +6054,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 8,
+      "runsCount": 12,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -6042,9 +6078,16 @@
           ]
         },
         {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
           "job": "node",
-          "runner": null,
-          "step": "Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build"
+          "runner": "vitest",
+          "step": "Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
+          ]
         },
         {
           "config": "site/vitest.config.ts",
@@ -6122,7 +6165,7 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "scorescope",
@@ -6264,6 +6307,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
+        {
           "boundary": "site",
           "depth": 0,
           "files": 13
@@ -6271,6 +6319,34 @@
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "scorescope/",
+          "runKind": "checks",
+          "via": "tsc scorescope/tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "scorescope/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "build",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "scorescope/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
         {
           "job": "build",
           "matched": true,
@@ -6292,7 +6368,7 @@
           "via": "astro build"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 7,
       "secrets": [],
       "sends": {
         "deploysPages": true,
@@ -6305,6 +6381,20 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
+          "job": "build",
+          "runner": "vitest",
+          "step": "Build & mount 5-Lens ScoreScope into site/public/scorescope",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
+          ]
+        }
+      ],
       "triggers": [
         {
           "branches": [
@@ -6335,7 +6425,7 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
@@ -6550,6 +6640,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scorescope",
+          "depth": 0,
+          "files": 40
+        },
+        {
           "boundary": "tests",
           "depth": 0,
           "files": 1
@@ -6567,12 +6662,40 @@
       "readers": [],
       "runs": [
         {
+          "directory": true,
+          "job": "verify-and-build",
+          "matched": true,
+          "path": "scorescope/",
+          "runKind": "checks",
+          "via": "tsc scorescope/tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "verify-and-build",
+          "matched": true,
+          "path": "scorescope/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "verify-and-build",
+          "path": "scorescope/src/engine/coreEngine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify-and-build",
+          "matched": true,
+          "path": "scorescope/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
           "job": "verify-and-build",
           "path": "tests/node-cli.test.mjs",
           "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 5,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -6608,6 +6731,18 @@
           "step": "Run full Node, ScoreScope & Python verification + build dists",
           "through": [
             "npm run test:unit"
+          ]
+        },
+        {
+          "config": "scorescope/vitest.config.ts",
+          "dir": "scorescope",
+          "files": 9,
+          "job": "verify-and-build",
+          "runner": "vitest",
+          "step": "Run full Node, ScoreScope & Python verification + build dists",
+          "through": [
+            "npm run verify (scorescope)",
+            "npm test (scorescope)"
           ]
         },
         {
@@ -6853,8 +6988,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "2e84a4f31bd22b7bc460978c91c481128716a9ae",
-    "tracked": 188
+    "commit": "57bf34e25b29ad75931eff29fed797905e25dbc8",
+    "tracked": 189
   },
   "landings": [
     {
@@ -7468,6 +7603,14 @@
       "version": "0.3.0"
     },
     {
+      "name": "scorescope",
+      "path": "scorescope/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door CI, job node, step Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build: npm ci in scorescope",
+      "version": "0.3.0"
+    },
+    {
       "name": "site",
       "path": "site/package.json",
       "private": true,
@@ -7478,6 +7621,186 @@
   ],
   "overlaps": [],
   "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.3.3",
+      "version": "4.3.5",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@vitejs/plugin-react",
+      "purl": "pkg:npm/%40vitejs/plugin-react",
+      "range": "^6.1.1",
+      "version": "6.3.1",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "lucide-react",
+      "purl": "pkg:npm/lucide-react",
+      "range": "^0.546.0",
+      "version": "0.546.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "react",
+      "purl": "pkg:npm/react",
+      "range": "^19.0.1",
+      "version": "19.3.1",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "react-dom",
+      "purl": "pkg:npm/react-dom",
+      "range": "^19.0.1",
+      "version": "19.3.1",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "vite",
+      "purl": "pkg:npm/vite",
+      "range": "^8.3.0",
+      "version": "8.4.4",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@testing-library/jest-dom",
+      "purl": "pkg:npm/%40testing-library/jest-dom",
+      "range": "^8.0.0",
+      "version": "8.0.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@testing-library/react",
+      "purl": "pkg:npm/%40testing-library/react",
+      "range": "^16.3.3",
+      "version": "16.3.3",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@types/node",
+      "purl": "pkg:npm/%40types/node",
+      "range": "^22.14.0",
+      "version": "22.20.8",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@types/react",
+      "purl": "pkg:npm/%40types/react",
+      "range": "^19.3.0",
+      "version": "19.3.4",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "@types/react-dom",
+      "purl": "pkg:npm/%40types/react-dom",
+      "range": "^19.3.0",
+      "version": "19.3.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "autoprefixer",
+      "purl": "pkg:npm/autoprefixer",
+      "range": "^10.4.21",
+      "version": "10.7.1",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "esbuild",
+      "purl": "pkg:npm/esbuild",
+      "range": "^0.28.0",
+      "version": "0.28.2",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "jsdom",
+      "purl": "pkg:npm/jsdom",
+      "range": "^31.3.0",
+      "version": "31.3.0",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.3.3",
+      "version": "4.3.5",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "tsx",
+      "purl": "pkg:npm/tsx",
+      "range": "^4.21.0",
+      "version": "4.23.16",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "typescript",
+      "purl": "pkg:npm/typescript",
+      "range": "^7.0.2",
+      "version": "7.0.2",
+      "versionFrom": "scorescope/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "scorescope/package.json",
+      "name": "vitest",
+      "purl": "pkg:npm/vitest",
+      "range": "^5.1.2",
+      "version": "5.1.2",
+      "versionFrom": "scorescope/package-lock.json"
+    },
     {
       "field": "dependencies",
       "kind": "registry",
@@ -7566,22 +7889,5 @@
   "submodules": [],
   "symlinks": [],
   "testFiles": 37,
-  "testsNotRun": [
-    "scorescope/src/App.test.tsx",
-    "scorescope/src/components/ControlSidebar.test.tsx",
-    "scorescope/src/components/ImportModal.test.tsx",
-    "scorescope/src/components/PhasePortraitsPanel.test.tsx",
-    "scorescope/src/components/ScoreStage.test.tsx",
-    "scorescope/src/components/TopBar.test.tsx",
-    "scorescope/src/components/TransportBar.test.tsx",
-    "scorescope/src/engine/assetLoader.test.ts",
-    "scorescope/src/engine/audioPlayer.test.ts",
-    "scorescope/src/engine/calibrationBenchmark.test.ts",
-    "scorescope/src/engine/coreEngine.test.ts",
-    "scorescope/src/engine/exportUtils.test.ts",
-    "scorescope/src/engine/glitchDetection.test.ts",
-    "scorescope/src/engine/vibratoScorecard.test.ts",
-    "scorescope/src/playbackTimeStore.test.ts"
-  ],
   "unassigned": []
 }
