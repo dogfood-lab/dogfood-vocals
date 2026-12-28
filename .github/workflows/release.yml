@@ -71,10 +71,11 @@ jobs:
       - name: Run full Node, ScoreScope & Python verification + build dists
         run: |
           npm ci
-          npm run verify
+          npm run test:unit
           (cd scorescope && npm ci && npm run verify)
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python build twine -e ".[dev]"
+          REQUIRE_CROSS_RUNTIME=1 npm run test:integration
           .venv/bin/python -m pytest -q
           .venv/bin/python -m dogfood_vocals list --json >/dev/null
           .venv/bin/python -m build

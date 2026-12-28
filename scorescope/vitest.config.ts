@@ -10,7 +10,11 @@ export default defineConfig({
     exclude: [
       'node_modules/**',
       'dist/**',
-      'src/engine/engine.test.ts',
+      'src/engine/coreEngine.test.ts',
+      'src/engine/calibrationBenchmark.test.ts',
+      'src/engine/glitchDetection.test.ts',
+      'src/engine/vibratoScorecard.test.ts',
+      'src/engine/assetLoader.test.ts',
       'src/playbackTimeStore.test.ts',
     ],
   },

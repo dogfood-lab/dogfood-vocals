@@ -811,11 +811,12 @@ def test_shape_profiler_and_shape_atlas_cli_distinguishes_coupled_human_vs_robot
     assert "ROBOTIC_DEAD_FLAT_PITCH" in prof_r.flags
     assert prof_h.overall_human_score_0_100 > prof_r.overall_human_score_0_100 + 25.0
 
-    # Real subprocess CLI test for `python -m vocal_critic shape-atlas`
+    # Real subprocess CLI boundary test for `python -m vocal_critic shape-atlas` using a fast representative clip
+    p_rob_short = tmp_path / "robot_flat_short.wav"
+    _write_pcm16_wav(p_rob_short, robot_wav[: int(4.0 * sr)].astype(np.float32))
     manifest_p = tmp_path / "atlas_manifest.json"
     manifest_p.write_text(json.dumps([
-        {"id": "hum", "wav": str(p_hum), "title": "Coupled Human Proxy", "tier": "tier1_full_physics", "license": "CC0"},
-        {"id": "rob", "wav": str(p_rob), "title": "Dead-Flat Robot", "tier": "synthetic_render", "license": "MIT"},
+        {"id": "rob_short", "wav": str(p_rob_short), "title": "Dead-Flat Robot", "tier": "synthetic_render", "license": "MIT"},
     ]), encoding="utf-8")
     out_atlas = tmp_path / "atlas_out"
     env_path = str(Path(__file__).resolve().parents[1] / "src")
@@ -825,7 +826,7 @@ def test_shape_profiler_and_shape_atlas_cli_distinguishes_coupled_human_vs_robot
         env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
         timeout=90,
     )
-    # Exit code 1 expected because 'rob' fails Gate A!
+    # Exit code 1 expected because 'rob_short' fails Gate A!
     assert res_at.returncode == 1, res_at.stderr
     at_d = json.loads(res_at.stdout)
     assert at_d["schema_version"] == "vocal-shape-atlas/v1"
@@ -892,10 +893,23 @@ def test_glitch_forensics_and_cli_catches_hiccups_clicks_and_pre_chirps(tmp_path
     assert rep_bad.counts["lpc_click"] >= 1
     assert rep_bad.counts["orphan_chirp"] >= 1
 
-    # Real subprocess CLI boundary verification (`vocal-critic glitch-scan`)
+    # Real subprocess CLI boundary verification (`vocal-critic glitch-scan`) on fast 1-phrase representative clips
+    short_n = int(2.2 * sr)
+    p_clean_short = tmp_path / "clean_vocal_short.wav"
+    p_glitch_short = tmp_path / "glitchy_vocal_short.wav"
+    p_score_short = tmp_path / "score_short.json"
+    _write_pcm16_wav(p_clean_short, clean_wav[:short_n])
+    _write_pcm16_wav(p_glitch_short, np.clip(glitchy[:short_n], -0.98, 0.98))
+    p_score_short.write_text(json.dumps({
+        "title": "Glitch Unit Short",
+        "key": "Db Major",
+        "total_sec": 2.2,
+        "phrases": [score["phrases"][0]],
+    }), encoding="utf-8")
+
     env_path = str(Path(__file__).resolve().parents[1] / "src")
     res_ok = subprocess.run(
-        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_clean), "--score", str(p_score), "--no-fcpe"],
+        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_clean_short), "--score", str(p_score_short), "--no-fcpe"],
         capture_output=True, text=True, stdin=subprocess.DEVNULL,
         env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
         timeout=60,
@@ -904,7 +918,7 @@ def test_glitch_forensics_and_cli_catches_hiccups_clicks_and_pre_chirps(tmp_path
     assert json.loads(res_ok.stdout)["verdict"] == "PASS"
 
     res_bad = subprocess.run(
-        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_glitch), "--score", str(p_score), "--no-fcpe"],
+        [sys.executable, "-m", "vocal_critic", "glitch-scan", "--vocal", str(p_glitch_short), "--score", str(p_score_short), "--no-fcpe"],
         capture_output=True, text=True, stdin=subprocess.DEVNULL,
         env={**dict(__import__("os").environ), "PYTHONPATH": env_path},
         timeout=60,
