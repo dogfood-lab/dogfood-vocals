@@ -721,3 +721,248 @@ class TestSprint48ScorecardSwooshAndScatGroove:
             scat_groove={"verdict": "UNPITCHED_SPEECH_PATTER", "voiced_pitch_lock_ratio": 0.123},
         )
         assert any("PAT-038" in a and "0.123" in a for a in actions)
+
+
+class TestAudioFeatureBundleSharing:
+    def test_standard_mode_calls_shared_dsp_once(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import vocal_critic.expression as ex_mod
+        import vocal_critic.glitch_forensics as gf_mod
+        import vocal_critic.physics as ph_mod
+        import vocal_critic.scorecard as sc_mod
+        import vocal_critic.shape_profiler as sp_mod
+        import vocal_critic.vibrato as vib_mod
+
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        wav_path = tmp_path / "shared_std.wav"
+        _write_wav(wav_path, audio, sr=sr)
+
+        counts = {"read_wav_mono": 0, "cpps": 0, "yin": 0}
+        orig_read = ph_mod.read_wav_mono
+        orig_cpps = gf_mod._compute_cpps_10ms
+        orig_yin = ph_mod.extract_f0_yin_10ms
+
+        def spy_read(*args, **kwargs):
+            counts["read_wav_mono"] += 1
+            return orig_read(*args, **kwargs)
+
+        def spy_cpps(*args, **kwargs):
+            counts["cpps"] += 1
+            return orig_cpps(*args, **kwargs)
+
+        def spy_yin(*args, **kwargs):
+            counts["yin"] += 1
+            return orig_yin(*args, **kwargs)
+
+        for mod in (ph_mod, sc_mod, gf_mod, sp_mod):
+            monkeypatch.setattr(mod, "read_wav_mono", spy_read)
+        for mod in (gf_mod, ex_mod):
+            monkeypatch.setattr(mod, "_compute_cpps_10ms", spy_cpps)
+        for mod in (ph_mod, gf_mod, vib_mod, sp_mod):
+            monkeypatch.setattr(mod, "extract_f0_yin_10ms", spy_yin)
+
+        audit_vocal_scorecard(wav_path, use_fcpe=False)
+        assert counts == {"read_wav_mono": 1, "cpps": 1, "yin": 1}
+
+        for k in counts:
+            counts[k] = 0
+        audit_vocal_scorecard(wav_path, score=score, use_fcpe=False)
+        assert counts == {"read_wav_mono": 1, "cpps": 1, "yin": 1}
+
+    def test_scat_groove_reuses_full_band_and_separates_bandlimited_f0(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import vocal_critic.expression as ex_mod
+        import vocal_critic.glitch_forensics as gf_mod
+        import vocal_critic.physics as ph_mod
+        import vocal_critic.scorecard as sc_mod
+        import vocal_critic.shape_profiler as sp_mod
+        import vocal_critic.vibrato as vib_mod
+
+        sr = 16000
+        audio, _ = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        wav_path = tmp_path / "shared_scat.wav"
+        _write_wav(wav_path, audio, sr=sr)
+
+        counts = {"read_wav_mono": 0, "cpps": 0, "yin": 0}
+        orig_read = ph_mod.read_wav_mono
+        orig_cpps = gf_mod._compute_cpps_10ms
+        orig_yin = ph_mod.extract_f0_yin_10ms
+
+        def spy_read(*args, **kwargs):
+            counts["read_wav_mono"] += 1
+            return orig_read(*args, **kwargs)
+
+        def spy_cpps(*args, **kwargs):
+            counts["cpps"] += 1
+            return orig_cpps(*args, **kwargs)
+
+        def spy_yin(*args, **kwargs):
+            counts["yin"] += 1
+            return orig_yin(*args, **kwargs)
+
+        for mod in (ph_mod, sc_mod, gf_mod, sp_mod):
+            monkeypatch.setattr(mod, "read_wav_mono", spy_read)
+        for mod in (gf_mod, ex_mod):
+            monkeypatch.setattr(mod, "_compute_cpps_10ms", spy_cpps)
+        for mod in (ph_mod, gf_mod, vib_mod, sp_mod):
+            monkeypatch.setattr(mod, "extract_f0_yin_10ms", spy_yin)
+
+        # Scorecard with include_scat_groove=True (default archival_bandlimit=True at 16 kHz):
+        # 1 full-band YIN + 1 bandlimited YIN = 2 total YIN calls.
+        audit_vocal_scorecard(wav_path, include_scat_groove=True, use_fcpe=False)
+        assert counts == {"read_wav_mono": 1, "cpps": 1, "yin": 2}
+
+        # Direct bundle verification: archival_bandlimit=False reuses full-band F0 (0 extra calls),
+        # and repeated archival_bandlimit=True calls compute bandlimited F0 at most once.
+        for k in counts:
+            counts[k] = 0
+        bundle = ph_mod.AudioFeatureBundle(audio=audio, sr=sr)
+        bundle.get_f0_10ms(use_fcpe=False, archival_bandlimit=False)
+        assert counts["yin"] == 1
+
+        sp_mod.profile_acapella_scat_shape(audio, sr=sr, use_fcpe=False, archival_bandlimit=False, features=bundle)
+        assert counts["yin"] == 1
+
+        sp_mod.profile_acapella_scat_shape(audio, sr=sr, use_fcpe=False, archival_bandlimit=True, features=bundle)
+        assert counts["yin"] == 2
+
+        sp_mod.profile_acapella_scat_shape(audio, sr=sr, use_fcpe=False, archival_bandlimit=True, features=bundle)
+        assert counts["yin"] == 2
+
+    def test_scorecard_parity_between_bundled_and_standalone_subauditors(
+        self, tmp_path: Path
+    ) -> None:
+        from vocal_critic import (
+            AudioFeatureBundle,
+            audit_cry_warmth,
+            audit_vocal_expressiveness,
+            audit_vocal_glitches,
+            audit_vocal_vibrato,
+            profile_acapella_scat_shape,
+            read_wav_mono,
+        )
+
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        wav_path = tmp_path / "parity.wav"
+        _write_wav(wav_path, audio, sr=sr)
+        decoded, sr_dec = read_wav_mono(wav_path)
+
+        for cur_score, inc_scat in [(None, False), (score, False), (score, True)]:
+            bundle = AudioFeatureBundle(audio=decoded, sr=sr_dec)
+            g_b = audit_vocal_glitches(decoded, sr=sr_dec, score=cur_score, use_fcpe=False, features=bundle)
+            g_s = audit_vocal_glitches(wav_path, score=cur_score, use_fcpe=False)
+            assert g_b.to_dict() == g_s.to_dict()
+
+            e_b = audit_vocal_expressiveness(decoded, sr=sr_dec, score=cur_score, features=bundle)
+            e_s = audit_vocal_expressiveness(decoded, sr=sr_dec, score=cur_score)
+            assert e_b.to_dict() == e_s.to_dict()
+
+            v_b = audit_vocal_vibrato(decoded, sr=sr_dec, score=cur_score, features=bundle)
+            v_s = audit_vocal_vibrato(decoded, sr=sr_dec, score=cur_score)
+            assert v_b.to_dict() == v_s.to_dict()
+
+            c_b = audit_cry_warmth(decoded, sr_dec, features=bundle)
+            c_s = audit_cry_warmth(decoded, sr_dec)
+            assert c_b == c_s
+
+            if inc_scat:
+                s_b = profile_acapella_scat_shape(decoded, sr=sr_dec, use_fcpe=False, features=bundle)
+                s_s = profile_acapella_scat_shape(decoded, sr=sr_dec, use_fcpe=False)
+                assert s_b == s_s
+
+    def test_bundle_immutability_and_despike_pass2_provenance(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import vocal_critic.glitch_forensics as gf_mod
+        from vocal_critic.physics import AudioFeatureBundle, F0FeatureEntry
+
+        sr = 16000
+        audio, _ = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        bundle = AudioFeatureBundle(audio=audio, sr=sr)
+
+        # Mutating returned arrays must not alter cached arrays inside the bundle.
+        cpps_a = bundle.get_cpps_10ms()
+        cpps_orig = cpps_a.copy()
+        cpps_a[:] = -999.0
+        np.testing.assert_array_equal(bundle.get_cpps_10ms(), cpps_orig)
+
+        f0_a = bundle.get_f0_10ms(use_fcpe=False, archival_bandlimit=False)
+        f0_orig = f0_a.copy()
+        f0_a[:] = 0.0
+        np.testing.assert_array_equal(bundle.get_f0_10ms(use_fcpe=False, archival_bandlimit=False), f0_orig)
+
+        # Verify _despike_yin_octave_flips receives multi_frame=True for raw YIN bundle entries
+        # and multi_frame=False for non-raw entries or caller-supplied f0_10ms.
+        seen_multi_frame: list[bool] = []
+        orig_despike = gf_mod._despike_yin_octave_flips
+
+        def spy_despike(*args, **kwargs):
+            seen_multi_frame.append(bool(kwargs.get("multi_frame", True)))
+            return orig_despike(*args, **kwargs)
+
+        monkeypatch.setattr(gf_mod, "_despike_yin_octave_flips", spy_despike)
+
+        gf_mod.audit_vocal_glitches(audio, sr=sr, use_fcpe=False, features=bundle)
+        assert seen_multi_frame[-1] is True
+        # Cached raw F0 in bundle must remain untouched after despiking.
+        np.testing.assert_array_equal(bundle.get_f0_10ms(use_fcpe=False, archival_bandlimit=False), f0_orig)
+
+        # Non-raw entry -> multi_frame=False
+        bundle_non_raw = AudioFeatureBundle(
+            audio=audio,
+            sr=sr,
+            f0_entries={
+                (False, False): F0FeatureEntry(
+                    f0_10ms=f0_orig.copy(),
+                    f0_source="yin",
+                    bandlimited=False,
+                    is_raw_extracted=False,
+                )
+            },
+        )
+        gf_mod.audit_vocal_glitches(audio, sr=sr, use_fcpe=False, features=bundle_non_raw)
+        assert seen_multi_frame[-1] is False
+
+        # Direct caller-supplied f0_10ms -> multi_frame=False
+        gf_mod.audit_vocal_glitches(audio, sr=sr, f0_10ms=f0_orig.copy(), use_fcpe=False)
+        assert seen_multi_frame[-1] is False
+
+    def test_fcpe_semantics_preserve_yin_for_vibrato(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import vocal_critic.physics as ph_mod
+        from vocal_critic.vibrato import audit_vocal_vibrato
+
+        sr = 16000
+        audio, _ = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        bundle = ph_mod.AudioFeatureBundle(audio=audio, sr=sr)
+
+        fcpe_dummy = np.full(100, 333.0, dtype=np.float64)
+        yin_calls = {"n": 0}
+        orig_yin = ph_mod.extract_f0_yin_10ms
+
+        def fake_fcpe_with_source(mono, sr_in, use_fcpe=True):
+            assert use_fcpe is True
+            return fcpe_dummy.copy(), "fcpe"
+
+        def spy_yin(*args, **kwargs):
+            yin_calls["n"] += 1
+            return orig_yin(*args, **kwargs)
+
+        monkeypatch.setattr(ph_mod, "_extract_f0_10ms_with_source", fake_fcpe_with_source)
+        monkeypatch.setattr(ph_mod, "extract_f0_yin_10ms", spy_yin)
+
+        entry = bundle.get_f0_entry(use_fcpe=True, archival_bandlimit=False)
+        assert entry.f0_source == "fcpe"
+        assert yin_calls["n"] == 0
+
+        # audit_vocal_vibrato must request YIN rather than reusing the FCPE entry.
+        vib_with_bundle = audit_vocal_vibrato(audio, sr=sr, features=bundle)
+        assert yin_calls["n"] == 1
+        vib_direct = audit_vocal_vibrato(audio, sr=sr)
+        assert vib_with_bundle.to_dict() == vib_direct.to_dict()
+

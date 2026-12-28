@@ -42,24 +42,32 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 12,
+      "changed": 19,
       "moved": 0,
-      "parts": 5,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.",
+        "subjects": [
+          "scorescope/src/App.tsx",
+          "scorescope/src/engine/engine.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-28; 1 file added and 12 changed content.",
+        "sentence": "1 file added and 19 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "53999c068d1665331c52f5c358fa0fdc8e636a24",
-      "generatedAt": "2026-12-28T20:13:31.152Z"
+      "commit": "d582e7088e69fba87b7a6ee04efb6af85820f501",
+      "generatedAt": "2026-12-28T21:16:32.865Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -144,9 +152,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "d582e7088e69fba87b7a6ee04efb6af85820f501",
+  "commit": "69c91c80bb3ef290bcf3c9edb07f143bd486824d",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, mostly Python (47 files), TypeScript (25), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -163,7 +171,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -208,7 +216,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "tests",
@@ -256,7 +264,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "site",
@@ -356,7 +364,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -382,7 +390,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 16
+          "files": 17
         }
       ],
       "runs": [
@@ -407,7 +415,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T21:16:32.865Z",
+  "generatedAt": "2026-12-28T21:38:35.587Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 2 reads use paths built at run time and are not named here.",
@@ -441,8 +449,9 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "scorescope/src/engine/benchmarkSynth.ts",
-    "scorescope/src/engine/parsers.ts",
+    "scorescope/src/engine/assetLoader.ts",
+    "scorescope/src/engine/dsp.ts",
+    "scorescope/src/engine/musicTheory.ts",
     "scorescope/src/engine/types.ts"
   ],
   "summary": null,

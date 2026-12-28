@@ -1,14 +1,15 @@
 # dogfood-vocals: how it works
 
-Mapped at 2026-12-28 from commit d582e70 by Atlas 1.29.0.
+Mapped at 2026-12-28 from commit 69c91c8 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (47 files), TypeScript (24), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
+11 parts, mostly Python (47 files), TypeScript (25), JavaScript (5), Astro (4), CSS (3) and HTML (1). Work enters through 7 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.
 
-## What changed since 2026-12-28 (53999c0)
+## What changed since 2026-12-28 (d582e70)
 
-Nothing structural changed since 2026-12-28; 1 file added and 12 changed content.
+- scorescope/src/App.tsx is now also read by scorescope/src/engine/engine.test.ts.
+- 1 file added and 19 changed content, across 3 parts.
 
 ## What comes in
 
@@ -87,7 +88,7 @@ People write .github/, papers/, the repository root and site/. The data in asset
 
 ## Where to start
 
-.github/workflows/ci.yml → scorescope/src/engine/benchmarkSynth.ts → scorescope/src/engine/parsers.ts → scorescope/src/engine/types.ts
+.github/workflows/ci.yml → scorescope/src/engine/assetLoader.ts → scorescope/src/engine/dsp.ts → scorescope/src/engine/musicTheory.ts → scorescope/src/engine/types.ts
 
 Read those in order to follow one pull request end to end.
 
