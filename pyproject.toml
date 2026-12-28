@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77.0.3,<82"]
+requires = ["setuptools>=77.0.3,<85"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -24,7 +24,7 @@ classifiers = [
   "Topic :: Multimedia :: Sound/Audio :: Analysis",
   "Topic :: Multimedia :: Sound/Audio :: Sound Synthesis",
 ]
-dependencies = ["numpy>=1.26", "scipy>=1.12"]
+dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
 
 [project.urls]
 Homepage = "https://dogfood-lab.github.io/dogfood-vocals/"
@@ -34,12 +34,15 @@ Issues = "https://github.com/dogfood-lab/dogfood-vocals/issues"
 Changelog = "https://github.com/dogfood-lab/dogfood-vocals/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-audio = ["soundfile>=0.12", "matplotlib>=3.8"]
+audio = ["soundfile>=0.12,<1", "matplotlib>=3.8,<4"]
 # onnxruntime is required because vocal_critic/sheet_diff.py runs basic-pitch in ONNX mode
-sheet = ["basic-pitch>=0.4", "onnxruntime>=1.18", "verovio>=4.0", "resvg-py>=0.5", "mir-eval>=0.8"]
-ml = ["torch>=2.2", "torchfcpe>=0.0.4"]
-critic = ["torch>=2.2", "transformers>=4.49", "qwen-omni-utils>=0.0.8", "librosa>=0.10", "torchfcpe>=0.0.4"]
-dev = ["pytest>=8.0", "pytest-cov>=5.0", "pytest-xdist>=3.6"]
+sheet = ["basic-pitch>=0.4,<1", "onnxruntime>=1.18,<2", "verovio>=4.0,<7", "resvg-py>=0.5,<1", "mir-eval>=0.8,<1"]
+ml = ["torch>=2.2,<3", "torchfcpe>=0.0.4,<1"]
+critic = ["torch>=2.2,<3", "transformers>=4.49,<6", "qwen-omni-utils>=0.0.8,<1", "librosa>=0.10,<2", "torchfcpe>=0.0.4,<1"]
+dev = ["pytest>=8.0,<10", "pytest-cov>=5.0,<8", "pytest-xdist>=3.6,<4"]
+
+[dependency-groups]
+release = ["build>=1.2,<2", "twine>=6.0,<8"]
 
 [project.scripts]
 dogfood-vocals = "dogfood_vocals.cli:main"

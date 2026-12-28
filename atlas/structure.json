@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "5ab42313129a5cbe3bf6b6494f359679f945f1b6ac80d37699a5341d8a4dfd6e",
+          "hash": "563003beb0c1095f249d4c4de6b71233e192878e89be2aac460a31200b37aafc",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -21,7 +21,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "ab52eaff1e79750eb11fd56e693d44e2defc8d8896b56f3dca34ff3131ead9f9",
+          "hash": "34d90d8192251b4b5f0ccccee952e8b0511dc9c05eda7cade4079965e5510600",
           "path": ".github/workflows/release.yml"
         }
       ],
@@ -351,7 +351,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "dfa652392ec3138cfb24a49d2b1f2aec9000b140ab16d1477a1762e1d55da1ec",
+          "hash": "8eaef97bf27cc695c642e0bbc812e7e32bf140c0a9d0ac86396edd544fca23bf",
           "path": ".gitignore"
         },
         {
@@ -423,8 +423,12 @@
           "path": "package.json"
         },
         {
-          "hash": "b32dcdef1fba77d8ace72af8f4d415ae455181db000e51f66f09c8b2c5474eba",
+          "hash": "192a7e7be3e69738b4007a8f5fb63431c91a0d9ad81fedc5856f4d10d712c1a6",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "66d9705aa3941f6aa9849047a71c2a2a5be73f41872732c827260cacbc23656c",
+          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -5802,9 +5806,11 @@
             "./node_modules/.bin/astro",
             "1",
             "cat",
+            "compgen",
             "curl",
             "echo",
             "npx",
+            "rm",
             "seq",
             "sleep",
             "trap"
@@ -6136,6 +6142,24 @@
         }
       ],
       "unresolvedChecks": [
+        {
+          "job": "cross-runtime",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install Python package & test dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "python",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install package & test dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
         {
           "job": "python",
           "manifest": "pyproject.toml",
@@ -6771,7 +6795,7 @@
           "requires": ">=3.11",
           "rule": "D1-python",
           "step": "Run full Node, ScoreScope & Python verification + build dists",
-          "tool": "python pytest",
+          "tool": "uv sync",
           "why": "no setup-python step before it"
         }
       ],
@@ -6988,8 +7012,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "57bf34e25b29ad75931eff29fed797905e25dbc8",
-    "tracked": 189
+    "commit": "8c44f2dd47f649d78e18bada866eb6af4b96b9be",
+    "tracked": 190
   },
   "landings": [
     {
