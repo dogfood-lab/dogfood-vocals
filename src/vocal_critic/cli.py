@@ -11,6 +11,28 @@ import uuid
 from .pattern_db import CritiqueRecord, PatternDatabase
 
 
+class _CLIInputError(Exception):
+    """Structured user-input error rendered cleanly to stderr with exit code 2."""
+
+
+def _load_json_file(path: Path, label: str = "JSON file"):
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise _CLIInputError(f"Error: cannot read {label} '{path}': {exc}") from exc
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise _CLIInputError(f"Error: invalid JSON in {label} '{path}': {exc}") from exc
+
+
+def _parse_json_str(raw: str, label: str = "JSON argument"):
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise _CLIInputError(f"Error: invalid JSON for {label}: {exc}") from exc
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="vocal-critic",
@@ -170,6 +192,14 @@ def main(argv: list[str] | None = None) -> int:
     p_aud.add_argument("--out-json", type=Path, default=None, help="Optional path to save full JSON report.")
 
     args = parser.parse_args(argv)
+    try:
+        return _dispatch(args, parser)
+    except _CLIInputError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
+def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     if args.cmd == "patterns":
         if args.patterns_cmd == "extract-shape":
             from .shape_patterns import (
@@ -178,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
                 render_comparison_report,
             )
 
-            raw_in = json.loads(args.in_json.read_text(encoding="utf-8"))
+            raw_in = _load_json_file(args.in_json, "input JSON")
             if isinstance(raw_in, list):
                 song_title = args.in_json.stem
                 rec_dicts = raw_in
@@ -211,9 +241,9 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"Extracted {len(bundle.patterns)} candidates for '{bundle.song_title}' -> {args.out_json}")
             return 0
-        readonly_cmds = {"list", "search", "brief", "critiques", "stats"}
+        existing_db_cmds = {"list", "search", "brief", "critiques", "stats", "promote"}
         if (
-            args.patterns_cmd in readonly_cmds
+            args.patterns_cmd in existing_db_cmds
             and args.db is not None
             and str(args.db) != ":memory:"
             and not args.db.exists()
@@ -249,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.patterns_cmd == "record-critique":
                 linked = [p.strip() for p in args.patterns.split(",") if p.strip()]
-                scores = json.loads(args.scores_json) if args.scores_json else {}
+                scores = _parse_json_str(args.scores_json, "--scores-json") if args.scores_json else {}
                 crit = CritiqueRecord(
                     critique_id=f"crit_{uuid.uuid4().hex[:12]}",
                     song_id=args.song_id,
@@ -266,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Recorded critique {crit.critique_id} for {crit.song_id} ({crit.reviewer})")
                 return 0
             if args.patterns_cmd == "import-candidates":
-                cand_payload = json.loads(args.in_json.read_text(encoding="utf-8"))
+                cand_payload = _load_json_file(args.in_json, "candidates JSON")
                 promote_status = "PROVEN" if args.promote_proven else None
                 imported_count = db.import_candidates(
                     cand_payload, promote_status=promote_status
@@ -326,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "preflight":
         from .preflight import audit_score_preflight
 
-        sc = json.loads(args.score.read_text(encoding="utf-8"))
+        sc = _load_json_file(args.score, "score JSON")
         rep = audit_score_preflight(sc)
         print(json.dumps(rep.to_dict(), indent=2))
         return 0 if rep.verdict != "FAIL" else 1
@@ -348,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "expression-scan":
         audio, sr = read_wav_mono(args.wav)
-        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        sc = _load_json_file(args.score, "score JSON") if args.score else None
         rep = audit_vocal_expressiveness(audio, sr=sr, score=sc)
         if args.json:
             print(json.dumps(rep.to_dict(), indent=2))
@@ -370,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "vibrato-scan":
         audio, sr = read_wav_mono(args.wav)
-        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        sc = _load_json_file(args.score, "score JSON") if args.score else None
         rep = audit_vocal_vibrato(audio, sr=sr, score=sc)
         if args.json:
             print(json.dumps(rep.to_dict(), indent=2))
@@ -390,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if rep.verdict == "CONTROLLED_BLOOM" else 1
 
     if args.cmd == "scorecard":
-        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        sc = _load_json_file(args.score, "score JSON") if args.score else None
         use_fcpe = bool(args.fcpe and not args.no_fcpe)
         rep = audit_vocal_scorecard(
             args.wav,
@@ -497,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["verdict"] in ("SWING_SCAT_GROOVE", "LYRIC_A_CAPPELLA") else 1
 
     if args.cmd == "glitch-scan":
-        sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+        sc = _load_json_file(args.score, "score JSON") if args.score else None
         rep = audit_vocal_glitches(
             args.vocal,
             score=sc,
@@ -519,7 +549,7 @@ def main(argv: list[str] | None = None) -> int:
         items = []
         if args.manifest:
             manifest_dir = args.manifest.parent
-            items = json.loads(args.manifest.read_text(encoding="utf-8"))
+            items = _load_json_file(args.manifest, "manifest JSON")
         else:
             items = [{
                 "id": args.vocal.stem,
@@ -540,7 +570,7 @@ def main(argv: list[str] | None = None) -> int:
             if it.get("score"):
                 raw_score = Path(it["score"])
                 score_path = raw_score if (raw_score.is_absolute() or manifest_dir is None) else (manifest_dir / raw_score)
-                sc_obj = json.loads(score_path.read_text(encoding="utf-8"))
+                sc_obj = _load_json_file(score_path, "score JSON")
             prof = profile_vocal_recording(
                 wav_path,
                 recording_id=str(it.get("id", wav_path.stem)),
@@ -615,7 +645,7 @@ def main(argv: list[str] | None = None) -> int:
             _validate_output_stem(args.stem)
         except ValueError as exc:
             parser.error(f"Invalid --stem {args.stem!r}: {exc}")
-        sc = json.loads(args.score.read_text(encoding="utf-8"))
+        sc = _load_json_file(args.score, "score JSON")
         rep = run_sheet_diff_audit(
             vocal_wav=args.vocal,
             score=sc,
@@ -649,7 +679,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"Invalid --window '{args.window}': start and end must be numbers.")
         if win[1] <= win[0]:
             parser.error(f"Invalid --window '{args.window}': end must be greater than start.")
-    sc = json.loads(args.score.read_text(encoding="utf-8")) if args.score else None
+    sc = _load_json_file(args.score, "score JSON") if args.score else None
     rep = audit_vocal_performance(
         vocal_wav=args.vocal,
         backing_wav=args.backing,

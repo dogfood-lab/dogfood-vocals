@@ -518,7 +518,13 @@ def audit_vocal_glitches(
     boundary_times: list[float] = []
     if score and "phrases" in score:
         for ph in score["phrases"]:
-            p_syls = ph.get("syllables", [])
+            raw_syls = ph.get("syllables", [])
+            p_syls = [
+                s for s in raw_syls
+                if isinstance(s, dict)
+                and int(s.get("pitch", 1) or 0) > 0
+                and str(s.get("word") or s.get("text") or s.get("syl_text") or "") != "<SP>"
+            ]
             if not p_syls:
                 continue
             p_st_raw = float(p_syls[0]["start_sec"])

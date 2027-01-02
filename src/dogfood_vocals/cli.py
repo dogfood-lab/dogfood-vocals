@@ -96,7 +96,11 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.cmd == "originals" and args.originals_cmd == "compile":
-        spec = load_original_song_spec(args.spec_json)
+        try:
+            spec = load_original_song_spec(args.spec_json)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError, KeyError) as exc:
+            print(f"Error: failed to load song spec '{args.spec_json}': {exc}", file=sys.stderr)
+            return 2
         compiled = compile_original_song_score(
             spec,
             prompt_low_midi=args.prompt_low,
@@ -118,12 +122,24 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 ph["syllables"] = rubato_sylls
                 sb_notes = ph.get("sembridge_notes", [])
-                if len(sb_notes) == len(rubato_sylls):
+                sung_sb = [
+                    sb for sb in sb_notes
+                    if int(sb.get("pitch", 0)) > 0 and str(sb.get("text", "")) != "<SP>"
+                ]
+                if len(sung_sb) == len(rubato_sylls):
                     t_cur = float(ph.get("start_sec", 0.0))
-                    for sb, sy in zip(sb_notes, rubato_sylls):
-                        dur = float(sy.get("duration_sec", sb.get("duration", 0.0)))
-                        sb["duration"] = dur
-                        sb["start_sec"] = round(t_cur, 4)
+                    sy_iter = iter(rubato_sylls)
+                    for sb in sb_notes:
+                        is_sung = int(sb.get("pitch", 0)) > 0 and str(sb.get("text", "")) != "<SP>"
+                        if is_sung:
+                            sy = next(sy_iter)
+                            dur = float(sy.get("duration_sec", sb.get("duration", 0.0)))
+                            sb["duration"] = dur
+                            sb["start_sec"] = round(t_cur, 4)
+                            sy["start_sec"] = round(t_cur, 4)
+                        else:
+                            dur = float(sb.get("duration", 0.0))
+                            sb["start_sec"] = round(t_cur, 4)
                         t_cur += dur
         if args.out_score:
             args.out_score.parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +163,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "studies" and args.studies_cmd == "analyze":
         from .study_runner import run_reference_study
 
-        manifest_raw = json.loads(args.manifest.read_text(encoding="utf-8"))
+        try:
+            manifest_raw = json.loads(args.manifest.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print(f"Error: failed to read manifest JSON '{args.manifest}': {exc}", file=sys.stderr)
+            return 2
         if isinstance(manifest_raw, list):
             recordings = manifest_raw
             song_title = None

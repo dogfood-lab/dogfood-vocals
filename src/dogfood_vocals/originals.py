@@ -352,15 +352,16 @@ def compile_original_song_score(
                     "start_sec": round(t_cur, 4),
                 }
             )
-            syllables_out.append(
-                {
-                    "word": tok,
-                    "pitch": pitch,
-                    "duration_sec": dur,
-                    "start_sec": round(t_cur, 4),
-                    "note_type": ntype,
-                }
-            )
+            if pitch > 0 and tok != "<SP>":
+                syllables_out.append(
+                    {
+                        "word": tok,
+                        "pitch": pitch,
+                        "duration_sec": dur,
+                        "start_sec": round(t_cur, 4),
+                        "note_type": ntype,
+                    }
+                )
             t_cur += dur
 
         phrase_end_sec = round(t_cur, 4)
