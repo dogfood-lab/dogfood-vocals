@@ -207,7 +207,6 @@ hoverStore.setHoverX(clampX(playbackTimeStore.getTime()));
 }
 }}
 onBlur={() => hoverStore.setHoverX(null)}
-aria-label="Timeline probe and playback seek"
 aria-valuetext={probeValueText}
 className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
 />
