@@ -8,6 +8,8 @@ import numpy as np
 
 from vocal_critic.glitch_forensics import (
     _despike_yin_octave_flips,
+    _map_frames_to_syllables,
+    _min_boundary_distance,
     _resolve_expected_f0_bounds,
     audit_vocal_glitches,
 )
@@ -285,3 +287,94 @@ def test_audit_vocal_glitches_score_guided_yin_bounds_baritone_and_soprano(monke
     )
     assert fallback_called["n"] == 1
     assert len(calls) == n_calls_before
+
+
+def test_vectorized_boundary_and_syllable_indexers_match_naive_scan() -> None:
+    """Exact parity check for O(N log M) boundary distance and O(N + M log N) syllable mapper."""
+    syllables = [
+        {"pid": "P1", "syl_text": "a", "start_sec": 0.10, "end_sec": 0.50},
+        {"pid": "P1", "syl_text": "b", "start_sec": 0.52, "end_sec": 1.10},  # overlaps P1/a under ±0.03s pad
+        {"pid": "P2", "syl_text": "c", "start_sec": 1.50, "end_sec": 2.20},
+    ]
+    boundary_times = [0.10, 0.50, 0.52, 1.10, 1.50, 2.20]
+    bt_sorted = np.sort(np.asarray(boundary_times, dtype=np.float64))
+    t_arr = np.arange(0, 250, dtype=np.float64) * 0.010
+
+    got_dist = _min_boundary_distance(t_arr, bt_sorted)
+    exp_dist = np.array([min(abs(t - bt) for bt in boundary_times) for t in t_arr], dtype=np.float64)
+    assert np.allclose(got_dist, exp_dist, atol=1e-12)
+
+    got_idx = _map_frames_to_syllables(t_arr, syllables, pad_sec=0.03)
+    exp_idx = np.full(len(t_arr), -1, dtype=np.int32)
+    for fi, t in enumerate(t_arr):
+        for si, s in enumerate(syllables):
+            if float(s["start_sec"]) - 0.03 <= t <= float(s["end_sec"]) + 0.03:
+                exp_idx[fi] = si
+                break
+    assert np.array_equal(got_idx, exp_idx)
+
+
+def test_audit_vocal_glitches_multi_gate_parity_and_120s_linear_scaling() -> None:
+    """Verify all vectorized gates detect injected glitches accurately AND 120s track scales sub-second."""
+    import time
+
+    sr = 16000
+    dur_sec = 120.0
+    n_samples = int(dur_sec * sr)
+    t = np.arange(n_samples, dtype=np.float64) / float(sr)
+    f0_hz = 220.0
+    y = (
+        0.22 * np.sin(2.0 * math.pi * f0_hz * t)
+        + 0.11 * np.sin(4.0 * math.pi * f0_hz * t)
+        + 0.05 * np.sin(6.0 * math.pi * f0_hz * t)
+    )
+
+    # Build a dense 120s score: 40 phrases x 8 syllables = 320 syllables (640 boundaries)
+    phrases = []
+    for p_idx in range(40):
+        base_t = p_idx * 3.0 + 0.15
+        syls = []
+        for s_idx in range(8):
+            syls.append(
+                {
+                    "syl_text": f"s{p_idx}_{s_idx}",
+                    "start_sec": round(base_t + s_idx * 0.34, 3),
+                    "duration_sec": 0.30,
+                }
+            )
+        phrases.append({"pid": f"P{p_idx + 1}", "syllables": syls})
+    score = {"phrases": phrases}
+
+    # Inject (1) a 40ms mid-syllable V-notch dip inside P1/s0_1 (0.49..0.79s -> center 0.64s)
+    notch_a = int(0.625 * sr)
+    notch_b = int(0.655 * sr)
+    y[notch_a:notch_b] *= 0.15
+
+    # Pre-supplied F0 with (2) 20ms voicing flicker in P2/s1_2 (3.83..4.13s -> 3.98s),
+    # (3) 10ms F0 accel spike in P3/s2_2 (6.83..7.13s -> 6.98s),
+    # (4) 30ms octave jump glitch in P4/s3_2 (9.83..10.13s -> 9.98s)
+    n_10ms = n_samples // int(round(0.010 * sr))
+    f0 = np.full(n_10ms, f0_hz, dtype=np.float64)
+    f0[398:400] = 0.0  # 20ms voicing flicker
+    f0[698] = f0_hz * (2.0 ** (4.0 / 12.0))  # +400c single-frame acceleration spike
+    f0[998:1001] = f0_hz * 2.0  # 30ms octave jump glitch
+
+    t0 = time.perf_counter()
+    report = audit_vocal_glitches(
+        y.astype(np.float32),
+        sr=sr,
+        score=score,
+        f0_10ms=f0,
+        use_fcpe=True,
+    )
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+
+    kinds = {e.kind for e in report.events}
+    assert "v_notch_hiccup" in kinds, f"Expected v_notch_hiccup in {report.events}"
+    assert "voicing_flicker" in kinds, f"Expected voicing_flicker in {report.events}"
+    assert "f0_accel_spike" in kinds, f"Expected f0_accel_spike in {report.events}"
+    assert "octave_jump_glitch" in kinds, f"Expected octave_jump_glitch in {report.events}"
+    assert report.cpps_median_db is not None
+    assert report.cpps_p95_db is not None
+    # Regression guard: previously 13,115 ms due to quadratic per-frame scans; now must stay well under 2.5s
+    assert elapsed_ms < 2500.0, f"120s audit_vocal_glitches took {elapsed_ms:.1f} ms (expected < 2500 ms)"

@@ -215,14 +215,22 @@ def _compute_cpps_10ms(y: np.ndarray, sr: int) -> np.ndarray:
         return np.empty(0, dtype=np.float64)
 
     q_idx = np.arange(q_min, q_max + 1, dtype=np.float64)
-    cep_mat = np.zeros((n_frames, len(q_idx)), dtype=np.float64)
-    for i in range(n_frames):
-        seg = y[i * hop_len : i * hop_len + win_len] * w
-        spec_pow = np.abs(np.fft.rfft(seg, n=n_fft)) ** 2
+    cep_mat = np.empty((n_frames, len(q_idx)), dtype=np.float64)
+    y_c = np.ascontiguousarray(y, dtype=np.float64)
+    frame_view = np.lib.stride_tricks.as_strided(
+        y_c,
+        shape=(n_frames, win_len),
+        strides=(hop_len * y_c.strides[0], y_c.strides[0]),
+    )
+    chunk_size = 1024
+    for start in range(0, n_frames, chunk_size):
+        end = min(n_frames, start + chunk_size)
+        seg = frame_view[start:end] * w
+        spec_pow = np.abs(np.fft.rfft(seg, n=n_fft, axis=1)) ** 2
         log_spec = np.log(spec_pow + 1e-12)
-        cep_pow = np.abs(np.fft.rfft(log_spec, n=n_fft)) ** 2
+        cep_pow = np.abs(np.fft.rfft(log_spec, n=n_fft, axis=1)) ** 2
         cep_db = 10.0 * np.log10(cep_pow + 1e-12)
-        cep_mat[i] = cep_db[q_min : q_max + 1]
+        cep_mat[start:end] = cep_db[:, q_min : q_max + 1]
 
     if n_frames >= 5:
         cep_mat = uniform_filter1d(cep_mat, size=5, axis=0, mode="nearest")
@@ -310,7 +318,22 @@ def _despike_yin_octave_flips(
     work = out.copy()
     half_w = max(1, median_window_frames // 2)
     f_med = np.zeros(m_len, dtype=np.float64)
-    for i in range(m_len):
+    win_width = 2 * half_w + 1
+    if m_len >= win_width:
+        win_view = np.lib.stride_tricks.sliding_window_view(work, win_width)
+        voiced_mask = win_view > 40.0
+        counts = np.sum(voiced_mask, axis=1)
+        valid_rows = np.where(counts >= 5)[0]
+        if len(valid_rows) > 0:
+            sub = np.where(voiced_mask[valid_rows], win_view[valid_rows], np.inf)
+            sub.sort(axis=1)
+            c = counts[valid_rows]
+            r_idx = np.arange(len(valid_rows))
+            f_med[half_w + valid_rows] = 0.5 * (sub[r_idx, (c - 1) // 2] + sub[r_idx, c // 2])
+        edge_indices = list(range(0, half_w)) + list(range(m_len - half_w, m_len))
+    else:
+        edge_indices = list(range(m_len))
+    for i in edge_indices:
         win = work[max(0, i - half_w) : min(m_len, i + half_w + 1)]
         voiced = win[win > 40.0]
         if len(voiced) >= 5:
@@ -359,6 +382,45 @@ def _despike_yin_octave_flips(
         i = j
 
     return out
+
+
+def _min_boundary_distance(t_arr: np.ndarray, bt_sorted: np.ndarray) -> np.ndarray:
+    """Vectorized O(N log M) minimum distance from each frame timestamp to sorted boundary times."""
+    n = len(t_arr)
+    dist = np.full(n, np.inf, dtype=np.float64)
+    m = len(bt_sorted)
+    if n == 0 or m == 0:
+        return dist
+    pos = np.searchsorted(bt_sorted, t_arr)
+    has_right = pos < m
+    if np.any(has_right):
+        dist[has_right] = np.abs(t_arr[has_right] - bt_sorted[pos[has_right]])
+    has_left = pos > 0
+    if np.any(has_left):
+        dist[has_left] = np.minimum(
+            dist[has_left],
+            np.abs(t_arr[has_left] - bt_sorted[pos[has_left] - 1]),
+        )
+    return dist
+
+
+def _map_frames_to_syllables(
+    t_arr: np.ndarray,
+    syllables: list[dict[str, Any]],
+    pad_sec: float = 0.03,
+) -> np.ndarray:
+    """Vectorized O(N + M log N) first-matching syllable index per sorted frame timestamp."""
+    syl_idx = np.full(len(t_arr), -1, dtype=np.int32)
+    if len(t_arr) == 0 or not syllables:
+        return syl_idx
+    # Reverse iteration preserves exact first-match priority when padded syllable spans overlap.
+    for idx in range(len(syllables) - 1, -1, -1):
+        s = syllables[idx]
+        lo = int(np.searchsorted(t_arr, float(s["start_sec"]) - pad_sec, side="left"))
+        hi = int(np.searchsorted(t_arr, float(s["end_sec"]) + pad_sec, side="right"))
+        if hi > lo:
+            syl_idx[lo:hi] = idx
+    return syl_idx
 
 
 def _resolve_expected_f0_bounds(
@@ -487,6 +549,11 @@ def audit_vocal_glitches(
                 syllables.append({**s, "pid": str(ph.get("pid", "")), "end_sec": en})
                 boundary_times.extend([st, en])
 
+    bt_sorted = np.sort(np.asarray(boundary_times, dtype=np.float64)) if boundary_times else np.empty(0, dtype=np.float64)
+    syl_meta: list[tuple[str | None, str]] = [
+        (s.get("pid"), str(s.get("syl_text") or s.get("word") or "")) for s in syllables
+    ]
+
     def _lookup_syl(t_s: float) -> tuple[str | None, str | None]:
         for s in syllables:
             if float(s["start_sec"]) - 0.03 <= t_s <= float(s["end_sec"]) + 0.03:
@@ -505,60 +572,82 @@ def audit_vocal_glitches(
     hann_norm = float(np.sum(hann ** 2)) / win_10ms
     n_5ms = max(0, (len(y_sub) - win_10ms) // hop_5ms)
     e_db = np.full(n_5ms, -100.0, dtype=np.float64)
-    for i in range(n_5ms):
-        seg = y_sub[i * hop_5ms : i * hop_5ms + win_10ms] * hann
-        msq = float(np.mean(seg ** 2)) / max(1e-9, hann_norm)
-        e_db[i] = 10.0 * math.log10(msq + 1e-10)
+    if n_5ms > 0:
+        y_sub_c = np.ascontiguousarray(y_sub, dtype=np.float64)
+        frames_5ms = np.lib.stride_tricks.as_strided(
+            y_sub_c,
+            shape=(n_5ms, win_10ms),
+            strides=(hop_5ms * y_sub_c.strides[0], y_sub_c.strides[0]),
+        )
+        inv_hann_norm = 1.0 / max(1e-9, hann_norm)
+        chunk_size = 2048
+        for start in range(0, n_5ms, chunk_size):
+            end = min(n_5ms, start + chunk_size)
+            seg = frames_5ms[start:end] * hann
+            msq = np.mean(seg * seg, axis=1) * inv_hann_norm
+            e_db[start:end] = 10.0 * np.log10(msq + 1e-10)
 
-    last_notch_t = -1.0
-    for i in range(6, n_5ms - 6):
-        t_s = (i * hop_5ms + 0.5 * win_10ms) / float(sr)
-        if t_s - last_notch_t < 0.090:
-            continue
-        # Skip ±50 ms around scheduled syllable boundaries (legitimate consonant closures)
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.050 + extra_edge_s):
-            continue
-        # If score provided, require t_s to fall strictly inside an active syllable
-        pid, syl_txt = _lookup_syl(t_s)
-        if syllables and pid is None:
-            continue
+    if n_5ms > 12:
+        t_5ms = (np.arange(n_5ms, dtype=np.float64) * hop_5ms + 0.5 * win_10ms) / float(sr)
+        dist_5ms = _min_boundary_distance(t_5ms, bt_sorted)
+        syl_idx_5ms = _map_frames_to_syllables(t_5ms, syllables)
+        inner_5ms = np.arange(6, n_5ms - 6)
+        valid_5ms = dist_5ms[inner_5ms] > (0.050 + extra_edge_s)
+        if syllables:
+            valid_5ms &= syl_idx_5ms[inner_5ms] >= 0
 
-        best_dip = 0.0
-        best_surr = -100.0
-        best_k = 4
+        # Pre-filter to frames with a potential >= 6.5 dB V-notch before evaluating shoulder medians
+        any_notch_cand = np.zeros(len(inner_5ms), dtype=bool)
+        center_e = e_db[inner_5ms]
         for k in (3, 4, 5, 6):
-            # Require BOTH sides beyond the ±k notch shoulders to be sustained note energy (median > -38 dB),
-            # preventing a 10-15 ms word-initial plosive burst + 20 ms Voice Onset Time (VOT) after stop silence
-            # (e.g. '/b/' in 'brought' or '/g/' in 'grace') from masquerading as a mid-vowel hiccup!
-            pre_a = max(0, i - k - 7)
-            pre_b = max(pre_a + 1, i - k - 2)
-            post_a = min(n_5ms - 1, i + k + 2)
-            post_b = min(n_5ms, i + k + 7)
-            if float(np.median(e_db[pre_a:pre_b])) <= -38.0 or float(np.median(e_db[post_a:post_b])) <= -38.0:
-                continue
-            surr = min(float(e_db[i - k]), float(e_db[i + k]))
-            dip = surr - float(e_db[i])
-            if surr > -36.0 and dip > best_dip:
-                best_dip = dip
-                best_surr = surr
-                best_k = k
+            surr_k = np.minimum(e_db[inner_5ms - k], e_db[inner_5ms + k])
+            any_notch_cand |= (surr_k > -36.0) & ((surr_k - center_e) >= 6.5)
 
-        if best_surr > -36.0 and best_dip >= 6.5:
-            sev = "FAIL" if best_dip >= 9.0 else "WARN"
-            events.append(
-                GlitchEvent(
-                    kind="v_notch_hiccup",
-                    severity=sev,
-                    time_sec=round(t_s, 3),
-                    duration_ms=round(2.0 * best_k * 5.0, 1),
-                    magnitude=round(best_dip, 2),
-                    unit="dB",
-                    phrase_id=pid,
-                    syllable_text=syl_txt,
-                    detail=f"Mid-note 120-3500 Hz envelope V-notch ({best_dip:.1f} dB dip)",
+        cand_frames_5ms = inner_5ms[valid_5ms & any_notch_cand]
+        last_notch_t = -1.0
+        for i in cand_frames_5ms.tolist():
+            t_s = float(t_5ms[i])
+            if t_s - last_notch_t < 0.090:
+                continue
+            s_idx = int(syl_idx_5ms[i])
+            pid, syl_txt = syl_meta[s_idx] if s_idx >= 0 else (None, None)
+
+            best_dip = 0.0
+            best_surr = -100.0
+            best_k = 4
+            for k in (3, 4, 5, 6):
+                # Require BOTH sides beyond the ±k notch shoulders to be sustained note energy (median > -38 dB),
+                # preventing a 10-15 ms word-initial plosive burst + 20 ms Voice Onset Time (VOT) after stop silence
+                # (e.g. '/b/' in 'brought' or '/g/' in 'grace') from masquerading as a mid-vowel hiccup!
+                pre_a = max(0, i - k - 7)
+                pre_b = max(pre_a + 1, i - k - 2)
+                post_a = min(n_5ms - 1, i + k + 2)
+                post_b = min(n_5ms, i + k + 7)
+                if float(np.median(e_db[pre_a:pre_b])) <= -38.0 or float(np.median(e_db[post_a:post_b])) <= -38.0:
+                    continue
+                surr = min(float(e_db[i - k]), float(e_db[i + k]))
+                dip = surr - float(e_db[i])
+                if surr > -36.0 and dip > best_dip:
+                    best_dip = dip
+                    best_surr = surr
+                    best_k = k
+
+            if best_surr > -36.0 and best_dip >= 6.5:
+                sev = "FAIL" if best_dip >= 9.0 else "WARN"
+                events.append(
+                    GlitchEvent(
+                        kind="v_notch_hiccup",
+                        severity=sev,
+                        time_sec=round(t_s, 3),
+                        duration_ms=round(2.0 * best_k * 5.0, 1),
+                        magnitude=round(best_dip, 2),
+                        unit="dB",
+                        phrase_id=pid,
+                        syllable_text=syl_txt,
+                        detail=f"Mid-note 120-3500 Hz envelope V-notch ({best_dip:.1f} dB dip)",
+                    )
                 )
-            )
-            last_notch_t = t_s
+                last_notch_t = t_s
 
     # ------------------------------------------------------------------
     # GATE 2: Vectorized LPC-12 Normalized Click & Splice Discontinuity
@@ -620,64 +709,92 @@ def audit_vocal_glitches(
                         )
 
     # ------------------------------------------------------------------
-    # GATE 4: Mid-Note Voicing Flicker & |Δ²F0| > 110c Pitch Acceleration
+    # Pre-index 10 ms frame grid for Gates 4, 5A, and 5B (O(N log M))
     # ------------------------------------------------------------------
     m_len = min(n_10ms, len(f0_10ms))
-    last_f0_t = -1.0
-    for i in range(2, m_len - 4):
-        t_s = i * 0.010
-        if t_s - last_f0_t < 0.080:
-            continue
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.055 + extra_edge_s):
-            continue
-        pid, syl_txt = _lookup_syl(t_s)
-        if syllables and pid is None:
-            continue
+    g5_len = min(n_10ms, len(cpps_10ms))
+    max_10ms = max(m_len, g5_len)
+    t_10ms = np.arange(max_10ms, dtype=np.float64) * 0.010
+    dist_10ms = _min_boundary_distance(t_10ms, bt_sorted)
+    syl_idx_10ms = _map_frames_to_syllables(t_10ms, syllables)
+    in_syl_10ms = (syl_idx_10ms >= 0) if syllables else np.ones(max_10ms, dtype=bool)
 
-        # 4A: Voiced -> Unvoiced (1..3 frames = 10..30 ms) -> Voiced while RMS > -34 dBFS
-        if f0_10ms[i - 1] > 75.0 and f0_10ms[i] <= 20.0:
-            gap = 0
-            while i + gap < m_len and f0_10ms[i + gap] <= 20.0 and gap <= 4:
-                gap += 1
-            if 1 <= gap <= 3 and (i + gap < m_len and f0_10ms[i + gap] > 75.0):
-                if float(np.min(db_10ms[i : i + gap])) > -34.0:
+    # ------------------------------------------------------------------
+    # GATE 4: Mid-Note Voicing Flicker & |Δ²F0| > 110c Pitch Acceleration
+    # ------------------------------------------------------------------
+    if m_len > 6:
+        idx4 = np.arange(2, m_len - 4)
+        valid4 = (dist_10ms[idx4] > (0.055 + extra_edge_s)) & in_syl_10ms[idx4]
+        cand4a = valid4 & (f0_10ms[idx4 - 1] > 75.0) & (f0_10ms[idx4] <= 20.0)
+        voiced_tri = (
+            valid4
+            & (f0_10ms[idx4 - 1] > 75.0)
+            & (f0_10ms[idx4] > 75.0)
+            & (f0_10ms[idx4 + 1] > 75.0)
+            & (db_10ms[idx4] > -35.0)
+        )
+        cand4b = np.zeros(len(idx4), dtype=bool)
+        v4_pos = np.where(voiced_tri)[0]
+        if len(v4_pos) > 0:
+            v4_i = idx4[v4_pos]
+            c_prev_v = 1200.0 * np.log2(f0_10ms[v4_i - 1] / 440.0)
+            c_cur_v = 1200.0 * np.log2(f0_10ms[v4_i] / 440.0)
+            c_nxt_v = 1200.0 * np.log2(f0_10ms[v4_i + 1] / 440.0)
+            cand4b[v4_pos] = np.abs(c_nxt_v - 2.0 * c_cur_v + c_prev_v) > 114.9
+
+        cand_frames4 = idx4[cand4a | cand4b]
+        last_f0_t = -1.0
+        for i in cand_frames4.tolist():
+            t_s = i * 0.010
+            if t_s - last_f0_t < 0.080:
+                continue
+            s_idx = int(syl_idx_10ms[i])
+            pid, syl_txt = syl_meta[s_idx] if s_idx >= 0 else (None, None)
+
+            # 4A: Voiced -> Unvoiced (1..3 frames = 10..30 ms) -> Voiced while RMS > -34 dBFS
+            if f0_10ms[i - 1] > 75.0 and f0_10ms[i] <= 20.0:
+                gap = 0
+                while i + gap < m_len and f0_10ms[i + gap] <= 20.0 and gap <= 4:
+                    gap += 1
+                if 1 <= gap <= 3 and (i + gap < m_len and f0_10ms[i + gap] > 75.0):
+                    if float(np.min(db_10ms[i : i + gap])) > -34.0:
+                        events.append(
+                            GlitchEvent(
+                                kind="voicing_flicker",
+                                severity="FAIL",
+                                time_sec=round(t_s, 3),
+                                duration_ms=round(gap * 10.0, 1),
+                                magnitude=float(gap * 10),
+                                unit="ms",
+                                phrase_id=pid,
+                                syllable_text=syl_txt,
+                                detail=f"Mid-note {gap*10}ms voicing dropout while vowel energy > -34 dBFS",
+                            )
+                        )
+                        last_f0_t = t_s
+                        continue
+
+            # 4B: Second-difference F0 spike |Δ²F0| > 115 cents per 10 ms inside continuous voiced note
+            if f0_10ms[i - 1] > 75.0 and f0_10ms[i] > 75.0 and f0_10ms[i + 1] > 75.0 and db_10ms[i] > -35.0:
+                c_prev = 1200.0 * math.log2(f0_10ms[i - 1] / 440.0)
+                c_cur = 1200.0 * math.log2(f0_10ms[i] / 440.0)
+                c_nxt = 1200.0 * math.log2(f0_10ms[i + 1] / 440.0)
+                d2 = abs(c_nxt - 2.0 * c_cur + c_prev)
+                if d2 > 115.0:
                     events.append(
                         GlitchEvent(
-                            kind="voicing_flicker",
-                            severity="FAIL",
+                            kind="f0_accel_spike",
+                            severity="FAIL" if d2 > 150.0 else "WARN",
                             time_sec=round(t_s, 3),
-                            duration_ms=round(gap * 10.0, 1),
-                            magnitude=float(gap * 10),
-                            unit="ms",
+                            duration_ms=10.0,
+                            magnitude=round(d2, 1),
+                            unit="cents/frame^2",
                             phrase_id=pid,
                             syllable_text=syl_txt,
-                            detail=f"Mid-note {gap*10}ms voicing dropout while vowel energy > -34 dBFS",
+                            detail=f"Sudden 10ms F0 acceleration spike |d2F0|={d2:.1f}c",
                         )
                     )
                     last_f0_t = t_s
-                    continue
-
-        # 4B: Second-difference F0 spike |Δ²F0| > 115 cents per 10 ms inside continuous voiced note
-        if f0_10ms[i - 1] > 75.0 and f0_10ms[i] > 75.0 and f0_10ms[i + 1] > 75.0 and db_10ms[i] > -35.0:
-            c_prev = 1200.0 * math.log2(f0_10ms[i - 1] / 440.0)
-            c_cur = 1200.0 * math.log2(f0_10ms[i] / 440.0)
-            c_nxt = 1200.0 * math.log2(f0_10ms[i + 1] / 440.0)
-            d2 = abs(c_nxt - 2.0 * c_cur + c_prev)
-            if d2 > 115.0:
-                events.append(
-                    GlitchEvent(
-                        kind="f0_accel_spike",
-                        severity="FAIL" if d2 > 150.0 else "WARN",
-                        time_sec=round(t_s, 3),
-                        duration_ms=10.0,
-                        magnitude=round(d2, 1),
-                        unit="cents/frame^2",
-                        phrase_id=pid,
-                        syllable_text=syl_txt,
-                        detail=f"Sudden 10ms F0 acceleration spike |d2F0|={d2:.1f}c",
-                    )
-                )
-                last_f0_t = t_s
 
     # ------------------------------------------------------------------
     # GATE 5 (Wave 19): CPPS Periodicity & Octave-Jump Glitch Detection
@@ -685,110 +802,120 @@ def audit_vocal_glitches(
     cpps_median_db: float | None = None
     cpps_p95_db: float | None = None
 
-    g5_len = min(n_10ms, len(cpps_10ms))
-    active_cpps_vals: list[float] = []
-    high_run: list[int] = []
-    low_run: list[int] = []
-
-    def _flush_cpps_run(run: list[int], kind: str, min_frames: int, detail_prefix: str) -> None:
-        if len(run) < min_frames:
-            return
-        vals = np.array([cpps_10ms[k] for k in run], dtype=np.float64)
-        t_start = run[0] * 0.010
-        pid, syl_txt = _lookup_syl(t_start)
-        mag = float(np.max(vals)) if kind == "cpps_over_periodic" else float(np.min(vals))
-        events.append(
-            GlitchEvent(
-                kind=kind,
-                severity="WARN",
-                time_sec=round(t_start, 3),
-                duration_ms=round(len(run) * 10.0, 1),
-                magnitude=round(mag, 2),
-                unit="dB",
-                phrase_id=pid,
-                syllable_text=syl_txt,
-                detail=f"{detail_prefix} ({mag:.1f} dB over {len(run) * 10} ms)",
-            )
+    if g5_len > 0:
+        cpps_slice = cpps_10ms[:g5_len]
+        is_active = (
+            np.isfinite(cpps_slice)
+            & (db_10ms[:g5_len] > -34.0)
+            & (dist_10ms[:g5_len] > (0.045 + extra_edge_s))
+            & in_syl_10ms[:g5_len]
         )
 
-    for i in range(g5_len):
-        val = cpps_10ms[i]
-        t_s = i * 0.010
-        near_edge = bool(boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.045 + extra_edge_s))
-        pid, _ = _lookup_syl(t_s)
-        in_syl = (not syllables) or (pid is not None)
-        is_active = np.isfinite(val) and db_10ms[i] > -34.0 and (not near_edge) and in_syl
-        if is_active:
-            active_cpps_vals.append(float(val))
-            if val > 16.5:
-                high_run.append(i)
-            else:
-                _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
-                high_run = []
-            if val < 3.5:
-                low_run.append(i)
-            else:
-                _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
-                low_run = []
-        else:
-            _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
-            high_run = []
-            _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
-            low_run = []
-
-    _flush_cpps_run(high_run, "cpps_over_periodic", 12, "Sustained metallic/robotic CPPS periodicity")
-    _flush_cpps_run(low_run, "cpps_periodicity_drop", 10, "Active voiced CPPS periodicity drop")
-
-    if active_cpps_vals:
-        arr_c = np.asarray(active_cpps_vals, dtype=np.float64)
-        cpps_median_db = round(float(np.median(arr_c)), 2)
-        cpps_p95_db = round(float(np.percentile(arr_c, 95)), 2)
-
-    # Gate 5B: 10–50 ms unintended octave-jump / sub-harmonic halving glitches returning within 60 ms
-    last_oct_t = -1.0
-    for i in range(1, m_len - 2):
-        t_s = i * 0.010
-        if t_s - last_oct_t < 0.080:
-            continue
-        if boundary_times and min(abs(t_s - bt) for bt in boundary_times) <= (0.045 + extra_edge_s):
-            continue
-        pid, syl_txt = _lookup_syl(t_s)
-        if syllables and pid is None:
-            continue
-        f_base = f0_10ms[i - 1]
-        if f_base <= 75.0 or f0_10ms[i] <= 75.0 or db_10ms[i] <= -34.0:
-            continue
-        dc0 = 1200.0 * math.log2(f0_10ms[i] / f_base)
-        if not (1050.0 <= abs(dc0) <= 1350.0):
-            continue
-        # Require 1..5 consecutive octave-shifted frames that return within 150c of f_base within 60 ms
-        j = i
-        peak_dc = dc0
-        while j < m_len and (j - i) < 5 and f0_10ms[j] > 75.0:
-            dc_j = 1200.0 * math.log2(f0_10ms[j] / f_base)
-            if 1050.0 <= abs(dc_j) <= 1350.0 and (dc_j * dc0 > 0.0):
-                if abs(dc_j) > abs(peak_dc):
-                    peak_dc = dc_j
-                j += 1
-            else:
-                break
-        if 1 <= (j - i) <= 5 and j < m_len and (j - i) <= 6 and f0_10ms[j] > 75.0:
-            ret_dc = abs(1200.0 * math.log2(f0_10ms[j] / f_base))
-            if ret_dc <= 150.0:
+        def _emit_cpps_runs(mask: np.ndarray, kind: str, min_frames: int, detail_prefix: str) -> None:
+            if not np.any(mask):
+                return
+            padded = np.empty(len(mask) + 2, dtype=np.int8)
+            padded[0] = 0
+            padded[-1] = 0
+            padded[1:-1] = mask
+            diff = np.diff(padded)
+            starts = np.where(diff == 1)[0]
+            ends = np.where(diff == -1)[0]
+            for st_i, en_i in zip(starts.tolist(), ends.tolist()):
+                run_len = en_i - st_i
+                if run_len < min_frames:
+                    continue
+                vals = cpps_slice[st_i:en_i]
+                t_start = st_i * 0.010
+                s_idx = int(syl_idx_10ms[st_i])
+                pid, syl_txt = syl_meta[s_idx] if s_idx >= 0 else (None, None)
+                mag = float(np.max(vals)) if kind == "cpps_over_periodic" else float(np.min(vals))
                 events.append(
                     GlitchEvent(
-                        kind="octave_jump_glitch",
-                        severity="FAIL",
-                        time_sec=round(t_s, 3),
-                        duration_ms=round((j - i) * 10.0, 1),
-                        magnitude=round(abs(peak_dc), 1),
-                        unit="cents",
+                        kind=kind,
+                        severity="WARN",
+                        time_sec=round(t_start, 3),
+                        duration_ms=round(run_len * 10.0, 1),
+                        magnitude=round(mag, 2),
+                        unit="dB",
                         phrase_id=pid,
                         syllable_text=syl_txt,
-                        detail=f"Transient octave-jump glitch ({peak_dc:+.0f}c for {(j - i) * 10} ms, returned to baseline)",
+                        detail=f"{detail_prefix} ({mag:.1f} dB over {run_len * 10} ms)",
                     )
                 )
-                last_oct_t = t_s
+
+        _emit_cpps_runs(
+            is_active & (cpps_slice > 16.5),
+            "cpps_over_periodic",
+            12,
+            "Sustained metallic/robotic CPPS periodicity",
+        )
+        _emit_cpps_runs(
+            is_active & (cpps_slice < 3.5),
+            "cpps_periodicity_drop",
+            10,
+            "Active voiced CPPS periodicity drop",
+        )
+
+        active_arr = cpps_slice[is_active]
+        if len(active_arr) > 0:
+            cpps_median_db = round(float(np.median(active_arr)), 2)
+            cpps_p95_db = round(float(np.percentile(active_arr, 95)), 2)
+
+    # Gate 5B: 10–50 ms unintended octave-jump / sub-harmonic halving glitches returning within 60 ms
+    if m_len > 3:
+        idx5b = np.arange(1, m_len - 2)
+        valid5b = (
+            (dist_10ms[idx5b] > (0.045 + extra_edge_s))
+            & in_syl_10ms[idx5b]
+            & (f0_10ms[idx5b - 1] > 75.0)
+            & (f0_10ms[idx5b] > 75.0)
+            & (db_10ms[idx5b] > -34.0)
+        )
+        v5_pos = np.where(valid5b)[0]
+        if len(v5_pos) > 0:
+            v5_i = idx5b[v5_pos]
+            dc0_abs = np.abs(1200.0 * np.log2(f0_10ms[v5_i] / f0_10ms[v5_i - 1]))
+            cand_frames5b = v5_i[(dc0_abs >= 1049.9) & (dc0_abs <= 1350.1)]
+            last_oct_t = -1.0
+            for i in cand_frames5b.tolist():
+                t_s = i * 0.010
+                if t_s - last_oct_t < 0.080:
+                    continue
+                s_idx = int(syl_idx_10ms[i])
+                pid, syl_txt = syl_meta[s_idx] if s_idx >= 0 else (None, None)
+                f_base = f0_10ms[i - 1]
+                dc0 = 1200.0 * math.log2(f0_10ms[i] / f_base)
+                if not (1050.0 <= abs(dc0) <= 1350.0):
+                    continue
+                # Require 1..5 consecutive octave-shifted frames that return within 150c of f_base within 60 ms
+                j = i
+                peak_dc = dc0
+                while j < m_len and (j - i) < 5 and f0_10ms[j] > 75.0:
+                    dc_j = 1200.0 * math.log2(f0_10ms[j] / f_base)
+                    if 1050.0 <= abs(dc_j) <= 1350.0 and (dc_j * dc0 > 0.0):
+                        if abs(dc_j) > abs(peak_dc):
+                            peak_dc = dc_j
+                        j += 1
+                    else:
+                        break
+                if 1 <= (j - i) <= 5 and j < m_len and (j - i) <= 6 and f0_10ms[j] > 75.0:
+                    ret_dc = abs(1200.0 * math.log2(f0_10ms[j] / f_base))
+                    if ret_dc <= 150.0:
+                        events.append(
+                            GlitchEvent(
+                                kind="octave_jump_glitch",
+                                severity="FAIL",
+                                time_sec=round(t_s, 3),
+                                duration_ms=round((j - i) * 10.0, 1),
+                                magnitude=round(abs(peak_dc), 1),
+                                unit="cents",
+                                phrase_id=pid,
+                                syllable_text=syl_txt,
+                                detail=f"Transient octave-jump glitch ({peak_dc:+.0f}c for {(j - i) * 10} ms, returned to baseline)",
+                            )
+                        )
+                        last_oct_t = t_s
 
     events.sort(key=lambda e: e.time_sec)
     counts = {

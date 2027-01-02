@@ -1,6 +1,6 @@
-import { analyzeStemAudio } from './dsp';
+import { analyzeStemAudioAsync } from './dspWorkerClient';
 import { parseScoreJson } from './parsers';
-import { ScoreData, StemTrack } from './types';
+import { ScoreData, StemAnalysis, StemTrack } from './types';
 
 export const STEM_PALETTE = ['#22d3ee', '#f59e0b', '#a78bfa', '#fb7185'] as const;
 
@@ -9,10 +9,18 @@ export interface DecodedAudio {
   sampleRate: number;
 }
 
+export type StemAnalyzerFn = (
+  stemId: string,
+  samples: Float32Array,
+  sampleRate: number,
+  score: ScoreData,
+  signal?: AbortSignal
+) => StemAnalysis | Promise<StemAnalysis>;
+
 export interface AssetLoaderDeps {
   fetchFn?: typeof fetch;
   decodeAudio: (file: File) => Promise<DecodedAudio>;
-  analyzeStem?: typeof analyzeStemAudio;
+  analyzeStem?: StemAnalyzerFn;
 }
 
 export interface LoadedStageAssets {
@@ -130,7 +138,7 @@ export async function loadShowcaseAssets(
     throw new Error(`Invalid showcase slug: ${slug}`);
   }
   const fetchFn = deps.fetchFn ?? fetch;
-  const analyzeStem = deps.analyzeStem ?? analyzeStemAudio;
+  const analyzeStem = deps.analyzeStem ?? analyzeStemAudioAsync;
   const baseMedia = `../media/${slug}`;
 
   const scorePromise = (async () => {
@@ -196,7 +204,8 @@ export async function loadShowcaseAssets(
 
   const { samples, sampleRate } = vocalRes.value;
   const stemId = `stem_showcase_${slug}`;
-  const analysis = analyzeStem(stemId, samples, sampleRate, parsedScore);
+  const analysis = await analyzeStem(stemId, samples, sampleRate, parsedScore, signal);
+  if (signal?.aborted) throw createAbortError();
   const showcaseStem: StemTrack = {
     id: stemId,
     name: stemLabel,
@@ -230,7 +239,7 @@ export async function loadLiveShootoutAssets(
   signal?: AbortSignal
 ): Promise<LoadedStageAssets> {
   const fetchFn = deps.fetchFn ?? fetch;
-  const analyzeStem = deps.analyzeStem ?? analyzeStemAudio;
+  const analyzeStem = deps.analyzeStem ?? analyzeStemAudioAsync;
 
   const scorePromise = (async () => {
     const scoreResp = await fetchFn(SHOOTOUT_SCORE_URL, { cache: 'no-store', signal });
@@ -272,31 +281,44 @@ export async function loadLiveShootoutAssets(
   if (scoreRes.status === 'rejected') throw scoreRes.reason;
 
   const parsedScore = scoreRes.value;
-  const loadedStems: StemTrack[] = [];
+  const validCandidates: Array<{ candidate: ShootoutCandidate; decoded: DecodedAudio }> = [];
 
   for (const res of candidateResults) {
     if (res.status === 'rejected') throw res.reason;
     if (!res.value) continue;
-    if (signal?.aborted) throw createAbortError();
-    const { candidate: c, decoded } = res.value;
-    const analysis = analyzeStem(c.id, decoded.samples, decoded.sampleRate, parsedScore);
-    loadedStems.push({
-      id: c.id,
-      name: c.name,
-      color: c.color,
-      visible: true,
-      muted: c.muted,
-      solo: false,
-      gain: 0.92,
-      samples: decoded.samples,
-      sampleRate: decoded.sampleRate,
-      analysis,
-    });
+    validCandidates.push(res.value);
   }
 
-  if (loadedStems.length === 0) {
+  if (validCandidates.length === 0) {
     throw new Error('No rendered engine vocal stems could be fetched from ../engines/.');
   }
+  if (signal?.aborted) throw createAbortError();
+
+  const loadedStems: StemTrack[] = await Promise.all(
+    validCandidates.map(async ({ candidate: c, decoded }) => {
+      const analysis = await analyzeStem(
+        c.id,
+        decoded.samples,
+        decoded.sampleRate,
+        parsedScore,
+        signal
+      );
+      if (signal?.aborted) throw createAbortError();
+      return {
+        id: c.id,
+        name: c.name,
+        color: c.color,
+        visible: true,
+        muted: c.muted,
+        solo: false,
+        gain: 0.92,
+        samples: decoded.samples,
+        sampleRate: decoded.sampleRate,
+        analysis,
+      };
+    })
+  );
+  if (signal?.aborted) throw createAbortError();
 
   return {
     score: parsedScore,

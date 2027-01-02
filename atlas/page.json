@@ -48,111 +48,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 29,
+      "added": 3,
       "assigned": 0,
-      "changed": 25,
+      "changed": 13,
       "moved": 0,
-      "parts": 7,
-      "removed": 1,
+      "parts": 4,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs scorescope/src/engine/coreEngine.test.ts, site/astro.config.mjs, site/scripts/stage-media.mjs and 5 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "scorescope/src/engine/coreEngine.test.ts",
-          "site/astro.config.mjs",
-          "site/scripts/stage-media.mjs",
-          "site/src/",
-          "site/src/lib/listeningRoomController.test.ts",
-          "site/src/lib/showcases.test.ts",
-          "tests/",
-          "tests/node-cli-integration.test.mjs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI no longer runs scorescope/src/engine/engine.test.ts, tests/test_accompaniment_duo.py, tests/test_dogfood_vocals.py and 12 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "scorescope/src/engine/engine.test.ts",
-          "tests/test_accompaniment_duo.py",
-          "tests/test_dogfood_vocals.py",
-          "tests/test_expression.py",
-          "tests/test_glitch_forensics.py",
-          "tests/test_motif_bridge.py",
-          "tests/test_originals.py",
-          "tests/test_pattern_db.py",
-          "tests/test_scorecard.py",
-          "tests/test_shape_patterns.py",
-          "tests/test_song_craft.py",
-          "tests/test_study_runner.py",
-          "tests/test_upright_bass.py",
-          "tests/test_vibrato.py",
-          "tests/test_vocal_critic.py"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Deploy site to GitHub Pages now also runs scorescope/src/engine/coreEngine.test.ts.",
-        "subjects": [
-          ".github/workflows/pages.yml",
-          "scorescope/src/engine/coreEngine.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 5 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/public/scorescope is now also written by .github/workflows/ci.yml.",
-        "subjects": [
-          "site/public/scorescope",
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "LICENSE is now read by pyproject.toml.",
-        "subjects": [
-          "LICENSE",
-          "pyproject.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now read by pyproject.toml.",
-        "subjects": [
-          "README.md",
-          "pyproject.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 4 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
         "kind": "counts",
-        "sentence": "29 files added, 1 removed and 25 changed content, across 7 parts.",
+        "sentence": "Nothing structural changed since 2026-12-28; 3 files added and 13 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7ac575bc12a65c485a3d73e7899a7a718c09ac96",
-      "generatedAt": "2026-12-28T22:25:20.797Z"
+      "commit": "8c44f2dd47f649d78e18bada866eb6af4b96b9be",
+      "generatedAt": "2026-12-28T23:04:09.663Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
       "a": "scorescope/src/engine/dsp.ts",
       "b": "scorescope/src/engine/types.ts",
-      "either": 5,
+      "either": 6,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -167,7 +88,7 @@
     {
       "a": "src/dogfood_vocals/accompaniment.py",
       "b": "tests/test_accompaniment_duo.py",
-      "either": 10,
+      "either": 12,
       "partLabels": [
         "src",
         "tests"
@@ -181,8 +102,23 @@
     },
     {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
+      "b": "scorescope/src/engine/types.ts",
+      "either": 8,
+      "partLabels": [
+        "scorescope",
+        "scorescope"
+      ],
+      "parts": [
+        "scorescope",
+        "scorescope"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/engine.test.ts",
-      "either": 9,
+      "either": 12,
       "partLabels": [
         "scorescope",
         null
@@ -195,24 +131,9 @@
       "shared": 7
     },
     {
-      "a": "src/dogfood_vocals/standards.py",
-      "b": "tests/test_dogfood_vocals.py",
-      "either": 7,
-      "partLabels": [
-        "src",
-        "tests"
-      ],
-      "parts": [
-        "src",
-        "tests"
-      ],
-      "relation": "b-imports-a",
-      "shared": 5
-    },
-    {
       "a": "scorescope/src/components/PhasePortraitsPanel.tsx",
       "b": "scorescope/src/engine/dsp.ts",
-      "either": 8,
+      "either": 9,
       "partLabels": [
         "scorescope",
         "scorescope"
@@ -228,12 +149,12 @@
   "changesTogetherNote": [
     "4 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 4,
-  "commit": "8c44f2dd47f649d78e18bada866eb6af4b96b9be",
+  "commit": "57f513c12a35b0dcd4e8f86d79ab95d42878fb11",
   "defaultBranch": "main",
-  "derived": "11 parts, in Python (49 files), TypeScript (47 files), JavaScript (6 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
+  "derived": "11 parts, in TypeScript (50 files), Python (49 files), JavaScript (6 files), Astro (4 files), CSS (3 files) and HTML (1 file). Work enters through 7 doors; the busiest is CI, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run dogfood-vocals and vocal-critic. People import @dogfood-lab/dogfood-vocals.",
   "doors": [
     {
       "checks": [
@@ -250,7 +171,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "site",
@@ -280,7 +201,7 @@
         "tests/"
       ],
       "runsCount": 9,
-      "runsMore": 64,
+      "runsMore": 67,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -305,7 +226,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "tests",
@@ -353,7 +274,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "site",
@@ -504,7 +425,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-28T23:04:09.663Z",
+  "generatedAt": "2027-01-02T00:40:34.281Z",
   "limits": [
     "2 imports could not be resolved: `src/dogfood_vocals/__init__.py` imports a path built at run time; `src/vocal_critic/__init__.py` imports a path built at run time.",
     "1 write and 1 read use paths built at run time and are not named here.",
@@ -544,10 +465,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 37,
+  "testFiles": 38,
   "testedBy": {
     "bin": 2,
-    "scorescope": 16,
+    "scorescope": 17,
     "src": 18
   },
   "testedCodeParts": 3,

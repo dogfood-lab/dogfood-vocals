@@ -65,12 +65,14 @@ describe('App', () => {
     vi.useRealTimers();
   });
 
-  it('boots with Calibration Benchmark, supports transport playback, lens toggling, import modal, and exports', () => {
+  it('boots with Calibration Benchmark, supports transport playback, lens toggling, import modal, and exports', async () => {
     render(<App />);
 
-    // Advance past the 20ms calibration benchmark timeout
-    act(() => {
+    // Advance past the 20ms calibration benchmark timeout and flush async worker dispatch
+    await act(async () => {
       vi.advanceTimersByTime(50);
+      await Promise.resolve();
+      await Promise.resolve();
     });
 
     expect(screen.getByText('Vocal Stems (2/4)')).toBeInTheDocument();

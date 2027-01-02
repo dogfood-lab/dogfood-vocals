@@ -16,7 +16,11 @@ import {
   synthesizeCalibrationBenchmarkAudio,
 } from './engine/benchmarkSynth';
 import { buildBijectionMap } from './engine/bijection';
-import { analyzeStemAudio } from './engine/dsp';
+import {
+  analyzeStemAudioAsync,
+  disposeDspWorkerPool,
+  isAbortError,
+} from './engine/dspWorkerClient';
 import { parseMusicXml, parseScoreJson } from './engine/parsers';
 import { MultiStemAudioPlayer } from './engine/audioPlayer';
 import {
@@ -68,6 +72,7 @@ export default function App() {
   const playerRef = useRef<MultiStemAudioPlayer | null>(null);
   const rafRef = useRef<number | null>(null);
   const loadSessionRef = useRef<LoadSessionManager | null>(null);
+  const stemImportAbortRef = useRef<AbortController | null>(null);
   if (!playerRef.current) {
     playerRef.current = new MultiStemAudioPlayer();
   }
@@ -83,8 +88,10 @@ export default function App() {
       setNotice((prev) => (prev === msg ? null : prev));
     }, 3500);
   }, []);
-  // Load Built-In Calibration Benchmark (Amazing Grace — Db Major 3/4) with real 44.1 kHz PCM + DSP
+  // Load Built-In Calibration Benchmark (Amazing Grace — Db Major 3/4) with real 44.1 kHz PCM + Web Worker DSP
   const loadCalibrationBenchmark = useCallback(() => {
+    stemImportAbortRef.current?.abort();
+    stemImportAbortRef.current = null;
     const session = loadSessionRef.current?.begin();
     if (!session) return;
     playerRef.current?.stop();
@@ -95,48 +102,58 @@ export default function App() {
     setStatusAnnouncement('Analyzing calibration benchmark PCM audio…');
     // Yield one animation frame so analyzing state paints cleanly
     session.setTimer(() => {
-      if (!session.isCurrent()) return;
-      const benchScore = buildCalibrationBenchmarkScore();
-      const { humanSamples, syntheticSamples, backingSamples, sampleRate } =
-        synthesizeCalibrationBenchmarkAudio(benchScore, 44100);
-      const humanAnalysis = analyzeStemAudio('stem_human', humanSamples, sampleRate, benchScore);
-      const synthAnalysis = analyzeStemAudio('stem_synth', syntheticSamples, sampleRate, benchScore);
-      if (!session.isCurrent()) return;
-      const benchStems: StemTrack[] = [
-        {
-          id: 'stem_human',
-          name: 'Coupled Human-Physics Ref',
-          color: STEM_PALETTE[0],
-          visible: true,
-          muted: false,
-          solo: false,
-          gain: 0.9,
-          samples: humanSamples,
-          sampleRate,
-          analysis: humanAnalysis,
-        },
-        {
-          id: 'stem_synth',
-          name: 'Dead-Flat Top-Hat Synthetic',
-          color: STEM_PALETTE[1],
-          visible: true,
-          muted: true,
-          solo: false,
-          gain: 0.85,
-          samples: syntheticSamples,
-          sampleRate,
-          analysis: synthAnalysis,
-        },
-      ];
-      setScore(benchScore);
-      setStems(benchStems);
-      setActiveStemId('stem_human');
-      setBackingAudio({ samples: backingSamples, sampleRate });
-      setSelectedSyllableId(benchScore.syllables[4]?.id ?? benchScore.syllables[0]?.id ?? null);
-      setIsAnalyzing(false);
-      setStatusAnnouncement(
-        `Calibration benchmark ready: ${benchScore.title} (${benchStems.length} vocal stems analyzed).`
-      );
+      void (async () => {
+        if (!session.isCurrent()) return;
+        try {
+          const benchScore = buildCalibrationBenchmarkScore();
+          const { humanSamples, syntheticSamples, backingSamples, sampleRate } =
+            synthesizeCalibrationBenchmarkAudio(benchScore, 44100);
+          const [humanAnalysis, synthAnalysis] = await Promise.all([
+            analyzeStemAudioAsync('stem_human', humanSamples, sampleRate, benchScore, session.signal),
+            analyzeStemAudioAsync('stem_synth', syntheticSamples, sampleRate, benchScore, session.signal),
+          ]);
+          if (!session.isCurrent()) return;
+          const benchStems: StemTrack[] = [
+            {
+              id: 'stem_human',
+              name: 'Coupled Human-Physics Ref',
+              color: STEM_PALETTE[0],
+              visible: true,
+              muted: false,
+              solo: false,
+              gain: 0.9,
+              samples: humanSamples,
+              sampleRate,
+              analysis: humanAnalysis,
+            },
+            {
+              id: 'stem_synth',
+              name: 'Dead-Flat Top-Hat Synthetic',
+              color: STEM_PALETTE[1],
+              visible: true,
+              muted: true,
+              solo: false,
+              gain: 0.85,
+              samples: syntheticSamples,
+              sampleRate,
+              analysis: synthAnalysis,
+            },
+          ];
+          setScore(benchScore);
+          setStems(benchStems);
+          setActiveStemId('stem_human');
+          setBackingAudio({ samples: backingSamples, sampleRate });
+          setSelectedSyllableId(benchScore.syllables[4]?.id ?? benchScore.syllables[0]?.id ?? null);
+          setIsAnalyzing(false);
+          setStatusAnnouncement(
+            `Calibration benchmark ready: ${benchScore.title} (${benchStems.length} vocal stems analyzed).`
+          );
+        } catch (err) {
+          if (!session.isCurrent() || isAbortError(err)) return;
+          setImportError((err as Error).message || 'Calibration benchmark analysis failed.');
+          setIsAnalyzing(false);
+        }
+      })();
     }, 20);
   }, [playbackTimeStore]);
   // Load Live Multi-Engine Amazing Grace Shootout Stems directly from Studio Review Server (../engines/)
@@ -144,6 +161,8 @@ export default function App() {
     const player = playerRef.current;
     const sessionManager = loadSessionRef.current;
     if (!player || !sessionManager) return;
+    stemImportAbortRef.current?.abort();
+    stemImportAbortRef.current = null;
     const session = sessionManager.begin();
     player.stop();
     setIsPlaying(false);
@@ -190,6 +209,8 @@ export default function App() {
       const player = playerRef.current;
       const sessionManager = loadSessionRef.current;
       if (!player || !sessionManager || !/^[a-z0-9-]+$/i.test(slug)) return 'failed';
+      stemImportAbortRef.current?.abort();
+      stemImportAbortRef.current = null;
       const session = sessionManager.begin();
       player.stop();
       setIsPlaying(false);
@@ -248,7 +269,10 @@ export default function App() {
     }
     return () => {
       active = false;
+      stemImportAbortRef.current?.abort();
+      stemImportAbortRef.current = null;
       loadSessionRef.current?.invalidate();
+      disposeDspWorkerPool();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       playerRef.current?.dispose();
     };
@@ -352,18 +376,31 @@ export default function App() {
   );
   const handleImportScoreFile = useCallback(
     async (file: File) => {
+      stemImportAbortRef.current?.abort();
+      stemImportAbortRef.current = null;
       loadSessionRef.current?.invalidate();
+      const session = loadSessionRef.current?.begin();
       setIsAnalyzing(true);
       setImportError(null);
       try {
         const text = await file.text();
+        if (session && !session.isCurrent()) return;
         const lower = file.name.toLowerCase();
         const parsed = lower.endsWith('.json') ? parseScoreJson(text) : parseMusicXml(text);
-        // Re-analyze any loaded vocal stems against the newly imported score!
-        const reanalyzedStems = stems.map((s) => ({
-          ...s,
-          analysis: analyzeStemAudio(s.id, s.samples, s.sampleRate, parsed),
-        }));
+        // Re-analyze any loaded vocal stems in parallel off the main thread against the newly imported score!
+        const reanalyzedStems = await Promise.all(
+          stems.map(async (s) => ({
+            ...s,
+            analysis: await analyzeStemAudioAsync(
+              s.id,
+              s.samples,
+              s.sampleRate,
+              parsed,
+              session?.signal
+            ),
+          }))
+        );
+        if (session && !session.isCurrent()) return;
         playerRef.current?.stop();
         setIsPlaying(false);
         playbackTimeStore.setTime(0);
@@ -373,9 +410,12 @@ export default function App() {
         setImportOpen(false);
         showTransientNotice(`Loaded score "${parsed.title}" (${parsed.syllables.length} syllables).`);
       } catch (err) {
+        if ((session && !session.isCurrent()) || isAbortError(err)) return;
         setImportError((err as Error).message || 'Failed to parse symbolic score file.');
       } finally {
-        setIsAnalyzing(false);
+        if (!session || session.isCurrent()) {
+          setIsAnalyzing(false);
+        }
       }
     },
     [stems, playbackTimeStore, showTransientNotice]
@@ -384,6 +424,7 @@ export default function App() {
     async (file: File, role: 'vocal' | 'backing') => {
       setIsAnalyzing(true);
       setImportError(null);
+      let importController: AbortController | null = null;
       try {
         const player = playerRef.current;
         if (!player) throw new Error('WebAudio engine not initialized.');
@@ -398,10 +439,20 @@ export default function App() {
           if (stems.length >= 4) {
             throw new Error('Maximum of 4 simultaneous vocal stems reached. Remove a stem first.');
           }
+          stemImportAbortRef.current?.abort();
+          importController = new AbortController();
+          stemImportAbortRef.current = importController;
           const id = `stem_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
           const color = STEM_PALETTE[stems.length % STEM_PALETTE.length];
           const cleanName = file.name.replace(/\.[^.]+$/, '');
-          const analysis = analyzeStemAudio(id, samples, sampleRate, score);
+          const analysis = await analyzeStemAudioAsync(
+            id,
+            samples,
+            sampleRate,
+            score,
+            importController.signal
+          );
+          if (importController.signal.aborted) return;
           const newStem: StemTrack = {
             id,
             name: cleanName,
@@ -420,9 +471,15 @@ export default function App() {
           showTransientNotice(`Analyzed vocal stem "${cleanName}" via 5 ms MPM + 2048-pt Hann FFT.`);
         }
       } catch (err) {
+        if (isAbortError(err)) return;
         setImportError((err as Error).message || 'Failed to decode audio file.');
       } finally {
-        setIsAnalyzing(false);
+        if (!importController || stemImportAbortRef.current === importController) {
+          if (importController && stemImportAbortRef.current === importController) {
+            stemImportAbortRef.current = null;
+          }
+          setIsAnalyzing(false);
+        }
       }
     },
     [stems.length, score, showTransientNotice]
