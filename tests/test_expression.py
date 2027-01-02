@@ -1040,3 +1040,108 @@ class TestSprint50WoodenChamberDeglare:
         # Delayed wet energy appears after the pre-delay + first tap
         wet_region = out[100 + int(0.035 * sr) : 100 + int(0.25 * sr)]
         assert float(np.sqrt(np.mean(wet_region * wet_region))) > 1e-4
+
+
+class TestSharedWelchPsdAndBatchedCryWarmth:
+    def test_compute_welch_psd_edge_cases_and_prime_length_parity(self) -> None:
+        from vocal_critic.physics import compute_welch_psd
+
+        # Empty and invalid sample rate
+        f_empty, p_empty = compute_welch_psd(np.array([], dtype=np.float64), 44100)
+        assert f_empty.size == 0 and p_empty.size == 0
+        f_bad_sr, p_bad_sr = compute_welch_psd(np.ones(128, dtype=np.float64), 0)
+        assert f_bad_sr.size == 0 and p_bad_sr.size == 0
+
+        # Single-sample edge case
+        f_one, p_one = compute_welch_psd(np.array([0.5], dtype=np.float64), 16000)
+        assert f_one.size == 1 and p_one.size == 1 and p_one[0] == pytest.approx(0.25)
+
+        # Stereo (n, 2) and channels-first (2, n) downmix parity
+        sr = 16000
+        t_s = np.arange(4099, dtype=np.float64) / float(sr)  # prime length <= 8192
+        sig_short = 0.40 * np.sin(2.0 * math.pi * 300.0 * t_s) + 0.10 * np.sin(2.0 * math.pi * 3200.0 * t_s)
+        f_mono, p_mono = compute_welch_psd(sig_short, sr)
+        f_st1, p_st1 = compute_welch_psd(np.column_stack([sig_short, sig_short]), sr)
+        f_st2, p_st2 = compute_welch_psd(np.vstack([sig_short, sig_short]), sr)
+        np.testing.assert_allclose(p_st1, p_mono, rtol=1e-12, atol=1e-12)
+        np.testing.assert_allclose(p_st2, p_mono, rtol=1e-12, atol=1e-12)
+
+        # Short prime-length band ratio parity vs unpadded full-track FFT
+        ref_pow_s = np.abs(np.fft.rfft(sig_short * np.hanning(len(sig_short)))) ** 2
+        ref_f_s = np.fft.rfftfreq(len(sig_short), d=1.0 / float(sr))
+
+        def _band_ratio_db(freqs: np.ndarray, spec_pow: np.ndarray) -> float:
+            w = float(np.sum(spec_pow[(freqs >= 200.0) & (freqs <= 800.0)]))
+            g = float(np.sum(spec_pow[(freqs >= 2500.0) & (freqs <= 5500.0)]))
+            return 10.0 * math.log10((g + 1e-18) / (w + 1e-18))
+
+        assert abs(_band_ratio_db(f_mono, p_mono) - _band_ratio_db(ref_f_s, ref_pow_s)) < 0.15
+
+        # Long prime-length clip (> 8192 with non-aligned tail) parity vs full-track FFT
+        t_l = np.arange(32771, dtype=np.float64) / float(sr)
+        sig_long = (
+            0.45 * np.sin(2.0 * math.pi * 320.0 * t_l)
+            + 0.15 * np.sin(2.0 * math.pi * 640.0 * t_l)
+            + 0.09 * np.sin(2.0 * math.pi * 3100.0 * t_l)
+        )
+        f_long, p_long = compute_welch_psd(sig_long, sr)
+        ref_pow_l = np.abs(np.fft.rfft(sig_long * np.hanning(len(sig_long)))) ** 2
+        ref_f_l = np.fft.rfftfreq(len(sig_long), d=1.0 / float(sr))
+        assert abs(_band_ratio_db(f_long, p_long) - _band_ratio_db(ref_f_l, ref_pow_l)) < 0.30
+
+    def test_batched_cry_warmth_matches_reference_on_multinote_and_silent_clips(self) -> None:
+        from vocal_critic.physics import extract_f0_yin_10ms
+
+        sr = 44100
+        # Two notes (A3 220 Hz, D4 293.66 Hz) at prime-ish total length (66151 samples ~1.5s)
+        n1 = 33075
+        n2 = 33076
+        t1 = np.arange(n1, dtype=np.float64) / float(sr)
+        t2 = np.arange(n2, dtype=np.float64) / float(sr)
+        seg1 = (
+            0.52 * np.sin(2.0 * math.pi * 220.0 * t1)
+            + 0.13 * np.sin(2.0 * math.pi * 440.0 * t1)
+            + 0.02 * np.sin(2.0 * math.pi * 3000.0 * t1)
+        )
+        seg2 = (
+            0.52 * np.sin(2.0 * math.pi * 293.66 * t2)
+            + 0.13 * np.sin(2.0 * math.pi * 587.32 * t2)
+            + 0.02 * np.sin(2.0 * math.pi * 3000.0 * t2)
+        )
+        y = np.concatenate([seg1, seg2])
+
+        res = audit_cry_warmth(y, sr)
+
+        # Inline scalar reference over unpadded full-track + per-frame FFTs
+        f0_10ms = extract_f0_yin_10ms(y, sr)
+        frame_len = max(int(round(0.060 * sr)), 64)
+        hop_len = max(int(round(0.030 * sr)), 32)
+        hann_f = np.hanning(frame_len)
+        freqs_f = np.fft.rfftfreq(frame_len, d=1.0 / float(sr))
+        starts = list(range(0, len(y) - frame_len + 1, hop_len))
+        rms_list = [float(np.sqrt(np.mean(y[s : s + frame_len] ** 2))) for s in starts]
+        thresh = 0.15 * max(rms_list)
+        ref_h1_h2 = []
+        ref_f0s = []
+        for s, r in zip(starts, rms_list):
+            if r <= thresh:
+                continue
+            ci = int(round((s + frame_len * 0.5) / float(sr) * 100.0))
+            if 0 <= ci < len(f0_10ms) and math.isfinite(float(f0_10ms[ci])) and float(f0_10ms[ci]) > 60.0:
+                fv = float(f0_10ms[ci])
+                mf = np.abs(np.fft.rfft(y[s : s + frame_len] * hann_f))
+                h1 = max(float(np.max(mf[(freqs_f >= fv * 0.92) & (freqs_f <= fv * 1.08)])), 1e-12)
+                h2 = max(float(np.max(mf[(freqs_f >= fv * 1.84) & (freqs_f <= fv * 2.16)])), 1e-12)
+                ref_h1_h2.append(20.0 * math.log10(h1 / h2))
+                ref_f0s.append(fv)
+
+        assert res["verdict"] == "WARM_SOB"
+        assert abs(res["h1_minus_h2_db"] - float(np.median(ref_h1_h2))) < 0.5
+        assert res["f0_hz"] is not None
+        assert abs(res["f0_hz"] - float(np.median(ref_f0s))) < 0.5
+
+        # Silent multi-note clip exercises peak_rms <= 1e-12 fallback cleanly
+        silent = np.zeros(int(1.0 * sr), dtype=np.float64)
+        res_silent = audit_cry_warmth(silent, sr)
+        assert res_silent["f0_hz"] is None
+        assert res_silent["h1_minus_h2_db"] == 0.0

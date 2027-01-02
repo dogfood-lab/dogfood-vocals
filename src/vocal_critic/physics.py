@@ -26,6 +26,7 @@ import wave
 
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
+from scipy.fft import next_fast_len
 from scipy.signal import butter, resample_poly, sosfiltfilt, stft
 
 SR_DEFAULT = 44_100
@@ -205,6 +206,64 @@ def extract_f0_10ms(mono: np.ndarray, sr: int, use_fcpe: bool = True) -> np.ndar
     return f0
 
 
+def compute_welch_psd(
+    mono: np.ndarray,
+    sr: int,
+    *,
+    nperseg: int = 8192,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute a bounded-memory, fast-FFT Hann-windowed power spectrum ``(freqs, spec_pow)``.
+
+    For clips with ``len(mono) <= nperseg``, computes a single Hann-windowed ``rfft``
+    zero-padded to ``scipy.fft.next_fast_len(n, real=True)`` to avoid Bluestein
+    fallbacks on prime lengths. For longer clips, averages 50%-overlapped Hann
+    segments of length ``nperseg`` in bounded chunks (O(1) peak memory).
+    """
+    y = np.asarray(mono, dtype=np.float64)
+    if y.ndim > 1:
+        y = np.mean(y, axis=-1) if y.shape[-1] <= 8 else np.mean(y, axis=0)
+    y = np.nan_to_num(y.reshape(-1), nan=0.0, posinf=0.0, neginf=0.0)
+    n_samples = len(y)
+    sr_int = int(sr)
+    if n_samples == 0 or sr_int <= 0:
+        return np.zeros(0, dtype=np.float64), np.zeros(0, dtype=np.float64)
+
+    seg_cap = max(int(nperseg), 64)
+    if n_samples <= seg_cap:
+        win = np.hanning(n_samples) if n_samples > 1 else np.ones(1, dtype=np.float64)
+        n_fft = int(next_fast_len(n_samples, real=True))
+        spec = np.fft.rfft(y * win, n=n_fft)
+        spec_pow = spec.real * spec.real + spec.imag * spec.imag
+        freqs = np.fft.rfftfreq(n_fft, d=1.0 / float(sr_int))
+        return freqs, spec_pow
+
+    seg_len = seg_cap
+    n_fft = int(next_fast_len(seg_len, real=True))
+    hop = max(seg_len // 2, 1)
+    win = np.hanning(seg_len)
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / float(sr_int))
+
+    frames_view = sliding_window_view(y, seg_len)[::hop]
+    n_frames = frames_view.shape[0]
+    acc = np.zeros(freqs.shape[0], dtype=np.float64)
+    chunk_frames = 128
+    for start in range(0, n_frames, chunk_frames):
+        batch = frames_view[start : start + chunk_frames] * win
+        spec = np.fft.rfft(batch, n=n_fft, axis=1)
+        acc += np.sum(spec.real * spec.real + spec.imag * spec.imag, axis=0)
+
+    total_frames = n_frames
+    last_end = (n_frames - 1) * hop + seg_len
+    if last_end < n_samples:
+        tail = y[n_samples - seg_len :] * win
+        spec_t = np.fft.rfft(tail, n=n_fft)
+        acc += spec_t.real * spec_t.real + spec_t.imag * spec_t.imag
+        total_frames += 1
+
+    spec_pow = acc / float(total_frames)
+    return freqs, spec_pow
+
+
 @dataclass(frozen=True)
 class F0FeatureEntry:
     """Cached 10 ms F0 contour with extraction provenance."""
@@ -222,6 +281,7 @@ class AudioFeatureBundle:
     audio: np.ndarray
     sr: int
     cpps_10ms: np.ndarray | None = None
+    psd_cache: tuple[np.ndarray, np.ndarray] | None = None
     f0_entries: dict[tuple[bool, bool], F0FeatureEntry] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -232,6 +292,13 @@ class AudioFeatureBundle:
         self.sr = int(self.sr)
         if self.cpps_10ms is not None:
             self.cpps_10ms = np.asarray(self.cpps_10ms, dtype=np.float64).copy()
+
+    def get_psd(self) -> tuple[np.ndarray, np.ndarray]:
+        """Return copies of ``(freqs, spec_pow)`` from the cached Welch/fast-FFT PSD."""
+        if self.psd_cache is None:
+            self.psd_cache = compute_welch_psd(self.audio, self.sr)
+        freqs, spec_pow = self.psd_cache
+        return freqs.copy(), spec_pow.copy()
 
     def get_cpps_10ms(self) -> np.ndarray:
         """Return a copy of the 10 ms CPPS contour, computing it at most once."""

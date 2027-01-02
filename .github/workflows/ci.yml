@@ -83,10 +83,17 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.14.0"
           python-version: ${{ matrix.python-version }}
 
       - name: Install package & test dependencies
         run: uv sync --frozen --python ${{ matrix.python-version }} --extra dev
+
+      - name: Audit locked Python dependencies for known vulnerabilities
+        if: matrix.python-version == '3.12'
+        run: |
+          uv export --frozen --no-emit-project --extra dev --format requirements-txt -o /tmp/requirements-audit.txt
+          uvx --from "pip-audit>=2.9,<3" pip-audit --requirement /tmp/requirements-audit.txt --no-deps --disable-pip --progress-spinner off
 
       - name: Run pytest with coverage & CLI parity checks
         run: |
@@ -111,6 +118,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.14.0"
           python-version: "3.12"
 
       - run: npm ci

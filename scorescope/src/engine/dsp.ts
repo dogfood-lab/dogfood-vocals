@@ -718,6 +718,29 @@ let exprVoicedCount = 0;
 const syllables = score.syllables;
 const chords = score.chords;
 
+// Precompute syllable boundaries & CPPS cepstral parameters so Pass 1 reuses
+// its 2048-pt Hann FFT for even-frame CPPS without recomputing it in Pass 7.
+const boundarySecs: number[] = [];
+for (const syl of syllables) {
+if (syl.pitch <= 0) continue;
+boundarySecs.push(syl.start_sec, syl.start_sec + syl.duration_sec);
+}
+const cppsHopFrames = 2; // 10 ms hop from 5 ms base frames
+const cppsLogSpec = new Float32Array(SPEC_FFT_SIZE);
+const cppsCepIm = new Float32Array(SPEC_FFT_SIZE);
+const evenFrameCpps = new Float64Array((numFrames + 1) >> 1);
+evenFrameCpps.fill(NaN);
+const qMin = Math.max(1, Math.floor(sampleRate / 1000));
+const qMax = Math.min((SPEC_FFT_SIZE >> 1) - 1, Math.floor(sampleRate / 60));
+const qLen = Math.max(1, qMax - qMin + 1);
+const qMean = (qMin + qMax) * 0.5;
+let qVar = 0;
+for (let q = qMin; q <= qMax; q++) {
+const dq = q - qMean;
+qVar += dq * dq;
+}
+qVar = Math.max(qVar, 1e-12);
+
 for (let fi = 0; fi < numFrames; fi++) {
 const startSample = fi * hopSamples;
 const centerSample = startSample + (SPEC_FFT_SIZE >> 1);
@@ -792,6 +815,47 @@ if (syl.pitch <= 0) continue;
 if (timeSec >= syl.start_sec - 0.03 && timeSec <= syl.start_sec + syl.duration_sec + 0.02) {
 activeSyl = syl;
 break;
+}
+}
+
+// Compute even-frame CPPS directly from Pass 1's 2048-pt forward FFT (specRe/specIm)
+if ((fi & 1) === 0 && rmsDb > -34 && (syllables.length === 0 || activeSyl !== null)) {
+let nearEdge = false;
+for (let bi = 0; bi < boundarySecs.length; bi++) {
+if (Math.abs(timeSec - boundarySecs[bi]) <= 0.045) {
+nearEdge = true;
+break;
+}
+}
+if (!nearEdge) {
+for (let i = 0; i < SPEC_FFT_SIZE; i++) {
+const p = specRe[i] * specRe[i] + specIm[i] * specIm[i];
+cppsLogSpec[i] = Math.log(p + 1e-12);
+cppsCepIm[i] = 0;
+}
+fftInPlace(cppsLogSpec, cppsCepIm, false);
+
+let cepMean = 0;
+for (let q = qMin; q <= qMax; q++) {
+const cp = cppsLogSpec[q] * cppsLogSpec[q] + cppsCepIm[q] * cppsCepIm[q];
+const cdb = 10 * Math.log10(cp + 1e-12);
+cppsCepIm[q] = cdb; // reuse buffer for smoothed quefrency profile
+cepMean += cdb;
+}
+cepMean /= qLen;
+
+let cov = 0;
+for (let q = qMin; q <= qMax; q++) {
+cov += (q - qMean) * (cppsCepIm[q] - cepMean);
+}
+const slope = cov / qVar;
+let cppsVal = -Infinity;
+for (let q = qMin; q <= qMax; q++) {
+const baseline = cepMean + slope * (q - qMean);
+const diff = cppsCepIm[q] - baseline;
+if (diff > cppsVal) cppsVal = diff;
+}
+evenFrameCpps[fi >> 1] = cppsVal;
 }
 }
 
@@ -1288,11 +1352,6 @@ const droppedCodaCount = codaMetrics.filter((m) => m.codaDropped).length;
 // Pass 6: White-Box Glitch & Hiccup Forensics (V-Notch Hiccups + Δ²y Clicks)
 // ==========================================================================
 const glitches: GlitchMarker[] = [];
-const boundarySecs: number[] = [];
-for (const syl of score.syllables) {
-if (syl.pitch <= 0) continue;
-boundarySecs.push(syl.start_sec, syl.start_sec + syl.duration_sec);
-}
 let lastHiccupSec = -1;
 for (let fi = 6; fi < frames.length - 6; fi++) {
 const f = frames[fi];
@@ -1357,22 +1416,6 @@ lastClickSec = tSec;
 // Pass 7: Wave 19 Gate 5 — CPPS Periodicity & Transient Octave-Jump Detection
 // ==========================================================================
 const activeCppsVals: number[] = [];
-const cppsHopFrames = 2; // 10 ms hop from 5 ms base frames
-const cppsWinLen = 2048;
-const cppsRe = new Float32Array(cppsWinLen);
-const cppsIm = new Float32Array(cppsWinLen);
-const cppsLogSpec = new Float32Array(cppsWinLen);
-const cppsCepIm = new Float32Array(cppsWinLen);
-const qMin = Math.max(1, Math.floor(sampleRate / 1000));
-const qMax = Math.min((cppsWinLen >> 1) - 1, Math.floor(sampleRate / 60));
-const qLen = Math.max(1, qMax - qMin + 1);
-const qMean = (qMin + qMax) * 0.5;
-let qVar = 0;
-for (let q = qMin; q <= qMax; q++) {
-  const dq = q - qMean;
-  qVar += dq * dq;
-}
-qVar = Math.max(qVar, 1e-12);
 
 let highCppsStart = -1;
 let highCppsCount = 0;
@@ -1413,70 +1456,27 @@ const flushLowCpps = () => {
 
 for (let fi = 0; fi < frames.length; fi += cppsHopFrames) {
   const f = frames[fi];
-  let nearEdge = false;
-  for (let bi = 0; bi < boundarySecs.length; bi++) {
-    if (Math.abs(f.timeSec - boundarySecs[bi]) <= 0.045) {
-      nearEdge = true;
-      break;
-    }
-  }
-  const inSyl = score.syllables.length === 0 || f.activeSyllableId !== null;
-  if (!inSyl || nearEdge || f.rmsDb <= -34) {
+  const cppsVal = evenFrameCpps[fi >> 1];
+  if (!Number.isFinite(cppsVal)) {
     flushHighCpps();
     flushLowCpps();
     continue;
   }
 
-  const startSample = fi * hopSamples;
-  for (let i = 0; i < cppsWinLen; i++) {
-    cppsRe[i] = (samples[startSample + i] ?? 0) * HANN_2048[i];
-    cppsIm[i] = 0;
+  activeCppsVals.push(cppsVal);
+  if (cppsVal > 16.5) {
+    if (highCppsStart < 0) highCppsStart = f.timeSec;
+    highCppsCount++;
+    if (cppsVal > highCppsPeak) highCppsPeak = cppsVal;
+  } else {
+    flushHighCpps();
   }
-  fftInPlace(cppsRe, cppsIm, false);
-  for (let i = 0; i < cppsWinLen; i++) {
-    const p = cppsRe[i] * cppsRe[i] + cppsIm[i] * cppsIm[i];
-    cppsLogSpec[i] = Math.log(p + 1e-12);
-    cppsCepIm[i] = 0;
-  }
-  fftInPlace(cppsLogSpec, cppsCepIm, false);
-
-  let cepMean = 0;
-  for (let q = qMin; q <= qMax; q++) {
-    const cp = cppsLogSpec[q] * cppsLogSpec[q] + cppsCepIm[q] * cppsCepIm[q];
-    const cdb = 10 * Math.log10(cp + 1e-12);
-    cppsCepIm[q] = cdb; // reuse buffer for smoothed quefrency profile
-    cepMean += cdb;
-  }
-  cepMean /= qLen;
-
-  let cov = 0;
-  for (let q = qMin; q <= qMax; q++) {
-    cov += (q - qMean) * (cppsCepIm[q] - cepMean);
-  }
-  const slope = cov / qVar;
-  let cppsVal = -Infinity;
-  for (let q = qMin; q <= qMax; q++) {
-    const baseline = cepMean + slope * (q - qMean);
-    const diff = cppsCepIm[q] - baseline;
-    if (diff > cppsVal) cppsVal = diff;
-  }
-
-  if (Number.isFinite(cppsVal)) {
-    activeCppsVals.push(cppsVal);
-    if (cppsVal > 16.5) {
-      if (highCppsStart < 0) highCppsStart = f.timeSec;
-      highCppsCount++;
-      if (cppsVal > highCppsPeak) highCppsPeak = cppsVal;
-    } else {
-      flushHighCpps();
-    }
-    if (cppsVal < 3.5) {
-      if (lowCppsStart < 0) lowCppsStart = f.timeSec;
-      lowCppsCount++;
-      if (cppsVal < lowCppsMin) lowCppsMin = cppsVal;
-    } else {
-      flushLowCpps();
-    }
+  if (cppsVal < 3.5) {
+    if (lowCppsStart < 0) lowCppsStart = f.timeSec;
+    lowCppsCount++;
+    if (cppsVal < lowCppsMin) lowCppsMin = cppsVal;
+  } else {
+    flushLowCpps();
   }
 }
 flushHighCpps();

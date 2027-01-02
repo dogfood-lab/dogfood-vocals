@@ -29,11 +29,12 @@ import math
 from typing import Any, Iterable
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, iirpeak, sosfilt, sosfiltfilt, tf2sos
 
 from .glitch_forensics import _compute_cpps_10ms
-from .physics import AudioFeatureBundle
+from .physics import AudioFeatureBundle, compute_welch_psd
 
 WEAK_FUNCTION_WORDS: frozenset[str] = frozenset(
     {
@@ -554,8 +555,7 @@ def audit_vocal_expressiveness(
     mean_swell_db = float(np.mean(swells)) if swells else None
 
     # 3. Upper-mid glare (2.5–5.5 kHz) vs warmth (200–800 Hz) power ratio in dB
-    spec_pow = np.abs(np.fft.rfft(y * np.hanning(n_samples))) ** 2
-    freqs = np.fft.rfftfreq(n_samples, d=1.0 / float(sr))
+    freqs, spec_pow = features.get_psd() if features is not None else compute_welch_psd(y, sr)
     warmth_mask = (freqs >= 200.0) & (freqs <= 800.0)
     glare_mask = (freqs >= 2500.0) & (freqs <= 5500.0)
     p_warmth = float(np.sum(spec_pow[warmth_mask])) if np.any(warmth_mask) else 0.0
@@ -949,9 +949,8 @@ def audit_cry_warmth(
             "f0_hz": None,
         }
 
-    window = np.hanning(len(y))
-    spec_mag = np.abs(np.fft.rfft(y * window))
-    freqs = np.fft.rfftfreq(len(y), d=1.0 / float(sr))
+    freqs, spec_pow = features.get_psd() if features is not None else compute_welch_psd(y, int(sr))
+    spec_mag = np.sqrt(spec_pow)
 
     rms_low = _band_rms(spec_mag, freqs, 120.0, 500.0)
     rms_high = _band_rms(spec_mag, freqs, 2000.0, 5000.0)
@@ -974,35 +973,51 @@ def audit_cry_warmth(
         frame_len = max(int(round(0.060 * int(sr))), 64)
         hop_len = max(int(round(0.030 * int(sr))), 32)
         if frame_len <= len(y) and len(f0_10ms) > 0:
+            n_fft_f = frame_len
             hann_f = np.hanning(frame_len)
-            freqs_f = np.fft.rfftfreq(frame_len, d=1.0 / float(sr))
-            starts = list(range(0, len(y) - frame_len + 1, hop_len))
-            frame_rms_list = [
-                float(np.sqrt(np.mean(y[s : s + frame_len] ** 2))) for s in starts
-            ]
-            peak_rms = max(frame_rms_list) if frame_rms_list else 0.0
+            freqs_f = np.fft.rfftfreq(n_fft_f, d=1.0 / float(sr))
+            frames_view = sliding_window_view(y, frame_len)[::hop_len]
+            n_frames = frames_view.shape[0]
+            chunk_sz = 256
+            frame_rms = np.empty(n_frames, dtype=np.float64)
+            for c0 in range(0, n_frames, chunk_sz):
+                c1 = min(c0 + chunk_sz, n_frames)
+                batch = frames_view[c0:c1]
+                frame_rms[c0:c1] = np.sqrt(np.mean(batch * batch, axis=1))
+            peak_rms = float(np.max(frame_rms)) if n_frames > 0 else 0.0
             rms_thresh = 0.15 * peak_rms
 
             frame_h1_h2: list[float] = []
             frame_f0s: list[float] = []
-            for s, f_rms in zip(starts, frame_rms_list):
-                if f_rms <= rms_thresh or peak_rms <= 1e-12:
-                    continue
-                center_idx = int(round((s + frame_len * 0.5) / float(sr) * 100.0))
-                if center_idx < 0 or center_idx >= len(f0_10ms):
-                    continue
-                f0_val = float(f0_10ms[center_idx])
-                if not math.isfinite(f0_val) or f0_val <= 60.0:
-                    continue
-                mag_f = np.abs(np.fft.rfft(y[s : s + frame_len] * hann_f))
-                h1_m = (freqs_f >= f0_val * 0.92) & (freqs_f <= f0_val * 1.08)
-                h2_m = (freqs_f >= f0_val * 2.0 * 0.92) & (freqs_f <= f0_val * 2.0 * 1.08)
-                if not np.any(h1_m) or not np.any(h2_m):
-                    continue
-                h1_p = max(float(np.max(mag_f[h1_m])), 1e-12)
-                h2_p = max(float(np.max(mag_f[h2_m])), 1e-12)
-                frame_h1_h2.append(float(20.0 * math.log10(h1_p / h2_p)))
-                frame_f0s.append(f0_val)
+            if peak_rms > 1e-12:
+                starts_arr = np.arange(n_frames, dtype=np.int64) * hop_len
+                center_idx = np.rint((starts_arr + frame_len * 0.5) / float(sr) * 100.0).astype(np.int64)
+                in_bounds = (frame_rms > rms_thresh) & (center_idx >= 0) & (center_idx < len(f0_10ms))
+                cand_idx = np.flatnonzero(in_bounds)
+                if cand_idx.size > 0:
+                    cand_f0 = f0_10ms[center_idx[cand_idx]]
+                    voiced_ok = np.isfinite(cand_f0) & (cand_f0 > 60.0)
+                    voiced_idx = cand_idx[voiced_ok]
+                    voiced_f0 = cand_f0[voiced_ok]
+                    for c0 in range(0, voiced_idx.size, chunk_sz):
+                        c1 = min(c0 + chunk_sz, voiced_idx.size)
+                        batch_frames = frames_view[voiced_idx[c0:c1]] * hann_f
+                        mag_batch = np.abs(np.fft.rfft(batch_frames, n=n_fft_f, axis=1))
+                        f0_chunk = voiced_f0[c0:c1]
+                        h1_lo = np.searchsorted(freqs_f, f0_chunk * 0.92, side="left")
+                        h1_hi = np.searchsorted(freqs_f, f0_chunk * 1.08, side="right")
+                        h2_lo = np.searchsorted(freqs_f, f0_chunk * 2.0 * 0.92, side="left")
+                        h2_hi = np.searchsorted(freqs_f, f0_chunk * 2.0 * 1.08, side="right")
+                        for row_i in range(c1 - c0):
+                            i1_0, i1_1 = int(h1_lo[row_i]), int(h1_hi[row_i])
+                            i2_0, i2_1 = int(h2_lo[row_i]), int(h2_hi[row_i])
+                            if i1_1 <= i1_0 or i2_1 <= i2_0:
+                                continue
+                            mag_row = mag_batch[row_i]
+                            h1_p = max(float(np.max(mag_row[i1_0:i1_1])), 1e-12)
+                            h2_p = max(float(np.max(mag_row[i2_0:i2_1])), 1e-12)
+                            frame_h1_h2.append(float(20.0 * math.log10(h1_p / h2_p)))
+                            frame_f0s.append(float(f0_chunk[row_i]))
 
             if frame_h1_h2:
                 h1_minus_h2_db = float(np.median(frame_h1_h2))

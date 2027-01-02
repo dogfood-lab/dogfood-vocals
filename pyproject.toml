@@ -55,6 +55,9 @@ where = ["src"]
 vocal_critic = ["data/*.json"]
 dogfood_vocals = ["data/*.json"]
 
+[tool.uv]
+required-version = ">=0.12.22,<0.15"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
