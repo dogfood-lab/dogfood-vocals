@@ -48,7 +48,9 @@ export function useFocusTrap(
     if (!isOpen) return;
 
     const previousFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     const container = containerRef.current;
 
     if (container) {
@@ -100,8 +102,18 @@ export function useFocusTrap(
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      if (previousFocus && previousFocus.isConnected) {
+      if (previousFocus && previousFocus.isConnected && isElementVisible(previousFocus)) {
         previousFocus.focus();
+        return;
+      }
+      const fallback =
+        document.querySelector<HTMLElement>('[aria-controls="mobile-primary-nav"]') ??
+        document.querySelector<HTMLElement>('main, [role="main"]');
+      if (fallback && isElementVisible(fallback)) {
+        if (!fallback.hasAttribute('tabindex') && fallback.tagName === 'MAIN') {
+          fallback.setAttribute('tabindex', '-1');
+        }
+        fallback.focus();
       }
     };
   }, [containerRef, isOpen]);

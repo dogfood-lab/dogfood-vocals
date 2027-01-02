@@ -186,7 +186,7 @@ onSeekTime(sec);
 };
 
 return (
-<div className="flex items-center gap-3 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
+<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-1.5 bg-[#0b1120] border-b border-slate-800/80 text-[11px] font-mono tabular-nums">
 <label
 htmlFor="timeline-probe-slider"
 className="text-slate-400 whitespace-nowrap shrink-0"
@@ -208,7 +208,7 @@ hoverStore.setHoverX(clampX(playbackTimeStore.getTime()));
 }}
 onBlur={() => hoverStore.setHoverX(null)}
 aria-valuetext={probeValueText}
-className="flex-1 h-1.5 accent-cyan-400 cursor-pointer"
+className="flex-1 min-w-[140px] h-1.5 accent-cyan-400 cursor-pointer"
 />
 <span className="text-cyan-300 whitespace-nowrap shrink-0">
 {probeTimeSec.toFixed(2)}s / {totalDurationSec.toFixed(2)}s

@@ -41,5 +41,11 @@ describe('PhasePortraitsPanel', () => {
     expect(rows.length).toBeGreaterThan(1);
     fireEvent.click(rows[1]);
     expect(onSelectSyllable).toHaveBeenCalledTimes(1);
+
+    // WCAG 2.2 SC 1.4.10 Reflow: guidance text wraps instead of truncating and metric grid uses 2 cols on mobile
+    const dls = document.querySelectorAll('dl');
+    expect(dls.length).toBeGreaterThan(0);
+    expect(dls[0].className).toContain('grid-cols-2');
+    expect(dls[0].className).toContain('sm:grid-cols-3');
   });
 });

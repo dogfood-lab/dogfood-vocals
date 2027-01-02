@@ -56,4 +56,27 @@ describe('TopBar', () => {
     expect(liveBtn).toHaveTextContent('Analyzing Stems…');
     expect(benchBtn).toHaveTextContent('Analyzing PCM…');
   });
+
+  it('moves focus back to the visible mobile menu toggle before opening Import from mobile nav', () => {
+    const onOpenImport = vi.fn();
+    render(
+      <TopBar
+        onLoadBenchmark={vi.fn()}
+        onOpenImport={onOpenImport}
+        onNavigateSection={vi.fn()}
+        isAnalyzing={false}
+      />,
+    );
+
+    const menuToggle = screen.getByRole('button', { name: 'Open navigation menu' });
+    fireEvent.click(menuToggle);
+
+    const mobileImportButtons = screen.getAllByRole('button', { name: 'Import Files' });
+    const mobileImportBtn = mobileImportButtons[mobileImportButtons.length - 1];
+    mobileImportBtn.focus();
+    fireEvent.click(mobileImportBtn);
+
+    expect(onOpenImport).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(menuToggle);
+  });
 });
