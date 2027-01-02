@@ -36,6 +36,7 @@ describe('ScoreStage', () => {
 
     const svg = svgRef.current ?? container.querySelector('svg')!;
     expect(svg).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Timeline Probe & Seek' })).toHaveAttribute('aria-valuetext');
     expect(screen.getByText(/Hover stage to probe/i)).toBeInTheDocument();
 
     vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
