@@ -966,3 +966,38 @@ class TestAudioFeatureBundleSharing:
         vib_direct = audit_vocal_vibrato(audio, sr=sr)
         assert vib_with_bundle.to_dict() == vib_direct.to_dict()
 
+    def test_scorecard_shares_welch_psd_once_and_bundle_psd_is_immutable(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import vocal_critic.expression as ex_mod
+        import vocal_critic.physics as ph_mod
+
+        sr = 16000
+        audio, score = _synth_four_phrase_vocal(sr=sr, expressive=True, extent_cents=25.0, delayed_bloom=True)
+        wav_path = tmp_path / "shared_psd.wav"
+        _write_wav(wav_path, audio, sr=sr)
+
+        psd_calls = {"n": 0}
+        orig_psd = ph_mod.compute_welch_psd
+
+        def spy_psd(*args, **kwargs):
+            psd_calls["n"] += 1
+            return orig_psd(*args, **kwargs)
+
+        monkeypatch.setattr(ph_mod, "compute_welch_psd", spy_psd)
+        monkeypatch.setattr(ex_mod, "compute_welch_psd", spy_psd)
+
+        audit_vocal_scorecard(wav_path, score=score, use_fcpe=False)
+        assert psd_calls["n"] == 1
+
+        # Mutating returned PSD arrays must not alter cached arrays inside AudioFeatureBundle.
+        bundle = ph_mod.AudioFeatureBundle(audio=audio, sr=sr)
+        f_a, p_a = bundle.get_psd()
+        f_orig = f_a.copy()
+        p_orig = p_a.copy()
+        f_a[:] = -1.0
+        p_a[:] = -1.0
+        f_b, p_b = bundle.get_psd()
+        np.testing.assert_array_equal(f_b, f_orig)
+        np.testing.assert_array_equal(p_b, p_orig)
+
