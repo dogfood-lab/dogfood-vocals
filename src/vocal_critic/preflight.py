@@ -314,8 +314,13 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
         pid = str(ph.get("pid", f"p{len(syl_counts)+1}"))
         singer = str(ph.get("singer", score.get("voice", "lead"))).lower()
         role = str(ph.get("role", "solo"))
-        notes = ph.get("sembridge_notes") or ph.get("notes") or []
-        syl_meta = ph.get("syllables") or []
+        notes = ph.get("sembridge_notes") or ph.get("notes") or ph.get("syllables") or []
+        syl_meta = [
+            s for s in (ph.get("syllables") or [])
+            if isinstance(s, dict)
+            and int(s.get("pitch", 1) or 0) > 0
+            and str(s.get("word") or s.get("text") or s.get("syl_text") or "") != "<SP>"
+        ]
 
         # Build timed sung note list AND breath-delimited clause sub-lists for this phrase
         cur_t = float(ph.get("start_sec", 0.0))
@@ -326,7 +331,8 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
         for n in notes:
             d = float(n.get("duration", n.get("duration_sec", 0.0)))
             p = int(n.get("pitch", 0))
-            if p <= 0 or d <= 0.0:
+            tok_raw = str(n.get("text") or n.get("word") or n.get("syl_text") or "").strip()
+            if p <= 0 or d <= 0.0 or tok_raw == "<SP>":
                 cur_t += max(0.0, d)
                 if d >= 0.20 and clauses_sung[-1]:
                     clauses_sung.append([])
@@ -340,8 +346,12 @@ def audit_score_preflight(score: dict[str, Any]) -> PreflightReport:
                 "dur": d,
                 "start_sec": st,
                 "note_type": int(n.get("note_type", 2)),
-                "text": str(n.get("text") or sm.get("word") or "").strip(),
-                "syl_text": str(sm.get("syl_text") if sm.get("syl_text") is not None else (n.get("text") or "")).strip(),
+                "text": str(n.get("text") or n.get("word") or sm.get("word") or "").strip(),
+                "syl_text": str(
+                    sm.get("syl_text")
+                    if sm.get("syl_text") is not None
+                    else (n.get("syl_text") or n.get("text") or n.get("word") or "")
+                ).strip(),
                 "stress": str(n.get("stress") or sm.get("stress") or ""),
                 "note_role": str(n.get("role") or sm.get("role") or ""),
                 "beat": n.get("beat", sm.get("beat")),

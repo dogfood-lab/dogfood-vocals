@@ -78,7 +78,7 @@ def test_compile_original_song_score_pipeline_and_metadata() -> None:
     assert p0["sembridge_notes"][1]["duration"] == pytest.approx(0.130)
     assert p0["lyrics"] == "Grace uh peer"
     assert p0["vibrato_plan"]["prompt_mode"] == "straight"
-    assert len(p0["syllables"]) == len(p0["sembridge_notes"])
+    assert [s["word"] for s in p0["syllables"]] == ["Grace", "uh", "peer"]
     assert score["time_signature"] == "3/4"
     assert score["t0_sec"] == 0.0
 
@@ -552,3 +552,87 @@ def test_originals_compile_elastic_rubato_conserves_phrase_duration_zero_numpy(
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
+
+
+def test_237d863f_and_ef397e8e_cli_guards_microrest_alignment_and_syllable_only_preflight(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from dogfood_vocals.cli import main as dv_main
+    from vocal_critic.cli import main as vc_main
+    from vocal_critic.expression import _extract_syllable_spans
+    from vocal_critic.preflight import audit_score_preflight
+
+    # 1. [237d863f] `patterns promote` with a missing DB path must exit 2 and NOT create a stray file
+    missing_db = tmp_path / "typo_patterns.db"
+    rc_prom = vc_main(["patterns", "promote", "PAT-001", "--status", "PROVEN", "--db", str(missing_db)])
+    assert rc_prom == 2
+    assert not missing_db.exists(), "patterns promote must never create a stray DB on mistyped path"
+    assert "not found" in capsys.readouterr().err.lower()
+
+    # 2. [237d863f] Malformed JSON inputs exit cleanly with code 2 (no raw traceback)
+    bad_json = tmp_path / "broken.json"
+    bad_json.write_text("{not valid json", encoding="utf-8")
+    assert vc_main(["preflight", "--score", str(bad_json)]) == 2
+    assert "invalid json" in capsys.readouterr().err.lower()
+
+    assert dv_main(["originals", "compile", str(bad_json)]) == 2
+    assert "failed to load song spec" in capsys.readouterr().err.lower()
+
+    assert dv_main(["studies", "analyze", "--study-id", "REF-X", "--manifest", str(bad_json), "--out-dir", str(tmp_path / "out")]) == 2
+    assert "failed to read manifest" in capsys.readouterr().err.lower()
+
+    # 3. [ef397e8e] Compiled originals exclude <SP> rest markers from `syllables` while keeping them in `sembridge_notes`
+    spec = OriginalSongSpec(
+        song_id="microrest_sync",
+        title="Micro-Rest Sync",
+        key="F",
+        mode="major",
+        bpm=60.0,
+        meter="4/4",
+        phrases=(
+            PhraseSpec(
+                pid="v0_p0",
+                verse=0,
+                start_beat=0.0,
+                cadence=True,
+                syllables=(
+                    SyllableNoteSpec(text="Grace", midi=53, beats=1.0),
+                    SyllableNoteSpec(text="appear", midi=57, beats=2.0),
+                ),
+            ),
+        ),
+        chords=(
+            ChordSpanSpec(symbol="F", start_beat=0.0, beats=4.0, bass_midi=41, voicing_midis=(53, 57, 60)),
+        ),
+    )
+    compiled = compile_original_song_score(spec)
+    ph0 = compiled["phrases"][0]
+    assert any(n["text"] == "<SP>" for n in ph0["sembridge_notes"])
+    assert all(s["word"] != "<SP>" and s["pitch"] > 0 for s in ph0["syllables"])
+
+    # 4. [ef397e8e] audit_score_preflight handles syllable-only scores AND skips legacy <SP> entries in syllables
+    syl_only_score = {
+        "title": "Syllable Only",
+        "key": "C Major",
+        "bpm": 80.0,
+        "phrases": [
+            {
+                "pid": "p1",
+                "start_sec": 0.5,
+                "end_sec": 3.0,
+                "syllables": [
+                    {"word": "hold", "pitch": 60, "start_sec": 0.5, "duration_sec": 0.75},
+                    {"word": "<SP>", "pitch": 0, "start_sec": 1.25, "duration_sec": 0.13},
+                    {"word": "bright", "pitch": 64, "start_sec": 1.38, "duration_sec": 1.0},
+                ],
+            }
+        ],
+    }
+    pf = audit_score_preflight(syl_only_score)
+    assert pf.metrics["max_syl_per_phrase"] == 2
+    assert pf.metrics["mean_syl_per_phrase"] == pytest.approx(2.0)
+    assert all(i.code != "EMPTY_SCORE" for i in pf.issues)
+
+    # 5. [ef397e8e] _extract_syllable_spans ignores <SP>/pitch=0 rests instead of counting them as sung spans
+    spans = _extract_syllable_spans(syl_only_score["phrases"][0], total_dur_sec=4.0)
+    assert spans == [(0.5, 1.25), (1.38, 2.38)]

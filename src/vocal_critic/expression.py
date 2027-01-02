@@ -272,6 +272,10 @@ def _extract_syllable_spans(phrase_spec: dict[str, Any], total_dur_sec: float) -
     spans: list[tuple[float, float]] = []
     cursor = 0.0
     for item in items:
+        is_rest = isinstance(item, dict) and (
+            ("pitch" in item and int(item.get("pitch") or 0) <= 0)
+            or str(item.get("word") or item.get("text") or item.get("syl_text") or "").strip() == "<SP>"
+        )
         span = _get_note_span(item)
         if span is not None:
             s, e = span
@@ -280,6 +284,8 @@ def _extract_syllable_spans(phrase_spec: dict[str, Any], total_dur_sec: float) -
             d = _get_note_duration(item)
             s, e = cursor, cursor + d
             cursor = e
+        if is_rest:
+            continue
         if e > s:
             spans.append((max(0.0, s), min(total_dur_sec, e)))
     return spans
