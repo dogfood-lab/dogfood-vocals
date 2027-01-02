@@ -38,6 +38,7 @@ onNavigateSection(sectionId);
 
 const handleMobileImport = () => {
 setMobileMenuOpen(false);
+menuButtonRef.current?.focus();
 onOpenImport();
 };
 

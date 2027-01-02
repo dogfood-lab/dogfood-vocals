@@ -186,12 +186,12 @@ Cross-variable vocal physics coupling and full note-by-note acoustic metrology a
               {activeStem.name}
             </span>
           </div>
-          <p className="text-xs text-slate-300 mt-1 truncate">
+          <p className="text-xs text-slate-300 mt-1 break-words">
             {sc.actionItems[0]}
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono tabular-nums shrink-0">
         <div className="text-right">
           <div className="text-[10px] text-text-muted uppercase">Glitch (45%)</div>
           <div className={sc.glitchHealth0To100 === 100 ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>
@@ -241,7 +241,7 @@ className="p-4 bg-[#0f172a] border border-slate-800 rounded"
 {(s.sampleRate / 1000).toFixed(1)} kHz
 </span>
 </div>
-<dl className="grid grid-cols-3 gap-x-3 gap-y-2.5 text-xs font-mono tabular-nums">
+<dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 text-xs font-mono tabular-nums">
 <div>
 <dt className="text-[11px] text-text-muted">MAE / ≤25c</dt>
 <dd className="text-slate-100 font-semibold mt-0.5 whitespace-nowrap">

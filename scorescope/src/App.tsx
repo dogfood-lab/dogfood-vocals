@@ -494,7 +494,12 @@ export default function App() {
   }, [score, bijection, stems, showTransientNotice]);
   const handleNavigateSection = useCallback((id: string) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!el.hasAttribute('tabindex')) {
+      el.setAttribute('tabindex', '-1');
+    }
+    el.focus({ preventScroll: true });
   }, []);
   return (
     <div className="min-h-screen flex flex-col bg-[#0b1120] text-slate-100">

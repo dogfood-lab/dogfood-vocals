@@ -73,4 +73,39 @@ describe('ImportModal', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Maximum stems reached');
     expect(screen.getByRole('button', { name: /Add Vocal Stem \(4\/4\)/i })).toBeDisabled();
   });
+
+  it('restores focus to a visible fallback control when the triggering button is hidden on close', () => {
+    const renderTree = (menuVisible: boolean, modalOpen: boolean) => (
+      <div>
+        <button type="button" aria-controls="mobile-primary-nav">
+          Menu
+        </button>
+        <div style={{ display: menuVisible ? 'block' : 'none' }}>
+          <button type="button">Mobile Import Trigger</button>
+        </div>
+        <ImportModal
+          isOpen={modalOpen}
+          stemCount={1}
+          errorMsg={null}
+          isProcessing={false}
+          onClose={vi.fn()}
+          onImportScoreFile={vi.fn()}
+          onImportAudioStem={vi.fn()}
+        />
+      </div>
+    );
+
+    const { rerender } = render(renderTree(true, false));
+    const menuBtn = screen.getByRole('button', { name: 'Menu' });
+    const triggerBtn = screen.getByRole('button', { name: 'Mobile Import Trigger' });
+    triggerBtn.focus();
+    expect(document.activeElement).toBe(triggerBtn);
+
+    // Open modal as the mobile menu hides the trigger button
+    rerender(renderTree(false, true));
+    // Close modal — focus must restore to the visible Menu fallback instead of document.body
+    rerender(renderTree(false, false));
+
+    expect(document.activeElement).toBe(menuBtn);
+  });
 });
