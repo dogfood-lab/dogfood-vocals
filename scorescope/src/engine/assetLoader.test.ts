@@ -411,3 +411,74 @@ test('manual score import invalidates in-flight backingPromise so stale backingA
     'handleImportScoreFile must call loadSessionRef.current?.invalidate()'
   );
 });
+
+test('loadLiveShootoutAssets dispatches multi-stem async analysis in parallel and respects AbortSignal', async () => {
+  const analyzeGates = new Map<string, ReturnType<typeof createDeferred<ReturnType<typeof makeStubAnalysis>>>>();
+  const startedStems: string[] = [];
+  const receivedSignals: Array<AbortSignal | undefined> = [];
+
+  const fetchFn: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url === SHOOTOUT_SCORE_URL) {
+      return new Response(makeMinimalScoreJson('Parallel Shootout'), { status: 200 });
+    }
+    return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+  };
+
+  const controller = new AbortController();
+  const loadPromise = loadLiveShootoutAssets(
+    {
+      fetchFn,
+      decodeAudio: async () => ({ samples: new Float32Array([0.1, 0.2]), sampleRate: 44100 }),
+      analyzeStem: (stemId, _samples, _sr, _score, signal) => {
+        startedStems.push(stemId);
+        receivedSignals.push(signal);
+        const gate = createDeferred<ReturnType<typeof makeStubAnalysis>>();
+        analyzeGates.set(stemId, gate);
+        return gate.promise;
+      },
+    },
+    controller.signal
+  );
+
+  // Wait for fetch + decode to settle so parallel analyzeStem calls are issued.
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(
+    startedStems,
+    [SHOOTOUT_CANDIDATES[0].id, SHOOTOUT_CANDIDATES[1].id],
+    'Both shootout stems must be dispatched for analysis concurrently before either resolves'
+  );
+  assert.equal(receivedSignals.every((s) => s === controller.signal), true);
+
+  // Resolve in reverse order and confirm candidate ordering is preserved.
+  analyzeGates.get(SHOOTOUT_CANDIDATES[1].id)!.resolve(makeStubAnalysis(SHOOTOUT_CANDIDATES[1].id));
+  analyzeGates.get(SHOOTOUT_CANDIDATES[0].id)!.resolve(makeStubAnalysis(SHOOTOUT_CANDIDATES[0].id));
+
+  const loaded = await loadPromise;
+  assert.deepEqual(
+    loaded.stems.map((s) => s.id),
+    [SHOOTOUT_CANDIDATES[0].id, SHOOTOUT_CANDIDATES[1].id]
+  );
+
+  // Verify abort during async analysis rejects with AbortError.
+  const abortController = new AbortController();
+  const abortPromise = loadLiveShootoutAssets(
+    {
+      fetchFn,
+      decodeAudio: async () => ({ samples: new Float32Array([0.1]), sampleRate: 44100 }),
+      analyzeStem: (_stemId, _samples, _sr, _score, signal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            const err = new Error('DSP analysis aborted');
+            err.name = 'AbortError';
+            reject(err);
+          });
+        }),
+    },
+    abortController.signal
+  );
+
+  await new Promise((r) => setTimeout(r, 15));
+  abortController.abort();
+  await assert.rejects(abortPromise, (err: unknown) => err instanceof Error && err.name === 'AbortError');
+});

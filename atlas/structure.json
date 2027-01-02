@@ -363,7 +363,7 @@
           "path": "AGENTS.md"
         },
         {
-          "hash": "14a857bc73ba60c5b0845d580f4a5476be31bec5c535a2d226439c9f154774ff",
+          "hash": "68bfaa9a3b6e172482db626a377505feeadf21037aee225ae457a1659c1f627f",
           "path": "CHANGELOG.md"
         },
         {
@@ -415,19 +415,19 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "e046270d739719ca86a663d18cc03e8a7a7d8f4252ccb92b5b924d9840a76d6c",
+          "hash": "68b7a8c6a1ece05dd530b39296a0d9a28c80ff9c99e01dc719b6097b8b89ae7c",
           "path": "package-lock.json"
         },
         {
-          "hash": "14840560bd3547b4f05124ea71dc4a96c6952bcb5db657abfdb5e2331843da5a",
+          "hash": "e14ff5065356bb2982fd845520a094a01dc9704890baaed8a72412ae54dd4b85",
           "path": "package.json"
         },
         {
-          "hash": "192a7e7be3e69738b4007a8f5fb63431c91a0d9ad81fedc5856f4d10d712c1a6",
+          "hash": "5e2b0e91fce470f0989b2f91895768168da4c5340d6fe6d3e5f3584c0715061e",
           "path": "pyproject.toml"
         },
         {
-          "hash": "66d9705aa3941f6aa9849047a71c2a2a5be73f41872732c827260cacbc23656c",
+          "hash": "88a02c97bbe4f2c7e774ce319b444ad24a934134d448798b1a2d64e9eefed761",
           "path": "uv.lock"
         }
       ],
@@ -458,15 +458,15 @@
           "path": "scorescope/metadata.json"
         },
         {
-          "hash": "147431eb80ec191c1fe7a3df89993db815213f04f10e28672697d157706e4c9e",
+          "hash": "e3db92be01372d39bdf330dcf36ad775f7784731fdd78facc195f7b37bb6187b",
           "path": "scorescope/package-lock.json"
         },
         {
-          "hash": "7e8cfa2bba536561306b14f61a7bb6f0edbc1f2beb6f5ab14a254e41e8e03808",
+          "hash": "5886acfc88f1827f75798b8dc61ec4c0f2b3140dc218a1e0b8c46c3af56dabcf",
           "path": "scorescope/package.json"
         },
         {
-          "hash": "6e06eb24a008df7c328f6f714e703b388a1a7e4321b49ed4d1ca8ea5166e7764",
+          "hash": "db9e30d6953556bd913f78bd575e670aa421c6759340f8511709618f212b1ecc",
           "importNames": [
             {
               "form": "import",
@@ -550,35 +550,40 @@
             {
               "in": "App",
               "kind": "catch",
-              "line": 179
+              "line": 151
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 226
+              "line": 198
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 375
+              "line": 247
+            },
+            {
+              "in": "App",
+              "kind": "catch",
+              "line": 412
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 389
+              "line": 430
             },
             {
               "in": "App",
               "kind": "throw",
-              "line": 399
+              "line": 440
             },
             {
               "in": "App",
               "kind": "catch",
-              "line": 422
+              "line": 473
             }
           ],
-          "hash": "9d58d2cd74b2c0f86fc80228a4d86ed68bea483fc98ab4eb4102c19c3ecf1968",
+          "hash": "55f253264af8c1b4095473d3314bd023a9681756ab34f452a96398e88da6a5a1",
           "importNames": [
             {
               "form": "import",
@@ -609,7 +614,7 @@
             "scorescope/src/engine/types.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
-            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/dspWorkerClient.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/assetLoader.ts",
@@ -633,7 +638,7 @@
             "scorescope/src/engine/audioPlayer.ts",
             "scorescope/src/engine/benchmarkSynth.ts",
             "scorescope/src/engine/bijection.ts",
-            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/dspWorkerClient.ts",
             "scorescope/src/engine/exportUtils.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/types.ts",
@@ -1413,7 +1418,7 @@
           "path": "scorescope/src/components/TransportBar.tsx"
         },
         {
-          "hash": "6d0659cc142715b7d3b7cfd0e1ba0de252971c8610c1210567cf8b761032c541",
+          "hash": "d082bb0b9929460438ff76f6810c221dd96808f84ec8f29a063a4952bf751ac8",
           "importsFiles": [
             "scorescope/src/engine/assetLoader.ts",
             "scorescope/src/engine/audioPlayer.ts"
@@ -1433,67 +1438,57 @@
             {
               "in": "loadShowcaseAssets",
               "kind": "throw",
-              "line": 130
+              "line": 138
             },
             {
               "in": "loadShowcaseAssets",
               "kind": "throw",
-              "line": 139
-            },
-            {
-              "in": "loadShowcaseAssets",
-              "kind": "catch",
-              "line": 149
-            },
-            {
-              "in": "loadShowcaseAssets",
-              "kind": "throw",
-              "line": 158
+              "line": 147
             },
             {
               "in": "loadShowcaseAssets",
               "kind": "catch",
-              "line": 172
+              "line": 157
             },
             {
               "in": "loadShowcaseAssets",
               "kind": "throw",
-              "line": 183
+              "line": 166
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "catch",
+              "line": 180
             },
             {
               "in": "loadShowcaseAssets",
               "kind": "throw",
-              "line": 184
+              "line": 191
             },
             {
               "in": "loadShowcaseAssets",
               "kind": "throw",
-              "line": 185
+              "line": 192
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 193
+            },
+            {
+              "in": "loadShowcaseAssets",
+              "kind": "throw",
+              "line": 208
             },
             {
               "in": "loadLiveShootoutAssets",
               "kind": "throw",
-              "line": 238
+              "line": 247
             },
             {
               "in": "loadLiveShootoutAssets",
               "kind": "catch",
-              "line": 261
-            },
-            {
-              "in": "loadLiveShootoutAssets",
-              "kind": "throw",
-              "line": 271
-            },
-            {
-              "in": "loadLiveShootoutAssets",
-              "kind": "throw",
-              "line": 272
-            },
-            {
-              "in": "loadLiveShootoutAssets",
-              "kind": "throw",
-              "line": 278
+              "line": 270
             },
             {
               "in": "loadLiveShootoutAssets",
@@ -1503,12 +1498,37 @@
             {
               "in": "loadLiveShootoutAssets",
               "kind": "throw",
-              "line": 298
+              "line": 281
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 287
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 293
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 295
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 306
+            },
+            {
+              "in": "loadLiveShootoutAssets",
+              "kind": "throw",
+              "line": 321
             }
           ],
-          "hash": "b0505c068c524b6e85e07d07a015f97621207f6d2773ad4b9211a735b4c68bbf",
+          "hash": "dd5e8757405827bff05e09ba51ef09d03f4e777ae8cf89bb9b38519e14dbee49",
           "importsFiles": [
-            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/dspWorkerClient.ts",
             "scorescope/src/engine/parsers.ts",
             "scorescope/src/engine/types.ts"
           ],
@@ -1661,6 +1681,108 @@
             "scorescope/src/engine/types.ts"
           ],
           "path": "scorescope/src/engine/dsp.ts"
+        },
+        {
+          "exports": [
+            "handleDspWorkerRequest"
+          ],
+          "failurePaths": [
+            {
+              "in": "handleDspWorkerRequest",
+              "kind": "catch",
+              "line": 40
+            }
+          ],
+          "hash": "06eee635c989a0b34a98aa2e7a96b21f0e3aa7791cd9370247a36d79cc0360b2",
+          "importsFiles": [
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/engine/dsp.worker.ts"
+        },
+        {
+          "hash": "3db911b8e7953916aac9e389c1b3dc89b98dbe7eef8c69542dde2bccfd26d2c4",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "scorescope/src/engine/benchmarkSynth.ts",
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/dsp.worker.ts",
+            "scorescope/src/engine/dspWorkerClient.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "scorescope/package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "scorescope/src/engine/dspWorkerClient.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "exports": [
+            "analyzeStemAudioAsync",
+            "createAbortError",
+            "createDspWorkerClient",
+            "disposeDspWorkerPool",
+            "isAbortError"
+          ],
+          "failurePaths": [
+            {
+              "in": "createBrowserDspWorker",
+              "kind": "catch",
+              "line": 50
+            },
+            {
+              "in": "analyzeStemAudioAsync",
+              "kind": "throw",
+              "line": 91
+            },
+            {
+              "in": "analyzeStemAudioAsync",
+              "kind": "throw",
+              "line": 99
+            },
+            {
+              "in": "analyzeStemAudioAsync",
+              "kind": "throw",
+              "line": 103
+            },
+            {
+              "in": "analyzeStemAudioAsync",
+              "kind": "catch",
+              "line": 183
+            }
+          ],
+          "hash": "5966e3076c269ce62959eef7cca18361ddf93a11531242769a18afb106ae6b6c",
+          "importsFiles": [
+            "scorescope/src/engine/dsp.ts",
+            "scorescope/src/engine/dsp.worker.ts",
+            "scorescope/src/engine/types.ts"
+          ],
+          "path": "scorescope/src/engine/dspWorkerClient.ts"
         },
         {
           "hash": "f5b1c0b47b4890d14e11e0e7533476e333723e15aff8fc92b9cc21b253fdcdb9",
@@ -2137,7 +2259,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 16,
+      "testedBy": 17,
       "unresolvedSites": 0
     },
     {
@@ -4197,33 +4319,33 @@
                   "branch": "args.cmd == \"glitch-scan\"",
                   "inner": [
                     {
-                      "line": 409,
+                      "line": 471,
                       "name": "read_wav_mono",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 424,
+                      "line": 486,
                       "name": "extract_f0_yin_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 432,
+                      "line": 494,
                       "name": "get_f0_entry",
                       "target": null
                     },
                     {
-                      "line": 438,
+                      "line": 500,
                       "name": "extract_f0_10ms",
                       "target": {
                         "file": "src/vocal_critic/physics.py"
                       }
                     },
                     {
-                      "line": 446,
+                      "line": 508,
                       "name": "get_cpps_10ms",
                       "target": null
                     }
@@ -4461,15 +4583,15 @@
             {
               "in": "_resolve_expected_f0_bounds",
               "kind": "except",
-              "line": 373
+              "line": 435
             },
             {
               "in": "audit_vocal_glitches",
               "kind": "raise",
-              "line": 401
+              "line": 463
             }
           ],
-          "hash": "7d912b244083008504f1a99ca6856c3382e839e79b46a26eb44a41d97ee6b207",
+          "hash": "1acd149dd56233ed94bc561fd4b6333406982500c963e417fbcb1425d7f0e584",
           "importsFiles": [
             "src/vocal_critic/physics.py"
           ],
@@ -4478,33 +4600,33 @@
             {
               "calls": [
                 {
-                  "line": 409,
+                  "line": 471,
                   "name": "read_wav_mono",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 424,
+                  "line": 486,
                   "name": "extract_f0_yin_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 432,
+                  "line": 494,
                   "name": "get_f0_entry",
                   "target": null
                 },
                 {
-                  "line": 438,
+                  "line": 500,
                   "name": "extract_f0_10ms",
                   "target": {
                     "file": "src/vocal_critic/physics.py"
                   }
                 },
                 {
-                  "line": 446,
+                  "line": 508,
                   "name": "get_cpps_10ms",
                   "target": null
                 }
@@ -5384,14 +5506,16 @@
         },
         {
           "exports": [
+            "test_audit_vocal_glitches_multi_gate_parity_and_120s_linear_scaling",
             "test_audit_vocal_glitches_score_guided_yin_bounds_baritone_and_soprano",
             "test_clean_baritone_isolated_yin_octave_flip_zero_false_fails",
             "test_despiker_respects_rms_and_cpps_transients_and_fcpe_flag",
             "test_multiframe_30ms_yin_subharmonic_unwrap_vs_real_glitches",
             "test_real_30ms_octave_jump_glitch_is_preserved",
-            "test_resolve_expected_f0_bounds_handles_invalid_and_clamps"
+            "test_resolve_expected_f0_bounds_handles_invalid_and_clamps",
+            "test_vectorized_boundary_and_syllable_indexers_match_naive_scan"
           ],
-          "hash": "22c3a27c749b7d4b84d1212b870a83df9a28a011c4a25d6f340f939b1b11cdf2",
+          "hash": "ad00f048dab966fb9dfc3c216325c37dd7eb4ab37b20299ad9f7b44f92db7080",
           "importOrder": [
             "src/vocal_critic/glitch_forensics.py",
             "src/vocal_critic/__init__.py",
@@ -5940,7 +6064,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "site",
@@ -6086,7 +6210,7 @@
         {
           "config": "scorescope/vitest.config.ts",
           "dir": "scorescope",
-          "files": 9,
+          "files": 10,
           "job": "node",
           "runner": "vitest",
           "step": "Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build",
@@ -6333,7 +6457,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "site",
@@ -6409,7 +6533,7 @@
         {
           "config": "scorescope/vitest.config.ts",
           "dir": "scorescope",
-          "files": 9,
+          "files": 10,
           "job": "build",
           "runner": "vitest",
           "step": "Build & mount 5-Lens ScoreScope into site/public/scorescope",
@@ -6666,7 +6790,7 @@
         {
           "boundary": "scorescope",
           "depth": 0,
-          "files": 40
+          "files": 43
         },
         {
           "boundary": "tests",
@@ -6760,7 +6884,7 @@
         {
           "config": "scorescope/vitest.config.ts",
           "dir": "scorescope",
-          "files": 9,
+          "files": 10,
           "job": "verify-and-build",
           "runner": "vitest",
           "step": "Run full Node, ScoreScope & Python verification + build dists",
@@ -7012,8 +7136,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "8c44f2dd47f649d78e18bada866eb6af4b96b9be",
-    "tracked": 190
+    "commit": "57f513c12a35b0dcd4e8f86d79ab95d42878fb11",
+    "tracked": 193
   },
   "landings": [
     {
@@ -7624,7 +7748,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "scorescope",
@@ -7632,7 +7756,7 @@
       "private": true,
       "role": "installed",
       "roleFrom": "door CI, job node, step Verify ScoreScope TypeScript engine, Vitest jsdom UI suites & Vite build: npm ci in scorescope",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "name": "site",
@@ -7907,11 +8031,11 @@
       "name": "@dogfood-lab/dogfood-vocals",
       "purl": "pkg:npm/%40dogfood-lab/dogfood-vocals",
       "repository": "https://github.com/dogfood-lab/dogfood-vocals",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 37,
+  "testFiles": 38,
   "unassigned": []
 }
